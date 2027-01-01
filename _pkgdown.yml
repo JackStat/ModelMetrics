@@ -1,0 +1,38 @@
+template:
+  bootstrap: 5
+  bootswatch: flatly
+  light-switch: true
+home:
+  title: "ModelMetrics · Evaluate model predictions in R"
+  description: "Calculate ranking, classification and regression metrics with R and C++."
+reference:
+  - title: Ranking and probability
+    contents:
+      - auc
+      - gini
+      - mauc
+      - brier
+      - logLoss
+      - mlogLoss
+  - title: Classification decisions
+    contents:
+      - ce
+      - confusionMatrix
+      - ppv
+      - npv
+      - recall
+      - tnr
+      - f1Score
+      - fScore
+      - mcc
+      - kappa
+  - title: Regression error
+    contents:
+      - mae
+      - mse
+      - rmse
+      - msle
+      - rmsle
+  - title: Example data
+    contents:
+      - testDF

@@ -1,10 +1,20 @@
 #' @title Classification error
-#' @description Calculates the classification error
+#' @description Computes the fraction of observations with an incorrect class decision.
+#' Convert probabilities to class decisions before comparing them. In this version,
+#' fitted model methods can give incorrect results. Use explicit labels as shown below.
+#' The two vectors must have equal lengths and contain no missing labels.
+#' Two empty vectors return \code{NA_real_} with a warning.
 #'
-#' @param actual A vector of the labels
-#' @param predicted A vector of predicted values
-#' @param \dots additional parameters to be passed the the s3 methods
-#' @param modelObject the model object. Currently supported \code{lm, glm, randomForest, glmerMod, gbm, rpart}
+#' @param actual Numeric class labels.
+#' @param predicted Numeric class decisions in the same order and encoding as \code{actual}.
+#' @param \dots Additional arguments for S3 methods.
+#' @param modelObject A fitted model. Prefer the two-vector call in this version.
+#' @return A numeric error rate. Zero means that every decision was correct.
+#' @examples
+#' truth <- c(0, 0, 0, 1, 0, 1, 1, 1)
+#' probability <- rep(c(0.25, 0.75), each = 4)
+#' decision <- as.integer(probability > 0.5)
+#' ce(truth, decision)  # Rows 4 and 5 are wrong.
 #'
 #' @export
 

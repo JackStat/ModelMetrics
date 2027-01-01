@@ -1,6 +1,16 @@
 
 context("auc Tests")
 
+test_that("a positive-negative tie contributes half a win", {
+  y <- c(0, 1, 0, 0, 1)
+  score <- c(.05, .15, .15, .30, .50)
+  # The two events win 1.5 and 3 of their three pair comparisons.
+  expect_equal(auc(y, score), .75)
+  expect_equal(auc(factor(y), score), .75)
+  expect_equal(auc(as.character(y), score), .75)
+  expect_equal(auc(y, rep(.35, 5)), .5)
+})
+
 test_that("auc binary error", {
 
   Levs = 8

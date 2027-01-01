@@ -1,0 +1,56 @@
+MM-04 local review, 2027-01-01
+Base f4ebfa3d0ca7daa89e920fb9e0220b32a87a177a with MM-04 working tree changes
+R version 4.6.2 (2026-10-29)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.5.2
+Rcpp 1.1.1-1.1, data.table 1.18.2.1, testthat 3.3.2, rcmdcheck 1.4.0
+covr 4.1.0, pkgdown 2.2.0, xml2 1.5.2, jsonlite 2.0.0
+gbm 2.3.2, randomForest 4.7-1.2, lme4 2.0-1, rpart 4.1.27, seed 1234
+Catch2 v2.13.10, C++17, SHA-256 3725c0f0a75f376a5005dde31ead0feb8f7da7507644c201b814443de8355170
+
+Source archive and example
+ModelMetrics_1.2.3.tar.gz SHA-256 0c87768d4b4e50707eaf4d94b881aa6a46747e4a4277288af6e97856fdbe6ec8
+Archive manifest passed the allowlist. R, src, man and tests match the checkout.
+using C++ compiler: ‘Apple clang version 17.0.0 (clang-1700.0.13.5)’
+using SDK: ‘MacOSX15.5.sdk’
+* DONE (ModelMetrics)
+ce> truth <- c(0, 0, 0, 1, 0, 1, 1, 1)
+ce> probability <- rep(c(0.25, 0.75), each = 4)
+ce> decision <- as.integer(probability > 0.5)
+ce> ce(truth, decision)  # Rows 4 and 5 are wrong.
+[1] 0.25
+
+Negative control in a disposable test copy
+Expected `ce(truth, decision)` to equal 0.75.
+[1] 0.25 - 0.75 == -0.5
+Negative control exited 1
+Corrected test copy
+label-error: ...
+══ DONE ════════════════════════════════════════════════════════════════════════
+
+Full check on a separately rebuilt archive with only the CE expectation changed
+[ FAIL 1 | WARN 0 | SKIP 0 | PASS 85 ]
+Expected `ce(truth, decision)` to equal 0.75.
+[1] 0.25 - 0.75 == -0.5
+Error: R CMD check found ERRORs
+Check exited 1
+
+Original archive, --as-cran --no-manual, remote incoming disabled
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* checking examples ... OK
+* checking tests ... OK
+* DONE
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 86 ]
+
+Native target
+tools/ci/.local/catch.hpp: OK
+All tests passed (4 assertions in 2 test cases)
+
+MM-46 baseline comparison after adding checkout support
+Both builds agree. Explicit labels match every independent count.
+
+pkgdown preview
+Rendered reference/ce.html with classification error 0.25
+Local links resolved on the homepage, reference index and 22 topic pages.
