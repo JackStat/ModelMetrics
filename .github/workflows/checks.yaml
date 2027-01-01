@@ -104,6 +104,8 @@ jobs:
           if-no-files-found: error
       - name: Render the reference and check the worked example
         run: Rscript --vanilla tools/ci/preview.R
+      - name: Verify installed and rendered reporting routes
+        run: Rscript --vanilla tools/mm-47/verify.R
       - uses: actions/upload-artifact@v7
         with:
           name: pkgdown-preview

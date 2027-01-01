@@ -1,10 +1,8 @@
 ## ModelMetrics: Rapid Calculation of Model Metrics
-[![Build Status](https://travis-ci.org/JackStat/ModelMetrics.svg?branch=master)](https://travis-ci.org/JackStat/ModelMetrics)
-[![Build status](https://ci.appveyor.com/api/projects/status/evm55ctrlwp6fjs3/branch/master?svg=true)](https://ci.appveyor.com/project/JackStat/modelmetrics/branch/master)
-[![Coverage Status](https://coveralls.io/repos/github/JackStat/ModelMetrics/badge.svg?branch=master)](https://coveralls.io/github/JackStat/ModelMetrics?branch=master)
+[Package checks and coverage](https://github.com/JackStat/ModelMetrics/actions)
 [![Downloads](https://cranlogs.r-pkg.org/badges/ModelMetrics)](https://CRAN.R-project.org/package=ModelMetrics)
 
-Tyler Hunt thunt@snapfinance.com
+Maintained by Tyler Hunt
 
 ### Introduction
 ModelMetrics is a much faster and reliable package for evaluating models. ModelMetrics is written in using Rcpp making it faster than the other packages used for model metrics.
@@ -12,18 +10,31 @@ ModelMetrics is a much faster and reliable package for evaluating models. ModelM
 
 ### Installation
 
-You can install this package from CRAN:
+Install the [CRAN release](https://cran.r-project.org/package=ModelMetrics) in R.
 
 ```r
 install.packages("ModelMetrics")
 ```
 
-Or you can install the development version from Github with [devtools](https://github.com/hadley/devtools):
+For the development version, use [devtools](https://github.com/r-lib/devtools).
 
 ```r
 devtools::install_github("JackStat/ModelMetrics")
 ```
 
+### Reporting a problem
+
+Search [open and closed issues](https://github.com/JackStat/ModelMetrics/issues)
+before filing a report. For a wrong result or crash, include a small example
+with invented data, your expected and actual results, the package version
+and relevant details from `sessionInfo()`. For classification, identify the
+event class, prediction scale and cutoff. Remove personal information, local
+paths and credentials from any output you share.
+
+**For sensitive reports**, run `maintainer("ModelMetrics")` in R and email
+the maintainer privately with a short description. Ask how to share details
+safely. Keep confidential data, customer records and private correspondence
+out of public issues.
 
 ### Benchmark and comparison
 
