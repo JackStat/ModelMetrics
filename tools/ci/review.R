@@ -31,12 +31,36 @@ p <- cbind(b = c(.2, .9), a = c(.8, .1))
 check("named multiclass AUC", mauc(actual, p)$mauc, 0, 1)
 check("named multiclass loss", mlogLoss(actual, p), -mean(log(c(.2, .1))), -mean(log(c(.8, .9))))
 
-models <- jsonlite::read_json("artifacts/review/results.json", simplifyVector = TRUE)$cases
+# Unsupported fits should raise a model-specific error. Until MM-48 lands,
+# also recognize the exact historical result where the adapter returned one.
+check_rejection <- function(name, value, pattern, legacy = NULL) {
+  if (is.list(value) && is.character(value$error) && length(value$error) == 1L &&
+      grepl(pattern, value$error, ignore.case = TRUE)) {
+    cat(sprintf("%-25s matches     rejected unsupported model\n", name))
+  } else if (!is.null(legacy) && is.numeric(value) &&
+             isTRUE(all.equal(value, legacy, tolerance = 1e-12))) {
+    cat(sprintf("%-25s known       observed %.12g   expected rejection\n", name, value))
+  } else {
+    stop("Expected an unsupported-model error for ", name, ", got ", toString(value))
+  }
+}
+
+report <- jsonlite::read_json("artifacts/review/results.json", simplifyVector = TRUE)
+models <- report$cases
 stopifnot(all(c("glm", "randomForest", "glmerMod", "gbm", "rpart", "lm", "rpart_anova",
                 "glm_reversed", "glm_omitted", "glm_tied") %in% names(models)))
 for (name in names(models)) {
   x <- models[[name]]
-  stopifnot(isTRUE(x$labels_match), is.numeric(x$fitted$value))
+  stopifnot(isTRUE(x$labels_match))
+  if (name %in% c("lm", "rpart_anova")) {
+    pattern <- if (name == "lm") "\\blm\\b|linear model" else "classification tree|regression tree"
+    check_rejection(name, x$fitted$value, pattern, x$legacy_calculation)
+    next
+  }
+  stopifnot(is.numeric(x$fitted$value))
   legacy <- if (startsWith(name, "glm_")) mean(x$truth != x$score) else x$legacy_calculation
   check(name, x$fitted$value, legacy, x$reference)
 }
+families <- report$family_checks
+check_rejection("Poisson glm", families$poisson$observed$value, "binomial|poisson", 1)
+check_rejection("Gaussian glm", families$gaussian$value, "binomial|gaussian")

@@ -43,6 +43,8 @@ A numeric error rate. Zero means that every decision was correct.
 Computes the fraction of observations with an incorrect class decision.
 Convert probabilities to class decisions before comparing them. In this version,
 fitted model methods can give incorrect results. Use explicit labels as shown below.
+The two vectors must have equal lengths and contain no missing labels.
+Two empty vectors return \code{NA_real_} with a warning.
 }
 \examples{
 truth <- c(0, 0, 0, 1, 0, 1, 1, 1)

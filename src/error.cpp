@@ -14,6 +14,10 @@ double ce_(NumericVector actual, NumericVector predicted) {
   if (actual.size() != predicted.size()) {
     stop("actual and predicted must have the same length");
   }
+  if (actual.size() == 0) {
+    warning("Classification error is undefined for empty inputs");
+    return NA_REAL;
+  }
   return modelmetrics::label_error(actual.begin(), predicted.begin(), actual.size());
 }
 

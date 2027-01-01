@@ -2,6 +2,8 @@
 #' @description Computes the fraction of observations with an incorrect class decision.
 #' Convert probabilities to class decisions before comparing them. In this version,
 #' fitted model methods can give incorrect results. Use explicit labels as shown below.
+#' The two vectors must have equal lengths and contain no missing labels.
+#' Two empty vectors return \code{NA_real_} with a warning.
 #'
 #' @param actual Numeric class labels.
 #' @param predicted Numeric class decisions in the same order and encoding as \code{actual}.

@@ -49,8 +49,10 @@ The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.m
 run against the private installation. See `artifacts/review/` for the full
 transcript, predictions, independent counts and versions. The review flags
 known differences separately from unexpected changes, which fail the job.
-The targets include proposed 2.0 options and diagnostic cutoffs for numeric
-models. They do not all describe existing API guarantees. When a repair
+The targets include proposed 2.0 options. For linear models, regression trees
+and Poisson or Gaussian GLMs, the target is a model-specific rejection.
+The numeric cutoffs in MM-46 are diagnostics only. The review allows the
+recorded legacy outputs until MM-48 and fails on unexpected errors. When a repair
 lands, move its expectation into the required suite and remove the legacy
 allowance. Fitted CE still needs MM-48. Use explicit decisions in the meantime.
 
