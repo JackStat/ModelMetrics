@@ -1,0 +1,15 @@
+{
+  "captured": "2027-01-01",
+  "cran-1.2.2.2": {
+    "source": "https://cran.r-project.org/src/contrib/ModelMetrics_1.2.2.2.tar.gz",
+    "archive_sha256": "5e06f1926aebca5654e1329c66ef19b04058376b2277ebb16e3bf8c208d73457",
+    "cran_md5": "3f3d10e443dab1a0e8e399bcd6be6d1b",
+    "mirror_reference_only": "https://github.com/cran/ModelMetrics/commit/eb195501a4fa0c72fb2616b1174344ac324fd6d8"
+  },
+  "github-1.2.3": {
+    "repository": "https://github.com/JackStat/ModelMetrics",
+    "commit": "3da8b8452deef2b0775348318b6f035ebf71765a",
+    "tree": "46db9b0e7e9c86ef047b25445b75cef47b7e48db",
+    "local_git_archive_sha256": "71a2b53a081223a9cc5994509452a6009d47707b5f3ff6473e7446cf1d1d40ef"
+  }
+}
