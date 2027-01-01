@@ -1,0 +1,7 @@
+REHEARSAL ONLY
+ModelMetrics 1.2.3
+Commit c975d025cda65541aa8d63d0f5b9b44505d8c07a
+SHA-256 d3d9bfb44e5ae24aa3e9056be7c6188b9021bb4dfd494c782ba4eba460710e0c
+57 files compared, allowing R-generated DESCRIPTION fields and folding
+Other UTF-8 files with CRLF-only differences: 0
+https://github.com/JackStat/ModelMetrics/actions/runs/53218653233
