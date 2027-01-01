@@ -1,0 +1,145 @@
+GitHub Actions 53215859968 · ee258bea1f50d0fa46113a665f2c98773d4176a8
+
+macos-latest-release · job 164795199499
+2027-01-01T23:26:32.3095280Z Verified SHA-256 2bd3db46cf375a523bc691ede8f147507aa92026bd2a73cb6cca88b91cb86394
+* using R version 4.6.2 (2026-10-29)
+* using platform: aarch64-apple-darwin23
+* running under: macOS Tahoe 26.7.3
+* using options ‘--no-manual --as-cran’
+* used C++ compiler: ‘Apple clang version 21.0.0 (clang-2100.1.1.101)’
+* checking top-level files ... NOTE
+Files ‘README.md’ or ‘NEWS.md’ cannot be checked without ‘pandoc’ being installed.
+Status: 1 NOTE
+• empty test (1): 'test_logloss.R:109:1'
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 135 ]
+ModelMetrics 1.2.2.3 on R version 4.6.2 (2026-10-29) aarch64-apple-darwin23
+randomForest 4.7.1.2
+lme4 2.1.0
+gbm 2.3.2
+rpart 4.1.27
+testthat 3.3.2
+Rcpp 1.1.2
+data.table 1.18.6.1
+glm             2/ 8   reference 0.250000   labels 0.250000   fitted 0.250000
+randomForest   42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+glmerMod       18/96   reference 0.187500   labels 0.187500   fitted 0.187500
+gbm            42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+rpart          42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+lm rejected: ce() cannot classify an lm fit. Supply explicit class labels.
+rpart rejected: ce.rpart() requires a binary classification tree.
+
+windows-latest-release · job 164795199458
+2027-01-01T23:26:05.7404680Z Verified SHA-256 2bd3db46cf375a523bc691ede8f147507aa92026bd2a73cb6cca88b91cb86394
+* using R version 4.6.2 (2026-10-29 ucrt)
+* using platform: x86_64-w64-mingw32
+* running under: Windows Server 2022 x64 (build 26100)
+* using options '--no-manual --as-cran'
+* used C++ compiler: 'G__~1.EXE (GCC) 14.3.0'
+* checking top-level files ... NOTE
+Files 'README.md' or 'NEWS.md' cannot be checked without 'pandoc' being installed.
+Status: 1 NOTE
+• empty test (1): 'test_logloss.R:109:1'
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 135 ]
+ModelMetrics 1.2.2.3 on R version 4.6.2 (2026-10-29 ucrt) x86_64-w64-mingw32
+randomForest 4.7.1.2
+lme4 2.1.0
+gbm 2.3.2
+rpart 4.1.27
+testthat 3.3.2
+Rcpp 1.1.2
+data.table 1.18.6.1
+glm             2/ 8   reference 0.250000   labels 0.250000   fitted 0.250000
+randomForest   42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+glmerMod       18/96   reference 0.187500   labels 0.187500   fitted 0.187500
+gbm            42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+rpart          42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+lm rejected: ce() cannot classify an lm fit. Supply explicit class labels.
+rpart rejected: ce.rpart() requires a binary classification tree.
+
+ubuntu-latest-release · job 164795199450
+2027-01-01T23:25:36.5251887Z Verified SHA-256 2bd3db46cf375a523bc691ede8f147507aa92026bd2a73cb6cca88b91cb86394
+* using R version 4.6.2 (2026-10-29)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking top-level files ... NOTE
+Files ‘README.md’ or ‘NEWS.md’ cannot be checked without ‘pandoc’ being installed.
+Status: 1 NOTE
+• empty test (1): 'test_logloss.R:109:1'
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 135 ]
+ModelMetrics 1.2.2.3 on R version 4.6.2 (2026-10-29) x86_64-pc-linux-gnu
+randomForest 4.7.1.2
+lme4 2.1.0
+gbm 2.3.2
+rpart 4.1.27
+testthat 3.3.2
+Rcpp 1.1.2
+data.table 1.18.6.1
+glm             2/ 8   reference 0.250000   labels 0.250000   fitted 0.250000
+randomForest   42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+glmerMod       18/96   reference 0.187500   labels 0.187500   fitted 0.187500
+gbm            42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+rpart          42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+lm rejected: ce() cannot classify an lm fit. Supply explicit class labels.
+rpart rejected: ce.rpart() requires a binary classification tree.
+
+ubuntu-latest-oldrel-1 · job 164795199464
+2027-01-01T23:26:45.0405030Z Verified SHA-256 2bd3db46cf375a523bc691ede8f147507aa92026bd2a73cb6cca88b91cb86394
+* using R version 4.5.3 (2026-03-11)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking top-level files ... NOTE
+Files ‘README.md’ or ‘NEWS.md’ cannot be checked without ‘pandoc’ being installed.
+Status: 1 NOTE
+• empty test (1): 'test_logloss.R:109:1'
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 135 ]
+ModelMetrics 1.2.2.3 on R version 4.5.3 (2026-03-11) x86_64-pc-linux-gnu
+randomForest 4.7.1.2
+lme4 2.1.0
+gbm 2.3.2
+rpart 4.1.24
+testthat 3.3.2
+Rcpp 1.1.2
+data.table 1.18.6.1
+glm             2/ 8   reference 0.250000   labels 0.250000   fitted 0.250000
+randomForest   42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+glmerMod       18/96   reference 0.187500   labels 0.187500   fitted 0.187500
+gbm            42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+rpart          42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+lm rejected: ce() cannot classify an lm fit. Supply explicit class labels.
+rpart rejected: ce.rpart() requires a binary classification tree.
+
+ubuntu-latest-devel · job 164795199448
+2027-01-01T23:30:07.4959254Z Verified SHA-256 2bd3db46cf375a523bc691ede8f147507aa92026bd2a73cb6cca88b91cb86394
+* using R Under development (unstable) (2026-12-30 r91200)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking top-level files ... NOTE
+Files ‘README.md’ or ‘NEWS.md’ cannot be checked without ‘pandoc’ being installed.
+* checking native routine registration ... NOTE
+Please ensure forceSymbols = TRUE in 'ModelMetrics.so'.
+See section 'Registering native routines' in the 'Writing R Extensions'
+manual.
+Status: 2 NOTEs
+• empty test (1): 'test_logloss.R:109:1'
+[ FAIL 0 | WARN 0 | SKIP 1 | PASS 135 ]
+ModelMetrics 1.2.2.3 on R Under development (unstable) (2026-12-30 r91200) x86_64-pc-linux-gnu
+randomForest 4.7.1.2
+lme4 2.1.0
+gbm 2.3.2
+rpart 4.1.27
+testthat 3.3.2
+Rcpp 1.1.2
+data.table 1.18.6.1
+glm             2/ 8   reference 0.250000   labels 0.250000   fitted 0.250000
+randomForest   42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+glmerMod       18/96   reference 0.187500   labels 0.187500   fitted 0.187500
+gbm            42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+rpart          42/96   reference 0.437500   labels 0.437500   fitted 0.437500
+lm rejected: ce() cannot classify an lm fit. Supply explicit class labels.
+rpart rejected: ce.rpart() requires a binary classification tree.

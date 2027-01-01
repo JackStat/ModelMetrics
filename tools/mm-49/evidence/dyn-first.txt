@@ -1,0 +1,5 @@
+ModelMetrics 1.2.2.3 Dyn4cast 11.11.28.3
+CE before ranking 0.25
+AUC 0.75 fitted names preserved FALSE
+[1] "ce.glm() requires aligned fitted row names."
+[1] "ce.glm() requires aligned fitted row names."

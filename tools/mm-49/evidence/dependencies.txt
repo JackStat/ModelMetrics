@@ -1,0 +1,10 @@
+repo	Package	Version	MD5sum	License	relationship
+cran	Dyn4cast	11.11.28-3	0b3608383173cbb63bf3c128631dbf6e	GPL (>= 3)	Imports
+cran	RaSEn	3.0.0	85235ce3058338982965be3f68db15b6	GPL-2	Imports
+cran	TSPred	5.1.1	d7b312598f42c094d929aada06fb9b26	GPL (>= 2)	Imports
+cran	interflex	1.4.1	69b36984791f3a3ae0cdb8afdb6106ca	MIT + file LICENSE	Imports
+bioc	preciseTAD	1.24.0	c72cb7e15af565fb7791e8220e9f2aef	MIT + file LICENSE	Imports
+cran	NHSRdatasets	1.0.0	b7fa2559416cd16f6c62ca13c9d8f96f	CC0	Suggests
+cran	bigstatsr	1.6.2	0a276b2088ff214fca60c9adf14eaef4	GPL-3	Suggests
+cran	sGMRFmix	0.3.0	1dec2ce835db75d60fd8fcd43f5c7ecf	MIT + file LICENSE	Suggests
+cran	swag	0.1.0	23a57379afd2582a1f6c7e12b0fb807c	GPL (>= 2)	Suggests

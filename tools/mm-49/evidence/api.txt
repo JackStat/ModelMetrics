@@ -1,0 +1,82 @@
+export	auc	function (...)  NULL	auc.Rd
+S3	auc.default	function (actual, predicted, ...)  NULL	auc.Rd
+S3	auc.gbm	function (modelObject, ...)  NULL	auc.Rd
+S3	auc.glm	function (modelObject, ...)  NULL	auc.Rd
+S3	auc.glmerMod	function (modelObject, ...)  NULL	auc.Rd
+S3	auc.randomForest	function (modelObject, ...)  NULL	auc.Rd
+S3	auc.rpart	function (modelObject, ...)  NULL	auc.Rd
+export	brier	function (...)  NULL	brier.Rd
+S3	brier.default	function (actual, predicted, ...)  NULL	brier.Rd
+S3	brier.gbm	function (modelObject, ...)  NULL	brier.Rd
+S3	brier.glm	function (modelObject, ...)  NULL	brier.Rd
+S3	brier.glmerMod	function (modelObject, ...)  NULL	brier.Rd
+S3	brier.randomForest	function (modelObject, ...)  NULL	brier.Rd
+S3	brier.rpart	function (modelObject, ...)  NULL	brier.Rd
+export	ce	function (...)  NULL	ce.Rd
+S3	ce.default	function (actual, predicted, ...)  NULL	ce.Rd
+S3	ce.gbm	function (modelObject, ...)  NULL	ce.Rd
+S3	ce.glm	function (modelObject, ...)  NULL	ce.Rd
+S3	ce.glmerMod	function (modelObject, ...)  NULL	ce.Rd
+S3	ce.lm	function (modelObject, ...)  NULL	ce.Rd
+S3	ce.randomForest	function (modelObject, ...)  NULL	ce.Rd
+S3	ce.rpart	function (modelObject, ...)  NULL	ce.Rd
+export	confusionMatrix	function (actual, predicted, cutoff = 0.5)  NULL	confusionMatrix.Rd
+export	f1Score	function (actual, predicted, cutoff = 0.5)  NULL	f1Score.Rd
+export	fScore	function (actual, predicted, cutoff = 0.5, beta = 1)  NULL	fScore.Rd
+export	gini	function (...)  NULL	gini.Rd
+S3	gini.default	function (actual, predicted, ...)  NULL	gini.Rd
+S3	gini.gbm	function (modelObject, ...)  NULL	gini.Rd
+S3	gini.glm	function (modelObject, ...)  NULL	gini.Rd
+S3	gini.glmerMod	function (modelObject, ...)  NULL	gini.Rd
+S3	gini.randomForest	function (modelObject, ...)  NULL	gini.Rd
+S3	gini.rpart	function (modelObject, ...)  NULL	gini.Rd
+export	kappa	function (actual, predicted, cutoff = 0.5)  NULL	kappa.Rd
+export	logLoss	function (...)  NULL	logLoss.Rd
+S3	logLoss.default	function (actual, predicted, distribution = "binomial", ...)  NULL	logLoss.Rd
+S3	logLoss.gbm	function (modelObject, ...)  NULL	logLoss.Rd
+S3	logLoss.glm	function (modelObject, ...)  NULL	logLoss.Rd
+S3	logLoss.glmerMod	function (modelObject, ...)  NULL	logLoss.Rd
+S3	logLoss.randomForest	function (modelObject, ...)  NULL	logLoss.Rd
+S3	logLoss.rpart	function (modelObject, ...)  NULL	logLoss.Rd
+export	mae	function (...)  NULL	mae.Rd
+S3	mae.default	function (actual, predicted, ...)  NULL	mae.Rd
+S3	mae.gbm	function (modelObject, ...)  NULL	mae.Rd
+S3	mae.glm	function (modelObject, ...)  NULL	mae.Rd
+S3	mae.glmerMod	function (modelObject, ...)  NULL	mae.Rd
+S3	mae.randomForest	function (modelObject, ...)  NULL	mae.Rd
+S3	mae.rpart	function (modelObject, ...)  NULL	mae.Rd
+export	mauc	function (actual, predicted)  NULL	mauc.Rd
+export	mcc	function (actual, predicted, cutoff)  NULL	mcc.Rd
+export	mlogLoss	function (actual, predicted)  NULL	mlogLoss.Rd
+export	mse	function (...)  NULL	mse.Rd
+S3	mse.default	function (actual, predicted, ...)  NULL	mse.Rd
+S3	mse.glm	function (modelObject, ...)  NULL	mse.Rd
+S3	mse.lm	function (modelObject, ...)  NULL	mse.Rd
+export	msle	function (...)  NULL	msle.Rd
+S3	msle.default	function (actual, predicted, ...)  NULL	msle.Rd
+S3	msle.gbm	function (modelObject, ...)  NULL	msle.Rd
+S3	msle.glm	function (modelObject, ...)  NULL	msle.Rd
+S3	msle.glmerMod	function (modelObject, ...)  NULL	msle.Rd
+S3	msle.lm	function (modelObject, ...)  NULL	msle.Rd
+S3	msle.randomForest	function (modelObject, ...)  NULL	msle.Rd
+S3	msle.rpart	function (modelObject, ...)  NULL	msle.Rd
+export	npv	function (actual, predicted, cutoff = 0.5)  NULL	npv.Rd
+export	ppv	function (actual, predicted, cutoff = 0.5)  NULL	ppv.Rd
+export	precision	function (actual, predicted, cutoff = 0.5)  NULL	ppv.Rd
+export	recall	function (actual, predicted, cutoff = 0.5)  NULL	recall.Rd
+export	rmse	function (...)  NULL	rmse.Rd
+S3	rmse.default	function (actual, predicted, ...)  NULL	rmse.Rd
+S3	rmse.glm	function (modelObject, ...)  NULL	rmse.Rd
+S3	rmse.lm	function (modelObject, ...)  NULL	rmse.Rd
+export	rmsle	function (...)  NULL	rmsle.Rd
+S3	rmsle.default	function (actual, predicted, ...)  NULL	rmsle.Rd
+S3	rmsle.gbm	function (modelObject, ...)  NULL	rmsle.Rd
+S3	rmsle.glm	function (modelObject, ...)  NULL	rmsle.Rd
+S3	rmsle.glmerMod	function (modelObject, ...)  NULL	rmsle.Rd
+S3	rmsle.lm	function (modelObject, ...)  NULL	rmsle.Rd
+S3	rmsle.randomForest	function (modelObject, ...)  NULL	rmsle.Rd
+S3	rmsle.rpart	function (modelObject, ...)  NULL	rmsle.Rd
+export	sensitivity	function (actual, predicted, cutoff = 0.5)  NULL	recall.Rd
+export	specificity	function (actual, predicted, cutoff = 0.5)  NULL	tnr.Rd
+export	tnr	function (actual, predicted, cutoff = 0.5)  NULL	tnr.Rd
+export	tpr	function (actual, predicted, cutoff = 0.5)  NULL	recall.Rd
