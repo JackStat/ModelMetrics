@@ -1,0 +1,189 @@
+{
+  "identical_observations": true,
+  "builds": {
+    "cran-1.2.2.2": {
+      "glm": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "randomForest": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 0.989583333333333,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "glmerMod": {
+        "errors": 18,
+        "n": 96,
+        "reference": 0.1875,
+        "labels": 0.1875,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "gbm": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "rpart": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 0.286311047403442,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "lm": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": true
+      },
+      "rpart_anova": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 0.121605778339803,
+        "status": "differs",
+        "diagnostic": true
+      },
+      "glm_reversed": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "glm_omitted": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "glm_tied": {
+        "errors": 2,
+        "n": 6,
+        "reference": 0.333333333333333,
+        "labels": 0.333333333333333,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      }
+    },
+    "github-1.2.3": {
+      "glm": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "randomForest": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 0.989583333333333,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "glmerMod": {
+        "errors": 18,
+        "n": 96,
+        "reference": 0.1875,
+        "labels": 0.1875,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "gbm": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "rpart": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 0.286311047403442,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "lm": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": true
+      },
+      "rpart_anova": {
+        "errors": 42,
+        "n": 96,
+        "reference": 0.4375,
+        "labels": 0.4375,
+        "fitted": 0.121605778339803,
+        "status": "differs",
+        "diagnostic": true
+      },
+      "glm_reversed": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "glm_omitted": {
+        "errors": 2,
+        "n": 8,
+        "reference": 0.25,
+        "labels": 0.25,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      },
+      "glm_tied": {
+        "errors": 2,
+        "n": 6,
+        "reference": 0.333333333333333,
+        "labels": 0.333333333333333,
+        "fitted": 1,
+        "status": "differs",
+        "diagnostic": false
+      }
+    }
+  }
+}
