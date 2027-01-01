@@ -42,7 +42,7 @@ _R_CHECK_CRAN_INCOMING_REMOTE_=false R CMD check --as-cran --no-manual ModelMetr
 Rscript --vanilla "$root/tools/mm-48/review.R" ModelMetrics.Rcheck
 ```
 
-## Local results and limits
+## Initial local results and limits
 
 On Apple Silicon macOS 26.5.2 with R 4.6.2, R CMD check returned OK.
 All 58 new assertions passed. The full suite recorded 131 passes, zero
@@ -56,7 +56,14 @@ R/ce.R (96.25%). The three unexecuted stops handle unavailable lme4,
 unavailable rpart and malformed prediction column names from rpart.
 Both packages were installed and the tree returned its documented columns.
 
-This is a local maintenance candidate. Cross-platform checks on this exact
-source, downstream checks, independent review and the MM-49 release decision
-remain open. The MM-47 Actions results apply only to the development branch.
-No CRAN submission or public release was made.
+The initial tests ran before the downstream regression case below. Use the
+[maintenance workflow](../../.github/workflows/maintenance.yaml) source artifact
+and SHA-256 for each subsequent review. No CRAN submission or release was made.
+
+## Dyn4cast follow-up
+
+In the first candidate, Dyn4cast 11.11.28-3 called `auc()` before `ce(fit)`.
+Ranking could remove names from the same vector held by the model, causing
+the alignment check to fail. Ranking now uses an unnamed input and preserves
+the caller's row identifiers. The regression test verifies AUC 0.75 followed
+by fitted CE 0.25. Truly unaligned predictions are still rejected.

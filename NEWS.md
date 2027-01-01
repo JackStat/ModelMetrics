@@ -9,6 +9,8 @@
   mixed models, out-of-bag votes for random forests, all fitted trees for
   Bernoulli boosting and named probabilities for classification trees.
   These choices may differ from a model's cost-sensitive decisions.
+* Calling `auc()` on fitted probabilities now preserves their row names so
+  a later `ce(fit)` can still verify the alignment of predictions.
 * Linear models, regression trees, grouped trials, nonbinary outcomes and
   unsupported model settings now fail explicitly. Pass aligned class labels
   to `ce(actual, predicted)` for other rules. For example, use

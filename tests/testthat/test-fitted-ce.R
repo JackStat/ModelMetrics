@@ -152,3 +152,14 @@ test_that("classification trees use event probabilities and reject regression", 
   expect_error(ce(rpart::rpart(y ~ x, data = d, method = "anova")), "binary")
   expect_error(ce(rpart::rpart(group ~ x, data = d, method = "class")), "binary")
 })
+
+test_that("ranking response scores preserves row identity for subsequent fitted CE", {
+  d <- data.frame(x = rep(0:1, each = 4), y = c(0, 0, 0, 1, 0, 1, 1, 1))
+  rownames(d) <- paste0("row", seq_len(nrow(d)))
+  fit <- glm(y ~ x, data = d, family = binomial())
+  p <- predict(fit, type = "response")
+  expect_equal(auc(d$y, p), 0.75)
+  expect_identical(names(p), rownames(d))
+  expect_identical(names(fit$fitted.values), rownames(d))
+  expect_equal(ce(fit), 0.25)
+})
