@@ -23,6 +23,9 @@ specificity falls from 1 to 0. The final 0.5 repeats the first answer.
 Lower-is-riskier scores use `<` and `<=` respectively. The comparison uses
 exact doubles. [Tests](../../tests/testthat/test-thresholds.R) include
 adjacent doubles, signed zero, reversed direction and fractional masses.
+For MCC the implementation takes the square root of each scaled margin
+before multiplying. With weights 1 and 1e-200, perfect and reversed decisions
+still yield 1 and −1 respectively. A zero margin still gives NA.
 
 Each threshold row carries a one-based `group_id` into `keys` and `groups`.
 The latter records input and retained rows, weight totals and observed

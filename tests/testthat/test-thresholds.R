@@ -86,6 +86,19 @@ test_that("tiny residual masses survive and scaling weights preserves rates", {
   expect_equal(large[, -(1:6)], base[, -(1:6)])
 })
 
+test_that("MCC preserves tiny positive margins and rejects zero margins", {
+  for (w in list(c(1, 1e-200), c(1e-200, 1))) {
+    correct <- .threshold_sweep(0:1, c(.1, .9), c(.5, 1), w)
+    reversed <- .threshold_sweep(0:1, c(.9, .1), .5, w)
+    expect_equal(correct$thresholds$mcc, c(1, NA_real_), tolerance = 1e-12)
+    expect_equal(reversed$thresholds$mcc, -1, tolerance = 1e-12)
+    expect_equal(correct$diagnostics$row[correct$diagnostics$metric == "mcc"], 2L)
+  }
+  single <- .threshold_sweep(0:1, c(.1, .9), .5, c(1, 0))
+  expect_true(is.na(single$thresholds$mcc))
+  expect_equal(single$diagnostics$reason[single$diagnostics$metric == "mcc"], "one_class")
+})
+
 test_that("invalid inputs fail before counting, even on omitted and zero weight rows", {
   expect_error(.threshold_sweep(1, 1, .5, inclusive = NA), "logical")
   expect_error(.threshold_sweep(1, 1, .5, direction = "auto"), "direction")
