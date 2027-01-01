@@ -1,3 +1,20 @@
+# ModelMetrics 1.2.2.3
+
+* Recalculate classification errors obtained with `ce(fit)` in 1.2.2.2.
+  Fitted methods could compare outcomes with probabilities or log odds,
+  and classification trees returned squared log error. The two-vector
+  call still compares the supplied labels literally.
+* Binary fits now use the second class (or 1) as the event and require
+  an event probability strictly above 0.5. This uses conditional fits for
+  mixed models, out-of-bag votes for random forests, all fitted trees for
+  Bernoulli boosting and named probabilities for classification trees.
+  These choices may differ from a model's cost-sensitive decisions.
+* Linear models, regression trees, grouped trials, nonbinary outcomes and
+  unsupported model settings now fail explicitly. Pass aligned class labels
+  to `ce(actual, predicted)` for other rules. For example, use
+  `ce(y, as.integer(p > 0.8))` for binary 0/1 outcomes and response
+  probabilities at a custom cutoff. See `?ce` for a runnable example.
+
 # ModelMetrics 1.2.0
 
 * added kappa statistic

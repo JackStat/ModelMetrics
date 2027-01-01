@@ -1,12 +1,12 @@
-f23cb2a6984ae37d2e483ef5a3434f1c *DESCRIPTION
+bd2f798446da6dbcfe5aa16d04dd11eb *DESCRIPTION
 3b431e35360f5e19d6ab80b8e1a49a8e *NAMESPACE
-24c5958daf624431e315326fd9986378 *NEWS.md
+4feb5126dcd9734aa836b9d8550e7ae1 *NEWS.md
 4e4a1a9f3ac2dbf51a5d46f18623e400 *R/ModelMetrics.R
 ed3a5654d72ad2ab4c3b30f68f05cc7e *R/RcppExports.R
 29ed52c149e0e39f9ac6a273800b8e44 *R/auc.R
 3548331a7b2c91664e40f37dfba33898 *R/binaryChecks.R
 03ae849f06ac4c8bc97e26a40d76879a *R/brier.R
-22e6240e3c2e6ecd1605d367ca8d2563 *R/ce.R
+4bea259ca18b8c3b0a0b45e3650fd2a7 *R/ce.R
 1a128873f35a6c6a7a052bc44b356f46 *R/gini.R
 cec3f7eb0ed66186d6acc4e76e58d56e *R/logLoss.R
 2cbcd4c4f99c969e0181c49e7b274421 *R/mae.R
@@ -17,7 +17,7 @@ f4609248a96ac700bdb722d555647f06 *R/rmsle.R
 a62499dff46c9978854d29e3571aba7f *data/testDF.rda
 50b852520d70536f0a23add9fbcdea4e *man/auc.Rd
 e84da2b16a745588722b63987ae9b5cd *man/brier.Rd
-086d0c366da32c83da92dcee4b5af0dc *man/ce.Rd
+a94c2931473dba25a80ed7c4e396b29a *man/ce.Rd
 be0c43ebe08a965175dd8a48e66bfeb0 *man/confusionMatrix.Rd
 2b06b4bd22c3cbfd3d3b722f60740133 *man/f1Score.Rd
 02eda37429263f89e7bd79a25255607e *man/fScore.Rd
@@ -44,6 +44,7 @@ ec1461026d6dfee0568801f16f808db2 *man/rmsle.Rd
 368705537bfeb0e789b84060da64453d *src/gini_.cpp
 20cdf5e56f75693ca30f491a426d6bef *src/logLoss_.cpp
 bb16f91f58e82e738df1dfa6bf6f6cc6 *tests/testthat.R
+68891334469ba7fb9bfb245f01b89e3d *tests/testthat/test-fitted-ce.R
 bf8de8742209c6f32ede83d1b7baf623 *tests/testthat/test_auc.R
 6e3d0990522d937364f37356e38fbb43 *tests/testthat/test_calculations.R
 f131ea7bb2f8ece346adb4175152a7d1 *tests/testthat/test_errors.R

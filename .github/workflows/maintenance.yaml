@@ -1,0 +1,94 @@
+name: Maintenance checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.build.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - name: Build one source archive for all platforms
+        id: build
+        run: |
+          R CMD build --no-manual --md5 .
+          mkdir candidate
+          mv ModelMetrics_*.tar.gz candidate/
+          cd candidate
+          tar -tzf ModelMetrics_*.tar.gz > manifest.txt
+          if grep -E '^ModelMetrics/(tools/|\.git|.*\.(o|so|dll|dylib)$)' manifest.txt; then
+            echo "Unexpected development files in source package"
+            exit 1
+          fi
+          sha256sum ModelMetrics_*.tar.gz | tee SHA256SUMS
+          echo "sha256=$(cut -d ' ' -f1 SHA256SUMS)" >> "$GITHUB_OUTPUT"
+          echo "$GITHUB_SHA" > commit.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: source
+          path: candidate/
+          if-no-files-found: error
+
+  check:
+    needs: archive
+    name: ${{ matrix.os }} / R ${{ matrix.r }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, r: release}
+          - {os: ubuntu-latest, r: oldrel-1}
+          - {os: ubuntu-latest, r: devel, agent: release}
+          - {os: macos-latest, r: release}
+          - {os: windows-latest, r: release}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          http-user-agent: ${{ matrix.agent }}
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck, any::digest
+          needs: check
+      - uses: actions/download-artifact@v8
+        with:
+          name: source
+          path: candidate
+      - name: Verify SHA-256 and check the archive
+        shell: Rscript {0}
+        env:
+          EXPECTED_SHA: ${{ needs.archive.outputs.sha256 }}
+          _R_CHECK_CRAN_INCOMING_REMOTE_: false
+        run: |
+          archive <- Sys.glob("candidate/ModelMetrics_*.tar.gz")
+          stopifnot(length(archive) == 1L,
+                    identical(readLines("candidate/commit.txt"), Sys.getenv("GITHUB_SHA")))
+          hash <- digest::digest(file = archive, algo = "sha256")
+          stopifnot(identical(hash, Sys.getenv("EXPECTED_SHA")))
+          cat("Verified SHA-256", hash, "\n")
+          result <- rcmdcheck::rcmdcheck(archive, args = c("--as-cran", "--no-manual"),
+                                         check_dir = "results", error_on = "warning")
+          log <- readLines("results/ModelMetrics.Rcheck/00check.log", warn = FALSE)
+          stopifnot(isTRUE(result$status == 0), any(startsWith(log, "* DONE")))
+      - name: Compare fitted methods to independent decisions
+        shell: bash
+        run: |
+          set -o pipefail
+          Rscript --vanilla tools/mm-48/review.R results/ModelMetrics.Rcheck | tee results/review.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: check-${{ matrix.os }}-${{ matrix.r }}
+          path: |
+            results/review.txt
+            results/**/*.log
+            results/**/*.Rout*

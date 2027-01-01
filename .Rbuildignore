@@ -1,0 +1,3 @@
+^tools/mm-(48|49)$
+^\.git$
+^\.github$

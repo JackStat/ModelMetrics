@@ -28,14 +28,49 @@ ce(...)
 \method{ce}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{...}{Arguments for method dispatch. Fitted methods take only the model.}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Numeric class labels.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Class decisions in the same order and encoding as \code{actual}.}
 
-\item{modelObject}{the model object. Currently supported \code{lm, glm, randomForest, glmerMod, gbm, rpart}}
+\item{modelObject}{A supported binary classification fit with retained outcomes.}
+}
+\value{
+A numeric error rate between zero and one for aligned labels.
 }
 \description{
-Calculates the classification error
+The fraction of incorrect class decisions. The two-vector
+  call compares numeric labels directly. It never thresholds its inputs.
+}
+\details{
+Fitted methods predict the event when its probability is strictly greater
+than 0.5. A tie predicts the other class. The event is 1, TRUE or the
+second factor level. Each retained observation counts once, regardless of
+fitting weights. These are training or out-of-bag errors.
+\itemize{
+  \item \code{glm} uses binomial response probabilities and requires
+    the model frame and response. Grouped trials are unsupported.
+  \item \code{glmerMod} uses binomial probabilities conditional on the
+    fitted random effects. Grouped trials are unsupported.
+  \item \code{randomForest} uses normalized out-of-bag votes. Every
+    retained observation must have votes.
+  \item \code{gbm} uses Bernoulli training probabilities at all fitted
+    trees. Keep the training data. Offsets and validation splits are
+    unsupported.
+  \item \code{rpart} uses the event probability from a classification
+    tree with retained outcomes. For cost-sensitive decisions, supply
+    your own class labels to the two-vector call.
+}
+Linear models, regression trees and multiclass fits have no supported
+binary rule here. For a different cutoff or held-out evaluation,
+convert predictions to labels explicitly.
+}
+\examples{
+d <- data.frame(x = rep(0:1, each = 4), y = c(0, 0, 0, 1, 0, 1, 1, 1))
+fit <- glm(y ~ x, data = d, family = binomial())
+p <- predict(fit, type = "response")
+ce(fit)                         # 0.25, wrong on rows 4 and 5
+ce(d$y, as.integer(p > 0.5))     # 0.25
+ce(d$y, as.integer(p > 0.8))     # 0.5
 }
