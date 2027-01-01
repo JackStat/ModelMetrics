@@ -36,9 +36,26 @@ scale and pass explicit class labels as above.
 
 ## Install from CRAN
 
+See the [CRAN package page](https://cran.r-project.org/package=ModelMetrics)
+for the current release and source archive.
+
 ```r
 install.packages("ModelMetrics")
 ```
 
 This preview documents the development checkout. See the
 [function reference](reference/index.html) for the available arguments and examples.
+
+## Reporting a problem
+
+Search [open and closed issues](https://github.com/JackStat/ModelMetrics/issues)
+before filing a report. For a wrong result or crash, include a small example
+with invented data, your expected and actual results, the package version
+and relevant details from `sessionInfo()`. For classification, identify the
+event class, prediction scale and cutoff. Remove personal information, local
+paths and credentials from any output you share.
+
+**For sensitive reports**, run `maintainer("ModelMetrics")` in R and email
+the maintainer privately with a short description. Ask how to share details
+safely. Keep confidential data, customer records and private correspondence
+out of public issues.

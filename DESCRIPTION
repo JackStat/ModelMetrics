@@ -7,6 +7,8 @@ Description: Collection of metrics for evaluating models written in C++ using 'R
 Depends:
     R (>= 3.2.2)
 License: GPL (>= 2)
+URL: https://github.com/JackStat/ModelMetrics
+BugReports: https://github.com/JackStat/ModelMetrics/issues
 Encoding: UTF-8
 LazyData: true
 LinkingTo: Rcpp
