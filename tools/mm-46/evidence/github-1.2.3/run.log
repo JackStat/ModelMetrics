@@ -1,0 +1,11 @@
+github-1.2.3 ../mm-01/.local/run.me7C8uX1/github R version 4.6.2 (2026-10-29)
+glm 2/8 reference 0.25 labels 0.25 fitted 1
+randomForest 42/96 reference 0.4375 labels 0.4375 fitted 0.989583333333333
+glmerMod 18/96 reference 0.1875 labels 0.1875 fitted 1
+gbm 42/96 reference 0.4375 labels 0.4375 fitted 1
+rpart 42/96 reference 0.4375 labels 0.4375 fitted 0.286311047403442
+lm 2/8 reference 0.25 labels 0.25 fitted 1
+rpart_anova 42/96 reference 0.4375 labels 0.4375 fitted 0.121605778339803
+glm_reversed 2/8 reference 0.25 labels 0.25 fitted 1
+glm_omitted 2/8 reference 0.25 labels 0.25 fitted 1
+glm_tied 2/6 reference 0.333333333333 labels 0.333333333333333 fitted 1
