@@ -1,0 +1,1370 @@
+{
+  "exports": {
+    "auc": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "brier": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "ce": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "confusionMatrix": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "f1Score": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "fScore": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5, beta = 1)"
+    },
+    "gini": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "kappa": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "logLoss": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "mae": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "mauc": {
+      "type": "closure",
+      "formals": "function (actual, predicted)"
+    },
+    "mcc": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff)"
+    },
+    "mlogLoss": {
+      "type": "closure",
+      "formals": "function (actual, predicted)"
+    },
+    "mse": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "msle": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "npv": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "ppv": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "precision": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "recall": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "rmse": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "rmsle": {
+      "type": "closure",
+      "formals": "function (...)"
+    },
+    "sensitivity": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "specificity": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "tnr": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    },
+    "tpr": {
+      "type": "closure",
+      "formals": "function (actual, predicted, cutoff = 0.5)"
+    }
+  },
+  "s3": {
+    "auc.default": {
+      "generic": "auc",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "auc.gbm": {
+      "generic": "auc",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "auc.glm": {
+      "generic": "auc",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "auc.glmerMod": {
+      "generic": "auc",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "auc.randomForest": {
+      "generic": "auc",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "auc.rpart": {
+      "generic": "auc",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "brier.default": {
+      "generic": "brier",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "brier.gbm": {
+      "generic": "brier",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "brier.glm": {
+      "generic": "brier",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "brier.glmerMod": {
+      "generic": "brier",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "brier.randomForest": {
+      "generic": "brier",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "brier.rpart": {
+      "generic": "brier",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "ce.default": {
+      "generic": "ce",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "ce.gbm": {
+      "generic": "ce",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "ce.glm": {
+      "generic": "ce",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "ce.glmerMod": {
+      "generic": "ce",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "ce.lm": {
+      "generic": "ce",
+      "class": "lm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "ce.randomForest": {
+      "generic": "ce",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "ce.rpart": {
+      "generic": "ce",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "gini.default": {
+      "generic": "gini",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "gini.gbm": {
+      "generic": "gini",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "gini.glm": {
+      "generic": "gini",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "gini.glmerMod": {
+      "generic": "gini",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "gini.randomForest": {
+      "generic": "gini",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "gini.rpart": {
+      "generic": "gini",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "logLoss.default": {
+      "generic": "logLoss",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, distribution = \"binomial\", ...)"
+    },
+    "logLoss.gbm": {
+      "generic": "logLoss",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "logLoss.glm": {
+      "generic": "logLoss",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "logLoss.glmerMod": {
+      "generic": "logLoss",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "logLoss.randomForest": {
+      "generic": "logLoss",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "logLoss.rpart": {
+      "generic": "logLoss",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "mae.default": {
+      "generic": "mae",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "mae.gbm": {
+      "generic": "mae",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "mae.glm": {
+      "generic": "mae",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "mae.glmerMod": {
+      "generic": "mae",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "mae.randomForest": {
+      "generic": "mae",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "mae.rpart": {
+      "generic": "mae",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "mse.default": {
+      "generic": "mse",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "mse.glm": {
+      "generic": "mse",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "mse.lm": {
+      "generic": "mse",
+      "class": "lm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "msle.default": {
+      "generic": "msle",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "msle.gbm": {
+      "generic": "msle",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "msle.glm": {
+      "generic": "msle",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "msle.glmerMod": {
+      "generic": "msle",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "msle.lm": {
+      "generic": "msle",
+      "class": "lm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "msle.randomForest": {
+      "generic": "msle",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "msle.rpart": {
+      "generic": "msle",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmse.default": {
+      "generic": "rmse",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "rmse.glm": {
+      "generic": "rmse",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmse.lm": {
+      "generic": "rmse",
+      "class": "lm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmsle.default": {
+      "generic": "rmsle",
+      "class": "default",
+      "type": "closure",
+      "formals": "function (actual, predicted, ...)"
+    },
+    "rmsle.gbm": {
+      "generic": "rmsle",
+      "class": "gbm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmsle.glm": {
+      "generic": "rmsle",
+      "class": "glm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmsle.glmerMod": {
+      "generic": "rmsle",
+      "class": "glmerMod",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmsle.lm": {
+      "generic": "rmsle",
+      "class": "lm",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmsle.randomForest": {
+      "generic": "rmsle",
+      "class": "randomForest",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    },
+    "rmsle.rpart": {
+      "generic": "rmsle",
+      "class": "rpart",
+      "type": "closure",
+      "formals": "function (modelObject, ...)"
+    }
+  },
+  "observations": {
+    "auc": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.75,
+      "warnings": [],
+      "messages": []
+    },
+    "brier": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.19625,
+      "warnings": [],
+      "messages": []
+    },
+    "ce": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.375,
+      "warnings": [],
+      "messages": []
+    },
+    "confusionMatrix": {
+      "type": "double",
+      "class": ["matrix", "array"],
+      "length": 4,
+      "names": null,
+      "dim": [2, 2],
+      "dimnames": null,
+      "value": [2, 2, 1, 3],
+      "warnings": [],
+      "messages": []
+    },
+    "f1Score": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.666666666666667,
+      "warnings": [],
+      "messages": []
+    },
+    "fScore": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.666666666666667,
+      "warnings": [],
+      "messages": []
+    },
+    "gini": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.375,
+      "warnings": [],
+      "messages": []
+    },
+    "kappa": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.25,
+      "warnings": [],
+      "messages": []
+    },
+    "logLoss": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.556406012964479,
+      "warnings": [],
+      "messages": []
+    },
+    "mae": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.3875,
+      "warnings": [],
+      "messages": []
+    },
+    "mauc": {
+      "type": "list",
+      "class": "list",
+      "length": 2,
+      "names": ["mauc", "auc"],
+      "dim": null,
+      "dimnames": null,
+      "value": {
+        "mauc": {
+          "type": "double",
+          "class": "numeric",
+          "length": 1,
+          "names": null,
+          "dim": null,
+          "dimnames": null,
+          "value": 0.9375
+        },
+        "auc": {
+          "type": "double",
+          "class": "numeric",
+          "length": 3,
+          "names": null,
+          "dim": null,
+          "dimnames": null,
+          "value": [0.8125, 1, 1]
+        }
+      },
+      "warnings": [],
+      "messages": []
+    },
+    "mcc": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.377964473009227,
+      "warnings": [],
+      "messages": []
+    },
+    "mlogLoss": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.568905319888416,
+      "warnings": [],
+      "messages": []
+    },
+    "mse": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.19625,
+      "warnings": [],
+      "messages": []
+    },
+    "msle": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.10278019952613,
+      "warnings": [],
+      "messages": []
+    },
+    "npv": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.666666666666667,
+      "warnings": [],
+      "messages": []
+    },
+    "ppv": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.6,
+      "warnings": [],
+      "messages": []
+    },
+    "precision": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.6,
+      "warnings": [],
+      "messages": []
+    },
+    "recall": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.75,
+      "warnings": [],
+      "messages": []
+    },
+    "rmse": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.443001128666734,
+      "warnings": [],
+      "messages": []
+    },
+    "rmsle": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.320593511359993,
+      "warnings": [],
+      "messages": []
+    },
+    "sensitivity": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.75,
+      "warnings": [],
+      "messages": []
+    },
+    "specificity": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.25,
+      "warnings": [],
+      "messages": []
+    },
+    "tnr": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.25,
+      "warnings": [],
+      "messages": []
+    },
+    "tpr": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.75,
+      "warnings": [],
+      "messages": []
+    },
+    "named_matrix": {
+      "error": "unused argument (use_names = TRUE)",
+      "warnings": [],
+      "messages": []
+    },
+    "auc_factor": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.75,
+      "warnings": [],
+      "messages": []
+    },
+    "auc_character": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.75,
+      "warnings": [],
+      "messages": []
+    },
+    "auc_multiclass": {
+      "error": "auc only works for binary outcomes at this time",
+      "warnings": [],
+      "messages": []
+    },
+    "mcc_no_cutoff": {
+      "error": "argument \"cutoff\" is missing, with no default",
+      "warnings": [],
+      "messages": []
+    },
+    "glm_labels": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.25,
+      "warnings": [],
+      "messages": []
+    },
+    "ce_class_tree": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.286311047403442,
+      "warnings": [],
+      "messages": []
+    },
+    "auc.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.5625,
+      "warnings": [],
+      "messages": []
+    },
+    "auc.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.75,
+      "warnings": [],
+      "messages": []
+    },
+    "auc.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.828125,
+      "warnings": [],
+      "messages": []
+    },
+    "auc.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.40234375,
+      "warnings": [],
+      "messages": []
+    },
+    "auc.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.5625,
+      "warnings": [],
+      "messages": []
+    },
+    "brier.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.477373141511433,
+      "warnings": [],
+      "messages": []
+    },
+    "brier.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.1875,
+      "warnings": [],
+      "messages": []
+    },
+    "brier.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.181318517646814,
+      "warnings": [],
+      "messages": []
+    },
+    "brier.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.372778461650457,
+      "warnings": [],
+      "messages": []
+    },
+    "brier.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.24609375,
+      "warnings": [],
+      "messages": []
+    },
+    "ce.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 1,
+      "warnings": [],
+      "messages": []
+    },
+    "ce.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 1,
+      "warnings": [],
+      "messages": []
+    },
+    "ce.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 1,
+      "warnings": [],
+      "messages": []
+    },
+    "ce.lm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 1,
+      "warnings": [],
+      "messages": []
+    },
+    "ce.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.989583333333333,
+      "warnings": [],
+      "messages": []
+    },
+    "ce.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.121605778339803,
+      "warnings": [],
+      "messages": []
+    },
+    "gini.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.3828125,
+      "warnings": [],
+      "messages": []
+    },
+    "gini.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.125,
+      "warnings": [],
+      "messages": []
+    },
+    "gini.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.6328125,
+      "warnings": [],
+      "messages": []
+    },
+    "gini.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": -0.190972222222222,
+      "warnings": [],
+      "messages": []
+    },
+    "gini.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.3828125,
+      "warnings": [],
+      "messages": []
+    },
+    "logLoss.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 8.01466982440633,
+      "warnings": [],
+      "messages": []
+    },
+    "logLoss.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.562335144618808,
+      "warnings": [],
+      "messages": []
+    },
+    "logLoss.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.551440150192449,
+      "warnings": [],
+      "messages": []
+    },
+    "logLoss.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 1.17671789889189,
+      "warnings": [],
+      "messages": []
+    },
+    "logLoss.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.685314207276458,
+      "warnings": [],
+      "messages": []
+    },
+    "mae.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.56613723647627,
+      "warnings": [],
+      "messages": []
+    },
+    "mae.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.375000000000278,
+      "warnings": [],
+      "messages": []
+    },
+    "mae.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.397434403724418,
+      "warnings": [],
+      "messages": []
+    },
+    "mae.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.48352815548875,
+      "warnings": [],
+      "messages": []
+    },
+    "mae.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.4921875,
+      "warnings": [],
+      "messages": []
+    },
+    "mse.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.1875,
+      "warnings": [],
+      "messages": []
+    },
+    "mse.lm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.1875,
+      "warnings": [],
+      "messages": []
+    },
+    "msle.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.248699986473318,
+      "warnings": [],
+      "messages": []
+    },
+    "msle.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.0921180341923636,
+      "warnings": [],
+      "messages": []
+    },
+    "msle.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.0904282801852348,
+      "warnings": [],
+      "messages": []
+    },
+    "msle.lm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.092118034192354,
+      "warnings": [],
+      "messages": []
+    },
+    "msle.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.178078541021601,
+      "warnings": [],
+      "messages": []
+    },
+    "msle.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.121605778339803,
+      "warnings": [],
+      "messages": []
+    },
+    "rmse.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.433012701892219,
+      "warnings": [],
+      "messages": []
+    },
+    "rmse.lm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.433012701892219,
+      "warnings": [],
+      "messages": []
+    },
+    "rmsle.gbm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.498698292029678,
+      "warnings": [],
+      "messages": []
+    },
+    "rmsle.glm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.303509528997631,
+      "warnings": [],
+      "messages": []
+    },
+    "rmsle.glmerMod": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.300712953138429,
+      "warnings": [],
+      "messages": []
+    },
+    "rmsle.lm": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.303509528997615,
+      "warnings": [],
+      "messages": []
+    },
+    "rmsle.randomForest": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.421993531966547,
+      "warnings": [],
+      "messages": []
+    },
+    "rmsle.rpart": {
+      "type": "double",
+      "class": "numeric",
+      "length": 1,
+      "names": null,
+      "dim": null,
+      "dimnames": null,
+      "value": 0.348720200647745,
+      "warnings": [],
+      "messages": []
+    }
+  },
+  "inputs": {
+    "actual": [0, 0, 0, 0, 1, 1, 1, 1],
+    "scores": [0.1, 0.5, 0.6, 0.7, 0.5, 0.6, 0.8, 0.9],
+    "labels": [0, 0, 1, 1, 0, 1, 1, 1],
+    "classes": ["a", "b", "c", "a", "b", "c"],
+    "probabilities": [
+      [0.7, 0.2, 0.1],
+      [0.2, 0.7, 0.1],
+      [0.1, 0.2, 0.7],
+      [0.2, 0.5, 0.3],
+      [0.1, 0.8, 0.1],
+      [0.3, 0.1, 0.6]
+    ],
+    "glm": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 0,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 0
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      },
+      {
+        "x": 1,
+        "y": 1
+      }
+    ],
+    "fitted": [0.250000000000556, 0.250000000000556, 0.250000000000556, 0.250000000000556, 0.749999999999444, 0.749999999999444, 0.749999999999444, 0.749999999999444],
+    "seed": 1234
+  }
+}
