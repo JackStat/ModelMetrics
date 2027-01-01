@@ -1,0 +1,27 @@
+ModelMetrics 1.2.2.2
+Dyn4cast 11.11.28-3 loaded
+RaSEn 3.0.0 loaded
+TSPred 5.1.1 loaded
+interflex 1.4.1 loaded
+
+preciseTAD 1.24.0 loaded
+NHSRdatasets 1.0.0 loaded
+bigstatsr 1.6.2 loaded
+sGMRFmix 0.3.0 loaded
+swag 0.1.0 loaded
+Warning messages:
+1: In convert_to_list(actual) :
+  actual should be a list of vectors. Converting to a list.
+2: In convert_to_list(predicted) :
+  predicted should be a list of vectors. Converting to a list.
+Dyn4cast fitted CE             1
+Fitted row IDs retained FALSE
+RaSEn AUC                      0.75
+TSPred RMSE                    0.433012701892
+interflex log loss             0.562335144619
+preciseTAD MCC                 0.5
+NHSRdatasets GLM AUC           0.65942250401
+NHSRdatasets GLM AUC           0.706859674586
+bigstatsr inverse AUC          0.25
+sGMRFmix vignette AUC          0.75
+swag namespace and control export available
