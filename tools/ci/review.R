@@ -31,15 +31,11 @@ p <- cbind(b = c(.2, .9), a = c(.8, .1))
 check("named multiclass AUC", mauc(actual, p)$mauc, 0, 1)
 check("named multiclass loss", mlogLoss(actual, p), -mean(log(c(.2, .1))), -mean(log(c(.8, .9))))
 
-# Unsupported fits should raise a model-specific error. Until MM-48 lands,
-# also recognize the exact historical result where the adapter returned one.
-check_rejection <- function(name, value, pattern, legacy = NULL) {
+# Fitted CE now requires the corrected result or a model-specific rejection.
+check_rejection <- function(name, value, pattern) {
   if (is.list(value) && is.character(value$error) && length(value$error) == 1L &&
       grepl(pattern, value$error, ignore.case = TRUE)) {
     cat(sprintf("%-25s matches     rejected unsupported model\n", name))
-  } else if (!is.null(legacy) && is.numeric(value) &&
-             isTRUE(all.equal(value, legacy, tolerance = 1e-12))) {
-    cat(sprintf("%-25s known       observed %.12g   expected rejection\n", name, value))
   } else {
     stop("Expected an unsupported-model error for ", name, ", got ", toString(value))
   }
@@ -54,13 +50,13 @@ for (name in names(models)) {
   stopifnot(isTRUE(x$labels_match))
   if (name %in% c("lm", "rpart_anova")) {
     pattern <- if (name == "lm") "\\blm\\b|linear model" else "classification tree|regression tree"
-    check_rejection(name, x$fitted$value, pattern, x$legacy_calculation)
+    check_rejection(name, x$fitted$value, pattern)
     next
   }
-  stopifnot(is.numeric(x$fitted$value))
-  legacy <- if (startsWith(name, "glm_")) mean(x$truth != x$score) else x$legacy_calculation
-  check(name, x$fitted$value, legacy, x$reference)
+  stopifnot(isTRUE(x$fitted_match))
+  cat(sprintf("%-25s matches     fitted %.12g   reference %.12g\n",
+              name, x$fitted$value, x$reference))
 }
 families <- report$family_checks
-check_rejection("Poisson glm", families$poisson$observed$value, "binomial|poisson", 1)
+check_rejection("Poisson glm", families$poisson$observed$value, "binomial|poisson")
 check_rejection("Gaussian glm", families$gaussian$value, "binomial|gaussian")
