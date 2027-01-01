@@ -84,7 +84,9 @@ Rscript --vanilla -e 'install.packages(c("ranger","gbm"), lib=".local/extras", r
 sh run.sh
 ```
 
-[run.sh](run.sh) verifies the CRAN SHA-256, archives the pinned Git tree
+[run.sh](run.sh) verifies the CRAN SHA-256 on every run and caches the verified
+archive at `.local/ModelMetrics_1.2.2.2.tar.gz` for the inventory check.
+It archives the pinned Git tree
 and prints a fresh run directory. Each run has its own `cran/`, `github/`
 and `evidence/` folders. [observe.R](observe.R) checks the version, namespace
 and loaded native library before each capture. Compare the new `api.json`
@@ -93,7 +95,7 @@ the two builds within a run. A recorded error in a deliberate probe is data.
 Process failures have separate exit codes. Local archives and installed
 libraries are ignored by Git, and this directory is excluded from R builds.
 
-Refresh the live inventory separately from this directory with GitHub CLI.
+After running the baseline, refresh the live inventory from this directory with GitHub CLI.
 These commands write a new local report and preserve the original snapshot.
 
 ```sh

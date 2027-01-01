@@ -10,9 +10,12 @@ release=.local/ModelMetrics_1.2.2.2.tar.gz
 if [ ! -f "$release" ]; then
   curl -fsSL "https://cran.r-project.org/src/contrib/ModelMetrics_1.2.2.2.tar.gz" -o "$run/cran.tar.gz" ||
     curl -fsSL "https://cran.r-project.org/src/contrib/Archive/ModelMetrics/ModelMetrics_1.2.2.2.tar.gz" -o "$run/cran.tar.gz"
-  release=$run/cran.tar.gz
+  # Publish only a verified download to the cache shared with inventory.R.
+  printf '%s  %s\n' "$sha" "$run/cran.tar.gz" | shasum -a 256 -c -
+  mv "$run/cran.tar.gz" "$release"
+else
+  printf '%s  %s\n' "$sha" "$release" | shasum -a 256 -c -
 fi
-printf '%s  %s\n' "$sha" "$release" | shasum -a 256 -c -
 git -C ../.. archive --format=tar.gz --prefix=ModelMetrics/ -o "$PWD/$run/github.tar.gz" "$commit"
 if [ -f /opt/homebrew/opt/libomp/include/omp.h ]; then
   export PKG_CPPFLAGS="-I/opt/homebrew/opt/libomp/include ${PKG_CPPFLAGS:-}"
