@@ -1,20 +1,26 @@
-# Observe one MM-01 build per vanilla R process.
+# Observe one MM-01 build or the installed CI archive per vanilla R process.
 args <- commandArgs(TRUE)
 build <- args[2]
 out <- args[3]
-lib <- file.path(args[1], sub("-.*", "", build))
+checkout <- build == "checkout"
+lib <- if (checkout) args[1] else file.path(args[1], sub("-.*", "", build))
 .libPaths(c(lib, "../mm-01/.local/extras", .libPaths()))
 pkg <- normalizePath(file.path(lib, "ModelMetrics"), mustWork = TRUE)
 ns <- loadNamespace("ModelMetrics", lib.loc = lib)
 dll <- getLoadedDLLs()[["ModelMetrics"]][["path"]]
 version <- as.character(packageVersion("ModelMetrics", lib.loc = lib))
-stopifnot(version == sub("^[^-]+-", "", build),
+stopifnot(checkout || version == sub("^[^-]+-", "", build),
           normalizePath(getNamespaceInfo(ns, "path")) == pkg,
           normalizePath(find.package("ModelMetrics")) == pkg,
           startsWith(normalizePath(dll), paste0(pkg, "/libs/")))
 options(warn = 1, width = 100)
-pins <- jsonlite::read_json("../mm-01/evidence/sources.json")[[build]]
-old <- jsonlite::read_json(file.path("../mm-01/evidence", build, "api.json"))$observations
+if (checkout) {
+  pins <- list(archive = readLines("../../artifacts/archive.txt"))
+  old <- NULL
+} else {
+  pins <- jsonlite::read_json("../mm-01/evidence/sources.json")[[build]]
+  old <- jsonlite::read_json(file.path("../mm-01/evidence", build, "api.json"))$observations
+}
 cat(paste(build, lib, R.version.string), "\n", sep = "")
 capture <- function(expr) {
   warnings <- character()
@@ -57,13 +63,13 @@ probe <- function(fit, data, score, scale, baseline = NULL, event = "1",
   reference <- length(wrong) / length(y)
   control <- capture(ModelMetrics::ce(y, labels))
   fitted <- capture(ModelMetrics::ce(fit))
-  previous <- if (!is.null(baseline)) old[[baseline]]$value
+  previous <- if (!is.null(old) && !is.null(baseline)) old[[baseline]]$value
   list(model = class(fit)[1], scale = scale, event = event, rule = "> 0.5",
        diagnostic = diagnostic, row = rownames(data)[rows], truth = y, score = p,
        decisions = labels, errors = length(wrong), n = length(y), reference = reference,
        labels = control, fitted = fitted, labels_match = agrees(control$value, reference),
        fitted_match = agrees(fitted$value, reference), mm01 = previous,
-       mm01_match = if (!is.null(baseline)) agrees(fitted$value, previous))
+       mm01_match = if (!is.null(previous)) agrees(fitted$value, previous))
 }
 
 prob <- predict(bin, type = "response")

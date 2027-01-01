@@ -1,4 +1,5 @@
 #include <Rcpp.h>
+#include "label_error.h"
 using namespace Rcpp;
 
 // [[Rcpp::export]]
@@ -10,19 +11,10 @@ double mae_(NumericVector actual, NumericVector predicted) {
 
 // [[Rcpp::export]]
 double ce_(NumericVector actual, NumericVector predicted) {
-
-  double Rows = predicted.size();
-  double ErrorCount = 0;
-#pragma omp parallel for
-  for(int i = 0; i < (int) Rows; ++i) {
-    if(actual(i) != predicted(i)) {
-      ErrorCount = ErrorCount + 1;
-    }
+  if (actual.size() != predicted.size()) {
+    stop("actual and predicted must have the same length");
   }
-
-  double ce = ErrorCount/Rows;
-  return ce;
-
+  return modelmetrics::label_error(actual.begin(), predicted.begin(), actual.size());
 }
 
 

@@ -3,6 +3,11 @@
 ^cran-comments\.md$
 ^\.travis\.yml$
 ^appveyor\.yml$
-^tools/mm-01$
-^tools/mm-46$
-^tools/mm-02$
+^tools/(ci|mm-[0-9]+)$
+^\.github$
+^_pkgdown\.yml$
+^pkgdown$
+^docs$
+^artifacts$
+^(benchmarks?|prototype|scripts)$
+^ModelMetrics-2\.0-Team.*$

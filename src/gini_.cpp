@@ -1,5 +1,4 @@
 #include <Rcpp.h>
-#include <omp.h>
 using namespace Rcpp;
 
 // Assumes that actual is sorted by predicted values

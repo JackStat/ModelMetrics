@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+mkdir -p artifacts/review
+Rscript --vanilla tools/mm-02/observe.R artifacts/library > artifacts/review/observations.log
+(cd tools/mm-46 && Rscript --vanilla reproduce.R ../../artifacts/library checkout ../../artifacts/review)
+Rscript --vanilla tools/ci/review.R > artifacts/review/summary.txt || {
+  cat artifacts/review/summary.txt
+  exit 1
+}
+cat artifacts/review/summary.txt

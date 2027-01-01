@@ -7,3 +7,6 @@ src/*.so
 src/*.dll
 .Rbuildignore
 cran-comments.md
+/tools/ci/.local/
+/artifacts/
+/docs/

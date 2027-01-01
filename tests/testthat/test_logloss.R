@@ -106,14 +106,9 @@ test_that("mauc", {
 
 
 
-test_that("logLoss estimates with 0s and 1s as values", {
-
-  data(testDF)
-  glmModel <- glm(y ~ ., data=testDF, family="binomial")
-  Preds <- predict(glmModel, type = 'response')
-
-  Preds[1] = 0
-  Preds[2] = 1
-  logLoss(testDF$y, Preds)
-
+test_that("binary log loss clips both probability endpoints", {
+  eps <- 1e-15
+  loss <- logLoss(c(0, 1, 1, 0), c(0, 1, 0, 1))
+  expected <- -mean(log(c(1 - eps, 1 - eps, eps, 1 - (1 - eps))))
+  expect_equal(loss, expected, tolerance = 1e-12)
 })
