@@ -21,7 +21,7 @@ CRAN='https://cran.r-project.org/package=ModelMetrics'
 ver=re.search(r'^Version: (.*)$',Path('DESCRIPTION').read_text(),re.M)[1]
 meta={
 'start':('Get started','Choosing a metric','Fit a small model, score rows it hasn’t seen and compare a ranking, a probability and a decision metric.','auc brier ce confusionMatrix'),
-'performance':('Benchmarks','AUC benchmarks and performance','AUC timings for version 1.x, a prototype and the development version, and when it helps to sort only once.','auc confusionMatrix fScore ce mauc mlogLoss'),
+'performance':('Benchmarks','Where ModelMetrics saves time','Timings and memory use of version 2.0 against 1.x and other packages, and the cases where 1.x is faster.','auc confusionMatrix fScore ce mauc mlogLoss'),
 'classics':('Historical datasets','Reproducing the Classics','Nine published studies, with the data to recalculate their results in R.','brier auc ce mcc confusionMatrix mae mse'),
 'brier-1950':('Reproducing the Classics','Brier (1950)','Why ten rain forecasts score 0.095 in R and 0.19 in the original paper.','brier brier1950'),
 'miller-nicely-1955':('Reproducing the Classics','Miller & Nicely (1955)','2,000 listening trials scored with three definitions of a correct answer.','ce millerNicely1955'),

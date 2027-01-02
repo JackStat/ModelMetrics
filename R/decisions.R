@@ -94,7 +94,7 @@
       # Cancel the common total before multiplication, scaling the larger
       # factor first so a small nonzero margin survives.
       # Bring subnormal totals into the normal range before cancellation.
-      boost <- ifelse(tp + fp + fn + tn < .Machine$double.xmin * 4, 2^512, 1)
+      boost <- c(1, 2^512)[1L + (tp + fp + fn + tn < .Machine$double.xmin * 4)]
       tp <- tp * boost
       fp <- fp * boost
       fn <- fn * boost

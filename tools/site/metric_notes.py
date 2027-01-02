@@ -10,7 +10,7 @@ from lxml import html
 HERE = Path(__file__).parent
 # Link to the implementation the metric chapters describe. Move this pin when
 # the code changes, and review the Computation sections at the same time.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/2a84259b84b552185ee0e951f6a48cc4a4bc508b/"
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/e30d244f37f2b50f2424a30d697d2f0b43d11edb/"
 FILES = {
     "auc": ("R/auc.R", "src/core/auc.hpp", "src/core/weighted_auc.hpp"),
     "gini": ("R/gini.R", "R/auc.R", "src/core/auc.hpp"),
@@ -18,7 +18,7 @@ FILES = {
     "logLoss": ("R/logLoss.R", "src/bridge.cpp", "src/core/loss.hpp"),
     "ce": ("R/ce.R", "R/adapters.R", "R/decisions.R", "src/bridge.cpp", "src/label_error.h"),
     "mauc": ("R/ModelMetrics.R", "R/inputs.R", "src/core/auc.hpp", "src/core/weighted_auc.hpp"),
-    "mlogLoss": ("R/ModelMetrics.R", "R/inputs.R", "src/logLoss_.cpp", "src/core/loss.hpp"),
+    "mlogLoss": ("R/ModelMetrics.R", "R/inputs.R", "src/columns.cpp", "src/core/loss.hpp"),
 }
 for metric in ("mae", "mse", "rmse", "msle", "rmsle"):
     FILES[metric] = ("R/" + ("mse" if metric == "rmse" else metric) + ".R",
@@ -97,9 +97,9 @@ def compile_notes(groups):
             links = " · ".join(f'<a href="{SOURCE}{path}">{path}</a>' for path in files)
             sections["computation"] += f'<p class="mm-source">Source code · {links}</p>'
             if metric == "auc":
-                sections["computation"] += '<p><a href="../articles/performance.html#auc-benchmarks">See the AUC timings</a> for three sample sizes and four kinds of scores.</p>'
+                sections["computation"] += '<p><a href="../articles/performance.html#auc-benchmarks">See the AUC timings</a> for several sizes and kinds of scores.</p>'
             else:
-                sections["computation"] += '<p><a href="../articles/performance.html">Where ModelMetrics saves time</a> compares scoring one cutoff with scoring 99.</p>'
+                sections["computation"] += '<p><a href="../articles/performance.html">Where ModelMetrics saves time</a> has timings against version 1.x and other packages.</p>'
             for key in sections:
                 sections[key] = '<section class="mm-notes">' + sections[key] + '</section>'
     return notes

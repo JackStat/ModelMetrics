@@ -21,6 +21,16 @@ struct CalibrationBin {
         ++events;
         observed.add(1, mass, false);
     }
+    // Unit mass needs counts only. settle() turns them into the same sums.
+    void count(bool event, double probability) {
+        ++rows;
+        events += event;
+        expected.add(probability, 1, false);
+    }
+    void settle() {
+        weight.add(rows, 1, false);
+        observed.add(events, 1, false);
+    }
     double event_rate() const { return observed.over(weight); }
     double mean_predicted() const { return expected.over(weight); }
 };
@@ -31,16 +41,33 @@ class Calibration {
     const double* edges;
     std::vector<CalibrationBin> bins;
     CalibrationBin all;
+
+    // Search the interior edges only. An interior edge opens the bin on its
+    // right, and 1 joins the last bin. Comparing with a few edges one by one
+    // costs less than a search whose branches nothing can predict.
+    int bin(double probability) const {
+        const double* first = edges + 1;
+        const int n = static_cast<int>(bins.size()) - 1;
+        if (n > 32) return static_cast<int>(std::upper_bound(first, first + n, probability) - first);
+        int passed = 0;
+        for (int i = 0; i < n; ++i) passed += first[i] <= probability;
+        return passed;
+    }
 public:
     Calibration(const double* edges, int size) : edges(edges), bins(size) {}
 
     void add(bool event, double probability, double mass) {
-        // Search the interior edges only. An interior edge opens the bin on
-        // its right, and 1 joins the last bin.
-        const double* first = edges + 1;
-        const double* last = edges + bins.size();
-        bins[std::upper_bound(first, last, probability) - first].add(event, probability, mass);
+        bins[bin(probability)].add(event, probability, mass);
         all.add(event, probability, mass);
+    }
+    // Use count() for every row, then settle(), if all weights are one.
+    void count(bool event, double probability) {
+        bins[bin(probability)].count(event, probability);
+        all.count(event, probability);
+    }
+    void settle() {
+        for (CalibrationBin& bin : bins) bin.settle();
+        all.settle();
     }
 
     const CalibrationBin& operator[](int i) const { return bins[i]; }

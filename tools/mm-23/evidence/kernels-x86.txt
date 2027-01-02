@@ -1,0 +1,73 @@
+c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+AMD EPYC 7763 64-Core Processor
+Vectorized lines by file, with the default -O2 and no processor flags
+      1 src/core/auc.hpp
+      5 src/core/blocks.hpp
+      2 src/core/residuals.hpp
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	2.166	0.010	yes
+row check	blocks	1000000	0.316	0.012	yes
+row check	avx2	1000000	0.300	0.011	yes
+squared sum	rows	1000000	8.736	0.030	yes
+squared sum	blocks	1000000	0.903	0.023	yes
+squared sum	avx2	1000000	0.473	0.014	yes
+pair count	rows	1000000	22.151	0.082	yes
+pair count	blocks	1000000	2.308	0.019	yes
+pair count	avx2	1000000	0.819	0.009	yes
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	2.172	0.010	yes
+row check	blocks	1000000	0.315	0.019	yes
+row check	avx2	1000000	0.308	0.019	yes
+squared sum	rows	1000000	8.733	0.023	yes
+squared sum	blocks	1000000	0.899	0.017	yes
+squared sum	avx2	1000000	0.464	0.018	yes
+pair count	rows	1000000	22.160	0.063	yes
+pair count	blocks	1000000	2.303	0.006	yes
+pair count	avx2	1000000	0.821	0.013	yes
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	2.172	0.013	yes
+row check	blocks	1000000	0.317	0.023	yes
+row check	avx2	1000000	0.300	0.010	yes
+squared sum	rows	1000000	8.739	0.028	yes
+squared sum	blocks	1000000	0.910	0.038	yes
+squared sum	avx2	1000000	0.471	0.014	yes
+pair count	rows	1000000	22.138	0.088	yes
+pair count	blocks	1000000	2.309	0.017	yes
+pair count	avx2	1000000	0.819	0.008	yes
+
+Ubuntu clang version 21.1.8 (6ubuntu1)
+AMD EPYC 7763 64-Core Processor
+Vectorized lines by file, with the default -O2 and no processor flags
+      2 src/core/auc.hpp
+      6 src/core/blocks.hpp
+      1 src/core/residuals.hpp
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	3.540	0.014	yes
+row check	blocks	1000000	0.503	0.011	yes
+row check	avx2	1000000	0.301	0.011	yes
+squared sum	rows	1000000	15.288	0.047	yes
+squared sum	blocks	1000000	1.011	0.036	yes
+squared sum	avx2	1000000	0.439	0.014	yes
+pair count	rows	1000000	21.858	0.083	yes
+pair count	blocks	1000000	1.332	0.016	yes
+pair count	avx2	1000000	0.994	0.010	yes
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	3.536	0.017	yes
+row check	blocks	1000000	0.502	0.005	yes
+row check	avx2	1000000	0.301	0.009	yes
+squared sum	rows	1000000	14.352	0.060	yes
+squared sum	blocks	1000000	1.027	0.022	yes
+squared sum	avx2	1000000	0.461	0.021	yes
+pair count	rows	1000000	21.831	0.064	yes
+pair count	blocks	1000000	1.327	0.012	yes
+pair count	avx2	1000000	0.994	0.014	yes
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	3.542	0.013	yes
+row check	blocks	1000000	0.508	0.018	yes
+row check	avx2	1000000	0.311	0.024	yes
+squared sum	rows	1000000	14.686	0.107	yes
+squared sum	blocks	1000000	1.052	0.052	yes
+squared sum	avx2	1000000	0.466	0.025	yes
+pair count	rows	1000000	21.802	0.062	yes
+pair count	blocks	1000000	1.328	0.010	yes
+pair count	avx2	1000000	0.989	0.010	yes

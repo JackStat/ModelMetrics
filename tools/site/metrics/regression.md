@@ -16,7 +16,7 @@ Use [RMSE](rmse.html) instead if one five-unit miss is worse for you than five o
 
 ## Computation
 
-MAE, MSE, RMSE, MSLE and RMSLE share one C++ loop. It adds up the weighted errors in a single pass with compensated summation and doesn’t store a vector of residuals. The running total is kept in power-of-two units so that very large or very small values don’t overflow or vanish along the way. Nothing is sorted, and no median is computed.
+MAE, MSE, RMSE, MSLE and RMSLE share one C++ loop. It goes through the data once, a small block of rows at a time, and adds up the weighted errors with compensated summation. Blocks with very large or very small values are added in power-of-two units, so that nothing overflows or vanishes along the way. Nothing is sorted, and no median is computed.
 
 ## History and sources
 

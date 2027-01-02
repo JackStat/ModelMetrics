@@ -32,6 +32,16 @@ test_that("Poisson means stay on their original scale, including zero", {
   expect_equal(logLoss(y, mu, "poisson"), -mean(stats::dpois(y, mu, log = TRUE)))
 })
 
+test_that("Poisson loss is accurate for every size of count and mean", {
+  # Counts below 256 use a table. The smallest means would underflow in a ratio.
+  d <- expand.grid(y = c(0:5, 40, 170, 171, 254:257, 1e6),
+                   mu = c(0, 5e-324, 1e-300, 1e-290, 1.1e-290, .1, 1, 40.5, 255, 300, 1e10, 1e300))
+  got <- mapply(function(y, mu) logLoss(y, mu, "poisson"), d$y, d$mu)
+  expect_equal(got, -stats::dpois(d$y, d$mu, log = TRUE), tolerance = 1e-14)
+  expect_identical(is.finite(got), d$mu > 0 | d$y == 0)
+  expect_identical(logLoss(255, 255, "poisson"), -stats::dpois(255, 255, log = TRUE))
+})
+
 test_that("binary endpoints use the observed class after clipping", {
   eps <- 1e-15
   near <- .Machine$double.eps

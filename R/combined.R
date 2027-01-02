@@ -36,6 +36,10 @@
 #' @param fpr_range Increasing false positive rates in [0, 1] for \code{pauc}.
 #' @param bins Increasing edges from 0 to 1 for \code{ece} and
 #'   \code{"calibration"}, as in \code{\link{calibration_table}}.
+#' @param threads The most processor threads to use. They share out the groups
+#'   and classes, so they help with \code{group_by} or class columns on tens of
+#'   thousands of rows or more. The results are the same for any number. The
+#'   default, 1, is also used for small inputs.
 #' @details \code{modelMetrics} chooses the report from \code{predicted}. It
 #'   passes a vector to \code{binaryMetrics} and returns a multiclass report
 #'   for class columns. Use the individual functions for fitted models.
@@ -59,8 +63,8 @@
 #'   An option that cannot affect the request is an error. For example,
 #'   \code{cutoff} requires a decision metric or the confusion matrix.
 #'
-#'   Scores are not sorted for decisions at one cutoff, probability losses or
-#'   calibration. Curves, gains and \code{thresholds} share one ordering.
+#'   Scores are not sorted for decisions, \code{thresholds}, probability losses
+#'   or calibration. Curves and gains share one ordering.
 #' @section Groups:
 #'   \code{group_by} scores each observed combination of keys separately, in
 #'   the order the combinations first appear. The key columns come first in
@@ -86,8 +90,8 @@
 #'   counts is undefined.
 #' @section Multiclass reports:
 #'   With class columns, \code{modelMetrics} accepts \code{metrics},
-#'   \code{details}, \code{weights}, \code{group_by}, \code{na_rm} and
-#'   \code{type} as above, and two more options.
+#'   \code{details}, \code{weights}, \code{group_by}, \code{na_rm},
+#'   \code{type} and \code{threads} as above, and two more options.
 #'   \describe{
 #'     \item{\code{classes}}{The complete class order, as in \code{\link{mauc}}.
 #'       Named columns always match by label. Unnamed columns require it.}
@@ -176,7 +180,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
                           thresholds = NULL, details = character(), event = NULL,
                           weights = NULL, group_by = NULL, na_rm = FALSE, inclusive = FALSE,
                           direction = "higher", type = "score", beta = 1,
-                          fpr_range = c(0, 1), bins = 0:10 / 10) {
+                          fpr_range = c(0, 1), bins = 0:10 / 10, threads = 1L) {
   if (missing(predicted)) .need_predictions("binaryMetrics", actual)
   if (!is.null(dim(predicted)))
     stop("binaryMetrics() needs one score vector. Use modelMetrics() for class columns.")
@@ -189,6 +193,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   .check_beta(beta)
   .check_fpr_range(fpr_range)
   .check_bins(bins)
+  threads <- .check_threads(threads)
   plan <- .report_plan(metrics, details, !is.null(thresholds), type, !is.null(group_by), supplied)
 
   lower <- direction == "lower"
@@ -204,39 +209,32 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     ranking[is.na(reason) & (!d$positive | !d$negative)] <- "one_class"
     ranked <- is.na(ranking)
     groups <- seq_along(reason)
-    each <- function(valid, f)
-      vapply(groups, function(g) if (valid[g]) f(g) else NA_real_, numeric(1))
+    if (plan$rows) d <- .arrange(d)
 
+    # The blocks of equal scores only leave native code if a table needs them.
     gains <- any(c("gains", "deciles") %in% details)
-    blocks <- any(ranked) &&
-      (gains || "curves" %in% details || any(metrics %in% .curve_names))
-    rows <- if (plan$rows) .group_rows(d)
-    ordered <- if (blocks || !is.null(thresholds))
-      .order_scores(d, lower, as.numeric(thresholds), inclusive, blocks, blocks && gains, rows)
-    curves <- if (blocks) lapply(groups, function(g)
-      if (ranked[g]) .curve_summary(ordered$blocks[[g]], direction, fpr_range) else .empty_curve())
+    blocks <- any(ranked) && (gains || "curves" %in% details)
+    curves <- blocks || any(ranked) && any(metrics %in% .curve_names)
+    ordered <- if (curves || !is.null(thresholds))
+      .order_scores(d, lower, as.numeric(thresholds), inclusive, blocks, blocks && gains,
+                    if (curves) as.numeric(fpr_range), threads)
     pairs <- any(metrics %in% .pair_names)
-    parts <- if (any(metrics %in% .loss_names) || (pairs && !blocks)) .group_parts(d, rows)
-    area <- if (pairs) each(ranked, function(g) {
-      if (blocks) return(curves[[g]]$auc)
-      use <- .compact_rows(parts[[g]])
-      .pair_auc(use$actual, if (lower) -use$predicted else use$predicted, use$weights)
-    })
+    wanted <- .loss_names %in% metrics
+    values <- if (any(wanted) || (pairs && !curves))
+      group_metrics_(d$actual, d$predicted, d$weights, d$ends, d$weight_sum,
+                     ranked & pairs & !curves, lower, wanted[1L], wanted[2L], threads)
+    area <- if (curves) ordered$curves$auc else values$auc
     calibration <- if (any(metrics %in% .calibration_names) || "calibration" %in% details)
-      .calibration(d, bins, rows, "calibration" %in% details)
+      .calibration(d, bins, "calibration" %in% details, threads)
     scalars <- lapply(metrics, function(name) {
       if (name %in% names(.decision_names)) return(.named_decision(name, d$cells, beta))
       switch(name,
         ece = , oe = calibration[[name]],
-        brier = each(is.na(reason), function(g) {
-          x <- parts[[g]]
-          residual_means_(x$actual, x$predicted, x$weights, x$keep, x$weight_sum,
-                          FALSE, TRUE, FALSE)[["brier"]]
-        }),
-        logLoss = each(is.na(reason), function(g) .observed_loss(parts[[g]])),
+        brier = , logLoss = values[[name]],
         auc = area,
         gini = , somers_d = 2 * area - 1,
-        each(ranked, function(g) curves[[g]][[name]]))
+        if (!curves) rep.int(NA_real_, length(groups)) else
+          if (name == "ks") abs(ordered$curves$ks_signed) else ordered$curves[[name]])
     })
     names(scalars) <- metrics
 
@@ -245,7 +243,9 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     tables <- lapply(details, function(name) switch(name,
       confusion = if (is.null(d$id)) list(data = .cell_matrix(d$cells, TRUE)) else
         list(group = groups, data = .cell_frame(d$cells)),
-      curves = .stack_groups(lapply(curves, `[[`, "points"), .empty_curve()$points),
+      curves = .stack_groups(lapply(groups, function(g)
+        if (ranked[g]) .curve_summary(ordered$blocks[[g]], direction, fpr_range)$points else
+          .empty_curve()$points), .empty_curve()$points),
       calibration = list(group = rep(groups, each = length(bins) - 1L), data = calibration$bins),
       .stack_groups(lapply(lift, `[[`, if (name == "gains") "points" else "deciles"),
                     .gains_summary(NULL)[[if (name == "gains") "points" else "deciles"]])))
@@ -254,14 +254,14 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     # Calibration never needs both classes.
     ranking[ranked] <- "zero_denominator"
     if (!is.null(thresholds)) {
-      decisions <- intersect(metrics, names(.decision_names))
+      decisions <- .shared(metrics, names(.decision_names))
       columns <- lapply(decisions, .named_decision, cells = ordered$counts, beta = beta)
       names(columns) <- decisions
       cuts <- rep(as.numeric(thresholds), length(groups))
       group <- rep(groups, each = length(thresholds))
       tables$thresholds <- list(
         group = group, gaps = decisions, why = ranking[group],
-        data = data.frame(c(list(cutoff = cuts), .cell_frame(ordered$counts), columns)))
+        data = .frame(c(list(cutoff = cuts), .cell_frame(ordered$counts), columns)))
     }
     why <- rep(list(ranking), length(metrics))
     why[metrics %in% .calibration_names] <-
@@ -275,7 +275,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 # orders its own score column, as in mauc().
 .class_report <- function(actual, predicted, metrics = character(), ..., classes = NULL,
                           average = "macro", details = character(), weights = NULL,
-                          group_by = NULL, na_rm = FALSE, type = "score") {
+                          group_by = NULL, na_rm = FALSE, type = "score", threads = 1L) {
   if (!isTRUE(ncol(predicted) > 1L))
     stop("Supply a vector for one score column, or a matrix with one column per class")
   supplied <- names(match.call())
@@ -289,19 +289,19 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     stop("average does not apply to the requested results")
   if ("mlogLoss" %in% metrics && type != "probability")
     stop('mlogLoss requires type = "probability"')
+  threads <- .check_threads(threads)
 
   d <- .class_inputs(actual, predicted, classes, na_rm, type == "probability", weights, group_by)
   score <- function(d, details, thresholds) {
     reason <- .row_reason(d)
     groups <- seq_along(reason)
-    rows <- .group_rows(d)
     by_class <- "by_class" %in% details
-    areas <- if (by_class || "mauc" %in% metrics) lapply(rows, .class_areas, d = d)
-    parts <- if ("mlogLoss" %in% metrics) .group_parts(d, rows)
+    areas <- if (by_class || "mauc" %in% metrics) .class_areas(d, threads)
     scalars <- lapply(metrics, function(name) {
-      if (name == "mauc") return(vapply(areas, .mean_area, numeric(1), average = average))
-      vapply(groups, function(g) if (is.na(reason[g])) .observed_loss(parts[[g]]) else NA_real_,
-             numeric(1))
+      if (name == "mauc") return(.mean_areas(areas, average))
+      x <- .arrange(d)
+      group_metrics_(x$actual, x$predicted, x$weights, x$ends, x$weight_sum,
+                     logical(length(groups)), FALSE, FALSE, TRUE, threads)$logLoss
     })
     names(scalars) <- metrics
     # With positive weight present, only an absent or sole class leaves a gap.
@@ -309,19 +309,12 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     tables <- list()
     names(tables) <- character()
     if (by_class) {
-      k <- length(d$classes)
-      pieces <- lapply(groups, function(g) {
-        class <- structure(d$index[rows[[g]]], levels = d$classes, class = "factor")
-        n <- tabulate(class, k)
-        mass <- if (is.null(d$weights)) n else
-          vapply(split(d$weights[rows[[g]]], class), sum, numeric(1))
-        data.frame(class = d$classes, n_retained = n, weight_sum = as.numeric(mass),
-                   auc = unname(areas[[g]]$auc), stringsAsFactors = FALSE)
-      })
-      empty <- data.frame(class = character(), n_retained = integer(), weight_sum = numeric(),
-                          auc = numeric(), stringsAsFactors = FALSE)
-      tables$by_class <- .stack_groups(pieces, empty)
-      tables$by_class[c("gaps", "why")] <- list("auc", reason[tables$by_class$group])
+      group <- rep(groups, each = length(d$classes))
+      down <- function(x) as.vector(t(x))
+      tables$by_class <- list(
+        group = group, gaps = "auc", why = reason[group],
+        data = .frame(list(class = rep.int(d$classes, length(groups)), n_retained = down(areas$n),
+                           weight_sum = down(areas$weight), auc = down(areas$auc))))
     }
     list(scalars = scalars, why = rep(list(reason), length(metrics)), tables = tables)
   }
@@ -334,7 +327,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 .report <- function(n, d, score, details, thresholds = NULL) {
   keys <- d$keys
   grouped <- !is.null(d$id)
-  z <- score(d, setdiff(details, "overall"), thresholds)
+  z <- score(d, .without(details, "overall"), thresholds)
   groups <- seq_along(d$n_retained)
   if ("overall" %in% details)
     z$tables$overall <- .overall(z, score(.pool_groups(d), character(), NULL), d$weight_sum)
@@ -349,36 +342,42 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     gaps(name, if (length(x$gaps)) x$data[x$gaps], x$why, x$group)
   }))
   size <- if (grouped) tabulate(d$id, length(groups)) else n
-  rows <- data.frame(n_input = size, n_retained = d$n_retained, n_dropped = size - d$n_retained,
-                     weight_sum = d$weight_sum)
-  summary <- data.frame(c(rows[c("n_input", "n_retained", "weight_sum")], z$scalars))
+  rows <- list(n_input = size, n_retained = d$n_retained, n_dropped = size - d$n_retained,
+               weight_sum = d$weight_sum)
+  summary <- .frame(c(rows[c("n_input", "n_retained", "weight_sum")], z$scalars))
+  rows <- .frame(rows)
   list(summary = .with_keys(keys, groups, summary),
        details = lapply(tables, function(x)
          if (is.null(x$group) || anyNA(x$group)) x$data else .with_keys(keys, x$group, x$data)),
-       diagnostics = c(list(rows = .with_keys(keys, groups, rows), undefined = do.call(rbind, undefined)),
+       diagnostics = c(list(rows = .with_keys(keys, groups, rows),
+                            undefined = if (length(undefined) > 1L) do.call(rbind, undefined)
+                                        else undefined[[1L]]),
                        if (grouped) list(missing_keys = sum(is.na(d$id)))))
 }
 
 .with_keys <- function(keys, group, table) {
   if (!length(keys)) return(table)
-  clash <- intersect(names(keys), names(table))
+  clash <- .shared(names(keys), names(table))
   if (length(clash))
     stop("group_by column ", clash[1L], " has the name of a report column. Rename it")
-  data.frame(keys[group, , drop = FALSE], table, row.names = NULL, check.names = FALSE,
-             stringsAsFactors = FALSE)
+  # Row indexing would also make every repeated row name unique.
+  .frame(c(lapply(keys, function(x) x[group]), as.list(table)))
 }
 
-# Bind one table per group and keep the group of each row.
+# Stack one table of plain columns per group and keep the group of each row.
 .stack_groups <- function(pieces, empty) {
   if (!length(pieces)) return(list(group = integer(), data = empty))
-  list(group = rep(seq_along(pieces), vapply(pieces, nrow, integer(1))),
-       data = if (length(pieces) == 1L) pieces[[1L]] else do.call(rbind, pieces))
+  group <- rep(seq_along(pieces), vapply(pieces, nrow, integer(1)))
+  if (length(pieces) == 1L) return(list(group = group, data = pieces[[1L]]))
+  columns <- lapply(names(empty), function(name) unlist(lapply(pieces, `[[`, name), use.names = FALSE))
+  names(columns) <- names(empty)
+  list(group = group, data = .frame(columns))
 }
 
 # Treat every retained row as one group, under the same mask.
 .pool_groups <- function(d) {
   d["id"] <- list(NULL)
-  d$keys <- data.frame(row.names = 1L)
+  d$keys <- .no_keys
   for (name in c("n_retained", "weight_sum", "positive", "negative")) d[[name]] <- sum(d[[name]])
   if (!is.finite(d$weight_sum)) stop("Weight sum overflow")
   d$cells <- matrix(colSums(d$cells), 1L)
@@ -395,9 +394,9 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     blame <- function(bad) if (any(bad)) order[min(match(why[bad], order))] else pooled
     c(pooled, blame(is.na(x)), blame(is.na(x) & counted))
   }, z$scalars, z$why, pooled$why)
-  data <- data.frame(c(list(aggregate = c("pooled", "macro", "weighted")), Map(function(x, all)
+  data <- .frame(c(list(aggregate = c("pooled", "macro", "weighted")), Map(function(x, all)
     c(all, combine(x, rep.int(1, length(x))), combine(x[counted], weight[counted])),
-    z$scalars, pooled$scalars)), stringsAsFactors = FALSE)
+    z$scalars, pooled$scalars)))
   list(group = rep.int(NA_integer_, 3L), data = data, gaps = names(z$scalars), why = why)
 }
 
@@ -424,7 +423,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 
 # Name an option that belongs to the other kind of report.
 .check_family <- function(other, own, supplied, input) {
-  wrong <- intersect(setdiff(names(formals(other)), names(formals(own))), supplied)
+  wrong <- .shared(.without(names(formals(other)), names(formals(own))), supplied)
   if (length(wrong)) stop(wrong[1L], " does not apply to ", input)
 }
 
@@ -432,7 +431,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   check <- function(x, label, allowed) {
     if (!is.character(x) || anyNA(x) || anyDuplicated(x))
       stop(label, " must be a character vector of distinct names")
-    unknown <- setdiff(x, allowed)
+    unknown <- .without(x, allowed)
     if (length(unknown))
       stop("Unknown ", label, input, ": ", paste(unknown, collapse = ", "), ". Choose from ",
            paste(allowed, collapse = ", "))
@@ -451,14 +450,14 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   .check_request(metrics, details,
                  c(.pair_names, .curve_names, .loss_names, .calibration_names, names(.decision_names)),
                  .detail_names, grouped, sweep = sweep)
-  forecasts <- intersect(c(metrics, details), c(.loss_names, .calibration_names, "calibration"))
+  forecasts <- .shared(c(metrics, details), c(.loss_names, .calibration_names, "calibration"))
   if (length(forecasts) && type != "probability")
     stop(forecasts[1L], ' requires type = "probability"')
   single <- any(metrics %in% names(.decision_names)) || "confusion" %in% details
   unused <- c(cutoff = !single, inclusive = !single && !sweep,
               beta = !"fScore" %in% metrics, fpr_range = !"pauc" %in% metrics,
               bins = !any(c("ece", "calibration") %in% c(metrics, details)))
-  ignored <- intersect(names(unused)[unused], supplied)
+  ignored <- .shared(names(unused)[unused], supplied)
   if (length(ignored)) stop(ignored[1L], " does not apply to the requested results")
   list(single = single, rows = sweep || length(forecasts) > 0L ||
          any(c("curves", "gains", "deciles") %in% details) ||
@@ -471,7 +470,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 }
 
 .cell_frame <- function(cells) {
-  data.frame(tp = cells[, 1L], fp = cells[, 2L], fn = cells[, 3L], tn = cells[, 4L])
+  .frame(list(tp = cells[, 1L], fp = cells[, 2L], fn = cells[, 3L], tn = cells[, 4L]))
 }
 
 # Supply one reason per row, or a list with one such vector per column.
@@ -479,7 +478,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   rows <- lapply(columns, function(x) which(is.na(x)))
   n <- lengths(rows)
   if (!is.list(reason)) reason <- rep(list(reason), length(columns))
-  data.frame(table = rep.int(table, sum(n)), row = as.integer(unlist(rows)),
-             metric = rep.int(as.character(names(columns)), n),
-             reason = as.character(unlist(Map(`[`, reason, rows))), stringsAsFactors = FALSE)
+  .frame(list(table = rep.int(table, sum(n)), row = as.integer(unlist(rows, use.names = FALSE)),
+              metric = rep.int(as.character(names(columns)), n),
+              reason = as.character(unlist(Map(`[`, reason, rows), use.names = FALSE))))
 }

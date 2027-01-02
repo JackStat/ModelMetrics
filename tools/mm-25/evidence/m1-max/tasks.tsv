@@ -1,0 +1,148 @@
+task	rows	route	version	ms	iqr	times_first	bytes	gap	status	batches
+report_discrimination	1000	combined	-	0.168	0.037	1	3328	2.22e-16	agrees	9
+report_discrimination	1000	separate	-	0.1228	0.0051	0.7308	84480	2.22e-16	agrees	9
+report_auc_alone	1000	combined	-	0.1052	0.00465	1	1792	1.11e-16	agrees	9
+report_auc_alone	1000	separate	-	0.02478	0.000255	0.2357	0	1.11e-16	agrees	9
+report_nine_metrics	1000	combined	-	0.1818	0.00956	1	4448	1.11e-16	agrees	9
+report_nine_metrics	1000	separate	-	0.4422	0.0138	2.433	528	1.11e-16	agrees	9
+report_curves_and_gains	1000	combined	-	0.3014	0.025	1	179656	1.11e-16	agrees	9
+report_curves_and_gains	1000	separate	-	0.1813	0.00561	0.6016	193808	1.11e-16	agrees	9
+report_ten_classes	1000	combined	-	0.1858	0.0176	1	21312	0	agrees	9
+report_ten_classes	1000	separate	-	0.1551	0.00641	0.8347	32704	0	agrees	9
+auc	1000	ModelMetrics	-	0.02651	0.000274	1	0	1.11e-16	agrees	9
+auc	1000	pROC	1.19.0.1	0.6134	0.032	23.14	570416	8.88e-16	agrees	9
+auc	1000	ROCR	1.0.12	1.215	0.0765	45.81	399536	2.44e-15	agrees	9
+auc	1000	Metrics	0.1.4	0.07081	0.00532	2.671	55184	1.11e-16	agrees	9
+auc	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+auc_weighted	1000	ModelMetrics	-	0.0498	0.0014	1	8096	1.33e-15	agrees	9
+auc_weighted	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+partial_auc	1000	ModelMetrics	-	0.1412	0.00428	1	1792	0	agrees	9
+partial_auc	1000	pROC	1.19.0.1	0.5627	0.0203	3.986	537904	5.2e-18	agrees	9
+average_precision	1000	ModelMetrics	-	0.1348	0.0117	1	1792	0	agrees	9
+average_precision	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+roc_points	1000	ModelMetrics	-	0.07145	0.000432	1	84480	2.44e-15	agrees	9
+roc_points	1000	pROC	1.19.0.1	0.5668	0.0165	7.933	570416	2.55e-15	agrees	9
+roc_points	1000	ROCR	1.0.12	1.578	0.0134	22.09	600360	2.44e-15	agrees	9
+roc_points	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+logLoss	1000	ModelMetrics	-	0.0229	0.000697	1	0	0	agrees	9
+logLoss	1000	Metrics	0.1.4	0.01961	0.000667	0.8565	40352	0	agrees	9
+logLoss	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+brier	1000	ModelMetrics	-	0.02067	0.000527	1	0	0	agrees	9
+brier	1000	Metrics	0.1.4	0.007023	0.000184	0.3398	8048	0	agrees	9
+brier	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+rmse	1000	ModelMetrics	-	0.01986	0.00138	1	0	0	agrees	9
+rmse	1000	Metrics	0.1.4	0.00766	0.00077	0.3857	8048	0	agrees	9
+rmse	1000	caret	7.0.1	0.007324	0.000251	0.3687	8048	0	agrees	9
+rmse	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mae	1000	ModelMetrics	-	0.01921	0.00124	1	0	0	agrees	9
+mae	1000	Metrics	0.1.4	0.007032	0.000291	0.3661	8048	0	agrees	9
+mae	1000	caret	7.0.1	0.007079	0.000269	0.3686	8048	0	agrees	9
+mae	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+seven_decisions	1000	ModelMetrics	-	0.1623	0.00841	1	4000	2.78e-17	agrees	9
+seven_decisions	1000	caret	7.0.1	0.7389	0.199	4.553	50656	5.55e-17	agrees	9
+seven_decisions	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+auc_100_groups	1000	ModelMetrics	-	0.1796	0.0206	1	28160	1.11e-16	agrees	9
+auc_100_groups	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mlogLoss_10_classes	1000	ModelMetrics	-	0.05223	0.00295	1	20192	0	agrees	9
+mlogLoss_10_classes	1000	caret	7.0.1	0.2306	0.0148	4.416	310504	0	agrees	9
+mlogLoss_10_classes	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mauc_10_classes	1000	ModelMetrics	-	0.1048	0.00696	1	12512	0	agrees	9
+mauc_10_classes	1000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+report_discrimination	100000	combined	-	3.686	0.0515	1	3328	0	agrees	9
+report_discrimination	100000	separate	-	5.816	0.097	1.578	8400480	0	agrees	9
+report_auc_alone	100000	combined	-	0.7138	0.0382	1	1792	0	agrees	9
+report_auc_alone	100000	separate	-	0.7315	0.0225	1.025	0	0	agrees	9
+report_nine_metrics	100000	combined	-	2.645	0.073	1	4448	0	agrees	9
+report_nine_metrics	100000	separate	-	3.583	0.0794	1.355	528	0	agrees	9
+report_curves_and_gains	100000	combined	-	8.517	0.0882	1	17603656	0	agrees	9
+report_curves_and_gains	100000	separate	-	9.568	0.266	1.123	19201808	0	agrees	9
+report_ten_classes	100000	combined	-	7.796	0.107	1	2001312	1.57e-16	agrees	9
+report_ten_classes	100000	separate	-	8.158	0.0823	1.046	3200704	1.57e-16	agrees	9
+auc	100000	ModelMetrics	-	0.758	0.00544	1	0	0	agrees	9
+auc	100000	pROC	1.19.0.1	40.67	1.67	53.66	57896720	1.62e-14	agrees	9
+auc	100000	ROCR	1.0.12	72.98	2.19	96.28	39704304	5.33e-15	agrees	9
+auc	100000	Metrics	0.1.4	11.9	0.222	15.7	5441720	0	agrees	9
+auc	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+auc_weighted	100000	ModelMetrics	-	3.813	0.036	1	800096	7.16e-14	agrees	9
+auc_weighted	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+partial_auc	100000	ModelMetrics	-	3.71	0.0114	1	1792	0	agrees	9
+partial_auc	100000	pROC	1.19.0.1	40.59	0.407	10.94	54725520	5.9e-17	agrees	9
+average_precision	100000	ModelMetrics	-	3.621	0.0684	1	1792	0	agrees	9
+average_precision	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+roc_points	100000	ModelMetrics	-	4.247	0.0541	1	8400480	5.33e-15	agrees	9
+roc_points	100000	pROC	1.19.0.1	40.11	1.65	9.445	57896720	1.11e-15	agrees	9
+roc_points	100000	ROCR	1.0.12	77.46	0.619	18.24	59906664	5.33e-15	agrees	9
+roc_points	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+logLoss	100000	ModelMetrics	-	1.095	0.0153	1	0	0	agrees	9
+logLoss	100000	Metrics	0.1.4	1.594	0.014	1.456	4000352	0	agrees	9
+logLoss	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+brier	100000	ModelMetrics	-	0.1566	0.00221	1	0	0	agrees	9
+brier	100000	Metrics	0.1.4	0.2542	0.00106	1.623	800048	0	agrees	9
+brier	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+rmse	100000	ModelMetrics	-	0.1485	0.00274	1	0	5.55e-17	agrees	9
+rmse	100000	Metrics	0.1.4	0.2553	0.00119	1.719	800048	0	agrees	9
+rmse	100000	caret	7.0.1	0.2563	0.00168	1.726	800048	0	agrees	9
+rmse	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mae	100000	ModelMetrics	-	0.1464	0.00191	1	0	2.78e-17	agrees	9
+mae	100000	Metrics	0.1.4	0.2501	0.00168	1.708	800048	0	agrees	9
+mae	100000	caret	7.0.1	0.2511	0.00106	1.714	800048	0	agrees	9
+mae	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+seven_decisions	100000	ModelMetrics	-	0.2513	0.00701	1	4000	5.55e-17	agrees	9
+seven_decisions	100000	caret	7.0.1	4.423	0.135	17.6	5000656	1.11e-16	agrees	9
+seven_decisions	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+auc_100_groups	100000	ModelMetrics	-	1.902	0.0851	1	2424176	1.11e-16	agrees	9
+auc_100_groups	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mlogLoss_10_classes	100000	ModelMetrics	-	1.541	0.0134	1	2000192	1.57e-16	agrees	9
+mlogLoss_10_classes	100000	caret	7.0.1	12.18	0.91	7.905	31050888	1.57e-16	agrees	9
+mlogLoss_10_classes	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mauc_10_classes	100000	ModelMetrics	-	6.643	0.0749	1	1200512	0	agrees	9
+mauc_10_classes	100000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+report_discrimination	1000000	combined	-	36.07	0.604	1	3328	0	agrees	9
+report_discrimination	1000000	separate	-	59.02	1.42	1.636	83990320	0	agrees	9
+report_auc_alone	1000000	combined	-	7.304	0.093	1	1792	0	agrees	9
+report_auc_alone	1000000	separate	-	8.232	0.0439	1.127	0	0	agrees	9
+report_nine_metrics	1000000	combined	-	25.78	0.0849	1	4448	5.55e-17	agrees	9
+report_nine_metrics	1000000	separate	-	32.88	0.078	1.275	528	5.55e-17	agrees	9
+report_curves_and_gains	1000000	combined	-	81.51	2.92	1	175982376	0	agrees	9
+report_curves_and_gains	1000000	separate	-	96.32	2.8	1.182	191978592	0	agrees	9
+report_ten_classes	1000000	combined	-	82.47	0.0682	1	20001312	0	agrees	9
+report_ten_classes	1000000	separate	-	86.86	0.0858	1.053	32000704	0	agrees	9
+auc	1000000	ModelMetrics	-	8.27	0.0372	1	0	0	agrees	9
+auc	1000000	pROC	1.19.0.1	456.6	4.51	55.21	566302552	6.21e-14	agrees	9
+auc	1000000	ROCR	1.0.12	732.7	3.28	88.6	392766952	6.46e-14	agrees	9
+auc	1000000	Metrics	0.1.4	176.1	14.1	21.29	54389864	0	agrees	9
+auc	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+auc_weighted	1000000	ModelMetrics	-	37.81	0.216	1	8000096	9.12e-13	agrees	9
+auc_weighted	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+partial_auc	1000000	ModelMetrics	-	36.87	1.55	1	1792	0	agrees	9
+partial_auc	1000000	pROC	1.19.0.1	455.1	5.47	12.34	534659168	2.08e-17	agrees	9
+average_precision	1000000	ModelMetrics	-	35.96	0.518	1	1792	0	agrees	9
+average_precision	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+roc_points	1000000	ModelMetrics	-	44.38	1.63	1	83990320	6.46e-14	agrees	9
+roc_points	1000000	pROC	1.19.0.1	456.7	5.78	10.29	566302552	6.37e-14	agrees	9
+roc_points	1000000	ROCR	1.0.12	838.7	4.22	18.9	586310024	6.46e-14	agrees	9
+roc_points	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+logLoss	1000000	ModelMetrics	-	10.73	0.0203	1	0	0	agrees	9
+logLoss	1000000	Metrics	0.1.4	16.27	0.0579	1.516	40000352	0	agrees	9
+logLoss	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+brier	1000000	ModelMetrics	-	1.426	0.0227	1	0	5.55e-17	agrees	9
+brier	1000000	Metrics	0.1.4	2.651	0.0221	1.859	8000048	0	agrees	9
+brier	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+rmse	1000000	ModelMetrics	-	1.335	0.014	1	0	5.55e-17	agrees	9
+rmse	1000000	Metrics	0.1.4	2.661	0.025	1.993	8000048	0	agrees	9
+rmse	1000000	caret	7.0.1	2.645	0.0215	1.981	8000048	0	agrees	9
+rmse	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mae	1000000	ModelMetrics	-	1.327	0.016	1	0	2.78e-17	agrees	9
+mae	1000000	Metrics	0.1.4	2.609	0.0111	1.967	8000048	0	agrees	9
+mae	1000000	caret	7.0.1	2.586	0.00644	1.949	8000048	0	agrees	9
+mae	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+seven_decisions	1000000	ModelMetrics	-	1.07	0.00829	1	4000	2.78e-17	agrees	9
+seven_decisions	1000000	caret	7.0.1	36.74	0.199	34.33	50000656	1.11e-16	agrees	9
+seven_decisions	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+auc_100_groups	1000000	ModelMetrics	-	17.26	0.0751	1	24024176	1.11e-16	agrees	9
+auc_100_groups	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mlogLoss_10_classes	1000000	ModelMetrics	-	14.77	0.265	1	20000192	0	agrees	9
+mlogLoss_10_classes	1000000	caret	7.0.1	74.85	4.09	5.066	308390920	0	agrees	9
+mlogLoss_10_classes	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0
+mauc_10_classes	1000000	ModelMetrics	-	72.05	0.655	1	12000512	0	agrees	9
+mauc_10_classes	1000000	yardstick	missing	NA	NA	NA	NA	NA	not installed	0

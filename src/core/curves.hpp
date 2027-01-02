@@ -45,8 +45,8 @@ CurveSummary ranking_curves(const double* negative, const double* positive, int 
 
     // Compare gaps with a common denominator. This keeps equal gaps such as
     // 1/3 - 0 and 1 - 2/3 tied. Power-of-two scaling protects the products.
-    const int ns = weighted::shift(neg), ps = weighted::shift(pos);
-    const double q = std::ldexp(neg, ns), p = std::ldexp(pos, ps);
+    const weighted::Scale negative_unit(weighted::shift(neg)), positive_unit(weighted::shift(pos));
+    const double q = negative_unit(neg), p = positive_unit(pos);
     double best = 0, signed_gap = 0, fpr = 0, tpr = 0, precision = 1;
     int at = 0;
     weighted::Sum fp, tp, area, partial, ap, trapezoid;
@@ -60,7 +60,7 @@ CurveSummary ranking_curves(const double* negative, const double* positive, int 
             (tp.value() / 2) / (tp.value() / 2 + fp.value() / 2);
         // Compensate the rounded second product. A fused multiply-subtract
         // alone can leave a residual even when both products are identical.
-        const double a = std::ldexp(tp.value(), ps), b = std::ldexp(fp.value(), ns);
+        const double a = positive_unit(tp.value()), b = negative_unit(fp.value());
         const double bp = b * p;
         const double gap = std::fma(a, q, -bp) - std::fma(b, p, -bp);
         if (x != y && std::abs(gap) > best) {

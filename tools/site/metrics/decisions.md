@@ -16,7 +16,7 @@ Set `use_names = TRUE` to label both axes. You can also supply case `weights`, c
 
 ## Computation
 
-One pass in C++ checks the inputs and adds each row’s weight to one of the four cells. The single-cutoff metrics, such as precision and recall, are calculated from the same four counts. If you need several of them at one cutoff, it is quicker to get the matrix once and work from it.
+One pass in C++ checks the inputs and adds each row’s weight to one of the four cells. The single-cutoff metrics, such as precision and recall, are calculated from the same four counts. If you need several of them at one cutoff, ask [`modelMetrics()`](modelMetrics.html) for all of them. It counts once.
 
 ## History and sources
 

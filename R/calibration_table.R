@@ -69,7 +69,7 @@ calibration_table <- function(actual, predicted, ..., bins = 0:10 / 10, event = 
   .check_bins(bins)
   d <- .metric_inputs(actual, predicted, "probability", weights, event = event, na_rm = na_rm)
   reason <- .row_reason(d)
-  z <- .calibration(d, bins)
+  z <- .calibration(.arrange(d), bins)
   if (!is.na(reason)) {
     warning("Calibration undefined for ", reason, call. = FALSE)
   } else if (is.na(z$oe)) {
@@ -86,12 +86,13 @@ calibration_table <- function(actual, predicted, ..., bins = 0:10 / 10, event = 
     stop("bins must contain increasing edges from 0 to 1, such as c(0, .5, 1)")
 }
 
-# One pass per group. The table stacks the bins of each group in order.
-.calibration <- function(d, bins, rows = .group_rows(d), table = TRUE) {
-  z <- calibration_bins_(d$actual, d$predicted, d$weights, rows, as.numeric(bins), table)
+# One pass per group of arranged rows. The table stacks the bins of each group
+# in order.
+.calibration <- function(d, bins, table = TRUE, threads = 1L) {
+  z <- calibration_bins_(d$actual, d$predicted, d$weights, d$ends, as.numeric(bins), table, threads)
   if (!table) return(z[c("ece", "oe")])
   size <- length(bins) - 1L
-  groups <- length(rows)
+  groups <- length(d$ends)
   x <- z$bins
   z$bins <- data.frame(bin = rep.int(seq_len(size), groups),
                        lower = rep.int(as.numeric(bins[-(size + 1L)]), groups),
