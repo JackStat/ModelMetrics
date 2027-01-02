@@ -54,7 +54,7 @@ Both models give every event a higher score than every non-event. Only B puts ev
 
 | Question | Pass to the function | Start with |
 |:---|:---|:---|
-| Which rows rank highest? | Event scores | `auc()`, `gini()`, `somers_d()`, `ranking_curves()` |
+| Which rows rank highest? | Event scores | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` |
 | Are the probabilities useful? | Probabilities from 0 to 1 | `brier()`, `logLoss()` |
 | Which decisions failed? | Final 0/1 labels | `ce()`, `confusionMatrix()` |
 | How reliable are alerts? | Scores and cutoff | `ppv()`, `recall()` |

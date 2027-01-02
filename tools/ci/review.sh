@@ -28,3 +28,5 @@ mkdir -p artifacts/review/mm-51
 Rscript --vanilla tools/mm-51/audit.R artifacts/library artifacts/review/mm-51 --check-cases
 Rscript --vanilla tools/mm-14/verify.R > artifacts/review/ranking-curves.txt
 cat artifacts/review/ranking-curves.txt
+Rscript --vanilla tools/mm-15/verify.R > artifacts/review/gains.txt
+cat artifacts/review/gains.txt

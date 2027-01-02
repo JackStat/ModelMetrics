@@ -3,6 +3,7 @@
 #include "label_error.h"
 #include "core/counts.hpp"
 #include "core/curves.hpp"
+#include "core/gains.hpp"
 #include "core/loss.hpp"
 #include "core/residuals.hpp"
 #include "core/auc.hpp"
@@ -212,4 +213,32 @@ TEST_CASE("one block sweep yields distinct PR summaries and the first signed KS"
     CHECK(result.pr_auc_trapezoid == Approx(19. / 24));
     CHECK(result.ks_index == 1);
     CHECK(result.ks_signed == .5);
+}
+
+TEST_CASE("gains include whole blocks and accumulate the last band directly") {
+    using namespace modelmetrics::gains;
+    const double negative[] = {2, 0, 1e-200}, positive[] = {0, 3, 0};
+    Measures points[3], bands[10];
+    int index[10];
+    auto point = [&](int i, const Measures& row) { points[i] = row; };
+    auto decile = [&](int j, int i, const Measures& row) {
+        index[j] = i;
+        bands[j] = row;
+    };
+    sweep(negative, positive, 3, point, decile);
+    CHECK(points[0].depth == Approx(.4));
+    CHECK(points[0].lift == 0);
+    CHECK(index[3] == 0);
+    CHECK(bands[3].weight == 0);
+    CHECK(std::isnan(bands[3].event_rate));
+    CHECK(std::isnan(bands[3].lift));
+    CHECK(index[4] == 1);
+    CHECK(bands[4].lift == Approx(5. / 3));
+    CHECK(index[9] == 2);
+    CHECK(bands[9].weight == 1e-200);
+    CHECK(points[2].capture == 1);
+    CHECK(points[2].lift == 1);
+    CHECK(lift(1e-300, 1e300, 2e-300, 1e300) == Approx(.5));
+    CHECK_THROWS_AS(sweep(negative, positive, 1, point, decile), std::invalid_argument);
+    CHECK_THROWS_AS(sweep(positive, positive, 1, point, decile), std::invalid_argument);
 }

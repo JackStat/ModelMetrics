@@ -1,0 +1,40 @@
+MM-15 local review on 1 January 2027 (America/Boise)
+Base MM-14 1e1091893c6a9e0e14dfc0e3c2089495cb10f939 plus local MM-15 changes
+Base Actions https://github.com/JackStat/ModelMetrics/actions/runs/53250062493
+ModelMetrics_1.2.3.tar.gz SHA-256 c016ba7eb7498cc88d686d2f8348235cd374238482d77425f926b1d72f73febd
+105 archive files. The 103 source files matched the checkout. R generated
+the packaged DESCRIPTION and build/partial.rdb help metadata.
+R 4.6.2 on arm64 macOS, R CMD check --as-cran --no-manual, remote incoming off
+0 errors, 0 warnings, 1 NOTE for the existing package Date field.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1818 ]
+Native and LLVM 23 ASan/UBSan each passed 100 assertions in 15 cases.
+
+Installed gains_table() results
+Fixture        Target    Score  Cases  Events  Depth  Capture  Lift    New cases
+all_tied       0.1       0.35     4       2      1       1      1          4
+all_tied       0.2-1.0   0.35     4       2      1       1      1          0
+mixed_counts   0.1       0.9      2       1     2/7     1/4    7/8         2
+mixed_counts   0.2       0.9      2       1     2/7     1/4    7/8         0
+mixed_counts   0.5       0.7      4       3     4/7     3/4   21/16        1
+mixed_counts   1.0       0.2      7       4      1       1      1          0
+Empty bands returned missing event rates and lift. One-class, zero-weight
+and empty inputs warned and returned typed empty tables and reason codes.
+
+Seed 15019, 250 direct score and band comparisons passed in both directions,
+including permutation, common rescaling and integer replication. All 15
+weighted MM-11 cases at 101,003 rows matched ranking_curves() thresholds,
+event weights, recall and precision. Band depth and capture summed to one.
+The optional stress review passed all 7,290 five-row binary outcome and
+three-score combinations containing both classes. Seed 1517 passed 500
+fractional permutations and 1,000 rescalings by 1e-285 or 1e285.
+
+covr 4.1.0 against the MM-14 base
+R overall 599/605 (99.0%), changed 42/42 (100%)
+Native overall 567/572 (99.1%), changed 75/75 (100%)
+All six MM-49 numerical checks and 9,118 rows by 21 columns of randomized
+MM-50 comparisons passed. Positional arguments and defaults were retained
+for all 25 original exports and 57 existing S3 methods.
+OpenMP diagnostics matched all 3,500 serial results with each of 1, 2 and
+4 measured workers. Both reference builds showed 1.3125 at score 0.7.
+All 55 themed pages passed local link checks. The offline preview included
+gains_table. As on MM-14, pkgdown flagged the unset site URL.

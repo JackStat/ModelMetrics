@@ -40,15 +40,15 @@ Both models win 20 of the 24 possible event versus non-event comparisons. Their 
 If reviewers can examine three accounts, both versions select the same three. Two of the four defaults sit in that group. Its event rate is two thirds, compared with 40% overall. That is a lift of 1.67.
 
 ```{r}
-top <- order(a, decreasing = TRUE)[1:3]
-c(capture = sum(y[top]) / sum(y),
-  lift = mean(y[top]) / mean(y),
+top <- ModelMetrics::gains_table(y, a)$deciles[3, ]
+c(depth = top$depth, capture = top$capture, lift = top$lift,
   original_over_20 = sum(a > .20),
   challenger_over_20 = sum(b > .20))
+stopifnot(top$n == 3, top$capture == .5, isTRUE(all.equal(top$lift, 5/3)))
 stopifnot(sum(a > .20) == 3, sum(b > .20) == 7)
 ```
 
-At a fixed 20% probability limit the queue grows from three to seven. An unchanged rank metric therefore says little about workload under a fixed probability policy. On rounded scorecards specify how equal scores at the boundary are handled. Binary `gini(y, a)` gives tied pairs zero net advantage, independent of their row order.
+At a fixed 20% probability limit the queue grows from three to seven. An unchanged rank metric therefore says little about workload under a fixed probability policy. On rounded scorecards, `gains_table()` includes the entire tied group at the boundary. Check `n` and `depth` before promising a fixed queue size. If a tie spans two targets, the second band can be empty. Binary `gini(y, a)` gives tied pairs zero net advantage, independent of their row order.
 
 ## Check the next vintage
 

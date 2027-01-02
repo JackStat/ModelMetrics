@@ -49,6 +49,12 @@ summaries, direction, counts and missing reason. Run
 `Rscript tools/mm-51/test-compare.R` to check the comparator's handling of
 structure, exact metadata, missing values, infinities and numeric tolerance.
 
+For `gains_table()`, tied scores keep the three blocks of mass 2, 3
+and 5 intact. Four of ten weight units are events. Targets 1, 3 and 6
+add rows, with band lifts 5/2, 5/3 and 0. The other seven bands have
+zero additional mass and undefined event rates and lift. Audit all three
+score points, ten requested depths and input diagnostics.
+
 ## Historical inputs and decision rules
 
 | Row IDs | Executable inputs and independent expectations |
