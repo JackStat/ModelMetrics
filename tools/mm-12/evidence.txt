@@ -1,0 +1,59 @@
+MM-12 local review on 1 January 2027 (America/Boise)
+Base MM-11 5585a272914187e7ea5336aec885ab35bce35406 plus the local MM-12 changes
+Base Actions https://github.com/JackStat/ModelMetrics/actions/runs/53247383250
+ModelMetrics_1.2.3.tar.gz SHA-256 30ba08f31d21931c1fd11aa3c42c526a3ede1b7b6647237301860aa0926b1e32
+95 archive files. All files except the build-generated DESCRIPTION matched the checkout byte for byte.
+Apple M1 Max, 10 cores, 64 GiB, arm64 macOS 26.5.2
+R 4.6.2, Rcpp 1.1.1-1.1, Apple clang 17.0.0, SDK 15.5
+Package flags -std=gnu++20 -DNDEBUG -fPIC -falign-functions=64 -Wall -g -O2
+C++17 for the supplied prototype. Serial package builds.
+OMP_NUM_THREADS, OPENBLAS_NUM_THREADS and VECLIB_MAXIMUM_THREADS set to 1 for timing.
+
+Correctness
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE for the existing package Date field.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1489 ]
+64 assertions in 10 native cases passed normally and with LLVM 23 ASan and UBSan.
+covr 4.1.0, R 545/551 overall and 5/5 changed, native 374/377 overall and 141/141 changed.
+MM-02 AUC tie 0.75, all_tied 0.5, adjacent 1, inverse 0, weighted 2/3.
+MM-11 passed 14,580 exhaustive checks, every permutation of two five-row inputs,
+120 size/distribution cases, the issue 29 regression and 400 weighted comparisons.
+MM-12 passed 55 threshold and distribution cases with six comparisons each,
+including permutations, direction, constant weights, zero mass and weight rescaling.
+Maximum absolute difference 3.28404e-13 against the rank and ROC references.
+Public and native calls rejected a compact length INT_MAX + 1 sequence.
+The native suite checks the 64-bit pair total at INT_MAX without a large allocation.
+The MM-10 serial run and diagnostic builds at 1, 2 and 4 measured OpenMP workers
+matched all 35 summaries, 3,500 scalar results per run.
+25 exports and 57 existing S3 methods retained their positional arguments and defaults.
+The pkgdown reference, 53 themed pages, offline preview and AUC sorted help passed review.
+MM-49 still reports two historical Gini discrepancies at ties (-1 and 1 versus 0).
+Those remain for MM-13. No Gini or ordered curve behavior changed.
+
+Performance
+Seed 9917. The full 55 input combinations, nine batches per method,
+Rprofmem bytes and IQRs are in evidence/timings.tsv. See evidence/peak.tsv for RSS.
+All three methods matched independent average ranks exactly across the matrix.
+Whole-call median milliseconds at 1,000,000 rows, rounded to two decimals.
+
+Input             MM-11    MM-12   Prototype   MM-12 route
+Ascending         22.15    21.71       11.29   ordered
+Descending        24.41    21.44       11.54   ordered
+All tied          21.79    21.56        2.23   ordered
+Integer           75.75    20.96        1.10   bounded
+Four decimals     91.82    21.71        1.88   grid
+113 wide keys     58.71    30.97        4.85   sparse
+Uniform          107.00    50.34        7.56   partition
+Fourth power     109.66    59.54        8.61   partition
+Late collision    84.24    85.92       10.82   fallback
+Sparse cap       105.61   104.73        7.50   fallback
+Extreme span     108.08   111.68       31.72   fallback
+
+No input exceeded both +10% and +0.1 ms versus MM-11. Peak process RSS grew
+at most 1.18% (grid), below the 15% review threshold. Keep all five shortcuts
+on this evidence. The largest gains were for bounded and grid scores.
+Ordered and all-tied calls were close to the previous implementation.
+Failed grid and range checks can add overhead. The typed prototype was faster
+on these million-row cases and handles a narrower input contract.
+These are local measurements of scalar AUC. Multi-host confirmation and
+broader baselines remain for MM-23. No package-wide speed claim follows.

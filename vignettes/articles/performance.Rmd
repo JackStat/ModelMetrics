@@ -55,7 +55,7 @@ ModelMetrics::auc(y, s)
 #> [1] 0.75
 ```
 
-Average ranks give half credit to ties. In the benchmarked 1.2.3 snapshot, [the R method](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/R/auc.R) calls [data.table’s ranking routine](https://rdatatable.gitlab.io/data.table/reference/frank.html). [The C++ calculation](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/auc_.cpp) sums event ranks. Time depends mainly on ranking, with linear storage for ranks. The current development version uses a serial sort and counts wins in groups of exactly equal scores. The timings above predate that change. The small browser demonstration counts pairs directly so it can show wins and ties.
+Average ranks give half credit to ties. In the benchmarked 1.2.3 snapshot, [the R method](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/R/auc.R) calls [data.table’s ranking routine](https://rdatatable.gitlab.io/data.table/reference/frank.html). [The C++ calculation](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/auc_.cpp) sums event ranks. Time depends mainly on ranking, with linear storage for ranks. The current development version scans ordered scores directly. It can also count repeated values or sort smaller ranges before counting wins. A full sort handles unsuitable inputs and grid collisions. The timings above predate these changes. The small browser demonstration counts pairs directly so it can show wins and ties.
 
 ## What compiled code buys
 
@@ -66,7 +66,7 @@ For a single-vector metric, R handles the function call and [Rcpp](https://doi.o
 | Label error | One scan | A counter and two aligned input vectors |
 | Binary counts | One scan | Validation and four weighted counts at a single cutoff, including for F scores. |
 | Regression losses | Linear in rows | MSE creates residuals. MSLE adds logarithms and another temporary vector. |
-| Multiclass AUC | One ranking per class | Each score column has its own ordering. |
+| Multiclass AUC | One AUC per class | Each score column is evaluated independently. |
 | Multiclass log loss | Rows times classes | Matrix validation and clipping, then one indexed probability per row |
 
 When several rates use the same decisions, reuse one table. This example uses the strict greater-than rule for every rate and leaves empty denominators undefined.

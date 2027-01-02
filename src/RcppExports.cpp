@@ -11,12 +11,12 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // auc_
-double auc_(Rcpp::NumericVector actual, Rcpp::NumericVector predicted);
+double auc_(SEXP actual, SEXP predicted);
 RcppExport SEXP _ModelMetrics_auc_(SEXP actualSEXP, SEXP predictedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
     rcpp_result_gen = Rcpp::wrap(auc_(actual, predicted));
     return rcpp_result_gen;
 END_RCPP

@@ -1,14 +1,20 @@
 # ModelMetrics (development version)
 
-* Unweighted `auc()` and each class in `mauc()` use one serial ordering
-  at every input length. Exact ties receive half credit. Adjacent scores
-  stay distinct even if data.table numeric rounding is enabled. Recompute
-  rankings that varied across runs or relied on rounded scores. Round
-  scores explicitly before evaluation if that is the intended rule.
+* Vector `auc()` accepts the named option `sorted = TRUE` to check that
+  retained scores are in ascending or descending order. An incorrect
+  assertion raises an error. Use `direction` to specify which scores favor
+  the event.
+* Unweighted `auc()` and each class in `mauc()` can scan ordered scores,
+  count repeated values or sort smaller ranges. A full sort handles
+  unsuitable inputs and grid collisions. Exact ties receive half credit.
+  Adjacent scores stay distinct even if data.table numeric rounding is
+  enabled. Recompute rankings that varied across runs or relied on
+  rounded scores. Round scores explicitly before evaluation if that
+  is the intended rule.
 * `gini()` now uses ordered event positions without a shared prefix sum.
   Tied scores still retain input order. For tie-neutral binary Gini use
-  `2 * auc(y, score) - 1`. Public signatures are unchanged. The package
-  no longer imports data.table.
+  `2 * auc(y, score) - 1`. The package no longer imports
+  data.table.
 * Fitted classification forests now accept named outcomes with an unnamed
   predictor matrix. When both sides have row names, their order must agree.
 

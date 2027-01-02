@@ -7,6 +7,9 @@
 #' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
 #'   factor level. Character labels use factor order. Other numeric codes require an event.
 #' @param weights Optional finite nonnegative case weights, one per row.
+#' @param sorted For vectors, set TRUE to require nondecreasing or nonincreasing
+#'   scores after missing and zero-weight rows are removed. Ties are allowed.
+#'   The order does not change which scores favor the event.
 #' @param direction Use "higher" for larger event scores or "lower" for smaller ones.
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.
@@ -17,7 +20,8 @@
 #' @details The empirical AUC counts a tie as half a win. See
 #'   \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
 #'   \code{\link{robin2011}} for two published score distributions.
-#'   Unweighted AUC uses a serial sort at every sample size. Only exactly
+#'   Ordered scores can be scanned directly. Other inputs use verified counts,
+#'   ordered partitions or a full sort. Only exactly
 #'   equal scores tie. Round scores explicitly if coarser ties are intended.
 #' @return The fraction of event and non-event pairs ranked correctly, including half credit for ties.
 #' @examples
@@ -44,21 +48,24 @@ auc <- function(...){
 #' @rdname auc
 #' @export
 auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
-                        na_rm = FALSE, direction = "higher") {
+                        na_rm = FALSE, direction = "higher", sorted = FALSE) {
   if (missing(predicted)) .need_predictions("auc", actual)
   .check_dots(...)
+  if (!.flag(sorted)) stop("sorted must be a single logical value")
   if (!identical(direction, "higher") && !identical(direction, "lower"))
     stop("direction must be higher or lower")
   if (is.matrix(predicted))
     stop("auc only works for binary outcomes at this time. Supply a score vector or use mauc().")
   d <- .scalar_inputs(actual, predicted, "score", event = event,
                       weights = weights, na_rm = na_rm)
-  if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
   x <- if (direction == "lower") -d$predicted else d$predicted
+  descending <- sorted && is.unsorted(x)
+  if (descending && is.unsorted(-x)) stop("sorted = TRUE requires monotone scores")
+  if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
   # Equal retained weights cancel from both sides of every pair.
   if (!is.null(weights) && !all(d$weights == d$weights[1L])) {
     # Normalize each class separately to avoid overflowing pair products.
-    o <- order(x)
+    o <- if (!sorted) order(x) else if (descending) rev(seq_along(x)) else seq_along(x)
     ordered <- x[o]
     block <- cumsum(c(TRUE, ordered[-1L] != ordered[-length(ordered)]))
     positive <- d$actual[o] == 1
