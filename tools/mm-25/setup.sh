@@ -12,10 +12,12 @@ want=5e06f1926aebca5654e1329c66ef19b04058376b2277ebb16e3bf8c208d73457
 if command -v sha256sum > /dev/null; then got=$(sha256sum "$archive"); else got=$(shasum -a 256 "$archive"); fi
 [ "${got%% *}" = "$want" ] || { echo "Unexpected checksum for $archive" >&2; exit 1; }
 git archive --prefix=ModelMetrics/ 3da8b8452deef2b0775348318b6f035ebf71765a | tar -xf - -C "$out/source"
-# Both builds include omp.h without using OpenMP. Apple's compiler lacks it.
+# Both builds include omp.h but call nothing from it. Apple's compiler has no
+# such file and ignores the pragmas, so an empty one is enough.
 if [ "$(uname)" = Darwin ]; then
-  omp=$(brew --prefix libomp)
-  export PKG_CPPFLAGS="-I$omp/include ${PKG_CPPFLAGS:-}"
+  mkdir -p "$out/include"
+  : > "$out/include/omp.h"
+  export PKG_CPPFLAGS="-I$(cd "$out/include" && pwd) ${PKG_CPPFLAGS:-}"
 fi
 install() { # build source
   R CMD INSTALL --no-docs --library="$out/$1" "$2" > "$out/$1.log" 2>&1 || { cat "$out/$1.log"; return 1; }

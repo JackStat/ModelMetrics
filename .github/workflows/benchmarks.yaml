@@ -1,9 +1,9 @@
 name: Benchmarks
 
-# Runs only if the benchmark itself changes, or by hand.
+# Runs only if the benchmark scripts change, or by hand.
 on:
   push:
-    paths: [tools/mm-25/**, .github/workflows/benchmarks.yaml]
+    paths: [tools/mm-25/*.R, tools/mm-25/*.sh, '!tools/mm-25/tables.R', .github/workflows/benchmarks.yaml]
   workflow_dispatch:
 
 permissions:
@@ -38,8 +38,6 @@ jobs:
             any::caret
             any::yardstick
           needs: check
-      - if: runner.os == 'macOS'
-        run: brew install libomp
       - name: Install the candidate and both 1.x builds
         run: |
           Rscript --vanilla tools/ci/build.R

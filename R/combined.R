@@ -349,7 +349,9 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   list(summary = .with_keys(keys, groups, summary),
        details = lapply(tables, function(x)
          if (is.null(x$group) || anyNA(x$group)) x$data else .with_keys(keys, x$group, x$data)),
-       diagnostics = c(list(rows = .with_keys(keys, groups, rows), undefined = if (length(undefined) > 1L) do.call(rbind, undefined) else undefined[[1L]]),
+       diagnostics = c(list(rows = .with_keys(keys, groups, rows),
+                            undefined = if (length(undefined) > 1L) do.call(rbind, undefined)
+                                        else undefined[[1L]]),
                        if (grouped) list(missing_keys = sum(is.na(d$id)))))
 }
 
