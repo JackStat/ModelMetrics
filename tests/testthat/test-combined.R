@@ -50,6 +50,11 @@ test_that("every decision metric keeps its public name and requested position", 
             kappa = 5/12, mcc = 5/12, accuracy = 5/7, ce = 2/7, fpr = 1/3, fnr = 1/4)
   z <- modelMetrics(y, p, names(want), beta = 2)
   expect_equal(unlist(z$summary[-(1:3)]), want)
+  # TP 2, FP 2, FN 1 separates F1, 4/7, from F2, 10/16. Beta reaches both outputs.
+  z <- modelMetrics(c(0, 0, 0, 0, 1, 1, 1), c(.1, .2, .6, .7, .4, .8, .9),
+                    c("fScore", "f1Score"), beta = 2, thresholds = .5)
+  expect_equal(z$summary[4:5], data.frame(fScore = 10/16, f1Score = 4/7))
+  expect_equal(z$details$thresholds[c("fScore", "f1Score")], z$summary[4:5])
   # Equality now counts as positive, so the tied negative moves to FP.
   expect_equal(modelMetrics(y, p, c("specificity", "ce"), inclusive = TRUE)$summary[4:5],
                data.frame(specificity = 1/3, ce = 3/7))
@@ -107,6 +112,19 @@ test_that("combined results equal separate calls on the same rows and weights", 
                      alone(m, at, if (m == "ce") list(type = "score")), tolerance = 1e-14)
     }
   }
+})
+
+test_that("lower scores rank events the same with and without curves", {
+  # Two of the three pairs win when a lower score means the event.
+  y <- c(1, 0, 1, 1)
+  x <- c(300, 500, 700, 400)
+  for (w in list(NULL, c(2, 2, 2, 2))) {
+    expect_equal(modelMetrics(y, x, "auc", weights = w, direction = "lower")$summary$auc, 2/3)
+    expect_equal(modelMetrics(y, x, c("auc", "ks"), weights = w, direction = "lower")$summary$auc, 2/3)
+  }
+  # With weights 3, 1, 2, 5 the winning events carry 8 of 10 units.
+  expect_equal(modelMetrics(y, x, c("auc", "gini"), weights = c(3, 1, 2, 5),
+                            direction = "lower")$summary[4:5], data.frame(auc = .8, gini = .6))
 })
 
 test_that("one scan and at most one ordering serve the whole request", {
