@@ -25,33 +25,35 @@ brier(...)
 \method{brier}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{Observed binary labels in prediction order.}
+\item{actual}{Observed binary outcomes, in the same order as \code{predicted}.}
 
-\item{predicted}{Probabilities of the selected event in [0, 1].}
+\item{predicted}{Probabilities of the event, from 0 to 1.}
 
-\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. Character labels use factor order. Other numeric codes require an event.}
+\item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
+TRUE or the second factor level. Character labels are ordered as
+\code{factor()} would order them. Required for other numeric codes, such as 1 and 2.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.}
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
-See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
 }
 \value{
-Mean squared error between the probability and the binary outcome.
+A number from 0 to 1, or NA with a warning if there is nothing to score.
 }
 \description{
-Calculates the Brier score
+The average squared difference between predicted probabilities and
+  0/1 outcomes. Lower is better.
 }
 \details{
-For binary outcomes the mean squared probability error counts
-  the event category once. Brier (1950) included both complementary
-  categories, doubling this value. See \code{\link{brier1950}}.
+Brier's 1950 paper added the squared errors for both outcomes, event and
+  non-event, which gives exactly twice this value. See \code{\link{brier1950}}.
 }
 \examples{
 data(brier1950)

@@ -94,7 +94,7 @@ function trial(e){
 }
 function explore(e,kind){
  const fraud=kind==='fraud',retail=kind==='retail';
- const title=fraud?'Which queue costs less?':retail?'Which forecast costs less?':'How many accounts exceed the limit?';
+ const title=fraud?'Which queue costs less?':retail?'Which forecast costs less?':'How many accounts are over the limit?';
  const label=fraud?'Cost per miss':retail?'Cost per shortage unit':'Probability limit';
  const max=fraud?160:retail?10:100,initial=fraud?60:retail?4:20;
  e.innerHTML='<div class="exercise"><h3>'+title+'</h3><div class="slab" style="margin-top:17px"><label for="slider">'+label+'</label><output></output></div><input type="range" id="slider" min="0" max="'+max+'" value="'+initial+'"><div class="bars" aria-live="polite"></div></div>';
@@ -159,6 +159,6 @@ function routing(e){
   $('.mapping',e).textContent='Incoming columns · Delivery, Billing, Returns';
   $('.bars',e).innerHTML=probs.map((p,i)=>'<span>Ticket '+(i+1)+'</span><div class="bar '+(order[labels[i]]===labels[i]?'':'alt')+'" style="width:'+100*p+'%"></div><b>'+p.toFixed(2)+'</b>').join('');
   const loss=-probs.reduce((s,p)=>s+Math.log(p),0)/x.length;
-  $('.logscore',e).textContent='Mean log loss is '+loss.toFixed(3)+'. '+(+selector.value?'Each bar shows the probability of the observed class.':'Four rows use a probability from the wrong column.');
+  $('.logscore',e).textContent='Mean log loss is '+loss.toFixed(3)+'. '+(+selector.value?'Each bar shows the probability given to the correct class.':'Four rows use a probability from the wrong column.');
  };selector.onchange();
 }

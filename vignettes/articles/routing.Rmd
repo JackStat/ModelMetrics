@@ -3,11 +3,11 @@ title: "Keeping class probabilities aligned in support routing"
 output: rmarkdown::html_document
 ---
 
-After a service upgrade, a support model sends a probability matrix with the same three names in a different order. The predicted labels look unchanged. The monitoring report shows a jump in log loss. Check the interface before retraining the model.
+After a service upgrade, a support model starts sending its probability columns in a different order. The tickets are still routed to the same queues, but the monitoring report shows a jump in log loss. The model hasn’t changed, so check the column order before you think about retraining.
 
-## Reproduce the column swap
+## Reproduce the problem
 
-These six fictional tickets each belong to exactly one queue. The model produces a probability for Billing, Delivery and Returns. The service now sends Delivery first.
+Each of these six made-up tickets belongs to one queue. The model gives a probability for Billing, Delivery and Returns, and the service now sends Delivery first.
 
 ```{r}
 classes <- c("Billing", "Delivery", "Returns")
@@ -20,9 +20,9 @@ colnames(p) <- classes
 incoming <- p[, c("Delivery", "Billing", "Returns")]
 ```
 
-Older releases read columns by position. The development build matches names to labels, so changing the order alone should leave the score unchanged. Compare both approaches below.
+Older versions of ModelMetrics read the columns by position. The development version matches column names to labels, so the order of the columns shouldn’t matter. The next section checks both.
 
-## Validate the model output
+## Check the model output
 
 ```{r}
 align <- function(y, x) {
@@ -46,7 +46,7 @@ stopifnot(isTRUE(all.equal(received, aligned)),
 c(legacy_position = positional, by_name = received, reordered = aligned)
 ```
 
-Matching by name gives 0.676 in either column order. The older positional calculation gives 1.113 because it reads Delivery’s 0.20 for the first billing ticket. Selecting Billing’s 0.70 reduces that ticket’s contribution from about 1.609 to 0.357.
+Matching by name gives 0.676 for either column order. Reading by position gives 1.113, because every Billing and Delivery ticket picks up the other queue’s probability. The first ticket is a Billing ticket with a Billing probability of 0.70. Read by position, it gets Delivery’s 0.20 instead, and its loss goes from 0.357 to about 1.609.
 
 <div class="demo" data-demo="routing"></div>
 
@@ -59,13 +59,11 @@ chosen <- colnames(safe)[max.col(safe, ties.method = "first")]
 table(observed = y, routed = factor(chosen, levels = classes))
 ```
 
-Macro AUC is 0.9375. Delivery has the lowest one-vs-rest AUC at 0.8125. Two tickets are routed incorrectly and both go to Delivery. A strong average ranking can coexist with workload concentrated in one queue.
+The average AUC is 0.9375, which looks good. Delivery is the weakest queue, with an AUC of 0.8125. Two tickets are misrouted, and both go to Delivery, so that team gets all the extra work.
 
-## What if no tickets go to Returns?
+## A period with no Returns tickets
 
-Keep all three columns and factor levels. Removing the two Returns tickets
-leaves no positive examples for that class. Its AUC and the macro average
-are undefined. The other two areas and log loss remain available.
+Sometimes a reporting period has no tickets for one of the queues. Keep all three columns and all three factor levels anyway. Without any Returns tickets, the AUC for Returns is undefined, and so is the average. The other two AUCs and the log loss are still available.
 
 ```{r}
 keep <- y != "Returns"
@@ -76,6 +74,6 @@ stopifnot(is.na(partial$mauc), is.na(partial$auc[3]),
 ModelMetrics::mlogLoss(y[keep], incoming[keep, , drop = FALSE])
 ```
 
-## Turn the example into a contract test
+## Add a check to the export
 
-Store the ordered vocabulary with the model and rerun the permutation check on every export. Match rows by ticket ID before joining outcomes. Reject duplicate names and unknown classes. If a reporting window contains no examples of a class, mark its one-vs-rest AUC as undefined and document how the macro result is handled. Do not silently change the class vocabulary to fit the window.
+Save the list of class names with the model, and rerun the column-order check on each export. Match rows by ticket ID before adding the outcomes. Reject duplicate names and classes you don’t recognize. When a period has no examples of a class, report its AUC as undefined and say how you handled the average. Dropping the class from the list would make that period hard to compare with the others.

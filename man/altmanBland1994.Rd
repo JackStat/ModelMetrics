@@ -8,7 +8,7 @@
 A data frame with 344 rows and 2 columns.
 \describe{
   \item{actual}{Pathology result, 1 for abnormal and 0 for normal.}
-  \item{predicted}{Liver scan result with the same coding.}
+  \item{predicted}{Liver scan result, coded the same way.}
 }
 }
 \source{
@@ -21,9 +21,9 @@ D. G. Altman and J. M. Bland (1994). Diagnostic tests 1.
 altmanBland1994
 }
 \description{
-Expanded counts for 344 scans, with 231 true positives, 32 false
-positives, 27 false negatives and 54 true negatives. The ordering is
-constructed from the table. Use the two binary columns as decisions.
+Results of 344 liver scans, rebuilt from a published table. There are 231 true
+positives, 32 false positives, 27 false negatives and 54 true negatives. The order
+of the rows has no meaning.
 }
 \examples{
 data(altmanBland1994)

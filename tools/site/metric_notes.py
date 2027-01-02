@@ -8,22 +8,24 @@ from pathlib import Path
 from lxml import html
 
 HERE = Path(__file__).parent
-# Link to the implementation behind the current metric chapters.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/8efa2047f2f737832a32307bbefaea7142955b04/"
+# Link to the implementation the metric chapters describe. Move this pin when
+# the code changes, and review the Computation sections at the same time.
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/d95deb49fbce08705562bff4b934b2eb2ff49b7a/"
 FILES = {
-    "auc": ("R/auc.R", "src/auc_.cpp"),
-    "gini": ("R/gini.R", "src/gini_.cpp"),
-    "brier": ("R/brier.R", "src/error.cpp"),
+    "auc": ("R/auc.R", "src/core/auc.hpp", "src/core/weighted_auc.hpp"),
+    "gini": ("R/gini.R", "R/auc.R", "src/core/auc.hpp"),
+    "brier": ("R/brier.R", "R/residuals.R", "src/bridge.cpp", "src/core/residuals.hpp"),
     "logLoss": ("R/logLoss.R", "src/bridge.cpp", "src/core/loss.hpp"),
     "ce": ("R/ce.R", "R/adapters.R", "R/decisions.R", "src/bridge.cpp", "src/label_error.h"),
-    "mauc": ("R/ModelMetrics.R", "R/inputs.R", "src/auc_.cpp"),
-    "mlogLoss": ("R/ModelMetrics.R", "R/inputs.R", "src/logLoss_.cpp"),
+    "mauc": ("R/ModelMetrics.R", "R/inputs.R", "src/core/auc.hpp"),
+    "mlogLoss": ("R/ModelMetrics.R", "R/inputs.R", "src/logLoss_.cpp", "src/core/loss.hpp"),
 }
 for metric in ("mae", "mse", "rmse", "msle", "rmsle"):
-    FILES[metric] = ("R/" + ("mse" if metric == "rmse" else metric) + ".R", "src/error.cpp")
+    FILES[metric] = ("R/" + ("mse" if metric == "rmse" else metric) + ".R",
+                     "R/residuals.R", "src/bridge.cpp", "src/core/residuals.hpp")
 
 HEADINGS = {
-    "Formula": ("formula", "Mathematical foundation"),
+    "Formula": ("formula", "Formula"),
     "Interpretation": ("interpretation", "How to read the result"),
     "Computation": ("computation", "How ModelMetrics computes it"),
     "History and sources": ("history", "History and sources"),
@@ -44,8 +46,8 @@ def references(keys, bibliography):
 
 def counts():
     return """<details class="mm-counts">
-    <summary>Read the four counts at the starting cutoff of 0.60</summary>
-    <table><caption>Reference data · 10 observations, 4 events</caption>
+    <summary>Show the four counts at the starting cutoff of 0.60</summary>
+    <table><caption>Starting data · 10 observations, 4 events</caption>
     <thead><tr><th>Decision</th><th scope="col">Actual 0</th><th scope="col">Actual 1</th></tr></thead>
     <tbody><tr><th scope="row">Negative</th><td>5 true negatives (TN)</td><td>2 false negatives (FN)</td></tr>
     <tr><th scope="row">Positive</th><td>1 false positive (FP)</td><td>2 true positives (TP)</td></tr></tbody>
@@ -93,12 +95,11 @@ def compile_notes(groups):
                 sections["formula"] += counts()
             files = FILES.get(metric, ("R/ModelMetrics.R", "R/decisions.R", "src/bridge.cpp", "src/core/counts.hpp"))
             links = " · ".join(f'<a href="{SOURCE}{path}">{path}</a>' for path in files)
-            label = "Earlier ranking implementation" if metric in ("auc", "gini", "mauc") else "R package source"
-            sections["computation"] += f'<p class="mm-source">{label} · {links}</p>'
+            sections["computation"] += f'<p class="mm-source">Source code · {links}</p>'
             if metric == "auc":
-                sections["computation"] += '<p><a href="../articles/performance.html#auc-benchmarks">Compare 1.x and prototype AUC timings</a> for three sample sizes and four score distributions.</p>'
+                sections["computation"] += '<p><a href="../articles/performance.html#auc-benchmarks">See the AUC timings</a> for three sample sizes and four kinds of scores.</p>'
             else:
-                sections["computation"] += '<p><a href="../articles/performance.html">Where ModelMetrics saves time</a> compares the cost of one cutoff with 99.</p>'
+                sections["computation"] += '<p><a href="../articles/performance.html">Where ModelMetrics saves time</a> compares scoring one cutoff with scoring 99.</p>'
             for key in sections:
                 sections[key] = '<section class="mm-notes">' + sections[key] + '</section>'
     return notes

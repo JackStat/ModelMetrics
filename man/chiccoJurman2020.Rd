@@ -7,10 +7,10 @@
 \format{
 A data frame with 600 rows and 3 columns.
 \describe{
-  \item{scenario}{A1, A2, B1, B2, C1 or C2. A has a positive majority,
-  B is balanced and C has a negative majority.}
+  \item{scenario}{A1, A2, B1, B2, C1 or C2. Most cases are positive in A and
+    negative in C. B has equal numbers.}
   \item{actual}{Observed class, 1 for positive and 0 for negative.}
-  \item{predicted}{Predicted class with the same coding.}
+  \item{predicted}{Predicted class, coded the same way.}
 }
 }
 \source{
@@ -23,9 +23,9 @@ D. Chicco and G. Jurman (2020). The advantages of the Matthews
 chiccoJurman2020
 }
 \description{
-Each scenario expands one confusion matrix from Table 4 into 100
-binary decisions, ordered by cell. Evaluate each scenario separately.
-Pooling them changes the class balance and the question being asked.
+Each scenario is a confusion matrix from Table 4, written out as 100 predictions.
+Score the scenarios one at a time, because combining them changes the balance of
+the classes.
 }
 \examples{
 data(chiccoJurman2020)

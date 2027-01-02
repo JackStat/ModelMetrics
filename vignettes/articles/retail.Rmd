@@ -3,11 +3,11 @@ title: "Forecasting demand through a promotion"
 output: rmarkdown::html_document
 ---
 
-A replenishment team has two forecasts for one product. One is accurate in seven ordinary weeks and misses a promotion. The other is consistently off by five units. An average weekly error and a squared error give different recommendations.
+A stock planning team has two forecasts for one product. The first is very close in seven ordinary weeks and far too low in a promotion week. The second is off by five units every week. Which one is better depends on how you measure the error.
 
-## Keep forecast horizons aligned
+## The forecasts
 
-Each prediction is a synthetic one-week-ahead forecast made before the sales week. Week eight is a promotion known when the forecast was created. The observations represent demand with no stockouts.
+Each made-up forecast was produced one week ahead. Week eight is a promotion that was already planned when the forecasts were made. Nothing sold out, so the figures are actual demand.
 
 ```{r}
 units <- c(30, 40, 28, 35, 42, 31, 38, 96)
@@ -22,13 +22,13 @@ compare <- function(p) {
 round(rbind(steady = compare(steady), promo = compare(promo)), 3)
 ```
 
-The steady forecast wins on MAE at 3.875 units versus 5. The promotion model wins on RMSE at 5 units versus about 8.54. The steady forecast has a 24-unit miss in the final week. Squaring that one miss gives it 576 of 583 total squared units.
+By MAE the steady forecast is better, at 3.875 units against 5. By RMSE the promotion forecast is better, at 5 units against about 8.54. The difference comes from week eight, where the steady forecast is 24 units short. Once squared, that one miss accounts for 576 of its 583 total squared units.
 
 <div class="demo" data-demo="retail"></div>
 
-## Count shortages separately
+## When shortages cost more
 
-MAE treats overstock and understock symmetrically. Suppose one unsold unit costs one point and one unavailable unit costs four. A direct cost calculation makes that choice visible.
+MAE treats one unit too many the same as one unit too few. Suppose an unsold unit costs 1 point and a unit you couldn’t supply costs 4. You can put that straight into the calculation.
 
 ```{r}
 cost <- function(p) {
@@ -40,10 +40,10 @@ rbind(steady = cost(steady), promo = cost(promo))
 stopifnot(cost(steady)["total"] == 112, cost(promo)["total"] == 100)
 ```
 
-The promotion forecast has 20 units of excess and 20 units of shortage. The steady forecast has only four excess units but 27 short. Under those illustrative costs, the promotion forecast saves 12 points.
+The promotion forecast has 20 units too many and 20 too few. The steady forecast has only 4 too many but 27 too few. With these costs, the promotion forecast comes out 12 points cheaper.
 
-## Carry the right comparison forward
+## With real data
 
-RMSLE compresses large values and can be useful when proportional differences matter across products. It can also conceal a large shortfall in units. Keep the unit and cost views alongside it.
+RMSLE looks at ratios, which is useful when you compare products that sell in very different volumes. It can also make a large shortfall look small, so report units and costs alongside it.
 
-Backtest across several promotions with rolling forecast origins. Check whether stockouts censored recorded sales and use only promotion plans available at each origin. When pooling stores, aggregate squared residuals before taking a square root if each store-week should receive equal weight.
+One promotion isn’t much evidence. Test both forecasts over several, using only what was known when each forecast was made. Check whether stockouts held down the recorded sales. If you combine stores and every store-week should count equally, pool the squared errors first and take the square root at the end.

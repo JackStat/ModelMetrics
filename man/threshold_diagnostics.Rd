@@ -11,7 +11,7 @@
 \alias{lrPlus}
 \alias{lrMinus}
 \alias{diagnosticOdds}
-\title{Binary threshold diagnostics}
+\title{Accuracy and other threshold diagnostics}
 \usage{
 accuracy(
   actual,
@@ -131,47 +131,59 @@ diagnosticOdds(
 )
 }
 \arguments{
-\item{actual}{A vector of the labels}
+\item{actual}{Observed binary outcomes.}
 
-\item{predicted}{Finite scores or event probabilities.}
+\item{predicted}{Scores or probabilities for the event, in the same order as
+\code{actual}.}
 
-\item{cutoff}{One finite threshold. Equality predicts the non-event by default.}
+\item{cutoff}{A single number. Scores above it predict the event. By default a
+score equal to the cutoff predicts the non-event.}
 
-\item{...}{Reserved. Supply options by name.}
+\item{...}{Not used. Options after this must be named.}
 
-\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. Character labels use factor order. Other numeric codes require an event.}
+\item{event}{The label that counts as the event. Defaults to 1, TRUE or the
+second factor level. Character labels are ordered as \code{factor()} would
+order them. Required for other numeric codes, such as 1 and 2.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.}
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
 
-\item{inclusive}{Set TRUE to count equality as a positive prediction.}
+\item{inclusive}{Set TRUE if a score equal to the cutoff should predict the event.}
 
-\item{direction}{With "higher", predict the event above the cutoff.
-With "lower", predict it below the cutoff.}
+\item{direction}{Use "higher" to predict the event above the cutoff, or "lower" to
+predict it below.}
 
-\item{type}{Use "score" for arbitrary scores or "probability" for event
-probabilities and a cutoff in [0, 1]. Probabilities require "higher".}
+\item{type}{Use "score" (the default) for any numeric scores. With "probability",
+predictions and cutoff must be between 0 and 1 and direction must be "higher".}
 }
 \value{
-A numeric scalar. An empty sample, zero total weight or a zero
-  denominator gives \code{NA_real_} and one warning. Each statistic uses
-  its own denominators, so accuracy can be defined for a single class.
+One number. If the denominator is zero, or there is nothing to score, the
+  result is \code{NA_real_} with a warning. If only one class is present,
+  accuracy can still be calculated, but balanced accuracy, Youden's J, the
+  likelihood ratios and the diagnostic odds can't.
 }
 \description{
-Compute one diagnostic from the same weighted decisions as
-  \code{\link{confusionMatrix}}. By default scores equal to the cutoff
-  predict the non-event.
+Each function applies a cutoff in the same way as
+  \code{\link{confusionMatrix}} and returns one number. By default a score equal
+  to the cutoff predicts the non-event.
 }
 \details{
-Let TP, FP, FN and TN be the four weighted counts, R sensitivity
-  and S specificity. Accuracy is the fraction correct, balanced accuracy
-  is (R + S) / 2 and Youden's J is R + S - 1. The false positive rate
-  (FPR) is FP / (FP + TN) and the false negative rate (FNR) is FN / (FN + TP).
-  Jaccard is TP / (TP + FP + FN). Positive and negative likelihood ratios
-  are R / FPR and FNR / S. Diagnostic odds are (TP * TN) / (FP * FN).
+In these formulas TP, FP, FN and TN are the four counts from the
+  confusion matrix, R is sensitivity and S is specificity.
+  \describe{
+    \item{accuracy}{(TP + TN) / (TP + FP + FN + TN)}
+    \item{balancedAccuracy}{(R + S) / 2}
+    \item{youdenJ}{R + S - 1}
+    \item{fpr}{False positive rate, FP / (FP + TN)}
+    \item{fnr}{False negative rate, FN / (FN + TP)}
+    \item{jaccard}{TP / (TP + FP + FN)}
+    \item{lrPlus}{Positive likelihood ratio, R / FPR}
+    \item{lrMinus}{Negative likelihood ratio, FNR / S}
+    \item{diagnosticOdds}{(TP * TN) / (FP * FN)}
+  }
 }
 \examples{
 y <- c(0, 0, 0, 1, 1, 1, 1)

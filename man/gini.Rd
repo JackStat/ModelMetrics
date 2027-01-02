@@ -9,7 +9,7 @@
 \alias{gini.glmerMod}
 \alias{gini.gbm}
 \alias{gini.rpart}
-\title{Binary Gini and Somers' D of Score Given Outcome}
+\title{Binary Gini and Somers' D}
 \usage{
 gini(...)
 
@@ -46,51 +46,55 @@ somers_d(
 \method{gini}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{...}{Arguments for method dispatch. Supply vector options by name.}
+\item{...}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{Binary outcomes in prediction order. Continuous responses
-are unsupported.}
+\item{actual}{Observed binary outcomes, in the same order as \code{predicted}.
+Continuous outcomes aren't supported.}
 
-\item{predicted}{Finite scores for the selected event.}
+\item{predicted}{Scores for the event.}
 
-\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. Character labels use factor order. Other numeric codes require an event.}
+\item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
+TRUE or the second factor level. Character labels are ordered as
+\code{factor()} would order them. Required for other numeric codes, such as 1 and 2.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.}
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
 
-\item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
+\item{direction}{Use "higher" if larger scores mean the event is more likely,
+or "lower" if smaller scores do.}
 
-\item{sorted}{For vectors, set TRUE to require nondecreasing or nonincreasing
-scores after missing and zero-weight rows are removed. Ties are allowed.
-The order does not change which scores favor the event.}
+\item{sorted}{For vectors, set TRUE to get an error if the scores aren't in
+ascending or descending order. Ties are allowed. Missing and zero-weight rows
+are removed before the check. This has no effect on \code{direction}.}
 
-\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
-See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
 }
 \value{
-A number between -1 and 1. Perfect ordering gives 1, constant
-  scores give 0 and reversed perfect ordering gives -1. Without positive
-  mass in both classes the result is \code{NA_real_} with a warning.
+A number from -1 to 1. A perfect ranking gives 1, constant scores give 0
+  and a completely reversed ranking gives -1. If either class is missing or has
+  zero total weight, the result is \code{NA_real_} with a warning.
 }
 \description{
-Compare event scores with non-event scores. Both statistics
-  equal twice the binary ROC area minus one.
+How well scores separate events from non-events, on a scale from -1
+  to 1. For binary outcomes the two functions return the same number, which is
+  twice the \code{\link{auc}} minus one.
 }
 \details{
-For a randomly selected event and non-event, the result is the
-  probability that the event wins minus the probability that it loses.
-  This is Somers' D of the score given the binary outcome. Pairs with
-  equal outcomes are excluded. Equal scores receive half credit in
-  \code{\link{auc}} and contribute zero net advantage here.
+Pick an event and a non-event at random. The result is the chance that
+  the event has the higher score minus the chance that it has the lower one. Ties
+  count as zero, whatever the order of the rows. In terms of Somers' D, this is
+  the D of the score given the outcome.
 
-  Each pair has the product of its case weights. Zero-weight rows are
-  ignored. Scaling all weights by a positive constant leaves the result
-  unchanged when the weights and total remain representable.
-  \code{somers_d()} accepts vectors. Supply explicit vectors to use
-  weights, event selection or score direction with a fitted model.
+  With case weights, each pair counts as the product of its two weights. Rows with
+  zero weight are ignored, and multiplying all the weights by a constant doesn't
+  change the result.
+
+  \code{somers_d()} only takes vectors. To use weights, a different event or
+  \code{direction} with a fitted model, get its predictions and pass vectors.
 }
 \examples{
 gini(c(0, 0, 1, 1), rep(.5, 4))  # 0 in any row order
@@ -101,7 +105,7 @@ glmModel <- glm(y ~ ., data = testDF, family="binomial")
 Preds <- predict(glmModel, type = 'response')
 
 gini(testDF$y, Preds)
-# using s3 method for glm
+# the same, directly from the model
 gini(glmModel)
 
 }

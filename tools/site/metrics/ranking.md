@@ -4,33 +4,33 @@
 
 $$\mathrm{AUC}=\frac{W+\tfrac12 T}{n_+n_-}$$
 
-Draw one event and one non-event independently from the evaluation data. Of the $n_+n_-$ possible pairs, $W$ have a higher score for the event and $T$ are tied. This fraction also equals the area under the curve of true positive rate against false positive rate as the cutoff moves through the scores, with straight segments across tied blocks.
+Pair every event with every non-event, which makes $n_+n_-$ pairs. $W$ counts the pairs where the event has the higher score and $T$ counts ties. The same number is the area under the curve of true positive rate against false positive rate, with tied scores joined by straight segments.
 
 ## Interpretation
 
-An AUC of 0.75 gives the event a 75% chance of winning that comparison if a coin breaks ties. A value of 1 means perfect ordering, 0.5 means no net advantage and 0 means completely reversed ordering. Both classes must be present. By default 1 is the event for 0/1 outcomes. Set `event` for another label and use `direction = "lower"` if smaller scores favor that event.
+An AUC of 0.75 means that a randomly chosen event outscores a randomly chosen non-event 75% of the time, counting a tie as half. A perfect ranking scores 1, a ranking with no information scores about 0.5, and a completely reversed ranking scores 0. You need both classes in the data. For 0/1 outcomes, 1 is the event. Use `event` to choose a different label and `direction = "lower"` if low scores mean the event is more likely.
 
-> **Count the pairs.** In the starting data, the four events outrank 2, 4, 6 and 6 non-events. That gives 18 wins out of 24 pairs. Move the score of row 6 from 0.43 to 0.90. It passes two more non-events and AUC rises to 20/24, or 0.833.
+> **Example.** The four events in the starting data outrank 2, 4, 6 and 6 non-events, which is 18 wins in 24 pairs. Move the score in row 6 from 0.43 to 0.90 and it passes two more non-events, so AUC rises to 20/24, or 0.833.
 
-Use [ranking_curves()](ranking_curves.html) to inspect thresholds, KS, partial ROC area and both precision-recall summaries. Use [gains_table()](gains_table.html) to see how many cases must be reviewed to capture those events. Moving the cutoff alone changes the operating point. A strictly increasing transformation keeps every comparison intact, even if it makes the probabilities unreliable. Use [Brier score](brier.html) to assess those probabilities.
+AUC depends only on the order of the scores. Changing the cutoff has no effect on it, and neither does any strictly increasing transformation, including one that ruins the probabilities. Check those with the [Brier score](brier.html). [ranking_curves()](ranking_curves.html) gives the thresholds, KS, partial ROC area and two precision-recall summaries. [gains_table()](gains_table.html) shows how many cases you would have to review to find a given share of the events.
 
 ## Computation
 
-Give the scores ascending average ranks and sum the event ranks to get $R_+$. Subtracting the sum of ranks the events would occupy at the very bottom leaves the pair credit.
+AUC can be written in terms of ranks. If $R_+$ is the sum of the events’ average ranks, then
 
-$$W+\tfrac12 T=R_+-\frac{n_+(n_++1)}{2}$$
+$$W+\tfrac12 T=R_+-\frac{n_+(n_++1)}{2}.$$
 
-[Reproduce the 1982 CT example](../articles/hanley-mcneil-1982.html) with [the 109 ratings](hanleyMcNeil1982.html) and see where the half-credit rule matters.
+ModelMetrics gets the same answer without building the ranks. It goes through the scores in order, one group of tied scores at a time, and credits each event with the non-events below it plus half of those in its own group. With 50,000 rows in each class, this avoids comparing 2.5 billion pairs.
 
-Each event beats every lower-scored non-event and gets half credit for non-events in its group. With equal weights, counting twice the credit keeps the numerator integral. With unequal weights, the calculation uses class mass. With 50,000 rows per class this avoids enumerating 2.5 billion pairs.
+For unweighted data, most of the time goes into putting the scores in order, so the C++ code looks for a shortcut first. Scores that are already sorted, in either direction, are read straight through. Whole numbers from 0 to 1,000, four-decimal probabilities and scores with few distinct values can be counted instead of sorted. Other large inputs are split into ranges and sorted range by range. Each shortcut checks its own assumptions and falls back to a full sort if they fail, so two different scores are never treated as a tie. With unequal case weights, unordered scores always get a full sort.
 
-For vector inputs, `auc(y, score, sorted = TRUE)` checks that retained scores run in either ascending or descending order. Ties are allowed. A change of direction raises an error. Use `direction = "lower"` when smaller scores favor the event, regardless of row order.
+Set `sorted = TRUE` if the scores should already be in order and you want an error when they aren’t. Ties are allowed, and the order can be ascending or descending.
 
-The unweighted calculation detects ordered scores automatically. It can count repeated scores or sort smaller ranges separately. A probability grid is safe only when all scores in an occupied slot are exactly equal. If distinct scores share a slot, the calculation discards the counts and sorts the original scores.
+The [1982 CT example](../articles/hanley-mcneil-1982.html) works through [109 ratings](hanleyMcNeil1982.html) in which ties make a real difference.
 
 ## History and sources
 
-Mann and Whitney developed the two-sample rank statistic behind this calculation in 1947. Hanley and McNeil explained how the area under a receiver operating characteristic curve describes the chance of correctly ordering two cases. That connection gives both the statistical interpretation and the efficient algorithm.
+Mann and Whitney studied the two-sample statistic behind this formula in 1947. Hanley and McNeil’s 1982 paper explained that the area under a ROC curve is the chance of ranking a randomly chosen pair correctly.
 
 # gini lorenz gini tasche
 
@@ -38,23 +38,23 @@ Mann and Whitney developed the two-sample rank statistic behind this calculation
 
 $$G=2\,\mathrm{AUC}-1=\frac{W-L}{W+L+T}$$
 
-Compare each event with each non-event. $W$ counts wins for the event, $L$ counts losses and $T$ counts tied pairs. With case weights, each pair counts as the product of the two weights. Ties stay in the denominator and add no net advantage.
+Compare every event with every non-event. $W$ counts pairs where the event scores higher, $L$ counts pairs where it scores lower, and $T$ counts ties. Ties stay in the denominator but don’t help or hurt. With case weights, a pair counts as the product of its two weights.
 
 ## Interpretation
 
-Binary Gini equals Somers’ D of the score given the outcome. Only pairs with different outcomes enter the calculation. The scale runs from −1 for reversed ordering through 0 for no net advantage to 1 for perfect ordering. A Gini of 0.5 means the model captures half the area available between random and perfect ranking.
+For binary outcomes, this Gini is the same as Somers’ D of the score given the outcome. It is −1 for a reversed ranking, 0 for no net advantage and 1 for a perfect ranking. A Gini of 0.5 is halfway from random to perfect.
 
-> **Compare two rankings.** The starting data have 18 wins and 6 losses across 24 pairs. The normalized advantage is $(18-6)/24=0.5$. Select *Tied scores* to see how each group enters the gain curve together.
+> **Example.** The starting data have 18 wins and 6 losses in 24 pairs, so Gini is $(18-6)/24=0.5$. Choose *Tied scores* to see how a group of equal scores enters the gains curve as a single step.
 
-Both classes need positive weight. Use `direction = "lower"` for scores that decrease with event likelihood. Continuous targets require a different definition.
+Both classes need positive weight. Use `direction = "lower"` if lower scores mean the event is more likely. This definition doesn’t apply to continuous outcomes.
 
 ## Computation
 
-`gini()` and `somers_d()` use the same pair credit as [ROC AUC](auc.html). For example, labels 0, 1, 0 with scores 0.1, 0.5, 0.9 and weights 2, 3, 1 give six weighted wins and three losses. The result is $(6-3)/9=1/3$. Changing row order cannot break a tie.
+`gini()` and `somers_d()` calculate [ROC AUC](auc.html), double it and subtract one. Labels 0, 1, 0 with scores 0.1, 0.5, 0.9 and weights 2, 3, 1 give six weighted wins and three losses, so the result is $(6-3)/9=1/3$. The order of the rows never affects how ties are handled.
 
 ## History and sources
 
-Lorenz plotted cumulative shares of wealth in 1905. Gini studied inequality using concentration measures. In credit scoring the ordering comes from a model, and the area is normalized against the best achievable ranking. Tasche derives the link between this accuracy ratio and ROC area and treats discrete scores separately.
+Lorenz plotted cumulative shares of wealth in 1905, and Gini worked on measuring income inequality. Credit scoring borrows the idea by sorting borrowers by model score and comparing the resulting area with the best possible one. Tasche shows how this accuracy ratio relates to ROC area and deals separately with tied scores.
 
 # mauc fawcett hand ovr
 
@@ -62,20 +62,20 @@ Lorenz plotted cumulative shares of wealth in 1905. Gini studied inequality usin
 
 $$A_k=\mathrm{AUC}(\mathbf{1}\{y=k\},s_k) \qquad \mathrm{mAUC}=\frac{1}{K}\sum_{k=1}^{K} A_k$$
 
-For each of $K$ classes, mark its members as events, pool the other classes and rank by that class’s score column $s_k$. Each comparison earns one for a win and half for a tie. Average the $K$ areas equally. The returned list contains `auc` for individual classes and `mauc` for their mean.
+For each of the $K$ classes, treat its members as events and everyone else as non-events, and calculate [AUC](auc.html) from that class’s score column $s_k$. The overall result is the plain average of the $K$ areas. `mauc()` returns a list with the per-class areas in `auc` and their mean in `mauc`.
 
 ## Interpretation
 
-Imagine choosing a class uniformly, then drawing a member and a nonmember. The score measures how often the member ranks higher, with half credit for ties. The mean ranges from 0 to 1 and higher is better. Each class gets the same vote, but the mix of negatives within each comparison still depends on class frequencies.
+Higher is better, from 0 to 1. Each area tells you how often a member of the class outscores a nonmember in that class’s own column, with ties counting half. Every class has the same weight in the average, however rare it is. The non-events for each class are a mixture of the other classes, so the areas still depend on class frequencies.
 
-> **Ranking and routing can disagree.** In the initial data, row 2 belongs to B. Its B score of 0.30 beats both non-B scores of 0.10, yet A has the largest score on that row at 0.40. All three AUCs are 1 even though a highest-score rule misroutes that ticket.
+> **Example.** Row 2 of the starting data belongs to class B. Its B score of 0.30 beats both of the non-B rows, which have 0.10, but its highest score is 0.40 for class A. All three AUCs are 1, yet assigning each row to its highest score would get row 2 wrong.
 
-Give every class a named column, including unused factor levels. For an unnamed matrix pass `classes` in column order. An absent class leaves its area and the macro average undefined. The warning identifies each undefined class. The `auc` vector keeps all entries in class order, including the defined areas. Try the **Class C absent** example. Inspect the per-class values alongside [multiclass log loss](mlogLoss.html).
+Name each column after its class, including factor levels that don’t occur in the data. For an unnamed matrix, pass `classes` in column order. If a class is absent, its area and the overall mean are `NA`, and a warning names the class. The other areas are still returned. The **Class C absent** example shows this. Read the per-class areas alongside [multiclass log loss](mlogLoss.html), which does respond to the probabilities.
 
 ## Computation
 
-`mauc()` matches column names to labels and calls the binary rank algorithm once per class. For $n$ rows this takes $K$ rankings of length $n$ and $K$ linear scans. Each ranking avoids a table of member–nonmember pairs. Wide score matrices still cost memory and each column generally needs its own ordering.
+`mauc()` matches columns to labels by name, then runs the [AUC](auc.html) code once for each class. Each column is ordered separately, so the time grows with the number of classes, although columns that are already sorted or have few distinct values are quicker.
 
 ## History and sources
 
-Several extensions of binary ROC area coexist. Fawcett discusses treating each class as positive in turn. Hand and Till’s influential 2001 construction instead averages comparisons between pairs of classes. Report this implementation as **macro one-vs-rest AUC** so readers can reproduce the averaging rule.
+There are several ways to extend ROC area to more than two classes. Fawcett describes a one-vs-rest version by Provost and Domingos that weights each class by its prevalence. Hand and Till average over pairs of classes. ModelMetrics uses one-vs-rest with equal weights, which the scikit-learn documentation calls macro averaging. If you report the number, call it **macro one-vs-rest AUC** so readers know which version it is.

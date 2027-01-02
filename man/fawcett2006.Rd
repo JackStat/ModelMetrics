@@ -7,9 +7,9 @@
 \format{
 A data frame with 20 rows and 3 columns.
 \describe{
-  \item{instance}{Example number in descending score order.}
+  \item{instance}{Example number, from the highest score to the lowest.}
   \item{actual}{1 for a positive and 0 for a negative.}
-  \item{score}{Classifier score. Higher scores indicate stronger evidence for 1.}
+  \item{score}{Classifier score. A higher score means a positive is more likely.}
 }
 }
 \source{
@@ -21,9 +21,10 @@ T. Fawcett (2006). An introduction to ROC analysis.
 fawcett2006
 }
 \description{
-The illustrative ROC curve in Figure 3 has ten positives and ten negatives.
-The paper includes the instance at the labeled threshold. A cutoff halfway
-between adjacent scores reproduces that decision with a strict comparison.
+The ten positives and ten negatives behind the ROC curve in Figure 3. The paper
+counts a score equal to the threshold as positive, and \code{\link{confusionMatrix}()}
+doesn't by default. To get the paper's counts, use a cutoff halfway to the next
+lower score, or set \code{inclusive = TRUE}.
 }
 \examples{
 data(fawcett2006)

@@ -3,13 +3,13 @@ title: "Box & Cox (1964) and the scale of an error"
 output: rmarkdown::html_document
 ---
 
-The first entry in Box and Cox’s comparison of transformations is **1.0509**. Fit their model and ask for mean squared error in R, and you get **0.0219**. The paper sums 48 squared errors. The R function averages them.
+The first number in Table 2 of Box and Cox’s paper is **1.0509**. If you fit the same model in R and ask for its mean squared error, you get **0.0219**. Both are right. The paper adds up 48 squared errors, and `mse()` averages them.
 
 ## Fit the model from the paper
 
-The [48 survival times](../reference/boxCox1964.html) in Table 1 cover three poisons and four treatments, with four observations per combination. A recorded time of 0.31 represents 3.1 hours. The paper asks which transformation makes a model with additive effects and constant error variance plausible.
+Table 1 has [48 survival times](../reference/boxCox1964.html) for three poisons and four treatments, with four animals in each combination. Times are in units of 10 hours, so 0.31 means 3.1 hours. The paper looks for a transformation of these times that suits a simple model, with additive effects, constant variance and normal errors.
 
-For the first row of Table 2, the Box–Cox power is 1. The transformed response is the original time minus one. With an intercept, that shift changes the fitted intercept and leaves every residual unchanged. We can fit the model directly in the original units.
+The first row of Table 2 uses a power of 1, which just subtracts one from every time. That changes the intercept and leaves the residuals alone, so the model can be fitted to the original values.
 
 ```{r, message=FALSE}
 library(ModelMetrics)
@@ -23,7 +23,7 @@ head(data.frame(observed = d$time, fitted = pred,
 
 ## From the mean to the sum
 
-The paper reports the **residual sum of squares**. [Mean squared error](../reference/mse.html) divides that sum by the number of observations. Multiplying back by 48 recovers the entry printed for power 1.
+The paper reports the **residual sum of squares**. [Mean squared error](../reference/mse.html) is that sum divided by the number of observations, so multiplying by 48 gets you back to the paper’s figure.
 
 ```{r}
 n <- nrow(d)
@@ -34,11 +34,11 @@ stopifnot(round(rss, 4) == 1.0509,
           isTRUE(all.equal(rss, sum(residuals(fit)^2))))
 ```
 
-[RMSE](../reference/rmse.html) returns to the units of the response. Here it is about **1.48 hours**. The residual standard error shown by `summary(fit)` is larger because it divides the sum of squares by 42 residual degrees of freedom before taking the square root. The fit estimates six coefficients.
+[RMSE](../reference/rmse.html) is in the same units as the response, and here it comes to about **1.48 hours**. `summary(fit)` reports a slightly larger residual standard error. The model estimates six coefficients, so it divides by the 42 residual degrees of freedom instead of 48.
 
 ## Compare the residuals
 
-The additive model assumes that switching treatments has the same effect for each poison. Try one common mean or let each combination have its own mean. Each point represents one observation. The vertical distance from zero is the size of its error, with the same scale across fits.
+The additive model assumes that changing the treatment has the same effect whichever poison was used. The chart also lets you try a simpler model with one overall mean, and a more flexible one with a separate mean for every combination. Each point is one animal, and its distance from zero is the error. All three charts use the same scale.
 
 ```{r, echo=FALSE, results='asis'}
 source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
@@ -47,10 +47,10 @@ classic_view("residuals", residuals = lapply(models, function(m) unname(residual
              df = vapply(models, df.residual, numeric(1)))
 ```
 
-The two alternative fits are comparisons for this article. Giving each combination its own mean reduces the in-sample sum of squares because the model can fit more patterns. Predicting new observations is a separate question. Likewise, comparing raw errors on different transformed scales would mix a change in model fit with a change in units.
+We added the two alternative models for comparison. They aren’t part of this calculation in the paper. The most flexible model has the smallest errors on these data because it has the most parameters, which doesn’t mean it would predict new animals best. Also, don’t compare raw errors from models fitted on different transformed scales, because the units aren’t the same.
 
 ## Source and next steps
 
-G. E. P. Box and D. R. Cox (1964). [An Analysis of Transformations](https://doi.org/10.1111/j.2517-6161.1964.tb00553.x). *Journal of the Royal Statistical Society, Series B* 26, 211–252. See [Tables 1 and 2, pages 220–221](https://nd.psychstat.org/_media/lab/papers/box_cox_1964.pdf#page=11).
+G. E. P. Box and D. R. Cox (1964). [An Analysis of Transformations](https://doi.org/10.1111/j.2517-6161.1964.tb00553.x). *Journal of the Royal Statistical Society, Series B* 26, 211–243. See [Tables 1 and 2, pages 220–221](https://nd.psychstat.org/_media/lab/papers/box_cox_1964.pdf#page=11).
 
 Try [comparing forecasts across different scales](m3-2000.html) or return to [Reproducing the Classics](classics.html).

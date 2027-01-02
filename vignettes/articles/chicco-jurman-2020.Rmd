@@ -3,11 +3,11 @@ title: "Chicco & Jurman (2020) and two kinds of 90% accuracy"
 output: rmarkdown::html_document
 ---
 
-Two classifiers each get 90 of 100 decisions right. One misses every negative case. The other correctly identifies 88 of 89 negatives but finds only two positives. Chicco and Jurman put both examples in Table 4 of their comparison of accuracy, F1 and the Matthews correlation coefficient.
+Here are two classifiers that are each right 90 times out of 100. The first gets every negative case wrong. The second gets 88 of 89 negatives right but finds only two of the 11 positives. Both are in Table 4 of Chicco and Jurman’s comparison of accuracy, F1 and the Matthews correlation coefficient (MCC).
 
 ## Start with the four counts
 
-The [six scenarios](../reference/chiccoJurman2020.html) each contain 100 binary decisions. In group A, most cases are positive. Group B is balanced. In group C, most cases are negative. Keep the scenarios separate to preserve the class balance that makes each example interesting.
+There are [six scenarios](../reference/chiccoJurman2020.html), each with 100 decisions. Most cases are positive in group A and negative in group C, and group B is evenly split. Keep the scenarios separate, because pooling them would change the class balance.
 
 ```{r, message=FALSE}
 library(ModelMetrics)
@@ -16,11 +16,11 @@ cases <- split(chiccoJurman2020, chiccoJurman2020$scenario)
 with(cases$A1, confusionMatrix(actual, predicted, use_names = TRUE))
 ```
 
-A1 calls 99 cases positive. It finds 90 positives but makes nine false alarms. Its only negative prediction is wrong. In this particular sample, calling everyone positive would get **91** cases right.
+A1 predicts positive 99 times, and nine of those are false alarms. Its one negative prediction is also wrong. Predicting positive for everyone would have been slightly better, with **91** correct.
 
 ## Compare the six scenarios
 
-Select A1 and then C2. Both have ten mistakes. Notice which cells change and which metric stays the same. The counts are the authors’ constructed examples, expanded into individual decisions.
+Choose A1 and then C2. Both have ten mistakes, but in different cells. These are constructed examples, and the dataset turns each table into 100 individual decisions.
 
 ```{r, echo=FALSE, results='asis'}
 source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
@@ -32,9 +32,9 @@ classic_view("balance", cases = cells)
 
 ## Rebuild Table 4
 
-[Accuracy](../reference/ce.html) counts both types of correct decision. [F1](../reference/f1Score.html) combines precision and recall for the positive class. The formula, twice the true positives divided by twice the true positives plus both types of error, has no term for true negatives.
+[Accuracy](../reference/ce.html) counts both kinds of correct decision. [F1](../reference/f1Score.html) combines precision and recall for the positive class and ignores true negatives.
 
-[MCC](../reference/mcc.html) is the correlation between the binary labels and predictions. It accounts for all four cells. Its scale runs from −1 to 1, with zero indicating no linear association when both labels vary.
+[MCC](../reference/mcc.html) uses all four cells. It is the correlation between the actual and predicted labels, so it goes from −1 to 1, and zero means they are uncorrelated.
 
 ```{r}
 measure <- function(d) {
@@ -50,7 +50,7 @@ published <- rbind(c(.90, .95, -.03), c(.24, .12, -.24),
 stopifnot(all(round(results, 2) == published))
 ```
 
-A1 earns F1 of **0.95** and MCC of **−0.03**. C2 earns F1 of **0.29** and MCC of **0.31**. The rare positive decisions in C2 carry information, even though the classifier misses most of the positives. Neither accuracy alone nor a single correlation tells you how many misses you can afford. Keep the four counts alongside the summary.
+A1 has an F1 of **0.95** and an MCC of **−0.03**. C2 has an F1 of **0.29** and an MCC of **0.31**. Two of C2’s three positive predictions are right, but it misses nine of the 11 positives. None of these numbers tells you whether that many misses is acceptable, so look at the four counts as well.
 
 ## Source and next steps
 

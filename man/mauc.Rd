@@ -7,33 +7,33 @@
 mauc(actual, predicted, ..., classes = NULL, na_rm = FALSE)
 }
 \arguments{
-\item{actual}{Numeric, logical, character or factor labels, one per row.
-Numeric labels are class values. Factors use their displayed labels.}
+\item{actual}{Observed classes, one per row, as numbers, text, logical values or a
+factor. Factors are matched by label.}
 
-\item{predicted}{Numeric matrix or data frame of finite scores with one
-column per class. Higher scores indicate stronger evidence for the class.}
+\item{predicted}{A matrix or data frame of scores, with one column for each class.
+A higher score means the class is more likely. The scores don't have to be
+probabilities.}
 
-\item{...}{Reserved. Supply options by name.}
+\item{...}{Not used. Options after this must be named.}
 
-\item{classes}{Complete class order, including any absent classes. Defaults
-to factor levels or sorted observed labels. For unnamed predictions,
-supply the labels in physical column order. Named columns always match
-by label, even if the order differs. Duplicate, missing, empty and
-extra names are errors. Preserve numeric names with \code{check.names = FALSE}
-when constructing data frames. Use character labels for literal codes
-such as "01" or numbers that lose precision when printed.}
+\item{classes}{All the classes, in order, including any that don't appear in
+\code{actual}. The default is the factor levels, or the observed labels in
+sorted order. Named columns are matched by name, so their order doesn't matter.
+If the columns have no names, give the classes in column order. Missing,
+repeated or unexpected column names cause an error.}
 
-\item{na_rm}{If TRUE, omit rows missing the outcome or any prediction
-after resolving the class order. The default raises an error.}
+\item{na_rm}{If TRUE, drop rows with a missing outcome or prediction. By default
+missing values cause an error.}
 }
 \value{
-A list with \code{mauc}, the unweighted mean, and \code{auc},
-  the vector of one-vs-rest AUCs in class order. A class without positives
-  or negatives has undefined AUC. Its entry and the mean are NA with
-  one warning. Other class results are retained.
+A list with \code{auc}, the AUC for each class in class order, and
+  \code{mauc}, their simple average. If a class doesn't appear in the data, or is
+  the only one that does, its AUC can't be calculated. Its entry and the average
+  are then NA, with a warning. The AUCs of the other classes are still returned.
 }
 \description{
-One-vs-rest AUC for each class and the macro mean.
+The AUC for each class against all the others, and the average of
+  these.
 }
 \examples{
 y <- factor(c("a", "b", "c"), levels = c("c", "a", "b"))

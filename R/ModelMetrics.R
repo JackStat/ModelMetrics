@@ -4,34 +4,43 @@ NULL
 
 #' Test data
 #'
+#' A small data set with a binary outcome, \code{y}, and some numeric predictors. The
+#' examples and tests use it.
+#'
 #' @name testDF
 #' @docType data
 NULL
 
 #' @title Multiclass Log Loss
 #'
-#' @description Mean negative log probability of the observed class.
+#' @description The average negative log of the probability given to the class that
+#'   was observed. Lower is better.
 #'
-#' @param actual Numeric, logical, character or factor labels, one per row.
-#'   Numeric labels are class values. Factors use their displayed labels.
-#' @param predicted A numeric matrix or data frame of probabilities in [0, 1].
-#'   Each row must sum to one within 1e-12. Name one column per class.
-#' @param ... Reserved. Supply options by name.
-#' @param classes Complete class order, including any absent classes. Defaults
-#'   to factor levels or sorted observed labels. For unnamed predictions,
-#'   supply the labels in physical column order. Named columns always match
-#'   by label, even if the order differs. Duplicate, missing, empty and
-#'   extra names are errors. Preserve numeric names with \code{check.names = FALSE}
-#'   when constructing data frames. Use character labels for literal codes
-#'   such as "01" or numbers that lose precision when printed.
-#' @param na_rm If TRUE, omit rows missing the outcome or any prediction
-#'   or weight after resolving the class order. The default raises an error.
-#' @param weights Optional finite nonnegative case weights, one per row.
-#' @details All columns are validated before clipping the observed probabilities.
-#'   Case weights affect the mean. Zero-weight rows still undergo validation.
-#' @return Mean negative log probability of the observed class, clipped to
-#'   [1e-15, 1 - 1e-15] before taking its logarithm. An absent class does
-#'   not prevent scoring. Empty or zero-weight inputs return NA with a warning.
+#' @param actual Observed classes, one per row, as numbers, text, logical values or a
+#'   factor. Factors are matched by label.
+#' @param predicted A matrix or data frame of probabilities, with one column for
+#'   each class. Name the columns after the classes. Each row must add up to one,
+#'   within 1e-12.
+#' @param ... Not used. Options after this must be named.
+#' @param classes All the classes, in order, including any that don't appear in
+#'   \code{actual}. The default is the factor levels, or the observed labels in
+#'   sorted order. Named columns are matched by name, so their order doesn't matter.
+#'   If the columns have no names, give the classes in column order. Missing,
+#'   repeated or unexpected column names cause an error.
+#' @param na_rm If TRUE, drop rows with a missing outcome, prediction or weight. By
+#'   default missing values cause an error.
+#' @param weights Optional case weights, one per row. They must be finite and not
+#'   negative.
+#' @details Probabilities are clipped to between 1e-15 and 1 - 1e-15 before taking
+#'   the log, so a class that was given zero probability adds a large but finite
+#'   loss. Every column is checked first, including in rows with zero weight.
+#'
+#'   \code{data.frame()} changes column names such as \code{1} to \code{X1}. Use
+#'   \code{check.names = FALSE} to keep them. If your class codes have leading zeros,
+#'   such as "01", store them as text.
+#' @return The mean loss, in natural log units. It can be calculated even if some
+#'   classes don't appear in \code{actual}. If there are no rows or the weights add
+#'   up to zero, the result is NA with a warning.
 #' @examples
 #' y <- c("a", "b", "c")
 #' p <- cbind(b = c(.1, .7, .1), a = c(.8, .2, .2), c = c(.1, .1, .7))
@@ -55,17 +64,19 @@ mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE, weig
 
 #' @title Multiclass Area Under the Curve
 #'
-#' @description One-vs-rest AUC for each class and the macro mean.
+#' @description The AUC for each class against all the others, and the average of
+#'   these.
 #'
 #' @inheritParams mlogLoss
-#' @param na_rm If TRUE, omit rows missing the outcome or any prediction
-#'   after resolving the class order. The default raises an error.
-#' @param predicted Numeric matrix or data frame of finite scores with one
-#'   column per class. Higher scores indicate stronger evidence for the class.
-#' @return A list with \code{mauc}, the unweighted mean, and \code{auc},
-#'   the vector of one-vs-rest AUCs in class order. A class without positives
-#'   or negatives has undefined AUC. Its entry and the mean are NA with
-#'   one warning. Other class results are retained.
+#' @param na_rm If TRUE, drop rows with a missing outcome or prediction. By default
+#'   missing values cause an error.
+#' @param predicted A matrix or data frame of scores, with one column for each class.
+#'   A higher score means the class is more likely. The scores don't have to be
+#'   probabilities.
+#' @return A list with \code{auc}, the AUC for each class in class order, and
+#'   \code{mauc}, their simple average. If a class doesn't appear in the data, or is
+#'   the only one that does, its AUC can't be calculated. Its entry and the average
+#'   are then NA, with a warning. The AUCs of the other classes are still returned.
 #' @examples
 #' y <- factor(c("a", "b", "c"), levels = c("c", "a", "b"))
 #' p <- data.frame(b = c(.3, .1, .2), a = c(.6, .7, .2), c = c(.1, .2, .6))
@@ -91,27 +102,32 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE) {
 }
 
 #' @title Confusion Matrix
-#' @description Sum the four decision counts or case weights at one cutoff.
-#' @return A double matrix with predictions in rows and truth in columns.
-#'   Non-events come first on both axes. The first row contains TN and FN,
-#'   the second FP and TP. An empty sample gives four zeros.
+#' @description Count the correct and incorrect predictions of each kind at a cutoff.
+#'   With case weights, the cells hold the total weight instead.
+#' @return A 2 by 2 matrix with predictions in rows and observed outcomes in columns.
+#'   Non-events come first in both. The first row holds the true negatives and false
+#'   negatives, and the second the false positives and true positives. With no data,
+#'   all four cells are zero.
 #'
-#' @param actual A vector of the labels
-#' @param ... Reserved. Supply options by name.
-#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
-#'   factor level. Character labels use factor order. Other numeric codes require an event.
-#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
-#'   The default raises an error on missing values.
-#' @param predicted Finite scores or event probabilities.
-#' @param cutoff One finite threshold. Equality predicts the non-event by default.
-#' @param weights Optional finite nonnegative case weights, one per row.
-#' @param inclusive Set TRUE to count equality as a positive prediction.
-#' @param direction With "higher", predict the event above the cutoff.
-#'   With "lower", predict it below the cutoff.
-#' @param type Use "score" for arbitrary scores or "probability" for event
-#'   probabilities and a cutoff in [0, 1]. Probabilities require "higher".
-#' @param use_names If \code{TRUE}, the dimnames of the output matrix will be labelled to indicate
-#'   which axes show the actual and predicted classes.
+#' @param actual Observed binary outcomes.
+#' @param ... Not used. Options after this must be named.
+#' @param event The label that counts as the event. Defaults to 1, TRUE or the
+#'   second factor level. Character labels are ordered as \code{factor()} would
+#'   order them. Required for other numeric codes, such as 1 and 2.
+#' @param na_rm If TRUE, drop rows with a missing value in any input. By default
+#'   missing values cause an error.
+#' @param predicted Scores or probabilities for the event, in the same order as
+#'   \code{actual}.
+#' @param cutoff A single number. Scores above it predict the event. By default a
+#'   score equal to the cutoff predicts the non-event.
+#' @param weights Optional case weights, one per row. They must be finite and not
+#'   negative.
+#' @param inclusive Set TRUE if a score equal to the cutoff should predict the event.
+#' @param direction Use "higher" to predict the event above the cutoff, or "lower" to
+#'   predict it below.
+#' @param type Use "score" (the default) for any numeric scores. With "probability",
+#'   predictions and cutoff must be between 0 and 1 and direction must be "higher".
+#' @param use_names If \code{TRUE}, label the rows and columns of the matrix.
 #'
 #' @examples
 #' data(altmanBland1994)
@@ -138,20 +154,21 @@ confusionMatrix <- function(actual, predicted, cutoff = .5, use_names = FALSE, .
 
 #' @title Positive Predictive Value
 #'
-#' @description True Positives / (True Positives + False Positives)
+#' @description Of the cases predicted to be events, the share that were. Also called
+#'   precision. TP / (TP + FP).
 #'
 #' @aliases precision
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
 #'
 #' @examples
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
 #' Preds <- predict(glmModel, type = 'response')
 #'
-#' ppv(testDF$y, Preds, cutoff = 0)
-#' precision(testDF$y, Preds, cutoff = 0)
+#' ppv(testDF$y, Preds, cutoff = 0.5)
+#' precision(testDF$y, Preds, cutoff = 0.5)
 #'
 #' @export
 
@@ -169,10 +186,11 @@ precision <- ppv
 
 #' @title Negative Predictive Value
 #'
-#' @description True Negatives / (True Negatives + False Negatives)
+#' @description Of the cases predicted to be non-events, the share that were.
+#'   TN / (TN + FN).
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
 #'
 #' @examples
 #' data(testDF)
@@ -191,23 +209,24 @@ npv <- function(actual, predicted, cutoff = .5, ...,
             inclusive, direction, type)
 }
 
-#' @title Recall, Sensitivity, tpr
+#' @title Recall, Sensitivity, True Positive Rate
 #'
 #' @aliases sensitivity tpr
 #'
-#' @description True Positives / (True Positives + False Negatives)
+#' @description Of the events, the share that were predicted. The three names are the
+#'   same function. TP / (TP + FN).
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
 #'
 #' @examples
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
 #' Preds <- predict(glmModel, type = 'response')
 #'
-#' recall(testDF$y, Preds, cutoff = 0)
-#' sensitivity(testDF$y, Preds, cutoff = 0)
-#' tpr(testDF$y, Preds, cutoff = 0)
+#' recall(testDF$y, Preds, cutoff = 0.5)
+#' sensitivity(testDF$y, Preds, cutoff = 0.5)
+#' tpr(testDF$y, Preds, cutoff = 0.5)
 #'
 #' @export
 
@@ -225,22 +244,23 @@ sensitivity <- recall
 #' @export
 tpr <- recall
 
-#' @title Specificity, True negative rate
+#' @title Specificity, True Negative Rate
 #'
 #' @aliases specificity tnr
 #'
-#' @description True Negatives / (True Negatives + False Positives)
+#' @description Of the non-events, the share that were predicted to be non-events. The
+#'   two names are the same function. TN / (TN + FP).
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
 #'
 #' @examples
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
 #' Preds <- predict(glmModel, type = 'response')
 #'
-#' tnr(testDF$y, Preds, cutoff = 0)
-#' specificity(testDF$y, Preds, cutoff = 0)
+#' tnr(testDF$y, Preds, cutoff = 0.5)
+#' specificity(testDF$y, Preds, cutoff = 0.5)
 #'
 #' @export
 
@@ -256,10 +276,10 @@ tnr <- function(actual, predicted, cutoff = .5, ...,
 specificity <- tnr
 
 #' @title F1 Score
-#' @description Calculates the f1 score
+#' @description The harmonic mean of precision and recall, 2TP / (2TP + FP + FN).
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
 #'
 #' @export
 
@@ -272,11 +292,13 @@ f1Score <- function(actual, predicted, cutoff = .5, ...,
 }
 
 #' @title F Score
-#' @description Calculates the F score and allows different specifications of the beta value (F0.5)
+#' @description A weighted harmonic mean of precision and recall. \code{beta} sets the
+#'   balance between them. A beta of 1 gives the \code{\link{f1Score}}.
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
-#' @param beta A finite positive number. Values above one give more weight to recall.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
+#' @param beta A positive number. Values above 1 favor recall, and values below 1
+#'   favor precision.
 #'
 #' @export
 
@@ -289,10 +311,11 @@ fScore <- function(actual, predicted, cutoff = .5, beta = 1, ...,
 }
 
 #' @title Matthews Correlation Coefficient
-#' @description Calculates the Matthews Correlation Coefficient
+#' @description The correlation between the observed and predicted classes, from -1
+#'   to 1. Perfect predictions give 1.
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
 #'
 #' @examples
 #' data(chiccoJurman2020)
@@ -308,12 +331,14 @@ mcc <- function(actual, predicted, cutoff, ...,
             inclusive, direction, type)
 }
 
-#' @title kappa statistic
+#' @title Cohen's Kappa
 #'
-#' @description Cohen's kappa for binary decisions.
+#' @description Agreement between the observed and predicted classes, compared with
+#'   the agreement expected by chance. Perfect agreement gives 1 and chance-level
+#'   agreement gives 0.
 #'
 #' @inheritParams confusionMatrix
-#' @return A numeric rate or NA with a warning for an undefined denominator.
+#' @return One number. If the denominator is zero, the result is NA with a warning.
 #'
 #' @export
 
