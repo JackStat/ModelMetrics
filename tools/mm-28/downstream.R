@@ -1,6 +1,7 @@
 # Check packages that use ModelMetrics with each build. Runs in the downstream workflow.
 #   list                 The direct reverse dependencies on CRAN and Bioconductor today, as JSON
 #   uses PACKAGE         The lines of its source that mention ModelMetrics or call its functions
+#   deps PACKAGE         Install what its check needs and isn't there yet
 #   check PACKAGE NAME LIB   R CMD check with the ModelMetrics in LIB, into artifacts/downstream/NAME
 #   compare PACKAGE      What differs between the checks with cran and with candidate
 arg <- commandArgs(TRUE)
@@ -35,8 +36,14 @@ steps <- function(file) {
   found <- vapply(status, function(s) if (length(s) > 1L) s[2L] else "", "")
   data.frame(name, status = found, text)[grepl("^checking", name), ]
 }
+unpack <- function(pkg) {
+  stage <- tempfile()
+  utils::untar(source_archive(pkg), exdir = stage)
+  file.path(stage, pkg)
+}
 # Times and temporary paths differ between any two runs.
 clean <- function(x) {
+  x <- x[!c(FALSE, grepl("elapsed *$", x[-length(x)]))]
   x <- gsub("\\[[0-9ms./ ]+\\]|[0-9.]+ ?(s|secs|seconds|mins|ms)\\b|/tmp/[^ '\"]*|Rtmp[A-Za-z0-9]+|0x[0-9a-f]+", "<>", x)
   grep("^(Date|Time|.*elapsed|.*user +system|  *<> *$)|proc[.]time|ModelMetrics.(cran|github|candidate)", x, value = TRUE, invert = TRUE)
 }
@@ -48,20 +55,31 @@ switch(arg[1L],
     cat("packages=[", paste0('"', found$package, '"', collapse = ","), "]\n", sep = "")
   },
   uses = {
-    stage <- tempfile()
-    utils::untar(source_archive(arg[2L]), exdir = stage)
-    files <- list.files(stage, "[.](R|r|Rmd|Rnw|qmd|Rd)$|NAMESPACE$", recursive = TRUE)
+    stage <- unpack(arg[2L])
+    files <- grep("^inst/doc/", list.files(stage, "[.](R|r|Rmd|Rnw|qmd|Rd)$|NAMESPACE$", recursive = TRUE), value = TRUE, invert = TRUE)
     names <- getNamespaceExports("ModelMetrics")
-    imports <- grep("ModelMetrics", readLines(file.path(stage, arg[2L], "NAMESPACE"), warn = FALSE), value = TRUE)
+    imports <- grep("ModelMetrics", readLines(file.path(stage, "NAMESPACE"), warn = FALSE), value = TRUE)
     from <- intersect(names, unlist(strsplit(gsub("importFrom\\(ModelMetrics,|\\)|\"", "", imports), ", *")))
     if (any(grepl("^import\\(", imports))) from <- names
-    call <- paste0("ModelMetrics", if (length(from)) paste0("|(^|[^A-Za-z0-9_.$:])(", paste(from, collapse = "|"), ") *\\("))
+    used <- FALSE
     for (f in files) {
       lines <- readLines(file.path(stage, f), warn = FALSE)
-      hit <- grep(call, lines, useBytes = TRUE)
+      bare <- if (any(grepl("(library|require)\\(ModelMetrics", lines, useBytes = TRUE))) names else from
+      hit <- grep(paste0("ModelMetrics", if (length(bare)) paste0("|(^|[^A-Za-z0-9_.$:])(", paste(bare, collapse = "|"), ") *\\(")), lines, useBytes = TRUE)
       hit <- hit[!grepl("^ *#", lines[hit], useBytes = TRUE)]
       if (length(hit)) cat(sprintf("%s:%d: %s\n", f, hit, substr(trimws(lines[hit]), 1L, 160L)), sep = "")
+      used <- used || length(hit) > 0L
     }
+    if (!used) cat("No use outside DESCRIPTION\n")
+  },
+  deps = {
+    # Binary packages leave out what they link to, and one failure must not stop the rest.
+    fields <- read.dcf(file.path(unpack(arg[2L]), "DESCRIPTION"), c("Depends", "Imports", "LinkingTo", "Suggests"))
+    needed <- setdiff(unique(trimws(sub("[(].*", "", unlist(strsplit(fields[!is.na(fields)], ","))))), c("R", ""))
+    absent <- function() needed[!nzchar(vapply(needed, function(p) system.file(package = p), ""))]
+    library(pak, lib.loc = Sys.getenv("R_LIB_FOR_PAK"))
+    for (p in absent()) try(pak::pkg_install(paste0("any::", p), ask = FALSE, upgrade = FALSE))
+    cat("Needed:", length(needed), "packages. Not available:", if (length(absent())) absent() else "none", "\n")
   },
   check = {
     dir <- file.path(out, arg[3L])
@@ -101,5 +119,8 @@ switch(arg[1L],
       change <- suppressWarnings(system2("diff", c("-U2", kept[[1L]], kept[[2L]]), stdout = TRUE))
       cat("\n", f, ": ", if (length(change)) paste0("output differs\n", paste(utils::head(change[-(1:2)], 120L), collapse = "\n")) else "same output", "\n", sep = "")
     }
-    if (any(worse)) quit(status = 1L)
+    # Two checks that stopped early agree, but show nothing.
+    early <- any(both$candidate$status == "ERROR" & grepl("package dependencies|can be installed", both$candidate$name))
+    if (early) cat("\nThe check stopped before it used ModelMetrics\n")
+    if (any(worse) || early) quit(status = 1L)
   })

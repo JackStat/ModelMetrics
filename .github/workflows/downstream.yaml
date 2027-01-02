@@ -46,7 +46,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::caret, any::ranger
+          extra-packages: any::caret, any::data.table, any::ranger
           needs: check
       - name: Install the candidate and both 1.x builds
         run: |
@@ -75,7 +75,8 @@ jobs:
   check:
     name: ${{ matrix.package }}
     needs: find
-    runs-on: ubuntu-latest
+    # BiocParallel, which preciseTAD needs, doesn't compile with the GCC of Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -97,7 +98,8 @@ jobs:
             any::data.table
             any::Rcpp
             any::sessioninfo
-          dependencies: 'TRUE'
+      - name: Install what the check still needs
+        run: Rscript tools/mm-28/downstream.R deps ${{ matrix.package }}
       - name: Install the candidate and both 1.x builds
         run: |
           Rscript --vanilla tools/ci/build.R > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }

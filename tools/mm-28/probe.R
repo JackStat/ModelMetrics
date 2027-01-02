@@ -4,10 +4,10 @@ arg <- commandArgs(TRUE)
 lib <- normalizePath(arg[1L], mustWork = TRUE)
 pkg <- arg[2L]
 .libPaths(c(lib, .libPaths()))
-loadNamespace("ModelMetrics", lib.loc = lib)
+invisible(loadNamespace("ModelMetrics", lib.loc = lib))
 stopifnot(normalizePath(getNamespaceInfo("ModelMetrics", "path")) == file.path(lib, "ModelMetrics"))
 version <- as.character(packageVersion("ModelMetrics"))
-suppressPackageStartupMessages(loadNamespace(pkg))
+suppressPackageStartupMessages(invisible(loadNamespace(pkg)))
 stopifnot(normalizePath(getNamespaceInfo("ModelMetrics", "path")) == file.path(lib, "ModelMetrics"))
 cat("\n", pkg, " ", as.character(packageVersion(pkg)), " with ModelMetrics ", version, "\n", sep = "")
 failed <- FALSE
