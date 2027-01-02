@@ -7,38 +7,47 @@
 mlogLoss(actual, predicted, ..., classes = NULL, na_rm = FALSE, weights = NULL)
 }
 \arguments{
-\item{actual}{Numeric, logical, character or factor labels, one per row.
-Numeric labels are class values. Factors use their displayed labels.}
+\item{actual}{Observed classes, one per row, as numbers, text, logical values or a
+factor. Factors are matched by label.}
 
-\item{predicted}{A numeric matrix or data frame of probabilities in [0, 1].
-Each row must sum to one within 1e-12. Name one column per class.}
+\item{predicted}{A matrix or data frame of probabilities, with one column for
+each class. Name the columns after the classes. Each row must add up to one,
+within 1e-6.}
 
-\item{...}{Reserved. Supply options by name.}
+\item{...}{Not used. Options after this must be named.}
 
-\item{classes}{Complete class order, including any absent classes. Defaults
-to factor levels or sorted observed labels. For unnamed predictions,
-supply the labels in physical column order. Named columns always match
-by label, even if the order differs. Duplicate, missing, empty and
-extra names are errors. Preserve numeric names with \code{check.names = FALSE}
-when constructing data frames. Use character labels for literal codes
-such as "01" or numbers that lose precision when printed.}
+\item{classes}{All the classes, in order, including any that don't appear in
+\code{actual}. The default is the factor levels, or the observed labels in
+sorted order. Named columns are matched by name, so their order doesn't matter.
+If the columns have no names, give the classes in column order. Missing,
+repeated or unexpected column names cause an error.}
 
-\item{na_rm}{If TRUE, omit rows missing the outcome or any prediction
-or weight after resolving the class order. The default raises an error.}
+\item{na_rm}{If TRUE, drop rows with a missing outcome, prediction or weight. By
+default missing values cause an error.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.}
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
 }
 \value{
-Mean negative log probability of the observed class, clipped to
-  [1e-15, 1 - 1e-15] before taking its logarithm. An absent class does
-  not prevent scoring. Empty or zero-weight inputs return NA with a warning.
+The mean loss, in natural log units. It can be calculated even if some
+  classes don't appear in \code{actual}. If there are no rows or the weights add
+  up to zero, the result is NA with a warning.
 }
 \description{
-Mean negative log probability of the observed class.
+The average negative log of the probability given to the class that
+  was observed. Lower is better.
 }
 \details{
-All columns are validated before clipping the observed probabilities.
-  Case weights affect the mean. Zero-weight rows still undergo validation.
+Single-precision predictions are usually within the row-sum limit. With
+  many hundreds of classes, divide each row by its sum first.
+
+  Probabilities are clipped to between 1e-15 and 1 - 1e-15 before taking
+  the log, so a class that was given zero probability adds a large but finite
+  loss. Every column is checked first, including in rows with zero weight.
+
+  \code{data.frame()} changes column names such as \code{1} to \code{X1}. Use
+  \code{check.names = FALSE} to keep them. If your class codes have leading zeros,
+  such as "01", store them as text.
 }
 \examples{
 y <- c("a", "b", "c")

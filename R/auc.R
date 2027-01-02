@@ -1,33 +1,40 @@
 #' @title Area Under the Curve
 #'
-#' @description Measures how often an event outranks a non-event.
+#' @description The share of event and non-event pairs in which the event has the
+#'   higher score. Ties count as half.
 #'
-#' @param actual Observed binary labels in prediction order.
-#' @param predicted Scores for the selected event.
-#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
-#'   factor level. Character labels use factor order. Other numeric codes require an event.
-#' @param weights Optional finite nonnegative case weights, one per row.
-#' @param sorted For vectors, set TRUE to require nondecreasing or nonincreasing
-#'   scores after missing and zero-weight rows are removed. Ties are allowed.
-#'   The order does not change which scores favor the event.
-#' @param direction Use "higher" for larger event scores or "lower" for smaller ones.
-#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
-#'   The default raises an error on missing values.
-#' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A supported fit. Forests use out-of-bag predictions.
-#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
+#' @param actual Observed binary outcomes, in the same order as \code{predicted}.
+#' @param predicted Scores for the event. They don't have to be probabilities.
+#' @param event The label that counts as the event, for vector inputs. Defaults to 1,
+#'   TRUE or the second factor level. For text labels it is the second in sorted
+#'   order, but you have to name the event if capitals or the locale could change that
+#'   order. Also required for other numeric codes, such as 1 and 2.
+#' @param weights Optional case weights, one per row. They must be finite and not negative.
+#' @param sorted For vectors, set TRUE to get an error if the scores aren't in
+#'   ascending or descending order. Ties are allowed. Missing and zero-weight rows
+#'   are removed before the check. This has no effect on \code{direction}.
+#' @param direction Use "higher" if larger scores mean the event is more likely,
+#'   or "lower" if smaller scores do.
+#' @param na_rm If TRUE, drop rows with a missing value in any input. By default
+#'   missing values cause an error.
+#' @param \dots Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first two arguments.
+#' @param modelObject A fitted model. See \code{\link{fitted_metrics}} for the
+#'   supported models and the predictions that are scored.
 #'
-#' @details The empirical AUC counts a tie as half a win. See
-#'   \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
-#'   \code{\link{robin2011}} for two published score distributions.
-#'   Ordered scores can be scanned directly. Other inputs use verified counts,
-#'   ordered partitions or a full sort. Only exactly
-#'   equal scores tie. Round scores explicitly if coarser ties are intended.
-#'   With case weights, each pair has the product of its two weights.
-#'   Zero mass is ignored. Both classes need positive mass or the result is
-#'   \code{NA_real_} with a warning. See \code{\link{gini}} for binary Gini
-#'   and Somers' D of score given outcome.
-#' @return The fraction of event and non-event pairs ranked correctly, including half credit for ties.
+#' @details Scores tie only if they are exactly equal. If you want scores that are
+#'   nearly equal to tie, round them first. With case weights, each pair counts as
+#'   the product of its two weights, and rows with zero weight are ignored.
+#'
+#'   Scores that are already in order are read straight through. For other inputs the
+#'   function counts repeated values, sorts smaller ranges or does a full sort,
+#'   depending on the data. The choice affects the speed and not the result.
+#'
+#'   See \code{\link{hanleyMcNeil1982}} for an example with many ties,
+#'   \code{\link{robin2011}} for two markers from a published study, and
+#'   \code{\link{gini}} for the same information on a scale from -1 to 1.
+#' @return A number from 0 to 1. If either class is missing or has zero total
+#'   weight, the result is \code{NA_real_} with a warning.
 #' @examples
 #' data(hanleyMcNeil1982)
 #' with(hanleyMcNeil1982, auc(abnormal, rating))  # 0.8931711
@@ -39,7 +46,7 @@
 #' Preds <- predict(glmModel, type = 'response')
 #'
 #' auc(testDF$y, Preds)
-#' # using s3 method for glm
+#' # the same, directly from the model
 #' auc(glmModel)
 #'
 #'

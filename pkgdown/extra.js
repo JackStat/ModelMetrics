@@ -3,7 +3,7 @@
 (function (host) {
   "use strict";
   const titles = {
-    auc: "ROC AUC", gini: "Normalized Gini", brier: "Brier score",
+    auc: "ROC AUC", gini: "Gini", brier: "Brier score",
     logLoss: "Binary log loss", confusionMatrix: "Correct decisions",
     ce: "Classification error", ppv: "Precision", recall: "Recall",
     tnr: "Specificity", npv: "Negative predictive value", f1Score: "F1 score",
@@ -21,7 +21,7 @@
   // Binary and multiclass probabilities use integer hundredths throughout.
   const scenarios = {
     binary: [
-      ["Reference data", [0,0,1,0,0,1,0,0,1,1], [5,10,22,28,34,43,57,67,82,94], 60, 5],
+      ["Starting data", [0,0,1,0,0,1,0,0,1,1], [5,10,22,28,34,43,57,67,82,94], 60, 5],
       ["Trial endpoint", [1,0,1,1,0,0,1,0,0,1,0,1], [92,64,81,50,28,48,70,10,23,68,36,44], 50, 3],
       ["Rare events", [0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0], [2,8,5,24,3,9,51,37,8,6,90,5,20,1,4,12], 50, 3],
       ["Perfect ranking", [0,0,0,1,1,1], [8,12,18,26,33,41], 50, 3],
@@ -30,14 +30,14 @@
       ["Confident mistake", [1,0,1,0,1,0], [92,6,1,10,83,12], 50, 2]
     ],
     numeric: [
-      ["Reference data", [0,5,20], [1,7,15], 0, 2],
+      ["Starting data", [0,5,20], [1,7,15], 0, 2],
       ["Promotion week", [30,40,28,35,42,31,38,96], [31,39,29,34,43,30,39,72], 0, 7],
       ["One large miss", [5,10,15,20,25,30], [5,10,15,20,25,75], 0, 5],
       ["Same absolute miss", [0,2,8,16,32,80], [4,6,12,20,36,84], 0, 0],
       ["Perfect fit", [5,12,27,19,23], [5,12,27,19,23], 0, 2]
     ],
     multi: [
-      ["Reference data", [0,1,2,1], [[80,10,10],[40,30,30],[10,20,70],[20,60,20]],0,1],
+      ["Starting data", [0,1,2,1], [[80,10,10],[40,30,30],[10,20,70],[20,60,20]],0,1],
       ["Ticket routing", [0,2,1,1,0,2], [[70,20,10],[10,55,35],[20,70,10],[40,50,10],[45,50,5],[25,30,45]],0,1],
       ["Class C absent", [0,1,0,1], [[80,10,10],[10,70,20],[60,20,20],[30,50,20]],0,1],
       ["Tied scores", [0,1,2,0,1,2], Array.from({length:6},()=>[34,33,33]),0,2],

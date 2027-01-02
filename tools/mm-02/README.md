@@ -1,8 +1,12 @@
 # MM-02 · ModelMetrics input and output contract
 
-**Proposed for statistical and maintainer review · 1 January 2027.** This is a
-specification for implementation. The package still behaves as recorded in
-[MM-01](../mm-01/README.md) and [MM-46](../mm-46/README.md).
+**The maintainer approved eight rules on 1 January 2027, two of them with
+changes.** [The sign-off](#maintainer-sign-off) lists them. Independent
+statistical review is still pending, and so is approval of the combined
+report, groups and calibration.
+
+[MM-01](../mm-01/README.md) and [MM-46](../mm-46/README.md) record how the
+package behaved before this work.
 
 Start with the [migration table](migration.md) for the effects on existing
 calls. Use the [worked answers](examples.md) alongside the [22 original cases](fixtures.json)
@@ -49,7 +53,7 @@ required positional cutoff in `mcc()`. Other existing threshold defaults remain
 | --- | --- |
 | Binary logical or numeric 0/1 | TRUE or 1 is the default event. The complementary value is the non-event. |
 | Two-level factor | The second declared level is the default event, including when a group contains only one level. Match by label. |
-| Character | Use the second level of `factor(actual)` under the active R collation for compatibility. Supply `event` by name for reproducibility across locales. A singleton character vocabulary requires an explicit event. |
+| Character | Use the second level of `factor(actual)`. Require an explicit `event` if byte order, the active collation and case-insensitive order disagree, so that the default never depends on the computer. A singleton character vocabulary requires an explicit event. |
 | Other binary numeric encodings | Require explicit `event`, for example 2 for 1/2. Reject more than two distinct classes. A declared event may be absent from a single-class sample. Reject an event outside a known two-class vocabulary. |
 | Direct `ce()` labels | Compare observed and predicted labels literally, including multiclass labels. Match factors by displayed labels. Allow comparable numeric pairs or character/factor pairs. No ranking, event selection or threshold is needed. |
 | Ranking and decision scores | Finite real scores, higher means more likely to be the event. With `direction = "lower"`, reverse the comparison and ranking. Never infer direction from achieved AUC. |
@@ -148,7 +152,7 @@ remains positive infinity. Never drop a valid loss because ranking is undefined.
   explicit column order for unnamed data. Resolve labels before indexing.
   Enforce a one-to-one mapping with declared classes, including unused levels.
   Reject unknown outcomes. For log loss validate each probability in [0,1]
-  and each row sum within 1e−12 of one. Average negative log observed-class
+  and each row sum within 1e−6 of one. Average negative log observed-class
   probability with the same endpoint bounds as binary log loss. For `mauc`,
   use each class score against all other classes. Return the existing list
   `mauc`, `auc` in declared class order (factor levels or explicit order,
@@ -169,13 +173,28 @@ remains positive infinity. Never drop a valid loss because ranking is undefined.
   tables in details. A pooled AUC includes between-group pairs. Label a mean
   of group AUCs separately.
 
-## Review handoff
+## Maintainer sign-off
 
-The proposal covers decisions D02–D04 and issues [#12](https://github.com/JackStat/ModelMetrics/issues/12)
-and [#32](https://github.com/JackStat/ModelMetrics/issues/32). Review
-[PR #33](https://github.com/JackStat/ModelMetrics/pull/33) before MM-06.
-Independent statistical and maintainer sign-off is pending. In particular,
-review automatic rejection of ambiguous fitted models, character ordering,
-unnamed probability columns and undefined aggregate handling. MM-05 through
-MM-09 own the implementation and migration documentation. MM-48 owns the
-isolated maintenance repair.
+The maintainer approved these rules on 1 January 2027. They cover decisions
+D02–D04 and issues [#12](https://github.com/JackStat/ModelMetrics/issues/12)
+and [#32](https://github.com/JackStat/ModelMetrics/issues/32).
+
+| Rule | Decision |
+| --- | --- |
+| Multiclass probability rows must sum to one | **Changed.** The limit is 1e−6. The proposed 1e−12 rejected single-precision predictions, which miss one by about 1e−7, and broke `caret::mnLogLoss()` on them. |
+| The second text label in sorted order is the event | **Changed.** An order that depends on capitals or the locale is an error without `event`. For “bad” and “Good” the same call returned an AUC of 1 in the C locale and 0 in en_US. |
+| A score equal to the cutoff predicts the non-event | Approved. `inclusive = TRUE` counts it as the event. This is the rule [PR #33](https://github.com/JackStat/ModelMetrics/pull/33) asked for. |
+| Missing values are an error | Approved. `na_rm = TRUE` drops the whole row for every input. |
+| Undefined results are `NA` with a warning | Approved, including an `NA` average from `mauc()` when a class is absent. |
+| Invalid input is an error | Approved. This covers unknown options, values outside their domain, continuous outcomes in `gini()` and unnamed class columns without `classes`. |
+| Numeric codes other than 0 and 1 need `event` | Approved. |
+| `ce(fit)` uses a strict 0.5 cutoff | Approved. Linear, Poisson and regression-tree fits are rejected. A tree fitted with unequal costs is scored at 0.5, not by its own decisions. |
+
+A plain running sum of single-precision softmax output missed one by at most
+9e−7 with 100 classes and 1.9e−6 with 1,000. Callers with that many classes
+should divide each row by its sum first.
+
+**Still open.** Independent statistical review of every rule. Maintainer
+approval of the combined report in MM-20, groups in MM-21 and calibration in
+MM-22. MM-05 through MM-09 own the implementation and migration
+documentation. MM-48 owns the isolated 1.x repair.

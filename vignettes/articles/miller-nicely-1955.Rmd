@@ -3,11 +3,11 @@ title: "Miller & Nicely (1955) and the sounds we confuse"
 output: rmarkdown::html_document
 ---
 
-When a listener heard **p** as **k**, was the answer wrong? It was for identifying the consonant. For deciding whether the consonant was voiced, the listener got it right. Miller and Nicely used the same 2,000 responses to measure both abilities.
+Suppose a listener hears **p** as **k**. If the task was to name the consonant, that is a mistake. If the task was to say whether the consonant is voiced, it isn’t, because neither sound is. Miller and Nicely scored the same 2,000 responses both ways.
 
 ## Read the confusion matrix
 
-The researchers played syllables through a noisy channel and asked listeners to identify the initial consonant. Table XVIII reports a six-consonant experiment at a signal-to-noise ratio of −12 dB. Each row is a spoken sound and each column is what a listener reported hearing.
+Listeners heard syllables through a noisy channel and wrote down the consonant they thought they heard. Table XVIII covers a test with six consonants at a signal-to-noise ratio of −12 dB. Each row is the sound that was spoken and each column is what was heard.
 
 ```{r, message=FALSE}
 library(ModelMetrics)
@@ -17,11 +17,11 @@ counts <- xtabs(count ~ spoken + heard, data = d)
 counts
 ```
 
-Of the 316 presentations of **p**, listeners answered **p** 117 times and **k** 115 times. A single error rate hides how often listeners made that particular substitution.
+**p** was spoken 316 times. Listeners wrote down **p** 117 times and **k** 115 times, so they were almost as likely to hear one as the other. An overall error rate wouldn’t show you that.
 
 ## Change what counts as correct
 
-Choose a scoring rule to highlight the cells that earn credit. Start with the diagonal, then allow the two pairs of confusable sounds that the authors grouped together. Finally, score only the distinction between voiceless **p, t, k** and voiced **b, d, g**.
+The menu below changes which cells count as correct. The strictest rule counts only the diagonal. The second also accepts mix-ups within two pairs of similar sounds, **p** with **k** and **d** with **g**. The last only asks whether listeners could tell the voiceless sounds **p, t, k** from the voiced sounds **b, d, g**.
 
 ```{r, echo=FALSE, results='asis'}
 source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
@@ -30,7 +30,7 @@ classic_view("sounds", labels = levels(d$spoken), counts = matrix(as.integer(cou
 
 ## Reproduce three articulation scores
 
-The authors called the proportion correct the *articulation score*. ModelMetrics returns the complementary proportion with [classification error](../reference/ce.html). The [dataset](../reference/millerNicely1955.html) stores one row per cell. Repeating each label by its count gives every listening trial equal weight.
+The paper calls the proportion correct the *articulation score*. ModelMetrics has [classification error](../reference/ce.html), which is one minus that. The [dataset](../reference/millerNicely1955.html) has one row per cell of the table, so the code repeats each label by its count to get one row per trial.
 
 ```{r}
 stopifnot(identical(levels(d$spoken), levels(d$heard)))
@@ -47,7 +47,7 @@ scores
 stopifnot(isTRUE(all.equal(unname(scores), c(.441, .683, .9365))))
 ```
 
-Exactly 882 responses identified the consonant. Accepting substitutions within **p/k** and **d/g** raised the count to 1,366. For voicing alone, 1,873 responses were correct. The same listeners heard the same sounds each time we scored the table. What changed was the information we asked them to recover.
+Listeners got the exact consonant 882 times out of 2,000. Accepting the **p/k** and **d/g** mix-ups brings that to 1,366, and scoring only voicing brings it to 1,873. These match the scores of 0.441, 0.683 and 0.9365 in the paper.
 
 ## Source and next steps
 

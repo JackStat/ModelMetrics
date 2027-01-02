@@ -1,12 +1,12 @@
 #' Ten rain forecasts from Brier (1950)
 #'
-#' Table 1 gives a probability for rain and its complement on each occasion.
-#' Three forecasts verified as rain. The original score sums errors for both
-#' categories. For binary outcomes this gives twice \code{\link{brier}()}.
+#' Brier's Table 1 gives the forecast probability of rain and of no rain on ten
+#' occasions. It rained on three of them. Brier added up the squared errors for both
+#' categories, which gives twice the value of \code{\link{brier}()}.
 #'
 #' @format A data frame with 10 rows in publication order and 3 columns.
 #' \describe{
-#'   \item{occasion}{Forecast number from 1 through 10.}
+#'   \item{occasion}{Forecast number, 1 to 10.}
 #'   \item{rain}{Observed outcome, 1 for rain and 0 for no rain.}
 #'   \item{probability}{Forecast probability of rain, between 0 and 1.}
 #' }
@@ -21,16 +21,15 @@
 
 #' Six stop consonants from Miller and Nicely (1955)
 #'
-#' Table XVIII reports 2,000 responses in a channel spanning 200 to 6,500 Hz
-#' at a signal-to-noise ratio of -12 dB. The articulation score is the
-#' fraction correctly heard. Use the same numeric encoding for both factors
-#' when calculating the complementary error with \code{\link{ce}()}.
+#' Table XVIII reports 2,000 responses to six consonants, heard over a channel from
+#' 200 to 6,500 Hz with a signal-to-noise ratio of -12 dB. The paper's articulation
+#' score is the share heard correctly, which is one minus \code{\link{ce}()}.
 #'
 #' @format A data frame with 36 cells and 3 columns.
 #' \describe{
-#'   \item{spoken}{Consonant presented, a factor with levels p, t, k, b, d, g.}
-#'   \item{heard}{Listener response, a factor with the same levels.}
-#'   \item{count}{Number of responses for this combination.}
+#'   \item{spoken}{The consonant spoken, a factor with levels p, t, k, b, d, g.}
+#'   \item{heard}{The consonant the listener reported, a factor with the same levels.}
+#'   \item{count}{Number of responses with this combination.}
 #' }
 #' @source G. A. Miller and P. E. Nicely (1955). An analysis of perceptual
 #'   confusions among some English consonants. Journal of the Acoustical
@@ -44,16 +43,17 @@
 
 #' Survival times from Box and Cox (1964)
 #'
-#' Four observations in each of 12 combinations of poison and treatment.
-#' Table 2 at power 1 gives the residual sum of squares for an additive fit
-#' on the original scale. Multiply \code{\link{mse}()} by the sample size
-#' to recover that quantity. This is an in-sample calculation.
+#' Survival times for four animals in each of 12 combinations of poison and
+#' treatment. The paper's Table 2 gives the residual sum of squares for an additive
+#' model at several powers. To get the value at power 1, the original scale, multiply
+#' \code{\link{mse}()} by the number of observations. This is the error on the data
+#' used to fit the model.
 #'
 #' @format A data frame with 48 rows and 3 columns.
 #' \describe{
-#'   \item{poison}{Poison group, a factor with levels I, II, III.}
-#'   \item{treatment}{Treatment group, a factor with levels A through D.}
-#'   \item{time}{Survival time in units of 10 hours, before transformation.}
+#'   \item{poison}{Poison, a factor with levels I, II and III.}
+#'   \item{treatment}{Treatment, a factor with levels A to D.}
+#'   \item{time}{Survival time in units of 10 hours.}
 #' }
 #' @source G. E. P. Box and D. R. Cox (1964). An analysis of transformations.
 #'   Journal of the Royal Statistical Society, Series B 26, Tables 1 and 2,
@@ -66,16 +66,16 @@
 
 #' CT image ratings from Hanley and McNeil (1982)
 #'
-#' The counts in Table I expand to 58 normal and 51 abnormal images.
-#' Rows are grouped by status and rating. Original reading order and
-#' identifiers are unavailable. The empirical \code{\link{auc}()} gives
-#' half credit for tied pairs and rounds to 0.893 as in Table II.
+#' One reader's ratings of 58 normal and 51 abnormal CT images, rebuilt from the
+#' counts in Table I. The rows are grouped by status and rating, because the paper
+#' doesn't give the original order. \code{\link{auc}()} gives 0.893 after rounding,
+#' which matches Table II.
 #'
 #' @format A data frame with 109 rows and 2 columns.
 #' \describe{
-#'   \item{abnormal}{Reference status, 0 for normal and 1 for abnormal.}
-#'   \item{rating}{Ordinal reader score from 1 (definitely normal) through
-#'   3 (questionable) to 5 (definitely abnormal). Higher scores favor the event.}
+#'   \item{abnormal}{True status, 0 for normal and 1 for abnormal.}
+#'   \item{rating}{The reader's rating, from 1 (definitely normal) through
+#'     3 (questionable) to 5 (definitely abnormal).}
 #' }
 #' @source J. A. Hanley and B. J. McNeil (1982). The meaning and use of the
 #'   area under a receiver operating characteristic (ROC) curve.
@@ -88,14 +88,14 @@
 
 #' Liver scans from Altman and Bland (1994)
 #'
-#' Expanded counts for 344 scans, with 231 true positives, 32 false
-#' positives, 27 false negatives and 54 true negatives. The ordering is
-#' constructed from the table. Use the two binary columns as decisions.
+#' Results of 344 liver scans, rebuilt from a published table. There are 231 true
+#' positives, 32 false positives, 27 false negatives and 54 true negatives. The order
+#' of the rows has no meaning.
 #'
 #' @format A data frame with 344 rows and 2 columns.
 #' \describe{
 #'   \item{actual}{Pathology result, 1 for abnormal and 0 for normal.}
-#'   \item{predicted}{Liver scan result with the same coding.}
+#'   \item{predicted}{Liver scan result, coded the same way.}
 #' }
 #' @source D. G. Altman and J. M. Bland (1994). Diagnostic tests 1.
 #'   Sensitivity and specificity. BMJ 308, 1552. \href{https://doi.org/10.1136/bmj.308.6943.1552}{10.1136/bmj.308.6943.1552}
@@ -110,23 +110,24 @@
 
 #' First-horizon forecasts from the M3 competition (2000)
 #'
-#' Each row pairs the first held-out value with two original submissions.
-#' Each series has its own scale and frequency. To reproduce the first
-#' horizon of Table 6, divide both values by their pairwise mean before
-#' computing \code{\link{mae}()} and multiply by 100. All values are positive.
+#' The first held-out value of each series, with the Naive2 and Theta forecasts from
+#' the competition. The series have different units and frequencies. To reproduce the
+#' first column of Table 6, divide the observed value and the forecast by their
+#' average, calculate \code{\link{mae}()} and multiply by 100. All values are
+#' positive.
 #'
 #' @format A data frame with 3,003 rows and 4 columns.
 #' \describe{
-#'   \item{series}{Series identifier in the Mcomp archive.}
-#'   \item{actual}{First held-out observation in the series' units.}
-#'   \item{naive2}{First Naive2 forecast in the same units.}
-#'   \item{theta}{First Theta forecast in the same units.}
+#'   \item{series}{Series identifier in the Mcomp package.}
+#'   \item{actual}{First held-out observation, in the units of the series.}
+#'   \item{naive2}{Naive2 forecast of that observation.}
+#'   \item{theta}{Theta forecast of that observation.}
 #' }
 #' @source S. Makridakis and M. Hibon (2000). The M3-Competition.
 #'   International Journal of Forecasting 16, 451-476, Appendix B, Table 6.
 #'   \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{10.1016/S0169-2070(00)00057-1}
-#'   Extracted by series identifier from M3 and M3Forecast in Mcomp 2.8,
-#'   R. Hyndman and contributors (GPL-3). \url{https://pkg.robjhyndman.com/Mcomp/}
+#'   Taken from M3 and M3Forecast in Mcomp 2.8 by R. Hyndman and contributors
+#'   (GPL-3), matched by series identifier. \url{https://pkg.robjhyndman.com/Mcomp/}
 #' @examples
 #' data(m3First2000)
 #' with(m3First2000, {
@@ -137,15 +138,16 @@
 
 #' Scored examples from Fawcett (2006)
 #'
-#' The illustrative ROC curve in Figure 3 has ten positives and ten negatives.
-#' The paper includes the instance at the labeled threshold. A cutoff halfway
-#' between adjacent scores reproduces that decision with a strict comparison.
+#' The ten positives and ten negatives behind the ROC curve in Figure 3. The paper
+#' counts a score equal to the threshold as positive, and \code{\link{confusionMatrix}()}
+#' doesn't by default. To get the paper's counts, use a cutoff halfway to the next
+#' lower score, or set \code{inclusive = TRUE}.
 #'
 #' @format A data frame with 20 rows and 3 columns.
 #' \describe{
-#'   \item{instance}{Example number in descending score order.}
+#'   \item{instance}{Example number, from the highest score to the lowest.}
 #'   \item{actual}{1 for a positive and 0 for a negative.}
-#'   \item{score}{Classifier score. Higher scores indicate stronger evidence for 1.}
+#'   \item{score}{Classifier score. A higher score means a positive is more likely.}
 #' }
 #' @source T. Fawcett (2006). An introduction to ROC analysis.
 #'   Pattern Recognition Letters 27, 861-874, Figure 3.
@@ -158,21 +160,23 @@
 
 #' Public stroke outcome scores from Robin and colleagues (2011)
 #'
-#' Marginal counts by marker for the 113 observations in the public aSAH
-#' data. Each marker describes the same 72 good and 41 poor outcomes.
-#' Use one marker at a time. The counts do not preserve pairing across
-#' markers. The paper describes 141 patients and focuses on partial area.
-#' Full empirical AUCs here describe only the distributed subset.
+#' Counts of good and poor outcomes at each value of two markers, for the 113 patients
+#' in the aSAH data that comes with the pROC package. Both markers describe the same
+#' 72 good and 41 poor outcomes, but the counts don't show which values belong to the
+#' same patient. Use one marker at a time.
+#'
+#' The paper analyzed 141 patients and concentrated on the partial area under the
+#' curve, so its results will differ from what you get here.
 #'
 #' @format A data frame with 55 rows and 4 columns.
 #' \describe{
 #'   \item{marker}{Either wfns (neurological grade) or s100b (biomarker).}
-#'   \item{score}{Observed WFNS grade or S100B value on the source scale.}
-#'   \item{good}{Count with good six-month outcome at this score.}
-#'   \item{poor}{Count with poor six-month outcome at this score, the event.}
+#'   \item{score}{WFNS grade or S100B value, on the original scale.}
+#'   \item{good}{Number of patients with this score and a good outcome at six months.}
+#'   \item{poor}{Number with this score and a poor outcome, which is the event.}
 #' }
 #' @source X. Robin et al. (2011). pROC. BMC Bioinformatics 12, 77, Figure 1.
-#'   \href{https://doi.org/10.1186/1471-2105-12-77}{10.1186/1471-2105-12-77} Aggregated from aSAH in pROC 1.19.0.1
+#'   \href{https://doi.org/10.1186/1471-2105-12-77}{10.1186/1471-2105-12-77} Counted from aSAH in pROC 1.19.0.1
 #'   (GPL-3 or later), originally from N. Turck et al. (2010).
 #'   \href{https://doi.org/10.1007/s00134-009-1641-y}{10.1007/s00134-009-1641-y}
 #' @examples
@@ -185,16 +189,16 @@
 
 #' Six classification scenarios from Chicco and Jurman (2020)
 #'
-#' Each scenario expands one confusion matrix from Table 4 into 100
-#' binary decisions, ordered by cell. Evaluate each scenario separately.
-#' Pooling them changes the class balance and the question being asked.
+#' Each scenario is a confusion matrix from Table 4, written out as 100 predictions.
+#' Score the scenarios one at a time, because combining them changes the balance of
+#' the classes.
 #'
 #' @format A data frame with 600 rows and 3 columns.
 #' \describe{
-#'   \item{scenario}{A1, A2, B1, B2, C1 or C2. A has a positive majority,
-#'   B is balanced and C has a negative majority.}
+#'   \item{scenario}{A1, A2, B1, B2, C1 or C2. Most cases are positive in A and
+#'     negative in C. B has equal numbers.}
 #'   \item{actual}{Observed class, 1 for positive and 0 for negative.}
-#'   \item{predicted}{Predicted class with the same coding.}
+#'   \item{predicted}{Predicted class, coded the same way.}
 #' }
 #' @source D. Chicco and G. Jurman (2020). The advantages of the Matthews
 #'   correlation coefficient (MCC) over F1 score and accuracy in binary

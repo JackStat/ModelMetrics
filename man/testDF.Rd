@@ -5,5 +5,6 @@
 \alias{testDF}
 \title{Test data}
 \description{
-Test data
+A small data set with a binary outcome, \code{y}, and some numeric predictors. The
+examples and tests use it.
 }

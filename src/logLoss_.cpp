@@ -40,8 +40,9 @@ Rcpp::NumericVector observed_probabilities_(Rcpp::NumericVector column, SEXP pre
     }
     for (int i = 0; i < n; ++i) {
         if (ISNAN(sum[i])) selected[i] = NA_REAL;
-        else if (std::abs(sum[i] - 1) > 1e-12)
-            Rcpp::stop("Each probability row must sum to one");
+        // Single-precision models give rows that miss one by about 1e-7.
+        else if (std::abs(sum[i] - 1) > 1e-6)
+            Rcpp::stop("Each probability row must sum to one within 1e-6");
     }
     return selected;
 }

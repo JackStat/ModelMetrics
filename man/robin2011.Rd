@@ -8,14 +8,14 @@
 A data frame with 55 rows and 4 columns.
 \describe{
   \item{marker}{Either wfns (neurological grade) or s100b (biomarker).}
-  \item{score}{Observed WFNS grade or S100B value on the source scale.}
-  \item{good}{Count with good six-month outcome at this score.}
-  \item{poor}{Count with poor six-month outcome at this score, the event.}
+  \item{score}{WFNS grade or S100B value, on the original scale.}
+  \item{good}{Number of patients with this score and a good outcome at six months.}
+  \item{poor}{Number with this score and a poor outcome, which is the event.}
 }
 }
 \source{
 X. Robin et al. (2011). pROC. BMC Bioinformatics 12, 77, Figure 1.
-  \href{https://doi.org/10.1186/1471-2105-12-77}{10.1186/1471-2105-12-77} Aggregated from aSAH in pROC 1.19.0.1
+  \href{https://doi.org/10.1186/1471-2105-12-77}{10.1186/1471-2105-12-77} Counted from aSAH in pROC 1.19.0.1
   (GPL-3 or later), originally from N. Turck et al. (2010).
   \href{https://doi.org/10.1007/s00134-009-1641-y}{10.1007/s00134-009-1641-y}
 }
@@ -23,11 +23,14 @@ X. Robin et al. (2011). pROC. BMC Bioinformatics 12, 77, Figure 1.
 robin2011
 }
 \description{
-Marginal counts by marker for the 113 observations in the public aSAH
-data. Each marker describes the same 72 good and 41 poor outcomes.
-Use one marker at a time. The counts do not preserve pairing across
-markers. The paper describes 141 patients and focuses on partial area.
-Full empirical AUCs here describe only the distributed subset.
+Counts of good and poor outcomes at each value of two markers, for the 113 patients
+in the aSAH data that comes with the pROC package. Both markers describe the same
+72 good and 41 poor outcomes, but the counts don't show which values belong to the
+same patient. Use one marker at a time.
+}
+\details{
+The paper analyzed 141 patients and concentrated on the partial area under the
+curve, so its results will differ from what you get here.
 }
 \examples{
 data(robin2011)

@@ -2,33 +2,32 @@
 
 [Package checks and coverage](https://github.com/JackStat/ModelMetrics/actions) · [CRAN](https://cran.r-project.org/package=ModelMetrics) · [Release notes](NEWS.md)
 
-ModelMetrics is an R package for evaluating classification and regression
-models. Give it observed outcomes and predictions to measure how well a model
-ranks cases, estimates probabilities, makes decisions or predicts a numeric
-value. Many of the calculations run in C++ through Rcpp.
+ModelMetrics is an R package for measuring how good a model's predictions are.
+It covers binary and multiclass classification, predicted probabilities, counts
+and numeric forecasts. Most of the calculations run in C++ through Rcpp.
 
 ## Install
 
-Install the [CRAN release](https://cran.r-project.org/package=ModelMetrics) in R.
+Install the [CRAN release](https://cran.r-project.org/package=ModelMetrics) with
 
 ```r
 install.packages("ModelMetrics")
 ```
 
-To try the development version documented here, install from the integration
-branch with [remotes](https://remotes.r-lib.org/). Building from source requires
-a C++ toolchain.
+This page describes the development version, which has functions and options
+that aren't on CRAN yet. You can install it from GitHub with
+[remotes](https://remotes.r-lib.org/). You will need a C++ compiler.
 
 ```r
 # install.packages("remotes")  # Run once if needed
 remotes::install_github("JackStat/ModelMetrics", ref = "codex/integration")
 ```
 
-## One set of predictions, three questions
+## A quick example
 
-Suppose a model assigns each of eight customers a probability of renewing.
-A renewal is coded as 1. Keep the predictions in the same row order as the
-observed outcomes.
+A model has given each of eight customers a probability of renewing. In the
+outcomes, 1 means the customer renewed. Outcomes and predictions need to be in
+the same order.
 
 ```r
 library(ModelMetrics)
@@ -41,17 +40,16 @@ brier(renewed, p)                   # 0.1875
 ce(renewed, as.integer(p > 0.5))    # 0.25
 ```
 
-- **Ranking.** AUC gives the model credit for ranking a customer who renewed
-  above one who did not. With half credit for ties, the model scores 12 out of
-  16 possible pairs.
-- **Probability accuracy.** The Brier score is the mean squared difference
-  between each probability and its outcome. Lower scores are better.
-- **Decisions.** With a cutoff of 0.5, the model misses the renewal in row 4
-  and predicts a renewal incorrectly in row 5. Two mistakes in eight give a
-  classification error of 25%.
+- `auc()` looks at ranking. Of the 16 ways to pair a customer who renewed with
+  one who didn't, the model gets 12 right, counting each tie as half.
+- `brier()` is the average squared difference between the probabilities and the
+  outcomes. Lower is better.
+- `ce()` is the share of wrong decisions. With a cutoff of 0.5, the model misses
+  the renewal in row 4 and wrongly predicts one in row 5, so 2 out of 8 are wrong.
 
-Raising the cutoff to 0.8 predicts no renewals and doubles the error to 50%.
-The ranking and probabilities stay the same.
+If you raise the cutoff to 0.8, the model predicts no renewals and half the
+decisions are wrong. AUC and the Brier score don't change, because they don't
+use a cutoff.
 
 ```r
 ce(renewed, as.integer(p > 0.8))    # 0.5
@@ -61,12 +59,14 @@ confusionMatrix(renewed, p, cutoff = 0.5)
 # [2,]    1    3
 ```
 
-The matrix has predicted classes in rows and observed classes in columns,
-with class 0 first on both axes. The two-vector form of `ce()` compares labels
-directly. In the development build, `type = "probability"` applies the
-cutoff for you. A score exactly at the cutoff counts as negative by default
-across the binary decision metrics. Use `inclusive = TRUE` to count it as
-positive. An undefined rate returns `NA` with a warning.
+Predicted classes are in the rows of the matrix and observed classes are in the
+columns, with class 0 first.
+
+By default `ce()` compares two vectors of labels. Set `type = "probability"` to
+have it apply the cutoff for you. In all of the functions that take a cutoff, a
+score equal to the cutoff counts as negative unless you set `inclusive = TRUE`.
+If a rate can't be calculated, for example precision when nothing is predicted
+positive, you get `NA` and a warning.
 
 ```r
 ce(renewed, p, type = "probability", cutoff = 0.8)  # 0.5
@@ -74,22 +74,23 @@ specificity(0:1, c(.5, .9), cutoff = .5)                    # 1
 specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 ```
 
-## Choose a metric
+## Functions
 
-| What do you want to measure? | Functions | What to supply |
+| To measure | Use | With |
 | --- | --- | --- |
-| Binary ranking | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` | Binary outcomes and scores that increase with event likelihood |
+| Binary ranking | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` | Binary outcomes and scores, higher for more likely events |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
-| Count forecasts | `logLoss(..., distribution = "poisson")` | Nonnegative integer counts and predicted means |
-| Classification error | `ce()` | Comparable labels or probabilities with `type = "probability"` |
+| Count forecasts | `logLoss(..., distribution = "poisson")` | Counts and predicted means |
+| Classification error | `ce()` | Two vectors of labels, or outcomes and probabilities with `type = "probability"` |
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
-| Balance and agreement | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
-| Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and named score columns for AUC or named probability columns for loss |
+| Combined measures at a cutoff | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
+| Other rates at a cutoff | `accuracy()`, `balancedAccuracy()`, `fpr()`, `fnr()`, `youdenJ()`, `jaccard()`, `lrPlus()`, `lrMinus()`, `diagnosticOdds()` | Binary outcomes, scores and a cutoff |
+| Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and a matrix with one named column per class |
 | Several metrics at once | `modelMetrics()`, `binaryMetrics()` | Binary outcomes with one score vector, or class labels with one named column per class for `modelMetrics()` |
-| Regression error | `mae()`, `mse()`, `rmse()`, `msle()`, `rmsle()` | Observed and predicted values. Use nonnegative values for log-scale errors. |
+| Regression error | `mae()`, `mse()`, `rmse()`, `msle()`, `rmsle()` | Observed and predicted values, zero or above for `msle()` and `rmsle()` |
 
-For example, a demand forecast misses by zero, one and two units. Its mean
-absolute error is one unit. RMSE gives the two-unit miss more weight.
+Here a demand forecast is off by zero, one and two units. The mean absolute
+error is one unit. RMSE is higher because it gives more weight to the larger miss.
 
 ```r
 sales <- c(10, 12, 14)
@@ -101,8 +102,8 @@ round(rmse(sales, forecast), 3)     # 1.291
 
 ## Report several metrics together
 
-Use `modelMetrics()` to check the rows once and return the metrics you name.
-This example uses made-up outcomes and probabilities.
+`modelMetrics()` checks the rows once and returns the metrics you name. The
+outcomes and probabilities in these two examples are made up.
 
 ```r
 late <- c(0, 1, 0, 1)
@@ -113,11 +114,11 @@ report$summary             # AUC 0.875, recall 0.5, Brier score 0.13
 report$details$thresholds  # recall rises to 1 at the 0.2 cutoff
 ```
 
-An undefined metric is `NA`, and `report$diagnostics$undefined` gives the
-reason.
+If a metric is undefined, its value is `NA`. Reports don't give a warning, so look
+in `report$diagnostics$undefined` for the reason.
 
-For more than two classes, supply one named column per class. Ask for
-`"by_class"` to see each class beside the average.
+For more than two classes, give it one named column per class. Ask for
+`"by_class"` to see the AUC of each class as well as the average.
 
 ```r
 queue <- c("a", "a", "b", "c")
@@ -128,9 +129,9 @@ report$summary           # mauc 0.917, mlogLoss 0.747
 report$details$by_class  # AUC 0.75 for a, 1 for b and c
 ```
 
-Use `group_by` to score each group separately. In this example every vintage
-ranks its loans perfectly, but the vintages have different score levels, so
-the pooled AUC is lower than either one.
+Use `group_by` to score each group separately. In this made-up example the scores
+rank the loans perfectly within each vintage. The score levels differ between the
+vintages, so the pooled AUC is lower.
 
 ```r
 loans <- data.frame(default = c(0, 1, 0, 1), score = c(.1, .2, .8, .9),
@@ -141,12 +142,13 @@ report$summary          # AUC 1 in each vintage
 report$details$overall  # pooled 0.75, mean of the vintages 1
 ```
 
-## Working with development inputs
+## Missing values, event labels and weights
 
-Keep outcomes, predictions and any weights in the same row order. Missing
-values raise an error by default. Use `na_rm = TRUE` to drop incomplete rows
-together. For binary factors the second level is the default event. Use
-`event` to select another label and supply scores for that event.
+Missing values cause an error unless you set `na_rm = TRUE`, which drops any row
+with a missing outcome, prediction or weight. If the outcome is a factor, its
+second level is the event. Use `event` to choose a different one, and make sure
+the scores are for that event. Text labels such as `"Good"` and `"bad"` always
+need it, because their sorted order depends on the locale.
 
 ```r
 outcome <- factor(c("yes", "no", "yes"), levels = c("yes", "no"))
@@ -154,24 +156,24 @@ auc(outcome, c(.9, .2, NA), event = "yes", na_rm = TRUE)  # 1
 brier(outcome, c(.9, .2, .7), event = "yes", weights = c(1, 2, 1))  # 0.045
 ```
 
-For count forecasts, choose Poisson loss explicitly. A mean can exceed one.
-A positive count at a zero mean has infinite loss unless its weight is zero.
-For either distribution, `weights` sets the contribution of each row to the
-mean loss.
+For count forecasts, ask for the Poisson loss. The predicted means can be above
+one. If the predicted mean is zero and the count isn't, the loss is infinite,
+unless that row has zero weight.
 
 ```r
 round(logLoss(5, 5, distribution = "poisson"), 6)  # 1.740302
 logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1))  # 1.740302
 ```
 
-For multiclass predictions, name every column or pass `classes` for an
-unnamed matrix. Both functions match named columns to labels. Each
-probability row for `mlogLoss()` must sum to one within `1e-12`. Labels
-must match exactly. For a reporting period that omits a class, keep its
-factor level and prediction column. `mauc()` names the class areas and
-averages them equally by default. Use `average = "prevalence"` to weight
-them by class frequency. Optional case `weights` affect each binary AUC
-and the class shares. An undefined class makes either average undefined.
+For multiclass predictions, `mauc()` and `mlogLoss()` match column names to the
+labels, and the match has to be exact. If the matrix has no column names, pass
+them in order with `classes`. For `mlogLoss()`, the probabilities in each row
+must sum to one within `1e-6`. If a class doesn't occur in the data you are
+scoring, keep its factor level and its column.
+
+`mauc()` returns an AUC for each class and their average. Use
+`average = "prevalence"` if common classes should count for more. If the AUC for
+any class is undefined, so is the average.
 
 ```r
 truth <- factor(c("a", "b"))
@@ -186,53 +188,56 @@ by_class$auc                                         # a = 1, b = 1, c = NA
 by_class$mauc                                        # NA
 ```
 
-## Fitted models and version differences
+## Fitted models
 
-See `?ModelMetrics::fitted_metrics` for supported metrics, model families and
-prediction sources across six fitted model classes. Each retained row counts
-once, regardless of the weights used to train the model.
-For held-out evaluation, predict on the test rows and pass aligned outcomes
-and predictions explicitly.
+You can pass some models straight to a metric, as in `auc(fit)`. This works for
+`glm`, `lm`, `glmerMod`, `randomForest`, `gbm` and `rpart` fits, though not every
+metric supports every model. `?ModelMetrics::fitted_metrics` has the full table.
+The result describes the training data, or the out-of-bag predictions for a
+random forest, and every row counts once even if the model was fitted with
+weights. To evaluate a model on new data, call `predict()` yourself and pass the
+outcomes and predictions.
 
-**Recalculate fitted classification errors from CRAN 1.2.2.2 and earlier
-development builds.** Those versions could return an incorrect `ce(fit)`.
-The development version uses an event probability strictly above 0.5 for
-supported binary `glm`, `glmerMod`, `randomForest`, `gbm` and `rpart` fits.
-These are training or out-of-bag estimates. See the [release notes](NEWS.md)
-for details and the [worked example](vignettes/articles/pharma.Rmd) for an
-independent check.
+## Results that change from 1.x
 
-The [numerical review](tools/mm-49/README.md) records earlier 1.x behavior.
-The development build matches named multiclass columns and accepts Poisson
-means above one. Binary decisions use one cutoff rule.
-Binary Gini and Somers’ D of score given outcome both equal
-`2 * auc(renewed, p) - 1`. Recompute earlier Gini estimates if events and
-non-events shared scores. Tied pairs now contribute zero net advantage
-regardless of row order. Use `weights` for case weights and
-`direction = "lower"` when smaller scores favor the event.
+- **`ce(fit)` could be wrong** in CRAN 1.2.2.2 and earlier development builds, so
+  recalculate any results you got that way. The development version predicts the
+  event when its probability is above 0.5. The
+  [pharma article](vignettes/articles/pharma.Rmd) has an example.
+- **`gini()` depended on row order** when an event and a non-event had the same
+  score. Tied pairs now count as zero, and the result is always
+  `2 * auc(y, p) - 1`. `somers_d()` gives the same number.
+- **`mauc()` and `mlogLoss()`** now match columns by name instead of position.
+- **Poisson `logLoss()`** no longer clips predicted means above one.
+- **All binary metrics with a cutoff** now treat a score equal to the cutoff the
+  same way. Before, some counted it as positive and others as negative.
 
-## Examples and performance
+The [release notes](NEWS.md) list every change, and the
+[numerical review](tools/mm-49/README.md) records how 1.x behaved.
 
-- [Reproducing the Classics](vignettes/articles/classics.Rmd) uses nine historical datasets included in the development build. Try `data(brier1950)` and `with(brier1950, brier(rain, probability))` to recover the binary score of 0.095.
-- [Getting started](vignettes/articles/start.Rmd) walks through a fitted model and held-out predictions.
-- [Fraud review](vignettes/articles/fraud.Rmd) compares precision and recall when review capacity is limited.
-- [Demand forecasting](vignettes/articles/retail.Rmd) shows how the choice of error measure changes which forecast wins.
-- [AUC benchmarks](vignettes/articles/performance.Rmd) compare installed versions with an experimental prototype on one machine. The prototype timings do not describe the public `auc()` function.
-- [Site build instructions](tools/site/README.md) explain how to generate the interactive guides and standalone preview locally.
+## Articles
+
+- [Getting started](vignettes/articles/start.Rmd) fits a small model and scores it on held-out rows.
+- [Reproducing the Classics](vignettes/articles/classics.Rmd) recalculates results from nine published studies. The data come with the development version.
+- [Fraud review](vignettes/articles/fraud.Rmd) works out how many alerts to review when each review costs money.
+- [Demand forecasting](vignettes/articles/retail.Rmd) has two forecasts that swap places depending on how you measure error.
+- [AUC benchmarks](vignettes/articles/performance.Rmd) has timings for version 1.x, an experimental prototype and the development version, all from one machine.
+
+To build the documentation site yourself, see the [site build instructions](tools/site/README.md).
 
 ## Report a problem
 
 Search [open and closed issues](https://github.com/JackStat/ModelMetrics/issues)
-before filing a report. For a wrong result or crash, include a small example
-with invented data, your expected and actual results, the package version
-and relevant details from `sessionInfo()`. For classification, identify the
-event class, prediction scale and cutoff. Remove personal information, local
-paths and credentials from any output you share.
+before opening a new one. For a wrong result or a crash, please include a small
+example with made-up data, what you expected, what you got, the package version
+and the relevant parts of `sessionInfo()`. For a classification metric, say which
+class is the event, whether the predictions are scores or probabilities, and what
+cutoff you used. Check the output for personal information, file paths and
+passwords before you post it.
 
-**For sensitive reports**, run `maintainer("ModelMetrics")` in R and email
-the maintainer privately with a short description. Ask how to share details
-safely. Keep confidential data, customer records and private correspondence
-out of public issues.
+If the report involves anything confidential, don't open a public issue. Run
+`maintainer("ModelMetrics")` in R to get the maintainer's email address, send a
+short description and ask how to share the details.
 
 Maintained by Tyler Hunt. Licensed under GPL version 2 or later.
 

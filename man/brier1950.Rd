@@ -7,7 +7,7 @@
 \format{
 A data frame with 10 rows in publication order and 3 columns.
 \describe{
-  \item{occasion}{Forecast number from 1 through 10.}
+  \item{occasion}{Forecast number, 1 to 10.}
   \item{rain}{Observed outcome, 1 for rain and 0 for no rain.}
   \item{probability}{Forecast probability of rain, between 0 and 1.}
 }
@@ -21,9 +21,9 @@ G. W. Brier (1950). Verification of forecasts expressed in terms
 brier1950
 }
 \description{
-Table 1 gives a probability for rain and its complement on each occasion.
-Three forecasts verified as rain. The original score sums errors for both
-categories. For binary outcomes this gives twice \code{\link{brier}()}.
+Brier's Table 1 gives the forecast probability of rain and of no rain on ten
+occasions. It rained on three of them. Brier added up the squared errors for both
+categories, which gives twice the value of \code{\link{brier}()}.
 }
 \examples{
 data(brier1950)

@@ -36,8 +36,13 @@ other metrics by filename. Pandoc renders the equations as offline MathML.
 The Python step inserts the same chapters into native reference HTML, themed
 pages and the one-file preview. Run it again after any pkgdown rebuild.
 The package help files and metric code are separate from these site chapters.
-When the implementation changes, review `metric_notes.py` source links,
-the documented conventions, the lab logic and the performance article together.
+The "Source code" links point to the commit in `SOURCE` at the top of
+`metric_notes.py`. When the implementation changes, update that commit, then check
+the chapters, the lab and the performance article against the new code.
+
+An entry in `sections.json` with `topic_only` is listed under its aliases and not
+under its topic name. Use it for help pages such as `threshold_diagnostics`, which
+document several functions and aren't functions themselves.
 
 ## Updating the AUC benchmark
 

@@ -1,21 +1,24 @@
 #' @title Brier Score
-#' @description Calculates the Brier score
+#' @description The average squared difference between predicted probabilities and
+#'   0/1 outcomes. Lower is better.
 #'
-#' @param actual Observed binary labels in prediction order.
-#' @param predicted Probabilities of the selected event in [0, 1].
-#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
-#'   factor level. Character labels use factor order. Other numeric codes require an event.
-#' @param weights Optional finite nonnegative case weights, one per row.
-#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
-#'   The default raises an error on missing values.
-#' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A supported fit. Forests use out-of-bag predictions.
-#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
+#' @param actual Observed binary outcomes, in the same order as \code{predicted}.
+#' @param predicted Probabilities of the event, from 0 to 1.
+#' @param event The label that counts as the event, for vector inputs. Defaults to 1,
+#'   TRUE or the second factor level. For text labels it is the second in sorted
+#'   order, but you have to name the event if capitals or the locale could change that
+#'   order. Also required for other numeric codes, such as 1 and 2.
+#' @param weights Optional case weights, one per row. They must be finite and not negative.
+#' @param na_rm If TRUE, drop rows with a missing value in any input. By default
+#'   missing values cause an error.
+#' @param \dots Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first two arguments.
+#' @param modelObject A fitted model. See \code{\link{fitted_metrics}} for the
+#'   supported models and the predictions that are scored.
 #'
-#' @details For binary outcomes the mean squared probability error counts
-#'   the event category once. Brier (1950) included both complementary
-#'   categories, doubling this value. See \code{\link{brier1950}}.
-#' @return Mean squared error between the probability and the binary outcome.
+#' @details Brier's 1950 paper added the squared errors for both outcomes, event and
+#'   non-event, which gives exactly twice this value. See \code{\link{brier1950}}.
+#' @return A number from 0 to 1, or NA with a warning if there is nothing to score.
 #' @examples
 #' data(brier1950)
 #' with(brier1950, brier(rain, probability))  # 0.095

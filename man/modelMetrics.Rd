@@ -51,7 +51,8 @@ table keeps their order and duplicates.}
 \code{"overall"}.}
 
 \item{event}{Event label. Defaults to 1, TRUE or the second factor level.
-Character labels use factor order. Other numeric codes require an event.}
+For text labels it is the second in sorted order. Name the event if
+capitals or the locale could change that order, and for other numeric codes.}
 
 \item{weights}{Optional finite nonnegative case weights, one per row.}
 

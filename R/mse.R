@@ -1,18 +1,19 @@
-#' @title Mean Square Error
-#' @description Calculates the mean square error
+#' @title Mean Squared Error
+#' @description The average squared difference between observations and predictions.
 #'
-#' @param actual Numeric observations.
-#' @param weights Optional finite nonnegative case weights, one per row in vector calls.
-#' @details Signed responses and predictions are allowed.
-#'   The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
-#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
-#'   The default raises an error on missing values.
-#' @param predicted Numeric predictions.
-#' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A supported fitted linear model or GLM.
-#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
+#' @param actual Observed values.
+#' @param weights Optional case weights, one per row. They must be finite and not negative.
+#' @return A number of at least 0, or NA with a warning if there are no rows or the
+#'   weights add up to zero.
+#' @param na_rm If TRUE, drop rows with a missing value in any input. By default
+#'   missing values cause an error.
+#' @param predicted Predicted values, in the same order as \code{actual}.
+#' @param \dots Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first two arguments.
+#' @param modelObject A model fitted with \code{lm()} or \code{glm()}. See
+#'   \code{\link{fitted_metrics}} for the supported families.
 #'
-#' @seealso \code{\link{boxCox1964}} for a published residual sum of squares.
+#' @seealso \code{\link{boxCox1964}} for an example that matches a published result.
 #' @examples
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
@@ -46,19 +47,20 @@ mse.glm <- function(modelObject, ...) {
   .fit_score("mse", .linear_rows(modelObject), ...)
 }
 
-#' @title Root-Mean Square Error
-#' @description Calculates the root mean square error
+#' @title Root Mean Squared Error
+#' @description The square root of \code{\link{mse}}, in the units of the outcome.
 #'
-#' @param actual Numeric observations.
-#' @param weights Optional finite nonnegative case weights, one per row in vector calls.
-#' @details Signed responses and predictions are allowed.
-#'   The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
-#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
-#'   The default raises an error on missing values.
-#' @param predicted Numeric predictions.
-#' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A supported fitted linear model or GLM.
-#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
+#' @param actual Observed values.
+#' @param weights Optional case weights, one per row. They must be finite and not negative.
+#' @return A number of at least 0, or NA with a warning if there are no rows or the
+#'   weights add up to zero.
+#' @param na_rm If TRUE, drop rows with a missing value in any input. By default
+#'   missing values cause an error.
+#' @param predicted Predicted values, in the same order as \code{actual}.
+#' @param \dots Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first two arguments.
+#' @param modelObject A model fitted with \code{lm()} or \code{glm()}. See
+#'   \code{\link{fitted_metrics}} for the supported families.
 #'
 #' @examples
 #' data(testDF)

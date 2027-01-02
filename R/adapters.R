@@ -2,16 +2,16 @@
 #'
 #' @name fitted_metrics
 #' @description
-#' A one-model call compares retained outcomes with fitted predictions.
-#' Forests use out-of-bag predictions. Supply two aligned vectors for
-#' held-out data, custom decisions or evaluation weights. Each retained
-#' row contributes once, regardless of the weights used to fit the model.
+#' Pass a fitted model to a metric and it scores the model's predictions for its own
+#' training data, or the out-of-bag predictions for a random forest. Every row
+#' counts once, even if the model was fitted with weights. To score new data, or to
+#' use case weights or a different cutoff, pass two vectors.
 #'
 #' @details
 #' \strong{Supported methods}
 #'
-#' Only the listed combinations are supported. Log-scale regression errors
-#' require nonnegative observations and predictions.
+#' Other combinations give an error. \code{msle()} and \code{rmsle()} also give an
+#' error if an outcome or prediction is negative.
 #'
 #' \tabular{lll}{
 #'   Class \tab Family or task \tab Metrics \cr
@@ -30,39 +30,34 @@
 #'   rpart \tab Anova \tab mae, msle, rmsle
 #' }
 #'
-#' \strong{Prediction sources and row order}
+#' \strong{Which predictions are scored}
 #' \itemize{
-#'   \item \code{glm} and \code{lm} use the retained model frame and
-#'     matching named fitted values on the response scale. Keep the model
-#'     frame. Grouped trials and multiple responses are unsupported.
-#'   \item \code{glmerMod} uses conditional response means including fitted
-#'     random effects, in retained model-frame order.
-#'   \item \code{gbm} uses stored training outcomes and the final fit at
-#'     all trees, applying the inverse link once. Retain the data and use
-#'     all rows for training. Offsets and validation splits are unsupported.
-#'   \item \code{randomForest} uses the named event share of out-of-bag votes
-#'     or the stored out-of-bag regression prediction. Every retained row
-#'     must have out-of-bag predictions.
-#'   \item \code{rpart} uses the named event probability or regression
-#'     prediction for each retained leaf assignment. Keep \code{y = TRUE}.
-#'     Tree offsets are unsupported because stored outcomes may be adjusted.
-#'     For a cost-sensitive classification rule supply explicit decisions.
+#'   \item \code{glm} and \code{lm}: the fitted values, on the scale of the response.
+#'     Fit with \code{model = TRUE}, which is the default. Grouped binomial trials
+#'     and multiple responses aren't supported.
+#'   \item \code{glmerMod}: the fitted values, including the random effects.
+#'   \item \code{gbm}: the training predictions from all the trees, on the scale of
+#'     the response. Fit with \code{keep.data = TRUE} and use all the rows
+#'     for training. Offsets and validation splits aren't supported.
+#'   \item \code{randomForest}: the share of out-of-bag votes for the event, or the
+#'     out-of-bag prediction for regression. Every row must have been out of bag at
+#'     least once.
+#'   \item \code{rpart}: the event probability, or the predicted value for an anova
+#'     tree. Fit with \code{y = TRUE}, which is the default. Offsets aren't
+#'     supported. If the tree was fitted with unequal costs, make the decisions
+#'     yourself and pass them to \code{ce()} as labels.
 #' }
-#' Binary metrics use individual outcomes. The event is 1, TRUE or the
-#' second factor level. Only \code{ce} converts probabilities to decisions,
-#' using a strict cutoff above 0.5. Regression errors compare 0/1 outcomes with
-#' probabilities directly. Poisson fits use counts and response means,
-#' including when all observed counts happen to be zero or one.
+#' For binary models the event is 1, TRUE or the second factor level. Only
+#' \code{ce()} turns probabilities into decisions, and it predicts the event above
+#' 0.5. \code{mae()} and the other regression errors compare the 0/1 outcome with the
+#' probability.
 #'
-#' Fitted methods accept only the fit. They reject missing or misaligned
-#' predictions. Row identifiers must agree when both vectors carry them.
-#' For unnamed internal arrays, preserve the original training order.
-#' Recompute older reports that relied on link scores, positional class
-#' columns, regression trees as classifiers or implicitly recycled rows.
+#' These methods take no options. They give an error if a prediction is missing or if
+#' the row names of the outcomes and predictions don't match. If there are no row
+#' names, the rows are assumed to be in their original order.
 #'
-#' The source package includes the vector comparisons in
-#' \code{tests/testthat/test-adapters.R} and the decision checks in
-#' \code{tests/testthat/test-fitted-ce.R}.
+#' Versions 1.x could score some models on the wrong scale or against the wrong
+#' class, so it's worth recalculating old results.
 #' @examples
 #' d <- data.frame(x = rep(0:1, each = 4), y = c(0, 0, 0, 1, 0, 1, 1, 1))
 #' fit <- glm(y ~ x, data = d, family = binomial())

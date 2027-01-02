@@ -1,16 +1,19 @@
 #' @title Root Mean Squared Log Error
-#' @description Calculates the root mean squared log error
+#' @description The square root of \code{\link{msle}}.
 #'
-#' @param actual Numeric observations.
-#' @param weights Optional finite nonnegative case weights, one per row in vector calls.
-#' @details Both inputs must be nonnegative. Log differences use \code{log1p}.
-#'   The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
-#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
-#'   The default raises an error on missing values.
-#' @param predicted Numeric predictions.
-#' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A supported fit. Forests use out-of-bag predictions.
-#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
+#' @param actual Observed values, zero or above.
+#' @param weights Optional case weights, one per row. They must be finite and not negative.
+#' @details A negative outcome or prediction causes an error. The logs are
+#'   calculated in a way that stays accurate for very small values.
+#' @return A number of at least 0, or NA with a warning if there are no rows or the
+#'   weights add up to zero.
+#' @param na_rm If TRUE, drop rows with a missing value in any input. By default
+#'   missing values cause an error.
+#' @param predicted Predicted values, zero or above, in the same order as \code{actual}.
+#' @param \dots Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first two arguments.
+#' @param modelObject A fitted model. See \code{\link{fitted_metrics}} for the
+#'   supported models and the predictions that are scored.
 #'
 #' @export
 

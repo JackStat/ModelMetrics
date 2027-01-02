@@ -3,11 +3,11 @@ title: "Choosing a fraud review queue"
 output: rmarkdown::html_document
 ---
 
-A payments desk can investigate 20 transactions per shift. Its model catches more fraud when the queue grows to 50. The decision depends on the extra cases recovered and the time spent on legitimate transactions.
+A payments team can investigate 20 transactions per shift. A longer queue would catch more fraud, but each extra review takes time and most of the extra cases turn out to be legitimate. This article works out which queue length costs least.
 
-## Build a ranked shift
+## One shift of transactions
 
-The following synthetic shift has 1,000 transactions and ten confirmed frauds. Outcomes have had time to mature. The model returns a ranking score. A score of 0.90 has no interpretation here as a 90% probability of fraud.
+The made-up shift has 1,000 transactions, ten of them confirmed as fraud. Enough time has passed for the outcomes to be known. The score only ranks transactions, so a score of 0.90 doesn’t mean a 90% chance of fraud.
 
 ```{r}
 y <- integer(1000)
@@ -16,11 +16,11 @@ score <- rev(seq_along(y)) / 1001
 c(accuracy_if_no_alerts = mean(y == 0), frauds = sum(y))
 ```
 
-A rule that clears everyone achieves 99% accuracy while missing every fraud. Start with cases captured and the work required to capture them.
+Clearing every transaction would be 99% accurate and catch no fraud at all. Accuracy isn’t much help here, so we look at how many frauds are caught and how many reviews that takes.
 
-## Price the next investigation
+## What does a longer queue cost?
 
-For illustration, assign three cost units to every review and 60 units to each missed fraud. Assume every reviewed fraud is caught. These are fictional costs and a deliberately optimistic effectiveness assumption.
+Say each review costs 3 units and each missed fraud costs 60, and that reviewing a fraudulent transaction always catches it. The costs are invented, and the last assumption is optimistic.
 
 ```{r}
 queue <- function(k) {
@@ -38,12 +38,12 @@ stopifnot(all(q[, "cost"] == c(390, 300, 330)))
 q
 ```
 
-Going from 10 to 20 reviews costs 30 units and recovers two additional frauds worth 120. Expanding from 20 to 50 costs another 90 and recovers only one more fraud worth 60. Among these three choices, the 20-case queue has the lowest illustrative cost and fits the desk.
+Going from 10 to 20 reviews costs 30 more units and catches two more frauds, which saves 120. Going from 20 to 50 costs another 90 and catches only one more, which saves 60. Of these three options, 20 reviews costs the least, and it is also what the team can handle.
 
 <div class="demo" data-demo="fraud"></div>
 
-## Check the limits of the simulation
+## What the example leaves out
 
-The calculation treats every miss equally. A queue selected by expected loss could differ from one sorted by fraud risk alone. Repeat by shift with the amount at risk, actual review effectiveness and costs of delaying legitimate payments. Establish a deterministic tie-breaker before testing.
+Every missed fraud costs the same here. With real amounts at risk, ranking by expected loss could give a different queue from ranking by the chance of fraud. You would also want to include the cost of delaying legitimate payments and how often a review really does catch fraud, then repeat the calculation over many shifts. Decide how to break ties before you start.
 
-Watch for selective labels. If only investigated cases receive reliable outcomes, the unreviewed fraud count is unknown. Use an evaluation design that can measure misses before interpreting recall or the cost calculation. Test the chosen policy on later shifts.
+Be careful with the labels as well. If only investigated transactions get a reliable outcome, you don’t know how much fraud was missed, and neither recall nor the cost above can be trusted. You need some way of measuring misses, and then a test of the chosen policy on later shifts.

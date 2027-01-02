@@ -25,26 +25,28 @@ mae(...)
 \method{mae}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{Numeric observations.}
+\item{actual}{Observed values.}
 
-\item{predicted}{Numeric predictions.}
+\item{predicted}{Predicted values, in the same order as \code{actual}.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row in vector calls.}
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
 
-\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
-See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
+}
+\value{
+A number of at least 0, or NA with a warning if there are no rows or the
+  weights add up to zero.
 }
 \description{
-Calculates the mean absolute error
-}
-\details{
-Signed responses and predictions are allowed.
-  The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
+The average absolute difference between observations and predictions, in the
+  units of the outcome.
 }
 \examples{
 data(m3First2000)
