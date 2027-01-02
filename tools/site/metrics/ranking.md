@@ -22,7 +22,7 @@ $$W+\tfrac12 T=R_+-\frac{n_+(n_++1)}{2}$$
 
 [Reproduce the 1982 CT example](../articles/hanley-mcneil-1982.html) with [the 109 ratings](hanleyMcNeil1982.html) and see where the half-credit rule matters.
 
-With case weights, AUC compares the mass of each class at each distinct score and gives half credit for ties. For unweighted inputs, `auc.default()` calls [data.table::frankv](https://rdatatable.gitlab.io/data.table/reference/frank.html) and passes its ranks to `auc3_()` in C++. Ranking dominates the work. The final scan is linear and the rank vector takes linear space. With 50,000 rows per class, this avoids enumerating 2.5 billion pairs.
+The serial calculation sorts row indices by score, then visits each equal-score group once. Each event beats every lower-scored non-event and gets half credit for non-events in its group. With equal weights, counting twice the credit keeps the numerator integral. With unequal weights, the calculation uses class mass. The ordering takes linear space. With 50,000 rows per class this avoids enumerating 2.5 billion pairs.
 
 ## History and sources
 
@@ -46,7 +46,7 @@ In this version, equal scores retain their input order. Swapping two tied rows o
 
 ## Computation
 
-`gini.default()` orders two vectors in R, one by score and one by outcome. For each ordering, `gini_()` accumulates the gaps in C++ and averages them. Two sorts and linear working vectors replace explicit pair comparisons. The extra ordering and copies can cost more than deriving Gini from AUC when their tie conventions agree.
+The calculation orders rows by descending score once, preserving the input order of ties. In one-based position $i$, each event contributes $n+1-2i$ to the numerator. Dividing the sum by the number of event–non-event pairs gives the normalized gain. This is the same area calculation without a running vector of cumulative gains.
 
 ## History and sources
 

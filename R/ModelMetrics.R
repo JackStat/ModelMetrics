@@ -80,8 +80,7 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE) {
   values <- vapply(seq_len(ncol(d$predicted)), function(j) {
     y <- d$actual == j
     if (!any(y) || all(y)) return(NA_real_)
-    x <- d$predicted[, j]
-    auc3_(y, x, frankv(unname(x)))
+    auc_(y, d$predicted[, j])
   }, numeric(1))
   if (anyNA(values)) {
     reason <- if (!length(d$actual)) "empty inputs" else

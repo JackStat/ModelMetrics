@@ -4,6 +4,7 @@
 #include "core/counts.hpp"
 #include "core/loss.hpp"
 #include "core/residuals.hpp"
+#include "core/ranking.hpp"
 #include <limits>
 
 static double label_error(const double* truth, const double* decisions, std::size_t n) {
@@ -87,4 +88,25 @@ TEST_CASE("weighted residuals retain the exponent until the final root") {
     CHECK(squared.mean(1, true) / 1e200 == Approx(1));
     CHECK(tiny.mean(1, true) / 1e-200 == Approx(1));
     CHECK(weighted.mean(1) / 1e200 == Approx(1));
+}
+
+TEST_CASE("serial rank blocks award half credit only at exact ties") {
+    const double y[] = {0, 1, 0, 0, 1};
+    const double x[] = {.05, .15, .15, .3, .5};
+    const double same[] = {.5, .5, .5, .5, .5};
+    const double adjacent[] = {.5, std::nextafter(.5, 1.)};
+    CHECK(modelmetrics::binary_auc(y, x, 5) == .75);
+    CHECK(modelmetrics::binary_auc(y, same, 5) == .5);
+    CHECK(modelmetrics::binary_auc(y, adjacent, 2) == 1);
+    CHECK(modelmetrics::ordered_gini(y, 2) == -1);
+    CHECK(modelmetrics::ordered_gini(y + 1, 2) == 1);
+}
+
+TEST_CASE("ranking pair counts exceed 32 bits without overflow") {
+    const int n = 200000;
+    std::vector<double> y(n), x(n, .5);
+    std::fill(y.begin(), y.begin() + n / 2, 1.);
+    CHECK(modelmetrics::binary_auc(y.data(), x.data(), n) == .5);
+    CHECK(modelmetrics::binary_auc(y.data(), y.data(), n) == 1.);
+    CHECK(modelmetrics::ordered_gini(y.data(), n) == 1.);
 }

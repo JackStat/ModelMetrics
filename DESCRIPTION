@@ -13,8 +13,7 @@ Encoding: UTF-8
 LazyData: true
 LinkingTo: Rcpp
 Imports:
-    Rcpp,
-    data.table
+    Rcpp
 RoxygenNote: 7.1.1
 Suggests:
     testthat,
