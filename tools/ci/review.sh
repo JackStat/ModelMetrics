@@ -17,3 +17,5 @@ Rscript --vanilla tools/mm-10/verify.R > artifacts/review/serial-ranking.txt
 cat artifacts/review/serial-ranking.txt
 Rscript --vanilla tools/mm-11/verify.R > artifacts/review/ranking.txt
 cat artifacts/review/ranking.txt
+Rscript --vanilla tools/mm-12/verify.R > artifacts/review/auc-routes.txt
+cat artifacts/review/auc-routes.txt

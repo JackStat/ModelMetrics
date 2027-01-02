@@ -19,7 +19,8 @@ auc(...)
   event = NULL,
   weights = NULL,
   na_rm = FALSE,
-  direction = "higher"
+  direction = "higher",
+  sorted = FALSE
 )
 
 \method{auc}{glm}(modelObject, ...)
@@ -49,6 +50,10 @@ The default raises an error on missing values.}
 
 \item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
 
+\item{sorted}{For vectors, set TRUE to require nondecreasing or nonincreasing
+scores after missing and zero-weight rows are removed. Ties are allowed.
+The order does not change which scores favor the event.}
+
 \item{modelObject}{A supported fit. Forests use out-of-bag predictions.
 See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
@@ -62,7 +67,8 @@ Measures how often an event outranks a non-event.
 The empirical AUC counts a tie as half a win. See
   \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
   \code{\link{robin2011}} for two published score distributions.
-  Unweighted AUC uses a serial sort at every sample size. Only exactly
+  Ordered scores can be scanned directly. Other inputs use verified counts,
+  ordered partitions or a full sort. Only exactly
   equal scores tie. Round scores explicitly if coarser ties are intended.
 }
 \examples{

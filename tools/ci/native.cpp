@@ -3,6 +3,7 @@
 #include "label_error.h"
 #include "core/counts.hpp"
 #include "core/loss.hpp"
+#include "core/auc.hpp"
 #include "core/ranking.hpp"
 #include <limits>
 
@@ -96,4 +97,58 @@ TEST_CASE("ranking pair counts exceed 32 bits without overflow") {
     CHECK(modelmetrics::binary_auc(y.data(), x.data(), n) == .5);
     CHECK(modelmetrics::binary_auc(y.data(), y.data(), n) == 1.);
     CHECK(modelmetrics::ordered_gini(y.data(), n) == 1.);
+}
+
+TEST_CASE("AUC dispatch verifies all keys and restarts from the original rows") {
+    using modelmetrics::AucRoute;
+    const int n = 20000;
+    std::vector<int> y(n);
+    std::vector<double> x(n);
+    for (int i = 0; i < n; ++i) y[i] = i % 3 == 0;
+    auto check = [&](AucRoute route) {
+        const auto result = modelmetrics::fast_auc(y.data(), x.data(), n);
+        CHECK(result.route == route);
+        CHECK(result.value == modelmetrics::binary_auc(y.data(), x.data(), n));
+    };
+    std::iota(x.begin(), x.end(), 0.);
+    check(AucRoute::ordered);
+    std::reverse(x.begin(), x.end());
+    check(AucRoute::ordered);
+    std::fill(x.begin(), x.end(), .5);
+    check(AucRoute::ordered);
+    for (int i = 0; i < n; ++i) x[i] = i % 1001;
+    check(AucRoute::bounded);
+    x.back() = 1000.5;
+    check(AucRoute::fallback);
+    for (int i = 0; i < n; ++i) x[i] = (i % 10001) / 10000.;
+    check(AucRoute::grid);
+    x.back() = std::nextafter(.5, 1.);
+    check(AucRoute::fallback);
+    x.back() = -1;
+    check(AucRoute::fallback);
+    for (int i = 0; i < n; ++i) x[i] = (i % 57 - 28) * 1e10;
+    check(AucRoute::sparse);
+    for (int i = 128; i < n; ++i) x[i] = i;
+    check(AucRoute::fallback);
+    for (int i = 0; i < n; ++i) x[i] = (i * 7919 % n) / 7.;
+    check(AucRoute::partition);
+    x.back() = 1e100;
+    check(AucRoute::fallback);
+    x.front() = -1e308;
+    x.back() = 1e308;
+    check(AucRoute::fallback);
+    for (int i = 0; i < n; ++i)
+        x[i] = -(i * 7919 % n) * std::numeric_limits<double>::denorm_min();
+    check(AucRoute::fallback);
+}
+
+TEST_CASE("AUC pair credit widens before multiplying at the length limit") {
+    modelmetrics::AucCounts events, others;
+    const int n = std::numeric_limits<int>::max();
+    others.others = n / 2;
+    events.events = n - others.others;
+    modelmetrics::PairCredit credit;
+    credit.add(others);
+    credit.add(events);
+    CHECK(credit.value(n) == 1.);
 }
