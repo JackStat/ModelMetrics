@@ -1,0 +1,83 @@
+id	interface	topic	input	expected	observed	status	warnings	reviewer
+export-auc	auc	auc.Rd	binary numeric probabilities	0.833333333333333	0.833333333333333	match		pending
+export-brier	brier	brier.Rd	binary numeric probabilities	0.187142857142857	0.187142857142857	match		pending
+export-ce	ce	ce.Rd	explicit labels	0.428571428571429	0.428571428571429	match		pending
+export-confusionMatrix	confusionMatrix	confusionMatrix.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	structure(c(2, 2, 1, 2), dim = c(2L, 2L))	structure(c(2, 2, 1, 2), dim = c(2L, 2L))	match		pending
+export-f1Score	f1Score	f1Score.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.571428571428571	0.571428571428572	match		pending
+export-fScore	fScore	fScore.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.625	0.625	match		pending
+export-gini	gini	gini.Rd	binary numeric probabilities	0.666666666666667	0.666666666666667	match		pending
+export-kappa	kappa	kappa.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.16	0.16	match		pending
+export-logLoss	logLoss	logLoss.Rd	binary numeric probabilities	0.527651771716903	0.527651771716903	match		pending
+export-mae	mae	mae.Rd	nonnegative regression	0.666666666666667	0.666666666666667	match		pending
+export-mauc	mauc	mauc.Rd	three ordered classes	list(mauc = 0.895833333333333, auc = c(0.6875, 1, 1))	list(mauc = 0.895833333333333, auc = c(0.6875, 1, 1))	match		pending
+export-mcc	mcc	mcc.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.166666666666667	0.166666666666667	match		pending
+export-mlogLoss	mlogLoss	mlogLoss.Rd	three ordered classes	0.71012162995295	0.71012162995295	match		pending
+export-mse	mse	mse.Rd	nonnegative regression	0.666666666666667	0.666666666666667	match		pending
+export-msle	msle	msle.Rd	nonnegative regression	0.187737996242784	0.187737996242784	match		pending
+export-npv	npv	npv.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.666666666666667	0.666666666666667	match		pending
+export-ppv	ppv	ppv.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.5	0.5	match		pending
+export-precision	precision	ppv.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.5	0.5	match		pending
+export-recall	recall	recall.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.666666666666667	0.666666666666667	match		pending
+export-rmse	rmse	rmse.Rd	nonnegative regression	0.816496580927726	0.816496580927726	match		pending
+export-rmsle	rmsle	rmsle.Rd	nonnegative regression	0.433287429130807	0.433287429130807	match		pending
+export-sensitivity	sensitivity	recall.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.666666666666667	0.666666666666667	match		pending
+export-specificity	specificity	tnr.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.5	0.5	match		pending
+export-tnr	tnr	tnr.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.5	0.5	match		pending
+export-tpr	tpr	recall.Rd	strict .5, TN 2 FP 2 FN 1 TP 2	0.666666666666667	0.666666666666667	match		pending
+method-auc.default	auc.default	auc.Rd	binary numeric probabilities	0.833333333333333	0.833333333333333	match		pending
+method-auc.gbm	auc.gbm	auc.Rd	response gbm	0.5625	0.5625	match		pending
+method-auc.glm	auc.glm	auc.Rd	response glm	0.75	0.75	match		pending
+method-auc.glmerMod	auc.glmerMod	auc.Rd	response glmerMod	0.828125	0.828125	match		pending
+method-auc.randomForest	auc.randomForest	auc.Rd	response randomForest	0.40234375	0.40234375	match		pending
+method-auc.rpart	auc.rpart	auc.Rd	response regression_tree	0.5625	0.5625	match		pending
+method-brier.default	brier.default	brier.Rd	binary numeric probabilities	0.187142857142857	0.187142857142857	match		pending
+method-brier.gbm	brier.gbm	brier.Rd	response gbm	0.246336978568335	0.477373141511433	difference		pending
+method-brier.glm	brier.glm	brier.Rd	response glm	0.1875	0.1875	match		pending
+method-brier.glmerMod	brier.glmerMod	brier.Rd	response glmerMod	0.181318517646814	0.181318517646814	match		pending
+method-brier.randomForest	brier.randomForest	brier.Rd	response randomForest	0.372778461650457	0.372778461650457	match		pending
+method-brier.rpart	brier.rpart	brier.Rd	response regression_tree	0.24609375	0.24609375	match		pending
+method-ce.default	ce.default	ce.Rd	explicit labels	0.428571428571429	0.428571428571429	match		pending
+method-ce.gbm	ce.gbm	ce.Rd	response gbm	0.4375	0.4375	match		pending
+method-ce.glm	ce.glm	ce.Rd	response glm	0.25	0.25	match		pending
+method-ce.glmerMod	ce.glmerMod	ce.Rd	response glmerMod	0.1875	0.1875	match		pending
+method-ce.lm	ce.lm	ce.Rd	linear fit	error matching linear model|\blm\b|explicit class	ERROR ce() cannot classify an lm fit. Supply explicit class labels.	rejected		pending
+method-ce.randomForest	ce.randomForest	ce.Rd	response randomForest	0.4375	0.4375	match		pending
+method-ce.rpart	ce.rpart	ce.Rd	response rpart	0.4375	0.4375	match		pending
+method-gini.default	gini.default	gini.Rd	binary numeric probabilities	0.666666666666667	0.666666666666667	match		pending
+method-gini.gbm	gini.gbm	gini.Rd	response gbm	0.125	0.3828125	difference		pending
+method-gini.glm	gini.glm	gini.Rd	response glm	0.5	0.125	difference		pending
+method-gini.glmerMod	gini.glmerMod	gini.Rd	response glmerMod	0.65625	0.6328125	difference		pending
+method-gini.randomForest	gini.randomForest	gini.Rd	response randomForest	-0.1953125	-0.190972222222222	difference		pending
+method-gini.rpart	gini.rpart	gini.Rd	response regression_tree	0.125	0.3828125	difference		pending
+method-logLoss.default	logLoss.default	logLoss.Rd	binary numeric probabilities	0.527651771716903	0.527651771716903	match		pending
+method-logLoss.gbm	logLoss.gbm	logLoss.Rd	response gbm	0.68580524744296	8.01466982440633	difference		pending
+method-logLoss.glm	logLoss.glm	logLoss.Rd	response glm	0.562335144618808	0.562335144618808	match		pending
+method-logLoss.glmerMod	logLoss.glmerMod	logLoss.Rd	response glmerMod	0.551440150192449	0.551440150192449	match		pending
+method-logLoss.randomForest	logLoss.randomForest	logLoss.Rd	response randomForest	1.17671789889189	1.17671789889189	match		pending
+method-logLoss.rpart	logLoss.rpart	logLoss.Rd	response regression_tree	0.685314207276458	0.685314207276458	match		pending
+method-mae.default	mae.default	mae.Rd	nonnegative regression	0.666666666666667	0.666666666666667	match		pending
+method-mae.gbm	mae.gbm	mae.Rd	response gbm	0.493696482144847	0.56613723647627	difference		pending
+method-mae.glm	mae.glm	mae.Rd	response glm	0.375000000000278	0.375000000000278	match		pending
+method-mae.glmerMod	mae.glmerMod	mae.Rd	response glmerMod	0.397434403724418	0.397434403724418	match		pending
+method-mae.randomForest	mae.randomForest	mae.Rd	response randomForest	0.48352815548875	0.48352815548875	match		pending
+method-mae.rpart	mae.rpart	mae.Rd	response regression_tree	0.4921875	0.4921875	match		pending
+method-mse.default	mse.default	mse.Rd	nonnegative regression	0.666666666666667	0.666666666666667	match		pending
+method-mse.glm	mse.glm	mse.Rd	response glm	0.1875	0.1875	match		pending
+method-mse.lm	mse.lm	mse.Rd	response lm	0.1875	0.1875	match		pending
+method-msle.default	msle.default	msle.Rd	nonnegative regression	0.187737996242784	0.187737996242784	match		pending
+method-msle.gbm	msle.gbm	msle.Rd	response gbm	0.122546015881041	0.248699986473318	difference		pending
+method-msle.glm	msle.glm	msle.Rd	response glm	0.0921180341923636	0.0921180341923636	match		pending
+method-msle.glmerMod	msle.glmerMod	msle.Rd	response glmerMod	0.0904282801852348	0.0904282801852348	match		pending
+method-msle.lm	msle.lm	msle.Rd	response lm	0.092118034192354	0.092118034192354	match		pending
+method-msle.randomForest	msle.randomForest	msle.Rd	response randomForest	0.178078541021601	0.178078541021601	match		pending
+method-msle.rpart	msle.rpart	msle.Rd	response regression_tree	0.121605778339803	0.121605778339803	match		pending
+method-rmse.default	rmse.default	rmse.Rd	nonnegative regression	0.816496580927726	0.816496580927726	match		pending
+method-rmse.glm	rmse.glm	rmse.Rd	response glm	0.433012701892219	0.433012701892219	match		pending
+method-rmse.lm	rmse.lm	rmse.Rd	response lm	0.433012701892219	0.433012701892219	match		pending
+method-rmsle.default	rmsle.default	rmsle.Rd	nonnegative regression	0.433287429130807	0.433287429130807	match		pending
+method-rmsle.gbm	rmsle.gbm	rmsle.Rd	response gbm	0.350065730800718	0.498698292029678	difference		pending
+method-rmsle.glm	rmsle.glm	rmsle.Rd	response glm	0.303509528997631	0.303509528997631	match		pending
+method-rmsle.glmerMod	rmsle.glmerMod	rmsle.Rd	response glmerMod	0.300712953138429	0.300712953138429	match		pending
+method-rmsle.lm	rmsle.lm	rmsle.Rd	response lm	0.303509528997615	0.303509528997615	match		pending
+method-rmsle.randomForest	rmsle.randomForest	rmsle.Rd	response randomForest	0.421993531966547	0.421993531966547	match		pending
+method-rmsle.rpart	rmsle.rpart	rmsle.Rd	response regression_tree	0.348720200647745	0.348720200647745	match		pending
