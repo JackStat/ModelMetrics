@@ -55,6 +55,26 @@ add rows, with band lifts 5/2, 5/3 and 0. The other seven bands have
 zero additional mass and undefined event rates and lift. Audit all three
 score points, ten requested depths and input diagnostics.
 
+## Multiclass fixtures after MM-16
+
+The comparator now checks vector names and matrix dimnames. Earlier
+rehearsals compared only the values of `mauc()$auc`, so a result with two
+class names swapped would have matched. The two existing `mauc` cases now
+expect named areas.
+
+Three new checks use rows a, a, b, c with case weights 2, 1, 1, 4 and
+shuffled columns. For class a, the heavier member beats mass 5 and the
+lighter one beats mass 4, giving (2 × 5 + 1 × 4) / (3 × 5) = 14/15.
+Class b ties mass 2, beats mass 1 and loses to mass 4, giving
+(1 + 1) / 7 = 2/7. Class c wins every pair.
+
+- `edge-mauc.weights` averages the three areas equally, (14/15 + 2/7 + 1) / 3.
+- `edge-mauc.prevalence` weights them by class mass 3, 1 and 4, (3 × 14/15 + 2/7 + 4) / 8.
+- `edge-mauc.average` requires an error for an unsupported average.
+
+Without case weights the first two areas are 3/4 and 1/2, so ignoring the
+weights fails both checks. The audit now has 131 cases.
+
 ## Historical inputs and decision rules
 
 | Row IDs | Executable inputs and independent expectations |

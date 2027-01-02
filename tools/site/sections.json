@@ -105,7 +105,7 @@
     "mauc": {
       "alias": [],
       "title": "Multiclass ROC AUC",
-      "desc": "One ROC AUC for each class against all the others, and the average with every class weighted equally."
+      "desc": "One ROC AUC for each class against all the others, and their average. Classes can count equally or by how common they are."
     },
     "mlogLoss": {
       "alias": [],

@@ -62,15 +62,17 @@ Lorenz plotted cumulative shares of wealth in 1905, and Gini worked on measuring
 
 $$A_k=\mathrm{AUC}(\mathbf{1}\{y=k\},s_k) \qquad \mathrm{mAUC}=\frac{1}{K}\sum_{k=1}^{K} A_k$$
 
-For each of the $K$ classes, treat its members as events and everyone else as non-events, and calculate [AUC](auc.html) from that class’s score column $s_k$. The overall result is the plain average of the $K$ areas. `mauc()` returns a list with the per-class areas in `auc` and their mean in `mauc`.
+For each of the $K$ classes, treat its members as events and everyone else as non-events, and calculate [AUC](auc.html) from that class’s score column $s_k$. By default the overall result is the plain average of the $K$ areas. `mauc()` returns a list with the area for each class in `auc`, named by class, and their average in `mauc`.
+
+Use `average = "prevalence"` to weight each area by the class’s share of the cases. Suppose classes A, B and C have 2, 1 and 1 cases and areas of 1, 0.5 and 0. The plain average is 0.5. The prevalence average is (2 × 1 + 1 × 0.5 + 1 × 0) / 4, or 0.625. Case `weights` change how much each pair counts within an area, and they also count toward the class shares.
 
 ## Interpretation
 
-Higher is better, from 0 to 1. Each area tells you how often a member of the class outscores a nonmember in that class’s own column, with ties counting half. Every class has the same weight in the average, however rare it is. The non-events for each class are a mixture of the other classes, so the areas still depend on class frequencies.
+Higher is better, from 0 to 1. Each area tells you how often a member of the class outscores a nonmember in that class’s own column, with ties counting half. In the default average every class has the same weight, however rare it is. The non-events for each class are a mixture of the other classes, so the areas still depend on class frequencies.
 
 > **Example.** Row 2 of the starting data belongs to class B. Its B score of 0.30 beats both of the non-B rows, which have 0.10, but its highest score is 0.40 for class A. All three AUCs are 1, yet assigning each row to its highest score would get row 2 wrong.
 
-Name each column after its class, including factor levels that don’t occur in the data. For an unnamed matrix, pass `classes` in column order. If a class is absent, its area and the overall mean are `NA`, and a warning names the class. The other areas are still returned. The **Class C absent** example shows this. Read the per-class areas alongside [multiclass log loss](mlogLoss.html), which does respond to the probabilities.
+Name each column after its class, including factor levels that don’t occur in the data. For an unnamed matrix, pass `classes` in column order. If a class is absent or has zero total weight, its area and the overall average are `NA`, and a warning names the class. The other areas are still returned. The **Class C absent** example shows this. Read the per-class areas alongside [multiclass log loss](mlogLoss.html), which does respond to the probabilities.
 
 ## Computation
 
@@ -78,4 +80,4 @@ Name each column after its class, including factor levels that don’t occur in 
 
 ## History and sources
 
-There are several ways to extend ROC area to more than two classes. Fawcett describes a one-vs-rest version by Provost and Domingos that weights each class by its prevalence. Hand and Till average over pairs of classes. ModelMetrics uses one-vs-rest with equal weights, which the scikit-learn documentation calls macro averaging. If you report the number, call it **macro one-vs-rest AUC** so readers know which version it is.
+There are several ways to extend ROC area to more than two classes. Fawcett describes a one-vs-rest version by Provost and Domingos that weights each class by its prevalence, which is what `average = "prevalence"` does. The default gives every class the same weight, which the scikit-learn documentation calls macro averaging. Hand and Till average over pairs of classes instead. If you report the number, say that it is a **one-vs-rest AUC** and which average you used.

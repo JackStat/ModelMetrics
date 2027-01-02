@@ -38,7 +38,8 @@ After MM-09, the [tree cases](inputs.md#tree-fixtures-after-mm-09) use
 classification probabilities for binary metrics and add four checks that
 regression trees are rejected. MM-19 adds [nine threshold diagnostics](inputs.md#threshold-diagnostics-after-mm-19)
 to the 116-case rehearsal. The [ranking fixtures](inputs.md#ranking-fixtures)
-bring the current audit to 128 cases. Follow the
+bring the audit to 128 cases. MM-16 adds [three multiclass checks](inputs.md#multiclass-fixtures-after-mm-16)
+and compares class names, for a current total of 131. Follow the
 [reproduction instructions](reproduce.md) to repeat either earlier
 112-case rehearsal with its original fixtures.
 

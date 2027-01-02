@@ -25,6 +25,10 @@
 
 ## New functions and data
 
+* `mauc()` can weight the average by how common each class is, with
+  `average = "prevalence"`. The default is still the plain average. The `auc`
+  values in the result are now named by class, so use `unname(result$auc)` if you
+  compare them with an unnamed vector.
 * `ranking_curves()` returns the points of the ROC and precision-recall curves,
   the KS statistic with its sign and threshold, and the partial ROC area for a
   range of false positive rates. Average precision and the trapezoidal
@@ -59,8 +63,7 @@
   error unless you set `na_rm = TRUE`.
 * For a factor with two levels, the second level is the event. Use `event` to
   choose another, or for codes such as 1 and 2. `ce()` compares factors by label.
-* Vector calls accept nonnegative case `weights`, except in `mauc()`. Rows with
-  zero weight are still checked but don't affect the result.
+* Vector calls accept nonnegative case `weights`. Rows with zero weight are still checked but don't affect the result.
 * Vector calls to `auc()` and `gini()` also accept `direction = "lower"`, and
   `sorted = TRUE` to check that the scores are in order. Scores can be ascending or
   descending, and anything else is an error. `sorted` doesn't affect which scores

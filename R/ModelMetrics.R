@@ -66,39 +66,69 @@ mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE, weig
 #'
 #' @description The AUC for each class against all the others, and the average of
 #'   these.
-#'
 #' @inheritParams mlogLoss
-#' @param na_rm If TRUE, drop rows with a missing outcome or prediction. By default
-#'   missing values cause an error.
 #' @param predicted A matrix or data frame of scores, with one column for each class.
 #'   A higher score means the class is more likely. The scores don't have to be
 #'   probabilities.
-#' @return A list with \code{auc}, the AUC for each class in class order, and
-#'   \code{mauc}, their simple average. If a class doesn't appear in the data, or is
-#'   the only one that does, its AUC can't be calculated. Its entry and the average
-#'   are then NA, with a warning. The AUCs of the other classes are still returned.
+#' @param average Use "macro" (the default) to count every class equally in the
+#'   average, or "prevalence" to weight each class by its share of the cases.
+#' @return A list with \code{auc}, the AUC for each class, named and in class order,
+#'   and \code{mauc}, their average. If a class doesn't appear in the data, or is the
+#'   only one that does, its AUC can't be calculated. Its entry and the average are
+#'   then NA, with a warning that names the class. The AUCs of the other classes are
+#'   still returned.
+#' @details For each class, its members are the events and everyone else is a
+#'   non-event, and the AUC is calculated as in \code{\link{auc}}. With case weights,
+#'   each pair counts as the product of its two weights. Rows with zero weight are
+#'   ignored, so a class that only has zero weights counts as absent.
+#'
+#'   If \eqn{A_k} is the AUC for class \eqn{k} and \eqn{W_k} is the number of cases in
+#'   the class, or their total weight, the prevalence average is
+#'   \eqn{\sum_k W_k A_k / \sum_k W_k}. Changing \code{average} doesn't change the
+#'   AUC of any class.
 #' @examples
-#' y <- factor(c("a", "b", "c"), levels = c("c", "a", "b"))
-#' p <- data.frame(b = c(.3, .1, .2), a = c(.6, .7, .2), c = c(.1, .2, .6))
-#' mauc(y, p)  # AUCs in order c, a, b
-#' mauc(y, p[, c("a", "b", "c")])
+#' y <- c("a", "a", "b", "c")
+#' p <- data.frame(c = 3:0, b = rep(1, 4), a = 3:0)
+#' mauc(y, p)$auc  # a = 1, b = 0.5, c = 0
+#' mauc(y, p[, c("a", "b", "c")])$mauc  # 0.5
+#' mauc(y, p, average = "prevalence")$mauc  # (2 + 0.5 + 0) / 4 = 0.625
 #' @seealso \code{\link{mlogLoss}}
 #' @export
-
-mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE) {
+mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
+                 weights = NULL, average = "macro") {
   .check_dots(...)
-  d <- .class_inputs(actual, predicted, classes, na_rm, FALSE)
-  values <- vapply(seq_len(ncol(d$predicted)), function(j) {
-    y <- d$actual == j
-    if (!any(y) || all(y)) return(NA_real_)
-    auc_(y, d$predicted[, j])
-  }, numeric(1))
+  if (!identical(average, "macro") && !identical(average, "prevalence"))
+    stop('average must be "macro" or "prevalence"')
+  d <- .class_inputs(actual, predicted, classes, na_rm, FALSE, weights)
+  w <- d$weights
+  # Equal positive weights cancel from all pairs and class shares.
+  if (!is.null(w) && all(w == w[1L])) w <- NULL
+  mass <- tabulate(d$actual, nbins = length(d$classes))
+  values <- rep.int(NA_real_, length(mass))
+  names(values) <- d$classes
+  for (j in which(mass > 0 & mass < length(d$actual))) {
+    member <- d$actual == j
+    score <- d$predicted[d$rows, d$columns[j]]
+    if (is.null(w)) {
+      values[j] <- auc_(member, score)
+    } else {
+      values[j] <- weighted_auc_(member, score, w)
+      mass[j] <- sum(w[member])
+    }
+  }
   if (anyNA(values)) {
-    reason <- if (!length(d$actual)) "empty inputs" else
+    reason <- if (!d$n_retained) "empty inputs" else if (!length(d$actual)) "zero_weight" else
       paste("one_class in", paste(d$classes[is.na(values)], collapse = ", "))
     warning("Metric undefined for ", reason, call. = FALSE)
+    result <- NA_real_
+  } else if (average == "macro") {
+    result <- mean(values)
+  } else {
+    # Scale first so even subnormal class weights can contribute to the mean.
+    shares <- mass / max(mass)
+    result <- sum(shares * values) / sum(shares)
   }
-  list(mauc = mean(values), auc = values)
+  list(mauc = result, auc = values)
 }
 
 #' @title Confusion Matrix

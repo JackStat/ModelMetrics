@@ -10,14 +10,14 @@ from lxml import html
 HERE = Path(__file__).parent
 # Link to the implementation the metric chapters describe. Move this pin when
 # the code changes, and review the Computation sections at the same time.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/d95deb49fbce08705562bff4b934b2eb2ff49b7a/"
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/d7fe2f72f4df57b1da209379b7a53350bb713505/"
 FILES = {
     "auc": ("R/auc.R", "src/core/auc.hpp", "src/core/weighted_auc.hpp"),
     "gini": ("R/gini.R", "R/auc.R", "src/core/auc.hpp"),
     "brier": ("R/brier.R", "R/residuals.R", "src/bridge.cpp", "src/core/residuals.hpp"),
     "logLoss": ("R/logLoss.R", "src/bridge.cpp", "src/core/loss.hpp"),
     "ce": ("R/ce.R", "R/adapters.R", "R/decisions.R", "src/bridge.cpp", "src/label_error.h"),
-    "mauc": ("R/ModelMetrics.R", "R/inputs.R", "src/core/auc.hpp"),
+    "mauc": ("R/ModelMetrics.R", "R/inputs.R", "src/core/auc.hpp", "src/core/weighted_auc.hpp"),
     "mlogLoss": ("R/ModelMetrics.R", "R/inputs.R", "src/logLoss_.cpp", "src/core/loss.hpp"),
 }
 for metric in ("mae", "mse", "rmse", "msle", "rmsle"):

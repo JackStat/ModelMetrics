@@ -4,7 +4,15 @@
 \alias{mauc}
 \title{Multiclass Area Under the Curve}
 \usage{
-mauc(actual, predicted, ..., classes = NULL, na_rm = FALSE)
+mauc(
+  actual,
+  predicted,
+  ...,
+  classes = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  average = "macro"
+)
 }
 \arguments{
 \item{actual}{Observed classes, one per row, as numbers, text, logical values or a
@@ -22,24 +30,43 @@ sorted order. Named columns are matched by name, so their order doesn't matter.
 If the columns have no names, give the classes in column order. Missing,
 repeated or unexpected column names cause an error.}
 
-\item{na_rm}{If TRUE, drop rows with a missing outcome or prediction. By default
-missing values cause an error.}
+\item{na_rm}{If TRUE, drop rows with a missing outcome, prediction or weight. By
+default missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
+
+\item{average}{Use "macro" (the default) to count every class equally in the
+average, or "prevalence" to weight each class by its share of the cases.}
 }
 \value{
-A list with \code{auc}, the AUC for each class in class order, and
-  \code{mauc}, their simple average. If a class doesn't appear in the data, or is
-  the only one that does, its AUC can't be calculated. Its entry and the average
-  are then NA, with a warning. The AUCs of the other classes are still returned.
+A list with \code{auc}, the AUC for each class, named and in class order,
+  and \code{mauc}, their average. If a class doesn't appear in the data, or is the
+  only one that does, its AUC can't be calculated. Its entry and the average are
+  then NA, with a warning that names the class. The AUCs of the other classes are
+  still returned.
 }
 \description{
 The AUC for each class against all the others, and the average of
   these.
 }
+\details{
+For each class, its members are the events and everyone else is a
+  non-event, and the AUC is calculated as in \code{\link{auc}}. With case weights,
+  each pair counts as the product of its two weights. Rows with zero weight are
+  ignored, so a class that only has zero weights counts as absent.
+
+  If \eqn{A_k} is the AUC for class \eqn{k} and \eqn{W_k} is the number of cases in
+  the class, or their total weight, the prevalence average is
+  \eqn{\sum_k W_k A_k / \sum_k W_k}. Changing \code{average} doesn't change the
+  AUC of any class.
+}
 \examples{
-y <- factor(c("a", "b", "c"), levels = c("c", "a", "b"))
-p <- data.frame(b = c(.3, .1, .2), a = c(.6, .7, .2), c = c(.1, .2, .6))
-mauc(y, p)  # AUCs in order c, a, b
-mauc(y, p[, c("a", "b", "c")])
+y <- c("a", "a", "b", "c")
+p <- data.frame(c = 3:0, b = rep(1, 4), a = 3:0)
+mauc(y, p)$auc  # a = 1, b = 0.5, c = 0
+mauc(y, p[, c("a", "b", "c")])$mauc  # 0.5
+mauc(y, p, average = "prevalence")$mauc  # (2 + 0.5 + 0) / 4 = 0.625
 }
 \seealso{
 \code{\link{mlogLoss}}

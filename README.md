@@ -127,6 +127,10 @@ them in order with `classes`. For `mlogLoss()`, the probabilities in each row
 must sum to one within `1e-12`. If a class doesn't occur in the data you are
 scoring, keep its factor level and its column.
 
+`mauc()` returns an AUC for each class and their average. Use
+`average = "prevalence"` if common classes should count for more. If the AUC for
+any class is undefined, so is the average.
+
 ```r
 truth <- factor(c("a", "b"))
 scores <- cbind(b = c(.2, .9), a = c(.8, .1))
@@ -136,7 +140,7 @@ mlogLoss(truth, unname(scores), classes = c("b", "a"))  # 0.164252
 
 window_truth <- factor(truth, levels = c("a", "b", "c"))
 by_class <- mauc(window_truth, cbind(scores, c = 0))  # warns about c
-setNames(by_class$auc, levels(window_truth))          # a = 1, b = 1, c = NA
+by_class$auc                                         # a = 1, b = 1, c = NA
 by_class$mauc                                        # NA
 ```
 

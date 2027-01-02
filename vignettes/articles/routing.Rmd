@@ -54,21 +54,36 @@ Matching by name gives 0.676 for either column order. Reading by position gives 
 
 ```{r}
 result <- ModelMetrics::mauc(y, safe)
-c(macro = result$mauc, setNames(result$auc, levels(y)))
+c(macro = result$mauc, result$auc)
 chosen <- colnames(safe)[max.col(safe, ties.method = "first")]
 table(observed = y, routed = factor(chosen, levels = classes))
 ```
 
 The average AUC is 0.9375, which looks good. Delivery is the weakest queue, with an AUC of 0.8125. Two tickets are misrouted, and both go to Delivery, so that team gets all the extra work.
 
+## Give busy queues more weight
+
+By default every queue counts equally in the average. Use `average = "prevalence"` to weight each queue by its share of the tickets. Suppose each of the two Delivery tickets stands for two cases, and every other ticket for one. Delivery then has half of the total weight.
+
+```{r}
+w <- ifelse(y == "Delivery", 2, 1)
+equal <- ModelMetrics::mauc(y, incoming, weights = w)
+busy <- ModelMetrics::mauc(y, incoming, weights = w, average = "prevalence")
+c(macro = equal$mauc, prevalence = busy$mauc)
+stopifnot(identical(busy$auc, equal$auc), equal$mauc == .9375,
+          busy$mauc == .90625)
+```
+
+The average falls from 0.9375 to 0.90625, because the weakest queue now counts for half of it. The AUC of each queue is the same in both results. Case weights can change those too, since they decide how much each pair of tickets counts, but in this example they don't.
+
 ## A period with no Returns tickets
 
-Sometimes a reporting period has no tickets for one of the queues. Keep all three columns and all three factor levels anyway. Without any Returns tickets, the AUC for Returns is undefined, and so is the average. The other two AUCs and the log loss are still available.
+Sometimes a reporting period has no tickets for one of the queues. Keep all three columns and all three factor levels anyway. Without any Returns tickets, the AUC for Returns is undefined, and so is the average, whichever kind you choose. The other two AUCs and the log loss are still available.
 
 ```{r}
 keep <- y != "Returns"
 partial <- ModelMetrics::mauc(y[keep], incoming[keep, , drop = FALSE])
-setNames(partial$auc, classes)
+partial$auc
 stopifnot(is.na(partial$mauc), is.na(partial$auc[3]),
           all(is.finite(partial$auc[1:2])))
 ModelMetrics::mlogLoss(y[keep], incoming[keep, , drop = FALSE])
