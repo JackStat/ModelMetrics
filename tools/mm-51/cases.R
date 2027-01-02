@@ -110,7 +110,7 @@ vector_case <- function(metric) {
     return(case("strict .5, TN 2 FP 2 FN 1 TP 2", args, cells[[metric]]))
   }
   if (metric %in% c("mauc", "mlogLoss")) {
-    want <- if (metric == "mauc") list(mauc = mean(one_vs_all), auc = unname(one_vs_all)) else
+    want <- if (metric == "mauc") list(mauc = mean(one_vs_all), auc = one_vs_all) else
       -mean(log(probs[cbind(seq_along(classes), as.integer(classes))]))
     return(case("three ordered classes", list(classes, probs), want))
   }
@@ -143,6 +143,11 @@ model_case <- function(metric, cls) {
 f <- factor(c("no", "yes"))
 a <- factor(c("a", "b"))
 m <- cbind(b = c(.2, .9), a = c(.8, .1))
+# Case masses 2, 1, 1, 4. Class a wins 14 of 15 units of pair mass. Class b
+# ties mass 2, beats mass 1 and loses to mass 4. Class c wins every pair.
+queue <- list(c("a", "a", "b", "c"),
+              cbind(c = c(.3, .3, .3, .8), a = c(.9, .4, .6, .1), b = c(.5, .2, .5, .7)))
+queue_auc <- c(a = 14/15, b = 2/7, c = 1)
 edges <- list(
   ce.hand = case("eight-row GLM decisions, two errors", list(d$y, as.integer(scores$glm > .5)), 2/8),
   ce.higher = case("eight-row GLM decisions, cutoff .8", list(d$y, as.integer(scores$glm > .8)), 4/8),
@@ -176,7 +181,13 @@ edges <- list(
   mse.omit = case("joint omission", list(c(1, NA, 4), c(2, 3, 4), na_rm = TRUE), .5),
   logLoss.poisson = case("count and mean 5", list(5, 5, "poisson"), -dpois(5, 5, log = TRUE)),
   logLoss.impossible = case("positive count at mean zero", list(1, 0, "poisson"), Inf),
-  mauc.named = case("reordered matrix", list(a, m), list(mauc = 1, auc = c(1, 1))),
+  mauc.named = case("reordered matrix", list(a, m), list(mauc = 1, auc = c(a = 1, b = 1))),
+  mauc.weights = case("case weights, equal class average", c(queue, list(weights = c(2, 1, 1, 4))),
+                      list(mauc = (14/15 + 2/7 + 1) / 3, auc = queue_auc)),
+  mauc.prevalence = case("case weights, class masses 3, 1 and 4",
+                         c(queue, list(weights = c(2, 1, 1, 4), average = "prevalence")),
+                         list(mauc = (3 * 14/15 + 2/7 + 4) / 8, auc = queue_auc)),
+  mauc.average = case("unsupported average", c(queue, list(average = "micro")), NULL, "macro.*prevalence"),
   mlogLoss.named = case("reordered data frame", list(a, as.data.frame(m)), -mean(log(c(.8, .9)))),
   brier.invalid = case("out-of-range probabilities", list(0:1, c(-.1, 1.1)), NULL, "probabil|range|between"),
   msle.invalid = case("negative input", list(-.5, 0), NULL, "negative|nonnegative|positive"))

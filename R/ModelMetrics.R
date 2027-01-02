@@ -57,8 +57,6 @@ mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE, weig
 #'
 #' @description Compute one-vs-rest AUC for each class and average the results.
 #' @inheritParams mlogLoss
-#' @param na_rm If TRUE, omit rows missing the outcome or any prediction
-#'   after resolving the class order. The default raises an error.
 #' @param predicted Numeric matrix or data frame of finite scores with one
 #'   column per class. Higher scores indicate stronger evidence for the class.
 #' @param na_rm If TRUE, omit a row for all classes when its outcome, any
