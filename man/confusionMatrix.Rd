@@ -31,7 +31,9 @@ which axes show the actual and predicted classes.}
 \item{...}{Reserved. Supply options by name.}
 
 \item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. Character labels use factor order. Other numeric codes require an event.}
+factor level. For text labels it is the second in sorted order.
+Name the event if capitals or the locale could change that order, and for
+other numeric codes.}
 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}

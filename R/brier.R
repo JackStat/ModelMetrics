@@ -4,7 +4,9 @@
 #' @param actual Observed binary labels in prediction order.
 #' @param predicted Probabilities of the selected event in [0, 1].
 #' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
-#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#'   factor level. For text labels it is the second in sorted order.
+#'   Name the event if capitals or the locale could change that order, and for
+#'   other numeric codes.
 #' @param weights Optional finite nonnegative case weights, one per row.
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.

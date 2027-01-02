@@ -11,7 +11,7 @@ mlogLoss(actual, predicted, ..., classes = NULL, na_rm = FALSE, weights = NULL)
 Numeric labels are class values. Factors use their displayed labels.}
 
 \item{predicted}{A numeric matrix or data frame of probabilities in [0, 1].
-Each row must sum to one within 1e-12. Name one column per class.}
+Each row must sum to one within 1e-6. Name one column per class.}
 
 \item{...}{Reserved. Supply options by name.}
 
@@ -37,7 +37,10 @@ Mean negative log probability of the observed class, clipped to
 Mean negative log probability of the observed class.
 }
 \details{
-All columns are validated before clipping the observed probabilities.
+Single-precision predictions usually meet the row-sum limit. With many
+  hundreds of classes, divide each row by its sum first.
+
+  All columns are validated before clipping the observed probabilities.
   Case weights affect the mean. Zero-weight rows still undergo validation.
 }
 \examples{
