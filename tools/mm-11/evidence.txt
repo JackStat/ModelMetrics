@@ -1,0 +1,42 @@
+MM-11 local review, 1 January 2027 (America/Boise)
+Base cd18c96d6d63b0a71ea887a4d18cdd143829cb66 plus local MM-11 tests and review changes
+Includes MM-10 7ff100edae9a9fe824a98dac1194043ca10db72b and integration f3afc7aa8c15808b18abbcf8cc6cd6d78c04b275
+ModelMetrics_1.2.3.tar.gz SHA-256 7ab6c7f848e36ff395b0a14df0b1efd4dbd9d746d084d17e728a6d3852190328
+R 4.6.2 on arm64 macOS 26.5.2, Apple clang 17.0.0, Rcpp 1.1.1-1.1
+R CMD check --as-cran --no-manual, remote incoming checks off
+0 errors, 0 warnings, 1 NOTE (existing Date field is over a month old).
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1424 ]
+Native suite passed 35 assertions in 8 cases.
+No changes to package runtime code. Coverage of the installed implementation:
+R overall 542/548 (98.9%)
+native overall 256/260 (98.5%)
+
+Rscript --vanilla tools/mm-11/verify.R
+Two fresh sessions produced byte-identical output. Absolute tolerance 1e-12.
+The maximum errors include the ROC integration and complementary-score checks.
+MM-02 tie AUC 0.75
+MM-02 all_tied AUC 0.5
+MM-02 inverse AUC 0
+MM-02 adjacent AUC 1
+MM-02 weighted AUC 0.66666666666666663
+7290 configurations x 2 encodings, 14580 checks, max error 1.11e-16
+All 120 permutations of each of two five-row cases matched.
+2 rows x 15 distributions, max error 0
+17 rows x 15 distributions, max error 1.11e-16
+512 rows x 15 distributions, max error 2.22e-16
+3999 rows x 15 distributions, max error 9.44e-16
+4000 rows x 15 distributions, max error 2.44e-15
+13000 rows x 15 distributions, max error 1.89e-15
+101003 rows x 15 distributions, max error 6.22e-15
+300001 rows x 15 distributions, max error 8.05e-15
+Issue 29 seed 52, 100000 rows, AUC 0.50307777185083868
+200 integer and 200 fractional weight cases matched, max error 9.99e-16
+
+All three references gave 0.75 for the tie in an environment with only base R visible.
+An isolated copy with expected AUC changed from 0.75 to 0.25 failed as intended.
+The saved RDS retained the scores, incorrect target and four observed values of 0.75.
+The normal review retained the original fixture.
+
+The MM-10 serial review, 46 fitted comparisons, 60 decision lab checks,
+3,003 M3 comparisons and fitted reference preview passed.
+MM-49 still reports ordered Gini -1 and 1 versus a tie-neutral 0 (MM-13).
