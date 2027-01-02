@@ -1,0 +1,49 @@
+---
+title: "Choosing a fraud review queue"
+output: rmarkdown::html_document
+---
+
+A payments desk can investigate 20 transactions per shift. Its model catches more fraud when the queue grows to 50. The decision depends on the extra cases recovered and the time spent on legitimate transactions.
+
+## Build a ranked shift
+
+The following synthetic shift has 1,000 transactions and ten confirmed frauds. Outcomes have had time to mature. The model returns a ranking score. A score of 0.90 has no interpretation here as a 90% probability of fraud.
+
+```{r}
+y <- integer(1000)
+y[c(1, 2, 4, 9, 14, 18, 31, 70, 126, 705)] <- 1L
+score <- rev(seq_along(y)) / 1001
+c(accuracy_if_no_alerts = mean(y == 0), frauds = sum(y))
+```
+
+A rule that clears everyone achieves 99% accuracy while missing every fraud. Start with cases captured and the work required to capture them.
+
+## Price the next investigation
+
+For illustration, assign three cost units to every review and 60 units to each missed fraud. Assume every reviewed fraud is caught. These are fictional costs and a deliberately optimistic effectiveness assumption.
+
+```{r}
+queue <- function(k) {
+  selected <- order(score, decreasing = TRUE)[seq_len(k)]
+  z <- as.integer(seq_along(y) %in% selected)
+  tp <- sum(z == 1 & y == 1)
+  fn <- sum(z == 0 & y == 1)
+  c(reviews = k, caught = tp, false_alerts = k - tp,
+    precision = ModelMetrics::precision(y, z),
+    recall = ModelMetrics::recall(y, z),
+    cost = 3 * k + 60 * fn)
+}
+q <- t(vapply(c(10, 20, 50), queue, numeric(6)))
+stopifnot(all(q[, "cost"] == c(390, 300, 330)))
+q
+```
+
+Going from 10 to 20 reviews costs 30 units and recovers two additional frauds worth 120. Expanding from 20 to 50 costs another 90 and recovers only one more fraud worth 60. Among these three choices, the 20-case queue has the lowest illustrative cost and fits the desk.
+
+<div class="demo" data-demo="fraud"></div>
+
+## Check the limits of the simulation
+
+The calculation treats every miss equally. A queue selected by expected loss could differ from one sorted by fraud risk alone. Repeat by shift with the amount at risk, actual review effectiveness and costs of delaying legitimate payments. Establish a deterministic tie-breaker before testing.
+
+Watch for selective labels. If only investigated cases receive reliable outcomes, the unreviewed fraud count is unknown. Use an evaluation design that can measure misses before interpreting recall or the cost calculation. Test the chosen policy on later shifts.

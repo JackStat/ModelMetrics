@@ -1,0 +1,62 @@
+---
+title: "Where ModelMetrics saves time"
+output: rmarkdown::html_document
+---
+
+On 100,000 rows split evenly between two classes, the definition of AUC describes 2.5 billion comparisons. ModelMetrics can compute the same answer with 100,000 ranks and a sum. This is the biggest kind of saving a metric can offer, removing work from the calculation.
+
+## From pairs to ranks
+
+Imagine four distinct scores with the events in ascending positions 2 and 4. The first event beats one non-event. The second beats two. Subtracting the event positions in an all-events-first list from their observed ranks gives the same count, (2 − 1) + (4 − 2) = 3. Divide by the four possible pairs to get 0.75.
+
+```r
+y <- c(0, 1, 0, 1)
+s <- c(.1, .3, .4, .9)
+ModelMetrics::auc(y, s)
+#> [1] 0.75
+```
+
+Average ranks give half credit to ties. In the 1.2.3 development code, [the R method](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/R/auc.R) calls [data.table’s ranking routine](https://rdatatable.gitlab.io/data.table/reference/frank.html). [The C++ calculation](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/auc_.cpp) sums event ranks. Time depends mainly on ranking, with linear storage for ranks. The small browser demonstration counts pairs directly so it can show wins and ties.
+
+## What compiled code buys
+
+For a single-vector metric, R handles the function call and [Rcpp](https://doi.org/10.18637/jss.v040.i08) passes the data to compiled C++ routines. A tight loop can avoid evaluating an R function on each observation. Well-vectorized base R also uses compiled operations. Memory allocation, conversion, sorting and the number of passes all affect which approach wins.
+
+| Calculation | Work as the data grow | Where time or memory goes |
+|:---|:---|:---|
+| Label error | One scan | A counter and two aligned input vectors |
+| Binary counts | A fixed number of scans | Comparisons at one cutoff. F scores currently construct the counts twice. |
+| Regression losses | Linear in rows | MSE creates residuals. MSLE adds logarithms and another temporary vector. |
+| Multiclass AUC | One ranking per class | Each score column has its own ordering. |
+| Multiclass log loss | Rows times classes | Clipping and a dense class indicator matrix |
+
+When several rates use the same decisions, reuse one table. This example uses the strict greater-than rule for every rate and leaves empty denominators undefined.
+
+```r
+m <- ModelMetrics::confusionMatrix(y, s, cutoff = .5)
+tp <- m[2, 2]
+ratio <- function(a, b) if (b > 0) a / b else NA_real_
+c(precision = ratio(tp, sum(m[2, ])),
+  recall = ratio(tp, sum(m[, 2])),
+  error = (m[1, 2] + m[2, 1]) / sum(m))
+```
+
+## When a shared sort pays off
+
+The project measured a separate **internal development routine** for reporting multiple cutoffs. It sorts scores within each fold, keeps equal scores together and accumulates counts across ordered cutoffs. For a single cutoff it can count directly. The current public metric functions still use their individual implementations.
+
+The experiment used 100,000 rows in ten folds. Each route produced the same eight summary measures from counts. These are median reporting times across five repetitions after warm-up, excluding fitting. The single cutoff was 0.50. The 99 cutoffs ran from 0.01 through 0.99.
+
+| Reporting method | One cutoff | 99 cutoffs |
+|:---|---:|---:|
+| Direct counts in base R | 7 ms | 292 ms |
+| Repeated ModelMetrics confusion matrices | 11 ms | 577 ms |
+| Internal grouped calculation | 10 ms | 16 ms |
+
+Direct base R counting won at one cutoff. At 99 cutoffs, reusing the ordering saved hundreds of milliseconds. The advantage depends on how often the work can be reused. These timings describe this reporting job only. They do not measure individual AUC, regression or loss calls.
+
+The recorded environment used R 4.6.2 on Apple silicon with Apple clang 17 and default thread settings. See the [benchmark design and reproduction instructions](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/README.md), [raw timings](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/evidence/measurements.tsv) and [grouped C++ routine](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/thresholds.cpp).
+
+## Compare like with like
+
+Start with the same outcome encoding, prediction scale, tie rule and missing-data policy. Compare the answers before comparing the clocks. Separate fitting and prediction from evaluation, and include any preprocessing required by each method. Report the number of rows, classes and cutoffs, the software versions and the spread over repeated runs. A single time from a different machine or package version cannot establish a general speed advantage.
