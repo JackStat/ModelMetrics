@@ -261,7 +261,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
       group <- rep(groups, each = length(thresholds))
       tables$thresholds <- list(
         group = group, gaps = decisions, why = ranking[group],
-        data = data.frame(c(list(cutoff = cuts), .cell_frame(ordered$counts), columns)))
+        data = .frame(c(list(cutoff = cuts), .cell_frame(ordered$counts), columns)))
     }
     why <- rep(list(ranking), length(metrics))
     why[metrics %in% .calibration_names] <-
@@ -313,9 +313,8 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
       down <- function(x) as.vector(t(x))
       tables$by_class <- list(
         group = group, gaps = "auc", why = reason[group],
-        data = data.frame(class = rep.int(d$classes, length(groups)), n_retained = down(areas$n),
-                          weight_sum = down(areas$weight), auc = down(areas$auc),
-                          stringsAsFactors = FALSE))
+        data = .frame(list(class = rep.int(d$classes, length(groups)), n_retained = down(areas$n),
+                           weight_sum = down(areas$weight), auc = down(areas$auc))))
     }
     list(scalars = scalars, why = rep(list(reason), length(metrics)), tables = tables)
   }
@@ -343,13 +342,14 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     gaps(name, if (length(x$gaps)) x$data[x$gaps], x$why, x$group)
   }))
   size <- if (grouped) tabulate(d$id, length(groups)) else n
-  rows <- data.frame(n_input = size, n_retained = d$n_retained, n_dropped = size - d$n_retained,
-                     weight_sum = d$weight_sum)
-  summary <- data.frame(c(rows[c("n_input", "n_retained", "weight_sum")], z$scalars))
+  rows <- list(n_input = size, n_retained = d$n_retained, n_dropped = size - d$n_retained,
+               weight_sum = d$weight_sum)
+  summary <- .frame(c(rows[c("n_input", "n_retained", "weight_sum")], z$scalars))
+  rows <- .frame(rows)
   list(summary = .with_keys(keys, groups, summary),
        details = lapply(tables, function(x)
          if (is.null(x$group) || anyNA(x$group)) x$data else .with_keys(keys, x$group, x$data)),
-       diagnostics = c(list(rows = .with_keys(keys, groups, rows), undefined = do.call(rbind, undefined)),
+       diagnostics = c(list(rows = .with_keys(keys, groups, rows), undefined = if (length(undefined) > 1L) do.call(rbind, undefined) else undefined[[1L]]),
                        if (grouped) list(missing_keys = sum(is.na(d$id)))))
 }
 
@@ -392,9 +392,9 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     blame <- function(bad) if (any(bad)) order[min(match(why[bad], order))] else pooled
     c(pooled, blame(is.na(x)), blame(is.na(x) & counted))
   }, z$scalars, z$why, pooled$why)
-  data <- data.frame(c(list(aggregate = c("pooled", "macro", "weighted")), Map(function(x, all)
+  data <- .frame(c(list(aggregate = c("pooled", "macro", "weighted")), Map(function(x, all)
     c(all, combine(x, rep.int(1, length(x))), combine(x[counted], weight[counted])),
-    z$scalars, pooled$scalars)), stringsAsFactors = FALSE)
+    z$scalars, pooled$scalars)))
   list(group = rep.int(NA_integer_, 3L), data = data, gaps = names(z$scalars), why = why)
 }
 
@@ -468,7 +468,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 }
 
 .cell_frame <- function(cells) {
-  data.frame(tp = cells[, 1L], fp = cells[, 2L], fn = cells[, 3L], tn = cells[, 4L])
+  .frame(list(tp = cells[, 1L], fp = cells[, 2L], fn = cells[, 3L], tn = cells[, 4L]))
 }
 
 # Supply one reason per row, or a list with one such vector per column.
@@ -476,7 +476,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   rows <- lapply(columns, function(x) which(is.na(x)))
   n <- lengths(rows)
   if (!is.list(reason)) reason <- rep(list(reason), length(columns))
-  data.frame(table = rep.int(table, sum(n)), row = as.integer(unlist(rows)),
-             metric = rep.int(as.character(names(columns)), n),
-             reason = as.character(unlist(Map(`[`, reason, rows))), stringsAsFactors = FALSE)
+  .frame(list(table = rep.int(table, sum(n)), row = as.integer(unlist(rows, use.names = FALSE)),
+              metric = rep.int(as.character(names(columns)), n),
+              reason = as.character(unlist(Map(`[`, reason, rows), use.names = FALSE))))
 }
