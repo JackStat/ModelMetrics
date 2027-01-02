@@ -113,6 +113,33 @@ test_that("cutoffs bin rows alike with and without an ordering", {
   }
 })
 
+test_that("a forecast on an edge opens its bin in short and long lists", {
+  for (k in c(4, 32, 33, 34, 64)) {
+    edges <- 0:k / k
+    p <- rep(edges, 2)
+    y <- rep(0:1, each = k + 1)
+    for (w in list(NULL, rep(2, length(p)))) {
+      expect_equal(calibration_table(y, p, bins = edges, weights = w)$bins$n, c(rep(2, k - 1), 4))
+    }
+  }
+})
+
+test_that("only a request for curves builds their points", {
+  built <- logical()
+  real <- curve_points_
+  local_mocked_bindings(curve_points_ = function(blocks, left, right, points) {
+    built <<- c(built, points)
+    real(blocks, left, right, points)
+  }, .package = "ModelMetrics")
+  y <- c(0, 1, 0, 1)
+  p <- c(.1, .5, .5, .9)
+  modelMetrics(y, p, c("ks", "pauc"))
+  modelMetrics(y, p, "ks", details = "gains")
+  modelMetrics(y, p, "ks", details = "curves")
+  ranking_curves(y, p)
+  expect_identical(built, c(FALSE, FALSE, TRUE, TRUE))
+})
+
 test_that("the partition and the full sort agree on uneven scores", {
   for (n in c(127, 128, 2047, 2048, 20000)) {
     d <- block_data(n)
@@ -135,8 +162,12 @@ test_that("the partition and the full sort agree on uneven scores", {
 test_that("group keys compare stored values, not printed ones", {
   n <- 6
   ids <- function(...) .group_keys(data.frame(..., stringsAsFactors = FALSE), n, TRUE)$id
-  stamp <- as.POSIXct("2026-01-01", tz = "UTC") + c(0, 1e-5, 0, 2e-5, NA, 1e-5)
+  # These times differ by less than a microsecond, the finest that R prints.
+  stamp <- as.POSIXct("2026-01-01", tz = "UTC") + c(0, 5e-7, 0, 1e-6, NA, 5e-7)
   expect_identical(ids(t = stamp), c(1L, 2L, 1L, 3L, NA, 2L))
+  # Lengths of time print 15 digits, one fewer than these need.
+  expect_identical(ids(t = as.difftime(c(1, 1 + 1e-15, 1, NA, 2, 1 + 1e-15), units = "days")),
+                   c(1L, 2L, 1L, NA, 3L, 2L))
   expect_identical(ids(d = as.Date("2026-01-01") + c(1, 0, 1, NA, 2, 2)), c(1L, 2L, 1L, NA, 3L, 3L))
   f <- factor(c("b", "a", NA, "b", "c", "a"))
   expect_identical(ids(f = f), c(1L, 2L, NA, 1L, 3L, 2L))
@@ -151,7 +182,8 @@ test_that("group keys compare stored values, not printed ones", {
 test_that("pairs of codes stay distinct beyond the integer and double ranges", {
   a <- c(1L, 2L, 1L, NA, 2L)
   b <- c(2L, 1L, 2L, 1L, NA)
+  # Products near the top of the range would round two pairs to one double.
   for (top in c(3L, 100000L, .Machine$integer.max - 1L)) {
-    expect_identical(.pair_codes(c(a, top), c(b, top)), c(1L, 2L, 1L, NA, NA, 3L))
+    expect_identical(.pair_codes(c(a, top, top, top), c(b, top, 1L, 2L)), c(1L, 2L, 1L, NA, NA, 3:5))
   }
 })

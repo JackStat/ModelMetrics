@@ -126,4 +126,5 @@ test_that("native counting rejects malformed indices, vectors and nonfinite cuto
   expect_error(call_counts(x = Inf), "row")
   expect_error(call_counts(x = numeric()), "aligned")
   expect_error(call_counts(cut = NA_real_), "cutoff")
+  expect_error(call_counts(cut = numeric()), "dimensions")
 })

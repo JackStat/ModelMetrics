@@ -310,6 +310,10 @@ TEST_CASE("side by side sums keep what a plain sum loses") {
     few.add(3, [&](int i) { return three[i]; });
     CHECK(few.value() == Approx(.6).epsilon(1e-15));
     CHECK(LaneSum().value() == 0);
+    // The one that 1e16 rounds away survives in its lane until the end.
+    LaneSum cancel;
+    cancel.add(lanes + 1, [](int i) { return i == 0 ? 1e16 : i == 1 ? -1e16 : i == lanes; });
+    CHECK(cancel.value() == 1);
 }
 
 TEST_CASE("ordinary terms and the scaled fallback give the same sums") {
