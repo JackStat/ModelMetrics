@@ -25,13 +25,13 @@ auc(...)
 \method{auc}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Additional arguments passed to the S3 methods.}
 
 \item{actual}{Observed binary labels. Use 1 for the event and 0 for the non-event.}
 
 \item{predicted}{Scores in observation order. Higher scores favor the event.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{modelObject}{A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.}
 }
 \value{
 The fraction of event and non-event pairs ranked correctly, including half credit for ties.

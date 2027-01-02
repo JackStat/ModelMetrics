@@ -3,8 +3,8 @@
 #'
 #' @param actual Observed binary labels, 0 or 1.
 #' @param predicted Probabilities of outcome 1, in observation order.
-#' @param \dots additional parameters to be passed the the s3 methods
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#' @param \dots Additional arguments passed to the S3 methods.
+#' @param modelObject A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.
 #'
 #' @details For binary outcomes the mean squared probability error counts
 #'   the event category once. Brier (1950) included both complementary

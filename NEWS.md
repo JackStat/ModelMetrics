@@ -19,7 +19,7 @@
   probabilities at a custom cutoff. See `?ce` for a runnable example.
 * Added nine historical datasets with help pages and paper-based checks.
   Use `data(brier1950)` and `data(hanleyMcNeil1982)` to reproduce the
-  first two articles in Reproducing the Classics.
+  rain forecast and CT rating examples in Reproducing the Classics.
 
 # ModelMetrics 1.2.0
 

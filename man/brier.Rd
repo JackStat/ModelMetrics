@@ -25,13 +25,13 @@ brier(...)
 \method{brier}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Additional arguments passed to the S3 methods.}
 
 \item{actual}{Observed binary labels, 0 or 1.}
 
 \item{predicted}{Probabilities of outcome 1, in observation order.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{modelObject}{A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.}
 }
 \value{
 Mean squared error between the probability and the binary outcome.
