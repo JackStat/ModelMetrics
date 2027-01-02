@@ -1,0 +1,65 @@
+---
+title: "The M3 competition (2000) and 3,003 first forecasts"
+output: rmarkdown::html_document
+---
+
+Theta’s first forecast for series N0001 missed by 34.85 units. Naive2 missed by 442.76. Before averaging across 3,003 series, the M3 competition had to decide how much a unit on one series should count against a unit on another.
+
+## Compare the same horizon
+
+Makridakis and Hibon published forecasts from competing methods across a range of series and forecast horizons. We use [the first held-out observation](../reference/m3First2000.html) of every series and the corresponding forecasts from two entrants. One step means the next month for a monthly series and the next year for an annual one.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(m3First2000)
+d <- m3First2000
+head(d, 3)
+stopifnot(nrow(d) == 3003, !anyDuplicated(d$series))
+```
+
+## Put the errors on a common scale
+
+Appendix A defines symmetric mean absolute percentage error, or sMAPE. For each forecast, divide the absolute error by the average of the actual and forecast values. Multiply by 100 and average across series. All three numeric columns here are positive, so every denominator is positive.
+
+```{r}
+smape <- function(actual, forecast) {
+  scale <- (actual + forecast) / 2
+  stopifnot(all(scale > 0))
+  100 * mae(actual / scale, forecast / scale)
+}
+scores <- with(d, c(Naive2 = smape(actual, naive2),
+                    Theta = smape(actual, theta)))
+round(scores, 1)
+stopifnot(identical(round(unname(scores), 1), c(10.5, 8.4)))
+```
+
+This uses [mean absolute error](../reference/mae.html) on a pair of rescaled vectors. Each method gets its own denominator for each observation. For N0001, the two errors become 8.58% and 0.65%. Swapping the actual and forecast leaves the formula unchanged.
+
+## Inspect a series
+
+Move from N0001 to N0003 to see the winner change. The bars show the percentage error for one observation. The shorter bar contributes less to the method’s overall score.
+
+```{r, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
+classic_view("forecast", series = d$series, actual = d$actual,
+             naive2 = d$naive2, theta = d$theta)
+```
+
+## Count wins and measure their size
+
+The first column of Table 6 gives **10.5% for Naive2** and **8.4% for Theta**. Counting the number of series won answers a different question. A narrow win counts as much as a large one.
+
+```{r}
+error <- function(y, f) 200 * abs(y - f) / (y + f)
+a <- with(d, error(actual, naive2))
+b <- with(d, error(actual, theta))
+c(Theta = sum(b < a), Naive2 = sum(a < b), ties = sum(a == b))
+```
+
+Theta had lower error on 1,790 series and Naive2 on 1,213. Those counts describe the packaged first-step forecasts. Rankings over longer horizons require the [remaining forecasts](https://pkg.robjhyndman.com/Mcomp/reference/M3Forecast.html).
+
+## Source and next steps
+
+S. Makridakis and M. Hibon (2000). [The M3-Competition: Results, conclusions and implications](https://doi.org/10.1016/S0169-2070(00)00057-1). *International Journal of Forecasting* 16, 451–476. See Appendix A and [Table 6, page 463](https://people.wou.edu/~leadlej/_notes/Spring%202009/BA%20340/M3%20Competition.PDF#page=14). The extract matches series identifiers in [Mcomp’s observations](https://pkg.robjhyndman.com/Mcomp/reference/M3.html) and forecasts.
+
+Explore [the effect of response scale](box-cox-1964.html) or return to [Reproducing the Classics](classics.html).

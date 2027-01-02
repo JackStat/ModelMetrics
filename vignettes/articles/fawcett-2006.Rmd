@@ -1,0 +1,64 @@
+---
+title: "Fawcett (2006) and a ROC curve in 20 steps"
+output: rmarkdown::html_document
+---
+
+The sixth case moves the ROC curve straight up. The seventh moves it to the right. That one change in direction explains why a cutoff near 0.54 gives the best accuracy in Tom Fawcett’s example.
+
+## Sort the 20 scores
+
+Figure 3 of Fawcett’s tutorial lists ten positives and ten negatives. The [example data](../reference/fawcett2006.html) are already sorted from highest to lowest score. With no cases flagged, both rates start at zero. Each new positive adds 0.1 to the true positive rate. Each new negative adds 0.1 to the false positive rate.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(fawcett2006)
+d <- fawcett2006
+stopifnot(all(diff(d$score) < 0))
+head(d, 7)
+```
+
+## Walk the curve
+
+Move the slider one step at a time. The highlighted cases are the ones a classifier calls positive. At six flags there are five true positives and one false positive. At ten flags the model has found just one more positive and made three more false alarms.
+
+```{r, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
+classic_view("steps", scores = d$score, truth = d$actual)
+```
+
+## Reproduce the 70% accuracy point
+
+Fawcett includes the case at the displayed threshold of 0.54. The [confusion matrix](../reference/confusionMatrix.html) in this build uses a strict greater-than comparison. Place the cutoff halfway between the sixth and seventh scores to keep exactly the first six cases.
+
+```{r}
+cutoff <- mean(d$score[6:7])
+m <- with(d, confusionMatrix(actual, score, cutoff, use_names = TRUE))
+m
+accuracy <- sum(diag(m)) / sum(m)
+c(cutoff = cutoff, accuracy = accuracy)
+stopifnot(accuracy == .70)
+```
+
+Nine true negatives and five true positives give 14 correct answers. The ROC point is (0.1, 0.5). At a cutoff of 0.50, ten cases qualify, including the one scored 0.505. Only 12 decisions are then correct.
+
+## Check every cutoff
+
+The cumulative counts let us evaluate every possible decision on these distinct scores. The first element of each vector corresponds to zero flags.
+
+```{r}
+tp <- c(0, cumsum(d$actual))
+fp <- c(0, cumsum(1 - d$actual))
+correct <- tp + sum(d$actual == 0) - fp
+best <- which.max(correct) - 1L
+area <- with(d, auc(actual, score))
+c(best_flag_count = best, AUC = area)
+stopifnot(best == 6L, isTRUE(all.equal(area, .68)))
+```
+
+The [AUC](../reference/auc.html) of 0.68 follows from the full ranking. It gives credit for 68 of 100 positive–negative pairs. The best accuracy depends on how many cases of each class appear and how we count mistakes. Selecting the operating point on these same examples makes 70% a description of this table. Estimating future performance requires independent cases.
+
+## Source and next steps
+
+T. Fawcett (2006). [An introduction to ROC analysis](https://doi.org/10.1016/j.patrec.2005.10.010). *Pattern Recognition Letters* 27, 861–874. See [Figure 3 and the discussion of the accuracy point](https://imi.pmf.kg.ac.rs/moodle/pluginfile.php/22293/mod_resource/content/3/Introduction_to_ROC_analysis.pdf#page=5).
+
+See how [tied ratings change the curve](hanley-mcneil-1982.html) or return to [Reproducing the Classics](classics.html).

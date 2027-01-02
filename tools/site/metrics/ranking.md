@@ -20,6 +20,8 @@ Give the scores ascending average ranks and sum the event ranks to get $R_+$. Su
 
 $$W+\tfrac12 T=R_+-\frac{n_+(n_++1)}{2}$$
 
+[Reproduce the 1982 CT example](../articles/hanley-mcneil-1982.html) with [the 109 ratings](hanleyMcNeil1982.html) and see where the half-credit rule matters.
+
 For nonempty vectors, `auc.default()` calls [data.table::frankv](https://rdatatable.gitlab.io/data.table/reference/frank.html) and passes its ranks to `auc3_()` in C++. Ranking dominates the work. The final scan is linear and the rank vector takes linear space. With 50,000 rows per class, this avoids enumerating 2.5 billion pairs.
 
 ## History and sources

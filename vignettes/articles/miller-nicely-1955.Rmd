@@ -1,0 +1,56 @@
+---
+title: "Miller & Nicely (1955) and the sounds we confuse"
+output: rmarkdown::html_document
+---
+
+When a listener heard **p** as **k**, was the answer wrong? It was for identifying the consonant. For deciding whether the consonant was voiced, the listener got it right. Miller and Nicely used the same 2,000 responses to measure both abilities.
+
+## Read the confusion matrix
+
+The researchers played syllables through a noisy channel and asked listeners to identify the initial consonant. Table XVIII reports a six-consonant experiment at a signal-to-noise ratio of −12 dB. Each row is a spoken sound and each column is what a listener reported hearing.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(millerNicely1955)
+d <- millerNicely1955
+counts <- xtabs(count ~ spoken + heard, data = d)
+counts
+```
+
+Of the 316 presentations of **p**, listeners answered **p** 117 times and **k** 115 times. A single error rate hides how often listeners made that particular substitution.
+
+## Change what counts as correct
+
+Choose a scoring rule to highlight the cells that earn credit. Start with the diagonal, then allow the two pairs of confusable sounds that the authors grouped together. Finally, score only the distinction between voiceless **p, t, k** and voiced **b, d, g**.
+
+```{r, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
+classic_view("sounds", labels = levels(d$spoken), counts = matrix(as.integer(counts), nrow = 6))
+```
+
+## Reproduce three articulation scores
+
+The authors called the proportion correct the *articulation score*. ModelMetrics returns the complementary proportion with [classification error](../reference/ce.html). The [dataset](../reference/millerNicely1955.html) stores one row per cell. Repeating each label by its count gives every listening trial equal weight.
+
+```{r}
+stopifnot(identical(levels(d$spoken), levels(d$heard)))
+accuracy <- function(groups) {
+  truth <- rep(groups[d$spoken], d$count)
+  heard <- rep(groups[d$heard], d$count)
+  1 - ce(truth, heard)
+}
+# Level order is p, t, k, b, d, g.
+scores <- c(exact = accuracy(1:6),
+            four_groups = accuracy(c(1, 2, 1, 3, 4, 4)),
+            voicing = accuracy(c(1, 1, 1, 2, 2, 2)))
+scores
+stopifnot(isTRUE(all.equal(unname(scores), c(.441, .683, .9365))))
+```
+
+Exactly 882 responses identified the consonant. Accepting substitutions within **p/k** and **d/g** raised the count to 1,366. For voicing alone, 1,873 responses were correct. The same listeners heard the same sounds each time we scored the table. What changed was the information we asked them to recover.
+
+## Source and next steps
+
+G. A. Miller and P. E. Nicely (1955). [An Analysis of Perceptual Confusions Among Some English Consonants](https://doi.org/10.1121/1.1907526). *Journal of the Acoustical Society of America* 27, 338–352. See [Table XVIII and the calculation on page 346](https://jontalle.web.engr.illinois.edu/MISC/ReadingGroup.11/Papers/MillerandNicely_1955.pdf#page=9).
+
+Compare [six binary confusion matrices](chicco-jurman-2020.html) or return to [Reproducing the Classics](classics.html).

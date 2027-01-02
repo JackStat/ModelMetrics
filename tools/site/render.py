@@ -22,13 +22,36 @@ ver=re.search(r'^Version: (.*)$',Path('DESCRIPTION').read_text(),re.M)[1]
 meta={
 'start':('Get started','Choosing a metric','Fit a logistic regression, score unseen rows and choose the right input for each metric.','auc brier ce confusionMatrix'),
 'performance':('Benchmarks','AUC benchmarks and performance','Compare 1.x AUC timings with the 2.0 prototype from 100,000 to five million rows, then see when a shared sort pays off.','auc confusionMatrix fScore ce mauc mlogLoss'),
+'classics':('Historical datasets','Reproducing the Classics','Load nine historical datasets in R and compare metric calculations with published results.','brier auc ce mcc confusionMatrix mae mse'),
+'brier-1950':('Reproducing the Classics','Brier (1950)','Why do ten rain forecasts score 0.095 in R and 0.19 in the original paper?','brier brier1950'),
+'miller-nicely-1955':('Reproducing the Classics','Miller & Nicely (1955)','Rescore 2,000 listening trials under three definitions of a correct response.','ce millerNicely1955'),
+'box-cox-1964':('Reproducing the Classics','Box & Cox (1964)','Compare residuals from three models and recover the sum of squares in Table 2.','mse rmse boxCox1964'),
+'hanley-mcneil-1982':('Reproducing the Classics','Hanley & McNeil (1982)','Move the decision threshold through five ratings and count the ties behind an AUC of 89.3%.','auc hanleyMcNeil1982 confusionMatrix'),
+'altman-bland-1994':('Reproducing the Classics','Altman & Bland (1994)','Use 344 scans to see how prevalence affects the meaning of a positive result.','ppv npv recall tnr confusionMatrix altmanBland1994'),
+'m3-2000':('Reproducing the Classics','M3 competition (2000)','Compare the percentage errors of Naive2 and Theta for any of 3,003 first forecasts.','mae m3First2000'),
+'fawcett-2006':('Reproducing the Classics','Fawcett (2006)','Step through 20 ranked scores to locate the point with 70% accuracy.','auc confusionMatrix ce fawcett2006'),
+'robin-2011':('Reproducing the Classics','Robin et al. (2011)','Compare two ROC curves at high specificity using the 113 public cases.','auc tnr recall robin2011'),
+'chicco-jurman-2020':('Reproducing the Classics','Chicco & Jurman (2020)','Compare accuracy, F1 and MCC across six different confusion matrices.','mcc f1Score ce confusionMatrix chiccoJurman2020'),
 'pharma':('Pharma','Binary trial endpoints','Audit a week-12 response flag, reconcile individual discrepancies and reproduce a fitted-model error.','ce confusionMatrix recall tnr npv brier kappa'),
 'credit':('Credit risk','Default probabilities','Two scorecards put every account in the same order. Their probability estimates tell a different story.','auc gini brier logLoss'),
 'fraud':('Payments','Fraud review capacity','Compare three queues of alerts and work out when the next investigation is worthwhile.','ppv recall f1Score fScore mcc'),
 'retail':('Retail','Demand forecasting','A promotion changes which forecast wins. Compare errors in units, squared loss and shortage costs.','mae mse rmse msle rmsle'),
 'routing':('Customer support','Ticket routing','Find a column-order bug in a multiclass monitoring report before retraining the model.','mauc mlogLoss')}
+classics = ['classics'] + [key for key, entry in meta.items() if entry[0]=='Reproducing the Classics']
+industry = [key for key in meta if key not in classics + ['start','performance']]
+datasets = groups['Example data']
 def icon(name):
  paths={
+ 'classics':'M3 4h6q3 0 3 3 0-3 3-3h6v15h-6q-3 0-3 2-1-2-3-2H3zM12 7v14',
+ 'brier-1950':'M6 14a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6zM8 17l-1 3m6-3-1 3m6-3-1 3',
+ 'hanley-mcneil-1982':'M3 3v18h18M3 21l2-11 4-5 5-1 7-1M7 17l2-2m3-3 2-2m3-3 2-2',
+ 'miller-nicely-1955':'M3 10v4m4-8v12m5-15v18m5-14v10m4-7v4',
+ 'box-cox-1964':'M3 12h18M6 12V6m6 6v6m6-6V4M5 6h2m4 12h2m4-14h2',
+ 'altman-bland-1994':'M3 3h18v18H3zM8 12h8m-4-4v8',
+ 'm3-2000':'M3 3v18h18M4 15l5-6 4 3 3-4 5-4M13 12l4 3 4-2',
+ 'fawcett-2006':'M3 3v18h18M3 17h5v-6h4V7h5V4h4',
+ 'robin-2011':'M3 3v18h18M3 21l3-12 6-4 9-2M8 3v18',
+ 'chicco-jurman-2020':'M3 3h18v18H3zM12 3v18M3 12h18M6 7h3m6 10h3',
  'performance':'M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M6 13h1m10 0h1M12 5v2',
  'pharma':'M9 3h6m-5 0v7L4.2 19a1.3 1.3 0 0 0 1.2 2h13.2a1.3 1.3 0 0 0 1.2-2L14 10V3M8 14h8M11 18h.2',
  'credit':'M3 9h18L12 3 3 9ZM5 19h14M3 22h18M6 12v4m6-4v4m6-4v4',
@@ -68,7 +91,7 @@ def nav(path,label,ext=False):
  return f'<a href="{path}">{label}'+(icon('out') if ext else '')+'</a>'
 def art(id):return 'articles/'+id+'.html'
 def ref(id):return 'reference/'+id+'.html'
-def fn(id):return id+('()' if id!='testDF' else '')
+def fn(id):return id+('()' if id not in datasets else '')
 def names(n,v):return ', '.join(fn(s) for s in [n]+v['alias'])
 def rl(n):return nav(ref(n),'<code>'+fn(n)+'</code>')
 def header():
@@ -116,23 +139,34 @@ body=f'''<h1>ModelMetrics</h1><p class="lead">{intro}</p>
 ce(y, z)
 <span class="co">#&gt; [1] 0.25</span></code></pre>
 {ser(home_section('from-probabilities-to-decisions'))}
+<h2 id="classics">{nav(art('classics'),'Reproducing the Classics '+icon('arrow'))}</h2>
+<p>Load nine historical datasets in R. Revisit {nav(art('brier-1950'),'ten forecasts of rain')} or follow {nav(art('hanley-mcneil-1982'),'109 CT ratings')} from the original tables to the published scores.</p>
 <h2 id="pick">Which metric should I use?</h2>'''
 for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle'])]:
  body+='<div class="pick"><span>'+title+'</span><span>'+' · '.join(map(rl,ids))+'</span></div>'
 body+=ser(home_section('reporting-a-problem'))
-side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the latest release from CRAN.</p></section>
-<section><h3>Industry guides</h3>{artlinks(list(meta)[2:])}</section>
+side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the CRAN release. The historical datasets require the development build.</p></section>
+<section><h3>{nav(art('classics'),'Reproducing the Classics')}</h3>{artlinks(['brier-1950','hanley-mcneil-1982'])}{nav(art('classics'),'Browse all nine studies '+icon('arrow'))}</section>
+<section><h3>Industry guides</h3>{artlinks(industry)}</section>
 <section><h3>Performance</h3>{artlinks(['performance'])}</section>
 <section class="links"><h3>Package</h3>{nav(CRAN,'View on CRAN',True)}{nav(GH,'Browse source',True)}{nav('authors.html','Authors and citation')}<p class="small">GPL (≥ 2) · Tyler Hunt</p></section>'''
 add('index.html','ModelMetrics',body,side,'home','install CRAN introduction ROC')
 for k,(sector,short,desc,related) in meta.items():
  path=art(k);tree=main(path);title=' '.join(tree.xpath('.//h1')[0].text_content().split())
- body=minihead('Articles',art('index'),sector)+''.join(ser(e) for e in tree)
- side=toc(body)+'<section><h3>Related functions</h3><div class="related">'+''.join(map(rl,related.split()))+'</div></section>'
- side+='<section><h3>Explore next</h3>'+artlinks([j for j in meta if j!=k][:2])+'</section>'
+ parent = minihead('Reproducing the Classics',art('classics'),k[-4:]) if k in classics[1:] else minihead('Articles',art('index'),sector)
+ body=parent+''.join(ser(e) for e in tree)
+ side=toc(body)+'<section><h3>Related reference</h3><div class="related">'+''.join(map(rl,related.split()))+'</div></section>'
+ guides = [j for j in meta if j!=k][:2]
+ if k=='classics':
+  guides = ['brier-1950','hanley-mcneil-1982']
+ elif k in classics:
+  guides = [classics[1 + classics.index(k) % (len(classics)-1)],'classics']
+ side+='<section><h3>Explore next</h3>'+artlinks(guides)+'</section>'
  add(path,title,body,side,'article',sector+' '+short+' '+related)
-body=newtitle('Learn by doing','Articles','Choose a metric, learn where the computations save time, or work through five industry problems with synthetic data and runnable R code.')
+body=newtitle('Learn by doing','Articles','Explore published experiments, compare benchmarks or work through five industry problems in R.')
 for k,(sector,short,desc,related) in meta.items():
+ if k=='classics':body+='<h2 id="classics">Reproducing the Classics</h2>'
+ if k==industry[0]:body+='<h2 id="industry">Industry examples</h2>'
  title=pages[art(k)][0]
  body+=f'<a class="story" href="{art(k)}">{icon(k)}<div><span class="eyebrow">{sector}</span><strong>{title}</strong><p>{desc}</p></div>{icon("arrow")}</a>'
 add(art('index'),'Articles',body,'<section><h3>Browse by problem</h3>'+artlinks(meta)+'</section>','list','industry guides tutorials')
@@ -144,6 +178,12 @@ for group,listing in groups.items():
   path=ref(k); tree=main(path); nm=names(k,t)
   idx+=f'<a class="fnrow" href="{path}"><code>{nm}</code><span>{t["title"]}</span>{icon("arrow")}</a>'
   body=minihead('Reference',ref('index'),group)+f'<h1>{esc(t["title"])}</h1><div class="signature">{nm}</div>'
+  if k in datasets:
+   body+= ''.join(ser(e) for e in tree if not e.xpath('.//h1'))
+   guides=[j for j in classics[1:] if k in meta[j][3].split()]+['classics']
+   side=toc(body)+'<section><h3>Explore the data</h3>'+artlinks(guides)+'</section>'
+   add(path,t['title'],body,side,'topic',k+' dataset '+group)
+   continue
   parts={};desc=f'<div class="ref-description"><p>{esc(t["desc"])}</p></div>'
   for e in tree:
    if not isinstance(e.tag,str):continue
@@ -156,15 +196,18 @@ for group,listing in groups.items():
     default=next(line for line in u.splitlines() if 'actual' in line)
     parts[key]=f'<h2 id="ref-usage">Usage</h2><pre class="sourceCode"><code>{esc(default)}</code></pre><details><summary>All fitted-model methods</summary>'+ser(e.xpath('.//pre')[0])+'</details>'
    else:parts[key]=ser(e)
-  if k!='testDF':
+  if k in chapters:
    native_page(docs/path,chapters[k])
    parts.update(themed_notes(chapters[k]))
    desc+='<nav class="metric-jumps" aria-label="Metric guide">'+''.join(
      nav('#'+key,label) for key,label in [('formula','Formula'),('interpretation','Interpretation'),('computation','Performance'),('history','Sources')])+'</nav>'
    desc+=f'<div class="mm-lab" data-metric="{k}"><h2 id="try-it">Try it</h2><noscript>Enable JavaScript to edit the data, or run the R example below.</noscript></div>'
   body+=desc+''.join(parts.pop(n,'') for n in ['formula','interpretation','ref-usage','value','arguments','ref-examples','computation','history','see-also'])+''.join(parts.values())
-  ids=[j for j,d in meta.items() if j!='performance' and k in d[3].split()]
-  if not ids:ids=['retail'] if group=='Regression' else ['start'] if group=='Example data' else ['fraud','pharma']
+  ids=[j for j,d in meta.items() if j not in ('performance','classics') and k in d[3].split()]
+  if not ids:ids=['retail'] if group=='Regression' else ['fraud','pharma']
+  if k in ('auc','brier'):
+   guide = 'brier-1950' if k=='brier' else 'hanley-mcneil-1982'
+   ids = [guide]+[j for j in ids if j!=guide]
   side=toc(body)+'<section><h3>In practice</h3>'+artlinks(ids[:3])+'</section>'
   add(path,t['title'],body,side,'topic',nm+' '+group)
 add(ref('index'),'Function reference',idx,toc(idx),'list','functions aliases')

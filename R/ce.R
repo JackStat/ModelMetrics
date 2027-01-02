@@ -32,6 +32,10 @@
 #' convert predictions to labels explicitly.
 #' @return A numeric error rate between zero and one for aligned labels.
 #' @examples
+#' data(millerNicely1955)
+#' with(millerNicely1955, ce(rep(as.integer(spoken), count),
+#'                           rep(as.integer(heard), count)))
+#'
 #' d <- data.frame(x = rep(0:1, each = 4), y = c(0, 0, 0, 1, 0, 1, 1, 1))
 #' fit <- glm(y ~ x, data = d, family = binomial())
 #' p <- predict(fit, type = "response")

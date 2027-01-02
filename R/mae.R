@@ -6,6 +6,13 @@
 #' @param \dots additional parameters to be passed the the s3 methods
 #' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
 #'
+#' @examples
+#' data(m3First2000)
+#' with(m3First2000, {
+#'   scale <- (actual + theta) / 2
+#'   100 * mae(actual / scale, theta / scale)  # M3 first-horizon symmetric MAPE
+#' })
+#'
 #' @export
 
 mae <- function(...){

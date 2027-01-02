@@ -35,3 +35,6 @@ Preds <- predict(glmModel, type = 'response')
 mse(testDF$y, Preds)
 
 }
+\seealso{
+\code{\link{boxCox1964}} for a published residual sum of squares.
+}
