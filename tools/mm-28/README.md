@@ -17,7 +17,8 @@ a [small change](patches/Dyn4cast.patch) first. The maintainer decides.
 | SHA-256 | `efd8f50a6e255107afa542b8771e0accaccd2c7cfcf64137a1f048aaaf4e1f2b` |
 | From | [Workflow run 53289595851](https://github.com/JackStat/ModelMetrics/actions/runs/53289595851), kept for 90 days |
 
-Every check below installed this one archive.
+Every hosted check installed this one archive. The checks on Apple silicon used a
+local build of the same code.
 
 ## The check found a bug
 
