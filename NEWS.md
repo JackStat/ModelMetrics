@@ -17,6 +17,9 @@
   to `ce(actual, predicted)` for other rules. For example, use
   `ce(y, as.integer(p > 0.8))` for binary 0/1 outcomes and response
   probabilities at a custom cutoff. See `?ce` for a runnable example.
+* Added nine historical datasets with help pages and paper-based checks.
+  Use `data(brier1950)` and `data(hanleyMcNeil1982)` to reproduce the
+  first two articles in Reproducing the Classics.
 
 # ModelMetrics 1.2.0
 

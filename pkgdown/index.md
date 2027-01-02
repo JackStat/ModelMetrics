@@ -66,6 +66,10 @@ Read the [getting started guide](articles/start.html) or browse the [function re
 
 Explore the [industry articles](articles/index.html) on trial endpoints, credit risk, fraud review, retail demand and support ticket routing.
 
+## Reproducing the Classics
+
+With the development build, [load nine historical datasets](articles/classics.html) and check results against the original papers. Start with [Brier’s rain forecasts](articles/brier-1950.html) or [Hanley and McNeil’s CT ratings](articles/hanley-mcneil-1982.html).
+
 ## Reporting a problem
 
 Search [open and closed issues](https://github.com/JackStat/ModelMetrics/issues)

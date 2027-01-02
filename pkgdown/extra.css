@@ -177,3 +177,69 @@
   .mm-filters label:last-child {flex-basis:100%}
 }
 @media print {.mm-filters {display:none} .mm-pair {break-inside:avoid}}
+
+/* The paper examples use the observations embedded by knitr. */
+.classic-lab {border:1px solid var(--rule,#dce6e8);border-radius:14px;margin:1.5rem 0;
+  padding:clamp(14px,3vw,24px);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}
+.classic-lab:not([data-ready]) {display:none}
+.classic-actions,.classic-summary,.ct-results span {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.classic-actions strong {margin-right:auto;font-size:17px}
+.classic-lab button,.classic-lab select {border:1px solid var(--line,#b7c9cc);color:var(--ink,#132f3b);
+  background:var(--bg,#fff);padding:7px 11px;font:inherit;border-radius:7px;cursor:pointer}
+.classic-lab button:hover {background:var(--soft,#ebf7f4)}
+.rain-row {display:grid;align-items:center;grid-template-columns:5em 1fr 3.3em 4.3em;
+  gap:10px;border-bottom:1px solid var(--rule,#dce6e8);padding:7px 0}
+.rain-row input {min-width:0;width:100%;accent-color:var(--accent,#00756b);cursor:pointer;margin:0}
+.rain-key {font-weight:700;margin-top:12px}
+.rain-key span:nth-child(2) {grid-column:2/4}
+.rain-row b,.rain-row span:last-child {text-align:right}
+.classic-summary {margin-top:16px;justify-content:space-between;background:var(--soft,#ebf7f4);
+  padding:14px;border-radius:8px;color:var(--ink,#132f3b)}
+.classic-summary b {margin-left:6px;color:var(--accent,#00756b);font-size:19px}
+.ct-grid {display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:20px}
+.ct-grid svg {width:100%;max-width:380px;margin:auto}
+.ct-grid label,.ct-grid select {display:block;width:100%}
+.ct-grid label {font-weight:700}
+.ct-grid select {margin:8px 0 15px;font-weight:400}
+.ct-results span {justify-content:space-between;padding:8px 0;border-top:1px solid var(--rule,#dce6e8)}
+.ct-results span:last-child {font-size:18px;color:var(--accent,#00756b)}
+@media(max-width:665px) {
+  .ct-grid {grid-template-columns:1fr;gap:12px}
+  .rain-row {font-size:13px;gap:5px;grid-template-columns:4.4em 1fr 3em 3.8em}
+  .classic-actions strong {width:100%}
+}
+
+/* Interactive studies. Keep the controls and results readable in both renderers. */
+.classic-actions label {display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;font-weight:600}
+.classic-actions input[type=number] {width:6em;padding:7px;border:1px solid var(--line,#b7c9cc);
+  color:inherit;background:var(--bg,#fff);font:inherit;border-radius:7px}
+.classic-actions input[type=range] {min-width:0;width:clamp(130px,20vw,240px);accent-color:var(--accent,#00756b)}
+.classic-actions select {max-width:100%;font-weight:400}
+.classic-actions button:disabled {opacity:.45;cursor:default}
+.study-view {margin-top:20px}
+.study-view svg {display:block;width:100%;max-width:560px;margin:12px auto 0;font:14px system-ui,sans-serif}
+.study-view .study-roc {max-width:370px}
+.study-view svg text {fill:currentColor}
+.study-grid {stroke:var(--line,#b7c9cc);opacity:.65}
+.study-view .series-0 {color:var(--accent,#00756b)}
+.study-view .series-1 {color:var(--dot,#b84d14)}
+.study-view table {width:100%;margin:0;border-spacing:3px;border-collapse:separate;display:table;table-layout:fixed}
+.study-view caption {color:var(--dim,#526977);caption-side:top;text-align:left;padding:0 0 10px}
+.study-view table :is(td,th) {padding:9px 0;border:0;text-align:center;background:transparent;color:inherit}
+.study-view table td,.study-strip span {border-radius:5px;background:var(--soft,#ebf7f4)}
+.study-view table td.earns,.study-strip span.earns {background:var(--accent,#00756b);color:var(--bg,#fff);font-weight:750}
+.study-strip {display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:12px 0 5px;text-align:center}
+.study-strip span {padding:4px 0}
+.study-bar+.study-bar {margin-top:14px}
+.study-bar>div:first-child,.study-key {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.study-track {margin-top:6px;background:var(--rule,#dce6e8);border-radius:4px;overflow:hidden}
+.study-fill {height:12px;background:currentColor}
+.study-key {justify-content:center;gap:26px}
+.study-key span::before {content:"";display:inline-block;width:26px;border-top:3px solid;margin:0 7px 4px 0}
+.study-key span.series-1::before {border-top-style:dashed}
+.study-key span {font-weight:700}
+@media(max-width:520px){
+  .study-view table {font-size:13px;border-spacing:2px}
+  .study-strip {grid-template-columns:repeat(10,1fr)}
+  .classic-actions label {max-width:100%}
+}

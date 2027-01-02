@@ -1,0 +1,57 @@
+---
+title: "Reproducing the Classics"
+output: rmarkdown::html_document
+---
+
+Explore nine studies with the data that ship with ModelMetrics. Each article pairs a calculation you can run in R with an interactive example. Where only a subset is public, we show exactly which comparisons it supports.
+
+## How good is a forecast?
+
+- **[Brier (1950)](brier-1950.html)** · Change one rain forecast and see why the original score of 0.19 is twice the binary score of 0.095.
+- **[Box & Cox (1964)](box-cox-1964.html)** · Fit three models to the same 48 observations and recover a residual sum of squares of 1.0509.
+- **[The M3 competition (2000)](m3-2000.html)** · Compare the first forecasts from Naive2 and Theta across 3,003 time series.
+
+## What counts as a correct decision?
+
+- **[Miller & Nicely (1955)](miller-nicely-1955.html)** · Rescore 2,000 listening trials by consonant, sound group or voicing.
+- **[Altman & Bland (1994)](altman-bland-1994.html)** · Read four different rates from 344 scans and see how prevalence changes predictive values.
+- **[Chicco & Jurman (2020)](chicco-jurman-2020.html)** · Find two classifiers with 90% accuracy and opposite signs for the Matthews correlation coefficient.
+
+## What does a ROC curve tell us?
+
+- **[Hanley & McNeil (1982)](hanley-mcneil-1982.html)** · Follow 310 ties through 2,958 pairs of CT images to recover an empirical area of 89.3%.
+- **[Fawcett (2006)](fawcett-2006.html)** · Move a threshold through 20 scores to find the point with 70% accuracy.
+- **[Robin et al. (2011)](robin-2011.html)** · Zoom in on the high-specificity region and recover the published cutoff using the public subset.
+
+## Load the data in R
+
+The examples ship with this development build of ModelMetrics. After installing it, use the standard R data and help commands. The data load locally without downloads or extra packages.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data("brier1950", package = "ModelMetrics")
+with(brier1950, brier(rain, probability))
+```
+
+```r
+?brier1950
+data(package = "ModelMetrics")
+```
+
+## Historical datasets
+
+Each help page records the source, how we represented the observations and a runnable calculation. When a paper gives a frequency table, expanded rows preserve its counts. Their order carries no information about the original subjects.
+
+| Dataset | What you can check |
+|:---|:---|
+| [Brier, 1950](../reference/brier1950.html) | Both scoring conventions for ten rain forecasts |
+| [Miller & Nicely, 1955](../reference/millerNicely1955.html) | Three ways to count correct responses in 2,000 consonant trials |
+| [Box & Cox, 1964](../reference/boxCox1964.html) | The residual sum of squares before transformation |
+| [Hanley & McNeil, 1982](../reference/hanleyMcNeil1982.html) | The empirical ROC area from five ordered ratings |
+| [Altman & Bland, 1994](../reference/altmanBland1994.html) | Four diagnostic rates from the same 344 scans |
+| [M3 competition, 2000](../reference/m3First2000.html) | Naive2 and Theta at the first forecast horizon for 3,003 series |
+| [Fawcett, 2006](../reference/fawcett2006.html) | The 70% accuracy point in Figure 3 |
+| [Robin et al., 2011](../reference/robin2011.html) | The WFNS cutoff on the 113-case public subset |
+| [Chicco & Jurman, 2020](../reference/chiccoJurman2020.html) | Accuracy, F1 and MCC for six class balances |
+
+The public Robin data cover fewer patients than the 141 described in the paper. The tests distinguish full AUCs computed from those public data from the paper’s partial areas.

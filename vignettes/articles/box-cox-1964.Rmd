@@ -1,0 +1,56 @@
+---
+title: "Box & Cox (1964) and the scale of an error"
+output: rmarkdown::html_document
+---
+
+The first entry in Box and Cox’s comparison of transformations is **1.0509**. Fit their model and ask for mean squared error in R, and you get **0.0219**. The paper sums 48 squared errors. The R function averages them.
+
+## Fit the model from the paper
+
+The [48 survival times](../reference/boxCox1964.html) in Table 1 cover three poisons and four treatments, with four observations per combination. A recorded time of 0.31 represents 3.1 hours. The paper asks which transformation makes a model with additive effects and constant error variance plausible.
+
+For the first row of Table 2, the Box–Cox power is 1. The transformed response is the original time minus one. With an intercept, that shift changes the fitted intercept and leaves every residual unchanged. We can fit the model directly in the original units.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(boxCox1964)
+d <- boxCox1964
+fit <- lm(time ~ poison + treatment, data = d)
+pred <- fitted(fit)
+head(data.frame(observed = d$time, fitted = pred,
+                residual = d$time - pred))
+```
+
+## From the mean to the sum
+
+The paper reports the **residual sum of squares**. [Mean squared error](../reference/mse.html) divides that sum by the number of observations. Multiplying back by 48 recovers the entry printed for power 1.
+
+```{r}
+n <- nrow(d)
+loss <- mse(d$time, pred)
+rss <- n * loss
+c(MSE = loss, RSS = rss, RMSE_hours = 10 * rmse(d$time, pred))
+stopifnot(round(rss, 4) == 1.0509,
+          isTRUE(all.equal(rss, sum(residuals(fit)^2))))
+```
+
+[RMSE](../reference/rmse.html) returns to the units of the response. Here it is about **1.48 hours**. The residual standard error shown by `summary(fit)` is larger because it divides the sum of squares by 42 residual degrees of freedom before taking the square root. The fit estimates six coefficients.
+
+## Compare the residuals
+
+The additive model assumes that switching treatments has the same effect for each poison. Try one common mean or let each combination have its own mean. Each point represents one observation. The vertical distance from zero is the size of its error, with the same scale across fits.
+
+```{r, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
+models <- list(lm(time ~ 1, d), fit, lm(time ~ poison * treatment, d))
+classic_view("residuals", residuals = lapply(models, function(m) unname(residuals(m)) * 10),
+             df = vapply(models, df.residual, numeric(1)))
+```
+
+The two alternative fits are comparisons for this article. Giving each combination its own mean reduces the in-sample sum of squares because the model can fit more patterns. Predicting new observations is a separate question. Likewise, comparing raw errors on different transformed scales would mix a change in model fit with a change in units.
+
+## Source and next steps
+
+G. E. P. Box and D. R. Cox (1964). [An Analysis of Transformations](https://doi.org/10.1111/j.2517-6161.1964.tb00553.x). *Journal of the Royal Statistical Society, Series B* 26, 211–252. See [Tables 1 and 2, pages 220–221](https://nd.psychstat.org/_media/lab/papers/box_cox_1964.pdf#page=11).
+
+Try [comparing forecasts across different scales](m3-2000.html) or return to [Reproducing the Classics](classics.html).
