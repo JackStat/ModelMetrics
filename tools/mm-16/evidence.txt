@@ -46,3 +46,24 @@ Both reference builds rendered 0.625 and the weighted ticket routing
 article showed 0.90625. All 55 themed pages passed local link checks.
 The offline preview included both examples. As on MM-15, pkgdown
 flagged the unset site URL.
+
+Integration review on 1 January 2027 (America/Boise)
+MM-16 2951c85 merged onto d95deb4 and tested at 7b83e6a
+Package archive matched the commit across 111 files.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2017 ]
+Changed R lines covered 28/28. No native source changes.
+Seed 1608 matched the d95deb4 installed defaults across 150 samples.
+Seeds 1609 and 1616 repeated the results above.
+
+MM-51 covered 37 exports, 57 methods and 37 extra cases, with 118 matches,
+13 expected rejections and no differences. The comparator had ignored
+vector names, so swapped class labels matched. It now checks names and
+dimnames. Two deliberate faults in a temporary copy, reversed class names
+and ignored case weights, each failed the audit.
+The 37 interface changes still need independent review.
+
+Native and UBSan each passed 104 assertions in 16 cases. AddressSanitizer
+was not run locally. Apple clang 17.0.0 hangs on startup on this Mac, even
+for an empty program. The hosted native job covers it.
