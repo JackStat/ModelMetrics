@@ -79,6 +79,31 @@ vector_case <- function(metric) {
     return(case("event, non-event, event with central partial area",
                 list(c(1, 0, 1), c(.9, .5, .1), fpr_range = c(.25, .75)), want))
   }
+  if (metric == "gains_table") {
+    # Three indivisible blocks have masses 2, 3, 5 and event masses 2, 2, 0.
+    points <- data.frame(threshold = c(.9, .5, .1), n = c(1, 3, 4), events = c(1, 2, 2),
+                         weight = c(2, 5, 10), event_weight = c(2, 4, 4),
+                         depth = c(.2, .5, 1), capture = c(.5, 1, 1),
+                         event_rate = c(1, .8, .4), lift = c(2.5, 2, 1))
+    selected <- rep(1:3, c(2, 3, 5))
+    # Only targets 1, 3 and 6 admit new rows. Empty bands have no rate or lift.
+    band <- function(x, empty = 0) {
+      values <- rep(empty, 10)
+      values[c(1, 3, 6)] <- x
+      values
+    }
+    deciles <- data.frame(decile = 1:10, target_depth = (1:10) / 10,
+                          points[selected, ], band_n = band(c(1, 2, 1)),
+                          band_events = band(c(1, 1, 0)), band_weight = band(c(2, 3, 5)),
+                          band_event_weight = band(c(2, 2, 0)), band_depth = band(c(.2, .3, .5)),
+                          band_capture = band(c(.5, .5, 0)),
+                          band_event_rate = band(c(1, 2/3, 0), NA_real_),
+                          band_lift = band(c(5/2, 5/3, 0), NA_real_), row.names = NULL)
+    want <- list(points = points, deciles = deciles, direction = "higher", n_input = 4L,
+                 n_retained = 4L, weight_sum = 10, reason = NA_character_)
+    return(case("weighted tied scores crossing decile boundaries",
+                list(c(1, 0, 1, 0), c(.9, .5, .5, .1), weights = c(2, 1, 2, 5)), want))
+  }
   if (metric %in% names(cells)) {
     args <- list(y, p, cutoff = .5)
     if (metric == "fScore") args$beta <- 2

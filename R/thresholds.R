@@ -1,8 +1,11 @@
 # Resolve the vocabulary and row mask once for every cutoff and group.
 .threshold_sweep <- function(truth, score, cutoff, weights = NULL, group = NULL,
                              inclusive = FALSE, na_rm = FALSE, direction = "higher",
-                             keep_blocks = FALSE, event = NULL, type = "score") {
+                             keep_blocks = FALSE, event = NULL, type = "score",
+                             keep_counts = FALSE) {
   if (!.flag(keep_blocks)) stop("keep_blocks must be a single logical value")
+  if (!.flag(keep_counts) || (keep_counts && !keep_blocks))
+    stop("keep_counts must be logical and requires keep_blocks")
   .check_decision(cutoff, inclusive, direction, type)
   stream <- length(cutoff) == 1L && !keep_blocks
   lower <- direction == "lower"
@@ -19,7 +22,7 @@
       split(keep, structure(d$id[keep], levels = as.character(seq_len(ng)), class = "factor"))
     if (is.null(weights)) weights <- rep.int(1, length(truth))
     raw <- threshold_counts_(as.integer(d$actual), if (lower) -score else score, weights, rows,
-                             if (lower) -cutoff else cutoff, inclusive, keep_blocks)
+                             if (lower) -cutoff else cutoff, inclusive, keep_blocks, keep_counts)
   }
   counts <- raw$counts
   colnames(counts) <- c("tp", "fp", "fn", "tn")
@@ -43,7 +46,7 @@
                             reason = reason, stringsAsFactors = FALSE, row.names = NULL)
   blocks <- lapply(raw$blocks, function(x) {
     if (lower) x[, 1L] <- -x[, 1L]
-    colnames(x) <- c("score", "negative", "positive")
+    colnames(x) <- c("score", "negative", "positive", if (keep_counts) c("n", "events"))
     x
   })
   list(keys = keys, groups = info, missing_keys = sum(is.na(d$id)), thresholds = table,

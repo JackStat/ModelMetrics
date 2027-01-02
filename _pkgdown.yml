@@ -56,6 +56,7 @@ reference:
       - auc
       - gini
       - ranking_curves
+      - gains_table
   - title: Probability scores
     contents:
       - brier
