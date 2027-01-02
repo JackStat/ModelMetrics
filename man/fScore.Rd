@@ -58,3 +58,28 @@ One number. If the denominator is zero, the result is NA with a warning.
 A weighted harmonic mean of precision and recall. \code{beta} sets the
   balance between them. A beta of 1 gives the \code{\link{f1Score}}.
 }
+\section{Formula}{
+
+\deqn{F_\beta = \frac{(1 + \beta^2)\,\mathrm{TP}}{(1 + \beta^2)\,\mathrm{TP} + \beta^2\,\mathrm{FN} + \mathrm{FP}}}{F = (1 + beta^2) TP / ((1 + beta^2) TP + beta^2 FN + FP)}
+  TP, FP, FN and TN are the four cells of the \code{\link{confusionMatrix}}, or
+  their total weights.
+}
+
+\examples{
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+fScore(y, p, beta = 2)   # 10/19, closer to the recall of 1/2
+fScore(y, p, beta = .5)  # 5/8, closer to the precision of 2/3
+
+}
+\references{
+C. J. van Rijsbergen (1974). Foundation of evaluation. Journal of Documentation 30, 365-373.
+  \href{https://doi.org/10.1108/eb026584}{10.1108/eb026584}.
+
+  C. D. Manning, P. Raghavan and H. Schuetze (2008). Evaluation in information retrieval.
+  Introduction to Information Retrieval, chapter 8.
+  \href{https://nlp.stanford.edu/IR-book/pdf/08eval.pdf}{nlp.stanford.edu}.
+}
+\seealso{
+\code{\link{f1Score}}, \code{\link{ppv}} and \code{\link{recall}}.
+}

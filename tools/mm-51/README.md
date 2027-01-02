@@ -1,6 +1,8 @@
 # MM-51 · ModelMetrics 2.0 evidence index
 
 **HOLD · 1 January 2027.** The maintainer confirmed that no 2.0 candidate exists yet.
+[MM-28](../mm-28/README.md) has since compared a beta archive, 1.99.0, with 1.x. It
+isn't the release candidate.
 The independent reviewer, backup and technical sign-off remain pending.
 Tyler Hunt owns release review. The next review is tentatively 8 January 2027.
 

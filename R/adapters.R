@@ -100,9 +100,10 @@ NULL
 }
 
 .fit_rows <- function(y, p, family) {
-  if (!.plain_numeric(y) || !length(y) || !.plain_numeric(p) ||
-      length(p) != length(y) ||
-      (!is.null(names(y)) && !is.null(names(p)) && !identical(names(y), names(p))))
+  aligned <- is.null(names(y)) || is.null(names(p)) || identical(names(y), names(p))
+  y <- .values(y)
+  p <- .values(p)
+  if (!.plain_numeric(y) || !length(y) || !.plain_numeric(p) || length(p) != length(y) || !aligned)
     stop("Expected one aligned prediction per retained outcome.")
   if (family == "binomial") {
     if (!all(y %in% 0:1)) stop("Expected binary outcomes coded 0 and 1.")
@@ -122,6 +123,7 @@ NULL
   if (!is.data.frame(frame)) stop("This metric requires the retained model frame.")
   y <- stats::model.response(frame)
   if (is.null(y) || !is.null(dim(y))) stop("A single response is required. No grouped binomial trials.")
+  y <- .values(y)
   if (family == "binomial") {
     if (is.factor(y)) {
       if (nlevels(y) != 2L) stop("Expected a two-level response.")
@@ -206,7 +208,7 @@ NULL
 .tree_rows <- function(fit) {
   if (!requireNamespace("rpart", quietly = TRUE)) stop("Tree predictions require rpart.")
   if (!is.null(attr(fit$terms, "offset"))) stop("Tree offsets are unsupported.")
-  y <- fit[["y"]]
+  y <- .values(fit[["y"]])
   if (!.plain_numeric(y) || length(y) != length(fit$where))
     stop("Expected retained tree outcomes. Fit with y = TRUE.")
   # predict.rpart otherwise pads excluded rows back into its output.

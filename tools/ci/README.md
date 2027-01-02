@@ -69,6 +69,27 @@ value and both group means against direct calculations. Its results are in
 The [MM-22 calibration review](../mm-22/README.md) checks every bin, ECE and
 the observed-to-expected ratio against direct sums, alone and by group. Its
 results are in `calibration.txt`.
+The [MM-23 performance review](../mm-23/README.md) compares both paths of
+every block kernel with direct sums and average ranks. Its results are in
+`block-kernels.txt`. The native job also times three kernels on the hosted
+processor and lists the loops the compiler vectorized, in `kernels-x86`.
+The [MM-24 thread review](../mm-24/README.md) checks grouped and multiclass
+values on 1, 2, 4 and 8 threads against direct calculations. Its results are in
+`threads.txt`. The native job runs the worker tests with the thread sanitizer
+and times the scheduler next to OpenMP, also in `kernels-x86`.
+The review also checks that the tables in the [MM-25 benchmark](../mm-25/README.md)
+and its article match the recorded results. A [separate workflow](../../.github/workflows/benchmarks.yaml)
+measures them again when the benchmark scripts change.
+The [MM-26 documentation review](../mm-26/README.md) runs every help example and
+compares the results with the comments beside them, in `help-pages.txt`. After the
+preview, the job renders the themed site and checks links, headings, labels and
+equations on every page. Download it as `themed-site`.
+The [MM-27 guide review](../mm-27/README.md) runs the code of the five guides,
+checks the table of metrics against the functions, and compares the probability
+demo with R on 1,002 cases. Its results are in `guides.txt`.
+The [MM-28 workflow](../../.github/workflows/downstream.yaml) builds one archive and
+compares it with both 1.x builds and in the packages that use ModelMetrics. It takes
+about 40 minutes and runs when its scripts change, or by hand from the Actions tab.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

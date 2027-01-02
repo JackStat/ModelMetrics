@@ -1,0 +1,37 @@
+MM-24 local review on 2 January 2027 (America/Boise)
+Tested commit b31476c. Before is MM-23 at c58336c (PR #78), whose package code
+is that of 3602460. The timings are from 8871d42, which has the same package
+code as b31476c.
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 7845 ]
+Changed lines covered against c58336c: R 85/85, native 413/415.
+The two uncovered native lines raise errors that tests do reach. The counter
+is not written when C++ throws there.
+
+Independent review (verify.R, seed 2403)
+8916 grouped and 225 multiclass values matched direct calculations in R
+1, 2, 4 and 8 threads returned the same bits
+100 repeats of the input from issue #29 gave one answer, 0.5030777719
+largest difference 1.3e-14
+The MM-20 to MM-23 reviews also passed.
+
+2800 random calls on one thread returned the same errors, warnings and bits as
+the MM-23 build.
+
+Trace (tools/mm-23/trace.sh): 23 calls at 1,000, 100,000 and 1,000,000 scores,
+three sessions of three batches, alternating order. Peak memory for 11 of them
+at 1,000,000. No change needed a review.
+
+122 deliberate faults in temporary copies. 121 failed the package or native
+tests. 44 are new and 78 repeat MM-20 to MM-23. An
+earlier round let six through, and five got a test. The sixth lets a worker
+ask R for an interrupt. R accepted that call on this Mac, so no test can rely
+on a failure. Poll in src/groups.h is the only place that asks.
+
+Native and UBSan each passed 27747 assertions in 36 cases on this Mac.
+AddressSanitizer and ThreadSanitizer do not start with Apple clang 17.0.0 here.
+Both passed on the hosted Linux job, run 53270604287. The other six hosted jobs
+passed too: Windows, macOS, three Linux versions of R, and coverage.
+evidence/backends-x86_64.txt is from run 53269488140.

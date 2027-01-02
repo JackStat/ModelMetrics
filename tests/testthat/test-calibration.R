@@ -169,11 +169,11 @@ test_that("invalid edges, probabilities and options are errors", {
   expect_error(calibration_table(y, p, weights = c(1, -1)), "nonnegative")
   expect_error(calibration_table(y), "requires a predicted vector")
   expect_error(calibration_table(lm(y ~ p)), "not supported for lm")
-  native <- function(edges, rows = list(1:2), keep = TRUE)
+  native <- function(edges, rows = 2L, keep = TRUE)
     ModelMetrics:::calibration_bins_(y, p, NULL, rows, edges, keep)
   expect_error(native(1), "Invalid calibration dimensions")
   expect_error(native(c(.1, 1)), "Invalid calibration dimensions")
-  expect_error(native(c(0, 1), list(3L)), "Invalid group index")
+  expect_error(native(c(0, 1), 3L), "Invalid group stretches")
 })
 
 test_that("a report returns the same calibration as the separate function", {
@@ -262,13 +262,13 @@ test_that("calibration reuses the row scan and sorts nothing", {
     }
   }
   local_mocked_bindings(input_rows_ = watch("input_rows_"), threshold_counts_ = watch("threshold_counts_"),
-                        auc_ = watch("auc_"), calibration_bins_ = watch("calibration_bins_"),
+                        group_metrics_ = watch("group_metrics_"), calibration_bins_ = watch("calibration_bins_"),
                         .package = "ModelMetrics")
   y <- rep(0:1, 30)
   p <- rep(c(.2, .6, .4, .9, .7), 12)
   g <- data.frame(g = rep(1:3, each = 20))
   modelMetrics(y, p, c("ece", "oe", "brier"), type = "probability", group_by = g)
-  expect_identical(calls, list(list("input_rows_"), list("calibration_bins_", FALSE)))
+  expect_identical(calls, list(list("input_rows_"), list("group_metrics_"), list("calibration_bins_", FALSE)))
   calls <- list()
   modelMetrics(y, p, c("ece", "oe"), type = "probability", group_by = g, details = c("calibration", "overall"))
   expect_identical(calls, list(list("input_rows_"), list("calibration_bins_", TRUE),

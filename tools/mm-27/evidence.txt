@@ -1,0 +1,26 @@
+MM-27 local review on 2 January 2027 (America/Boise)
+Checked a598c63. Later commits add only this file. Before is MM-26 at 9482de1
+(PR #81). R 4.6.2 on arm64 macOS, Node for the demo.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 7875 ]
+No R or C++ code changed. 2800 random calls returned the same errors, warnings
+and bits as the MM-26 build.
+
+Articles and demo (verify.R)
+The code of 5 articles runs in a new session.
+The article_a, article_b and tie fixtures match the articles.
+The table of metrics lists 40 functions in 31 rows, and 34 best values are right.
+The demo agrees with R on 1002 cases, 181 of them without a precision, and the
+filters on 300 choices.
+The table on the home page matches at 5 cutoffs.
+18 planted mistakes were all reported.
+
+Pages on macOS, pkgdown 2.2.0, pandoc 3.10.1
+65 pkgdown and 63 themed pages with no problem reported by tools/mm-26/pages.py.
+All 63 themed pages, and the home page and 23 article pages of the pkgdown build,
+are no wider than 375 pixels at that screen width. Checked in Chromium, in the
+light and the dark theme. No real phone or screen reader was used.
+Outside links, requested once: 157 opened, 14 refused or held back a script, 30
+are files that are not on the public branches yet, and nlp.stanford.edu reset the
+connection. The 14 are the same as in MM-26.

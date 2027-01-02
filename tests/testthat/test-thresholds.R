@@ -6,7 +6,7 @@ test_that("composite keys distinguish adjacent doubles and many columns", {
   z <- .threshold_sweep(c(TRUE, FALSE, FALSE), c(.3, .5, .9), c(.4, .4), group = key)
   expect_equal(z$groups$n_input, c(2L, 1L))
   expect_equal(z$thresholds$fp, c(1, 1, 1, 1))
-  expect_equal(z$groups$score_sorts, c(1L, 0L))
+  expect_equal(z$groups$score_sorts, c(0L, 0L))
 })
 
 test_that("exact ties move as a block and comparisons preserve cutoff order", {
@@ -44,7 +44,8 @@ test_that("group and tuning combinations match direct counts and every derived s
     for (cuts in list(.5, c(.5, seq(-1, 1, by = .05), .5))) {
       z <- .threshold_sweep(y[perm], x[perm], cuts, w[perm], key[perm, ], inc)
       expect_equal(z$keys, unique(key[perm, ]))
-      expect_equal(z$groups$score_sorts, rep(as.integer(length(cuts) > 1L), 8))
+      # Fixed cutoffs place each row by comparison. Only curves sort scores.
+      expect_equal(z$groups$score_sorts, rep(0L, 8))
       for (i in seq_len(nrow(z$keys))) {
         take <- key$fold == z$keys$fold[i] & key$tune == z$keys$tune[i]
         want <- direct_table(y[take], x[take], cuts, w[take], inc)
@@ -115,14 +116,14 @@ test_that("invalid inputs fail before counting, even on omitted and zero weight 
   expect_error(.threshold_sweep(0:1, 0:1, .5, rep(1e308, 2)), "overflow")
 })
 
-test_that("native counting rejects malformed indices, vectors and nonfinite cutoffs", {
+test_that("native counting rejects malformed groups, vectors and nonfinite cutoffs", {
   call_counts <- function(y = 0L, x = .1, rows = 1L, cut = .5) {
-    threshold_counts_(y, x, 1, list(rows), cut, FALSE, FALSE)
+    threshold_counts_(y, x, 1, rows, cut, FALSE, FALSE)
   }
-  expect_error(call_counts(rows = 0L), "index")
-  expect_error(call_counts(rows = 2L), "index")
+  for (rows in list(0L, 2L, 1, NA_integer_, integer(), c(2L, 1L))) expect_error(call_counts(rows = rows), "stretches")
   expect_error(call_counts(y = 2L), "row")
   expect_error(call_counts(x = Inf), "row")
-  expect_error(call_counts(x = numeric()), "dimensions")
+  expect_error(call_counts(x = numeric()), "aligned")
   expect_error(call_counts(cut = NA_real_), "cutoff")
+  expect_error(call_counts(cut = numeric()), "dimensions")
 })

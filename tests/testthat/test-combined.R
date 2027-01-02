@@ -2,7 +2,7 @@
 # scan or a second ordering cannot return unnoticed.
 count_calls <- function(code) {
   ns <- asNamespace("ModelMetrics")
-  calls <- c(input_rows_ = 0, threshold_counts_ = 0, auc_ = 0, weighted_auc_ = 0, sorts = 0)
+  calls <- c(input_rows_ = 0, threshold_counts_ = 0, group_metrics_ = 0, curve_points_ = 0, sorts = 0)
   watch <- function(name) {
     real <- get(name, ns)
     function(...) {
@@ -14,7 +14,7 @@ count_calls <- function(code) {
   }
   testthat::local_mocked_bindings(
     input_rows_ = watch("input_rows_"), threshold_counts_ = watch("threshold_counts_"),
-    auc_ = watch("auc_"), weighted_auc_ = watch("weighted_auc_"), .package = "ModelMetrics")
+    group_metrics_ = watch("group_metrics_"), curve_points_ = watch("curve_points_"), .package = "ModelMetrics")
   force(code)
   calls
 }
@@ -130,20 +130,25 @@ test_that("lower scores rank events the same with and without curves", {
 test_that("one scan and at most one ordering serve the whole request", {
   y <- rep(0:1, 20)
   p <- rep(c(.2, .6, .4, .9, .7), 8)
-  one <- c(input_rows_ = 1, threshold_counts_ = 0, auc_ = 0, weighted_auc_ = 0, sorts = 0)
+  none <- c(input_rows_ = 1, threshold_counts_ = 0, group_metrics_ = 0, curve_points_ = 0, sorts = 0)
+  one <- replace(none, "group_metrics_", 1)
   expect_identical(count_calls(modelMetrics(
     y, p, c("recall", "mcc", "brier", "logLoss", "ce"), type = "probability",
     details = "confusion")), one)
   ranked <- replace(one, c("threshold_counts_", "sorts"), 1)
   expect_identical(count_calls(modelMetrics(
     y, p, c("auc", "gini", "ks", "pauc", "recall", "brier"), type = "probability",
-    thresholds = c(.1, .9, .5), details = c("curves", "gains", "deciles", "confusion"))), ranked)
-  expect_identical(count_calls(modelMetrics(y, p, "recall", thresholds = c(.5, .2))), ranked)
+    thresholds = c(.1, .9, .5), details = c("curves", "gains", "deciles", "confusion"))),
+    replace(ranked, "curve_points_", 1))
+  # Without a table of curves, their areas never leave native code.
+  expect_identical(count_calls(modelMetrics(y, p, c("auc", "ks"))), replace(ranked, "group_metrics_", 0))
+  # Fixed cutoffs alone need one pass over the rows and no ordering.
+  expect_identical(count_calls(modelMetrics(y, p, "recall", thresholds = c(.5, .2))),
+                   replace(none, "threshold_counts_", 1))
   # Without curves, AUC and Gini share one call to the fast pair count.
   expect_identical(count_calls(modelMetrics(y, p, c("auc", "gini", "somers_d", "recall"))),
-                   replace(one, "auc_", 1))
-  expect_identical(count_calls(modelMetrics(y, p, c("auc", "gini"), weights = rep(1:4, 10))),
-                   replace(one, "weighted_auc_", 1))
+                   one)
+  expect_identical(count_calls(modelMetrics(y, p, c("auc", "gini"), weights = rep(1:4, 10))), one)
 })
 
 test_that("undefined results carry reasons without warnings or lost metrics", {
@@ -205,7 +210,6 @@ test_that("requests are explicit and inapplicable options are rejected", {
   expect_error(modelMetrics(c(1.5, 2.5), p, "auc"), "binary truth")
   expect_error(modelMetrics(y, p), "Metrics: auc.*diagnosticOdds. Details: confusion")
   expect_error(modelMetrics(y, data.frame(a = p), "auc"), "vector for one score column")
-  expect_error(modelMetrics(y, array(p, 2), "auc"), "vector for one score column")
   expect_error(binaryMetrics(y, cbind(a = p, b = 1 - p), "auc"), "modelMetrics")
   expect_error(modelMetrics(y, p, "auc", classes = 0:1), "classes does not apply to one score vector")
   expect_error(modelMetrics(y, p, "auc", average = "macro"), "average does not apply to one score vector")

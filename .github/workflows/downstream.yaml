@@ -1,0 +1,168 @@
+name: Downstream packages
+
+# Builds one candidate archive and sends it through two comparisons: every 1.x function
+# against both 1.x builds, and each CRAN and Bioconductor package that uses ModelMetrics
+# against CRAN 1.2.2.2. Runs only if its scripts change, or by hand.
+on:
+  push:
+    paths: [tools/mm-28/*.R, tools/mm-28/patches/*, .github/workflows/downstream.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    name: Build the candidate and find the packages
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.index.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+      - name: Build the candidate and compare it with the commit
+        run: |
+          Rscript --vanilla tools/ci/build.R > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
+          archive=$(ls artifacts/*.tar.gz)
+          python3 tools/mm-51/verify.py "$archive" "$(sha256sum "$archive" | cut -d' ' -f1)" "$GITHUB_SHA" --trial
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate
+          path: |
+            artifacts/*.tar.gz
+            artifacts/manifest.txt
+            artifacts/sessionInfo.txt
+      - id: index
+        run: Rscript --vanilla tools/mm-28/downstream.R list >> "$GITHUB_OUTPUT"
+
+  baselines:
+    name: All 1.x functions / ${{ matrix.os }}
+    needs: candidate
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate
+          path: artifacts/candidate
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::caret, any::data.table, any::ranger
+          needs: check
+      - name: Install the candidate and both 1.x builds
+        run: |
+          openssl dgst -sha256 artifacts/candidate/*.tar.gz
+          mkdir artifacts/library
+          R CMD INSTALL --library=artifacts/library artifacts/candidate/*.tar.gz
+          sh tools/mm-25/setup.sh artifacts/baselines
+      - name: Compare functions, arguments and methods
+        run: Rscript --vanilla tools/mm-28/interface.R artifacts/baselines/cran artifacts/baselines/github artifacts/library artifacts/interface.tsv
+      - name: Compare results with CRAN 1.2.2.2
+        run: Rscript --vanilla tools/mm-28/compare.R artifacts/baselines/cran artifacts/library artifacts/compare cran
+      - name: Compare results with GitHub 1.2.3
+        run: Rscript --vanilla tools/mm-28/compare.R artifacts/baselines/github artifacts/library artifacts/compare github
+      - name: Run the code of issues 23 and 29
+        if: always()
+        run: |
+          for lib in artifacts/baselines/cran artifacts/baselines/github artifacts/library; do
+            Rscript --vanilla tools/mm-28/issues.R "$lib"
+          done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: baselines-${{ matrix.os }}
+          path: |
+            artifacts/interface.tsv
+            artifacts/compare/*.tsv
+
+  check:
+    name: ${{ matrix.package }}
+    needs: candidate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      # The release for R 4.6. pak would take 3.23, whose BiocParallel doesn't compile with today's BH.
+      R_BIOC_VERSION: '3.24'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.candidate.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate
+          path: artifacts/candidate
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::${{ matrix.package }}
+            any::data.table
+            any::Rcpp
+            any::sessioninfo
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Install what the check still needs
+        run: Rscript tools/mm-28/downstream.R deps ${{ matrix.package }}
+      - name: Install the candidate and both 1.x builds
+        run: |
+          openssl dgst -sha256 artifacts/candidate/*.tar.gz
+          mkdir artifacts/library
+          R CMD INSTALL --library=artifacts/library artifacts/candidate/*.tar.gz
+          sh tools/mm-25/setup.sh artifacts/baselines
+      - name: Where it uses ModelMetrics
+        run: R_LIBS=artifacts/library Rscript --vanilla tools/mm-28/downstream.R uses ${{ matrix.package }}
+      - name: Call its functions with each build
+        run: |
+          for lib in artifacts/baselines/cran artifacts/baselines/github artifacts/library; do
+            Rscript --vanilla tools/mm-28/probe.R "$lib" ${{ matrix.package }}
+          done
+      - name: Check with CRAN 1.2.2.2 and the candidate
+        if: always()
+        run: |
+          patched=
+          if [ -f tools/mm-28/patches/${{ matrix.package }}.patch ]; then patched=-patched; fi
+          for version in '' $patched; do
+            Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} "cran$version" artifacts/baselines/cran
+            Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} "candidate$version" artifacts/library
+          done
+      - name: Compare
+        if: always()
+        run: Rscript --vanilla tools/mm-28/downstream.R compare ${{ matrix.package }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: downstream-${{ matrix.package }}
+          path: |
+            artifacts/downstream/*/*.Rcheck/00check.log
+            artifacts/downstream/*/*.Rcheck/00install.out
+            artifacts/downstream/*/*.Rcheck/**/*.Rout*

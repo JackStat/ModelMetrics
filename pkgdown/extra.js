@@ -160,7 +160,15 @@
     return {errors,labels:errors.map(e=>e.toFixed(digits)+"%"),
             winner:a===b?"Tie":a<b?"Naive2":"Theta"};
   }
-  const api={titles,aliases,names,family,classification,scenarios,example,calculate,rebalance,rCode,forecastComparison};
+  // Every result of the probability demo. Probabilities and the cutoff are in hundredths.
+  function whatIf(y,p,cut){
+    const s={y,p,cut,beta:1},value=k=>calculate(k,s).value;
+    return {auc:value("auc"),brier:value("brier"),logLoss:value("logLoss"),recall:value("recall"),
+      precision:value("ppv"),...counts(s),pairs:pairs(y,p)};
+  }
+  // A row fits if it has the chosen value for each filter that is set.
+  const fits=(row,chosen)=>Object.entries(chosen).every(([k,v])=>!v||row[k].split(" ").includes(v));
+  const api={titles,aliases,names,family,classification,scenarios,example,calculate,rebalance,rCode,forecastComparison,whatIf,fits};
   if(typeof module!=="undefined"&&module.exports){module.exports=api;return}
   const ink="var(--lab-accent)",orange="var(--lab-dot)",muted="var(--lab-line)";
   function graph(label,body){
@@ -809,7 +817,69 @@
     filters.hidden=false;
     el.dataset.ready="true";
   }
+  function picker(el){
+    if(el.dataset.ready)return;
+    const filters=el.querySelector(".mm-filters"),count=el.querySelector(".mm-count");
+    const selects=Array.from(filters.querySelectorAll("select")),rows=Array.from(el.querySelectorAll("tbody tr"));
+    const clear=document.createElement("button");
+    clear.type="button";clear.textContent="Show all";
+    clear.addEventListener("click",()=>{selects.forEach(field=>{field.value=""});update();selects[0].focus()});
+    function update(){
+      const chosen=Object.fromEntries(selects.map(field=>[field.name,field.value]));
+      rows.forEach(row=>{row.hidden=!fits(row.dataset,chosen)});
+      const shown=rows.filter(row=>!row.hidden).length;
+      count.firstChild.textContent=shown?shown+" of "+rows.length+" rows":"No function fits all of these. Change a filter.";
+      el.querySelector("table").hidden=!shown;
+      clear.hidden=!selects.some(field=>field.value);
+    }
+    // The button sits beside the live text, so that it isn't read out with each count.
+    const line=document.createElement("div");line.className="mm-line";
+    count.before(line);line.append(count,clear);
+    filters.addEventListener("change",update);
+    update();
+    filters.hidden=count.hidden=false;
+    el.dataset.ready="true";
+  }
+  function probabilities(el){
+    if(el.dataset.ready)return;
+    const list=k=>el.dataset[k].split(",").map(Number),y=list("y"),models={A:list("a"),B:list("b")},cut=+el.dataset.cut;
+    const events=y.reduce((a,b)=>a+b,0);
+    const slider=(name,label,cls="")=>'<label class="'+cls+'"><span>'+label+'</span><input type="range" min="0" max="100" step="1" aria-label="'+label+'" data-if="'+name+'"><b></b></label>';
+    const panel=document.createElement("div");
+    panel.innerHTML='<div class="if-head">'+Object.keys(models).map(k=>'<button type="button" data-model="'+k+'">Model '+k+'</button>').join("")+'</div>'+
+      '<svg viewBox="0 0 600 92" role="img"></svg>'+
+      '<div class="if-controls">'+y.map((v,i)=>slider(i,"Case "+(i+1)+(v?" · event":" · no event"),v?"if-event":"")).join("")+slider("cut","Cutoff","if-cut")+'</div>'+
+      '<dl>'+[["auc","AUC"],["brier","Brier score"],["logLoss","Log loss"],["recall","Recall"],["precision","Precision"]].map(([k,v])=>'<div><dt>'+v+'</dt><dd data-out="'+k+'"></dd></div>').join("")+'</dl>'+
+      '<p aria-live="polite"></p>';
+    const fields=Array.from(panel.querySelectorAll("input")),buttons=Array.from(panel.querySelectorAll("button")),svg=panel.querySelector("svg");
+    const at=v=>20+5.6*v;
+    function load(k){models[k].forEach((v,i)=>{fields[i].value=v});fields[y.length].value=cut;update()}
+    function update(){
+      const values=fields.map(field=>+field.value),p=values.slice(0,-1),c=values[y.length],r=whatIf(y,p,c);
+      fields.forEach((field,i)=>{field.nextElementSibling.textContent=prob(values[i]);field.setAttribute("aria-valuetext",prob(values[i]))});
+      buttons.forEach(b=>b.setAttribute("aria-pressed",String(c===cut&&models[b.dataset.model].every((v,i)=>v===p[i]))));
+      panel.querySelectorAll("[data-out]").forEach(out=>{out.textContent=fmt(r[out.dataset.out])});
+      // Cases with the same probability are stacked.
+      svg.innerHTML='<rect x="'+at(c)+'" y="6" width="'+(580-at(c))+'" height="58" class="if-flagged"/>'+
+        '<path d="M20 64H580" class="if-line"/><path d="M'+at(c)+' 6V64" class="if-cutline"/>'+
+        [0,25,50,75,100].map(v=>'<text x="'+at(v)+'" y="86" text-anchor="middle">'+(v/100)+'</text>').join("")+
+        p.map((v,i)=>{const under=p.slice(0,i).filter(u=>u===v).length;
+          return '<circle cx="'+at(v)+'" cy="'+(53-15*under)+'" r="7" class="'+(y[i]?"if-dot":"if-ring")+'"/>'}).join("");
+      svg.setAttribute("aria-label","The four probabilities on a line from 0 to 1. "+p.map((v,i)=>"Case "+(i+1)+(y[i]?", an event, ":", not an event, ")+"at "+prob(v)).join(". ")+". The cutoff is "+prob(c)+".");
+      const flagged=r.tp+r.fp;
+      panel.querySelector("p").textContent="Above "+prob(c)+" the model flags "+(flagged?flagged+" of the "+y.length+" cases, "+r.tp+" of them events":"nobody")+
+        ". It misses "+r.fn+" of the "+events+" events. The event comes first in "+r.pairs.wins+" of "+r.pairs.count+" pairs"+
+        (r.pairs.ties?", and "+r.pairs.ties+(r.pairs.ties===1?" is tied.":" are tied."):".");
+    }
+    panel.addEventListener("input",update);
+    buttons.forEach(b=>b.addEventListener("click",()=>load(b.dataset.model)));
+    load("A");
+    el.replaceChildren(panel);
+    el.dataset.ready="true";
+  }
   function start(scope){
+    scope.querySelectorAll(".mm-picker").forEach(picker);
+    scope.querySelectorAll(".what-if").forEach(probabilities);
     scope.querySelectorAll(".classic-lab").forEach(classic);
     scope.querySelectorAll(".mm-bench").forEach(benchmark);
     scope.querySelectorAll(".mm-lab[data-metric]").forEach(el=>mount(el,el.dataset.metric));
@@ -818,6 +888,8 @@
   function native(){
     document.querySelectorAll("main#main .classic-lab").forEach(classic);
     document.querySelectorAll("main#main .mm-bench").forEach(benchmark);
+    document.querySelectorAll("main#main .mm-picker").forEach(picker);
+    document.querySelectorAll("main#main .what-if").forEach(probabilities);
     const description=document.querySelector("main#main .ref-description");
     const k=location.pathname.split("/").pop().replace(/\.html$/,"");
     if(!description||!names.includes(k)||document.querySelector(".mm-lab"))return;

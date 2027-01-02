@@ -50,6 +50,13 @@
 #'   The scores are sorted once, which takes \eqn{O(n \log n)} time and \eqn{O(n)}
 #'   extra memory.
 #' @seealso \code{\link{ranking_curves}} for ROC and precision-recall points.
+#' @references D. Tasche (2009). Estimating discriminatory power and PD curves when the number of defaults
+#'   is small. Section 3, accuracy ratios and ties.
+#'   \href{https://arxiv.org/abs/0905.3928}{arxiv.org}.
+#'
+#'   T. Fawcett (2006). An introduction to ROC analysis. Pattern Recognition Letters 27,
+#'   861-874.
+#'   \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
 #' @examples
 #' y <- c(0, 0, 0, 1, 1, 1, 1)
 #' x <- c(.2, .5, .9, .3, .7, .8, .9)
@@ -71,20 +78,17 @@ gains_table <- function(actual, predicted, ..., event = NULL, weights = NULL,
 .gains_summary <- function(blocks) {
   if (is.null(blocks)) {
     blocks <- matrix(numeric(), 0L, 5L)
-    z <- list(points = matrix(numeric(), 0L, 6L), bands = matrix(numeric(), 0L, 6L),
-              index = integer())
+    columns <- list(weight = numeric(), event_weight = numeric(), depth = numeric(),
+                    capture = numeric(), event_rate = numeric(), lift = numeric())
+    z <- list(points = columns, bands = columns, index = integer(), n = integer(), events = integer())
   } else {
     z <- gains_points_(blocks)
   }
-  measures <- c("weight", "event_weight", "depth", "capture", "event_rate", "lift")
-  colnames(z$points) <- measures
-  colnames(z$bands) <- paste0("band_", measures)
-  points <- data.frame(threshold = blocks[, 1L], n = cumsum(as.integer(blocks[, 4L])),
-                       events = cumsum(as.integer(blocks[, 5L])), z$points, row.names = NULL)
-  at <- points[z$index, , drop = FALSE]
+  names(z$bands) <- paste0("band_", names(z$bands))
+  points <- c(list(threshold = blocks[, 1L], n = z$n, events = z$events), z$points)
+  at <- lapply(points, `[`, z$index)
   target <- seq_along(z$index)
-  deciles <- data.frame(decile = target, target_depth = target / 10, at,
-                        band_n = diff(c(0L, at$n)), band_events = diff(c(0L, at$events)),
-                        z$bands, row.names = NULL)
-  list(points = points, deciles = deciles)
+  deciles <- c(list(decile = target, target_depth = target / 10), at,
+               list(band_n = diff(c(0L, at$n)), band_events = diff(c(0L, at$events))), z$bands)
+  list(points = .frame(points), deciles = .frame(deciles))
 }

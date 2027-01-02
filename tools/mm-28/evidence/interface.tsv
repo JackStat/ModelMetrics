@@ -1,0 +1,98 @@
+kind	name	cran	github	candidate	change
+export	accuracy			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	auc	...	...	...	same
+export	balancedAccuracy			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	binaryMetrics			actual, predicted, metrics = character(), ..., cutoff = 0.5, thresholds = NULL, details = character(), event = NULL, weights = NULL, group_by = NULL, na_rm = FALSE, inclusive = FALSE, direction = "higher", type = "score", beta = 1, fpr_range = c(0, 1), bins = 0:10/10, threads = 1L	added
+export	brier	...	...	...	same
+export	calibration_table			actual, predicted, ..., bins = 0:10/10, event = NULL, weights = NULL, na_rm = FALSE	added
+export	ce	...	...	...	same
+export	confusionMatrix	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, use_names = FALSE	actual, predicted, cutoff = 0.5, use_names = FALSE, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	diagnosticOdds			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	f1Score	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	fnr			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	fpr			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	fScore	actual, predicted, cutoff = 0.5, beta = 1	actual, predicted, cutoff = 0.5, beta = 1	actual, predicted, cutoff = 0.5, beta = 1, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	gains_table			actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE, direction = "higher"	added
+export	gini	...	...	...	same
+export	jaccard			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	kappa	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	logLoss	...	...	...	same
+export	lrMinus			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	lrPlus			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+export	mae	...	...	...	same
+export	mauc	actual, predicted	actual, predicted	actual, predicted, ..., classes = NULL, na_rm = FALSE, weights = NULL, average = "macro"	same positions, more arguments
+export	mcc	actual, predicted, cutoff	actual, predicted, cutoff	actual, predicted, cutoff, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	mlogLoss	actual, predicted	actual, predicted	actual, predicted, ..., classes = NULL, na_rm = FALSE, weights = NULL	same positions, more arguments
+export	modelMetrics			actual, predicted, ...	added
+export	mse	...	...	...	same
+export	msle	...	...	...	same
+export	npv	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	ppv	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	precision	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	ranking_curves			actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE, direction = "higher", fpr_range = c(0, 1)	added
+export	recall	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	rmse	...	...	...	same
+export	rmsle	...	...	...	same
+export	sensitivity	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	somers_d			actual, predicted, ..., event = NULL, na_rm = FALSE, weights = NULL, direction = "higher", sorted = FALSE	added
+export	specificity	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	tnr	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	tpr	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5	actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	same positions, more arguments
+export	youdenJ			actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE, weights = NULL, inclusive = FALSE, direction = "higher", type = "score"	added
+method	auc.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE, direction = "higher", sorted = FALSE	same positions, more arguments
+method	auc.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	auc.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	auc.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	auc.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	auc.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	brier.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE	same positions, more arguments
+method	brier.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	brier.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	brier.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	brier.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	brier.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	ce.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., na_rm = FALSE, weights = NULL, type = "label", event = NULL, cutoff = 0.5, inclusive = FALSE, direction = "higher"	same positions, more arguments
+method	ce.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	ce.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	ce.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	ce.lm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	ce.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	ce.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	gini.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., event = NULL, na_rm = FALSE, weights = NULL, direction = "higher", sorted = FALSE	same positions, more arguments
+method	gini.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	gini.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	gini.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	gini.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	gini.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	logLoss.default	actual, predicted, distribution = "binomial", ...	actual, predicted, distribution = "binomial", ...	actual, predicted, distribution = "binomial", ..., event = NULL, na_rm = FALSE, weights = NULL	same positions, more arguments
+method	logLoss.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	logLoss.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	logLoss.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	logLoss.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	logLoss.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	mae.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., na_rm = FALSE, weights = NULL	same positions, more arguments
+method	mae.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	mae.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	mae.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	mae.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	mae.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	mse.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., na_rm = FALSE, weights = NULL	same positions, more arguments
+method	mse.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	mse.lm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	msle.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., na_rm = FALSE, weights = NULL	same positions, more arguments
+method	msle.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	msle.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	msle.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	msle.lm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	msle.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	msle.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmse.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., na_rm = FALSE, weights = NULL	same positions, more arguments
+method	rmse.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmse.lm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmsle.default	actual, predicted, ...	actual, predicted, ...	actual, predicted, ..., na_rm = FALSE, weights = NULL	same positions, more arguments
+method	rmsle.gbm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmsle.glm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmsle.glmerMod	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmsle.lm	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmsle.randomForest	modelObject, ...	modelObject, ...	modelObject, ...	same
+method	rmsle.rpart	modelObject, ...	modelObject, ...	modelObject, ...	same

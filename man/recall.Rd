@@ -56,13 +56,29 @@ One number. If the denominator is zero, the result is NA with a warning.
 Of the events, the share that were predicted. The three names are the
   same function. TP / (TP + FN).
 }
+\section{Formula}{
+
+\deqn{\mathrm{Recall} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}}{Recall = TP / (TP + FN)}
+  TP, FP, FN and TN are the four cells of the \code{\link{confusionMatrix}}, or
+  their total weights.
+}
+
 \examples{
-data(testDF)
-glmModel <- glm(y ~ ., data = testDF, family="binomial")
-Preds <- predict(glmModel, type = 'response')
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+recall(y, p)  # 2/4
+recall(y, p, cutoff = .4)  # 2/4, a score equal to the cutoff is not flagged
+recall(y, p, cutoff = .4, inclusive = TRUE)  # 3/4
 
-recall(testDF$y, Preds, cutoff = 0.5)
-sensitivity(testDF$y, Preds, cutoff = 0.5)
-tpr(testDF$y, Preds, cutoff = 0.5)
+}
+\references{
+D. G. Altman and J. M. Bland (1994). Diagnostic tests 1. Sensitivity and specificity. BMJ
+  308, 1552. \href{https://doi.org/10.1136/bmj.308.6943.1552}{10.1136/bmj.308.6943.1552}.
 
+  C. D. Manning, P. Raghavan and H. Schuetze (2008). Evaluation in information retrieval.
+  Introduction to Information Retrieval, chapter 8.
+  \href{https://nlp.stanford.edu/IR-book/pdf/08eval.pdf}{nlp.stanford.edu}.
+}
+\seealso{
+\code{\link{ppv}}, \code{\link{tnr}}, \code{\link{threshold_diagnostics}} and \code{\link{confusionMatrix}}.
 }

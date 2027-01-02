@@ -38,3 +38,13 @@ Rscript --vanilla tools/mm-21/verify.R > artifacts/review/grouped.txt
 cat artifacts/review/grouped.txt
 Rscript --vanilla tools/mm-22/verify.R > artifacts/review/calibration.txt
 cat artifacts/review/calibration.txt
+Rscript --vanilla tools/mm-23/verify.R > artifacts/review/block-kernels.txt
+cat artifacts/review/block-kernels.txt
+Rscript --vanilla tools/mm-24/verify.R > artifacts/review/threads.txt
+cat artifacts/review/threads.txt
+Rscript --vanilla tools/mm-25/tables.R check > artifacts/review/benchmark-tables.txt
+tail -n 1 artifacts/review/benchmark-tables.txt
+Rscript --vanilla tools/mm-26/verify.R > artifacts/review/help-pages.txt
+cat artifacts/review/help-pages.txt
+Rscript --vanilla tools/mm-27/verify.R > artifacts/review/guides.txt
+cat artifacts/review/guides.txt

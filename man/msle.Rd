@@ -55,3 +55,27 @@ The average squared difference between \code{log(1 + actual)} and
 A negative outcome or prediction causes an error. The logs are
   calculated in a way that stays accurate for very small values.
 }
+\section{Formula}{
+
+\deqn{\mathrm{MSLE} = \frac{1}{n} \sum_{i=1}^{n} \left[ \ln(1 + y_i) - \ln(1 + \hat y_i) \right]^2}{MSLE = mean((log(1 + actual) - log(1 + predicted))^2)}
+  \eqn{y_i}{actual} is the observed value and \eqn{\hat y_i}{predicted} the
+  prediction. The result depends on the units, because one is added to every
+  value. With case weights, the mean is weighted.
+}
+
+\examples{
+msle(c(0, 5, 20), c(1, 7, 15))  # 0.212
+msle(0, 1)  # log(2)^2 = 0.480
+}
+\references{
+G. E. P. Box and D. R. Cox (1964). An Analysis of Transformations. Journal of the Royal
+  Statistical Society, Series B 26, 211-243.
+  \href{https://doi.org/10.1111/j.2517-6161.1964.tb00553.x}{10.1111/j.2517-6161.1964.tb00553.x}.
+
+  Scikit-learn developers. Mean squared logarithmic error. User guide, shifted natural log
+  formula.
+  \href{https://scikit-learn.org/stable/modules/model_evaluation.html#mean-squared-logarithmic-error}{scikit-learn.org}.
+}
+\seealso{
+\code{\link{rmsle}}, \code{\link{mse}} and \code{\link{fitted_metrics}}.
+}

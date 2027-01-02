@@ -33,6 +33,9 @@ required positional cutoff in `mcc()`. Other existing threshold defaults remain
    observation when supplied. For matrices and data frames count rows. Reject
    mismatched lengths, implicit recycling, duplicate class columns and invalid
    argument shapes before native indexing. Preserve inputs and their ordering.
+   A one-column matrix, a time series or a labelled number holds one value per
+   row and counts as a vector (added in [MM-28](../mm-28/README.md)). Dates, times
+   and `integer64` don't.
 2. Resolve the class vocabulary once for the whole call, before splitting into
    groups. Use declared levels where available. Validate nonmissing values even
    in zero-weight rows. Reject infinities, invalid labels, negative weights and
@@ -195,6 +198,6 @@ A plain running sum of single-precision softmax output missed one by at most
 should divide each row by its sum first.
 
 **Still open.** Independent statistical review of every rule. Maintainer
-approval of the combined report in MM-20, groups in MM-21 and calibration in
-MM-22. MM-05 through MM-09 own the implementation and migration
+approval of the combined report in MM-20, groups in MM-21, calibration in
+MM-22 and the input forms added in MM-28. MM-05 through MM-09 own the implementation and migration
 documentation. MM-48 owns the isolated 1.x repair.

@@ -35,7 +35,24 @@
 #'   \code{\link{gini}} for the same information on a scale from -1 to 1.
 #' @return A number from 0 to 1. If either class is missing or has zero total
 #'   weight, the result is \code{NA_real_} with a warning.
+#' @section Formula:
+#' \deqn{\mathrm{AUC} = \frac{W + T/2}{n_+ n_-}}{AUC = (W + T/2) / (n1 n0)}
+#'   Compare each of the \eqn{n_+}{n1} events with each of the \eqn{n_-}{n0} non-events.
+#'   \eqn{W} counts the pairs in which the event has the higher score, and \eqn{T} counts
+#'   the ties. This is also the area under the ROC curve, with straight lines between
+#'   its points.
+#' @references H. B. Mann and D. R. Whitney (1947). On a Test of Whether One of Two Random Variables Is
+#'   Stochastically Larger than the Other. Annals of Mathematical Statistics 18, 50-60.
+#'   \href{https://doi.org/10.1214/aoms/1177730491}{10.1214/aoms/1177730491}.
+#'
+#'   J. A. Hanley and B. J. McNeil (1982). The meaning and use of the area under a receiver
+#'   operating characteristic (ROC) curve. Radiology 143, 29-36.
+#'   \href{https://doi.org/10.1148/radiology.143.1.7063747}{10.1148/radiology.143.1.7063747}.
+#' @seealso \code{\link{ranking_curves}}, \code{\link{gini}}, \code{\link{mauc}} and \code{\link{brier}}.
 #' @examples
+#' auc(c(0, 0, 1, 1), c(.1, .4, .35, .8))  # 3 of 4 pairs, 0.75
+#' auc(c(0, 0, 1, 1), rep(.35, 4))         # only ties, 0.5
+#' auc(c(0, 0, 1, 1), c(700, 650, 660, 500), direction = "lower")  # 0.75
 #' data(hanleyMcNeil1982)
 #' with(hanleyMcNeil1982, auc(abnormal, rating))  # 0.8931711
 #' data(fawcett2006)
@@ -65,7 +82,7 @@ auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
   if (!.flag(sorted)) stop("sorted must be a single logical value")
   if (!identical(direction, "higher") && !identical(direction, "lower"))
     stop("direction must be higher or lower")
-  if (is.matrix(predicted))
+  if (is.matrix(predicted) && length(predicted) != length(actual))
     stop("auc only works for binary outcomes at this time. Supply a score vector or use mauc().")
   d <- .scalar_inputs(actual, predicted, "score", event = event,
                       weights = weights, na_rm = na_rm)

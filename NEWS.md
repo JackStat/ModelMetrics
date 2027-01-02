@@ -1,5 +1,9 @@
 # ModelMetrics (development version)
 
+The article "Moving from 1.x to 2.0" shows the old and the new result for each
+change below. New articles cover getting started, choosing a metric, ties in the
+AUC, calibration and rare events.
+
 ## Results to recalculate
 
 * **Classification error from a fitted model.** `ce(fit)` in CRAN 1.2.2.2 and
@@ -67,12 +71,16 @@
   `type = "score"`.
 * A rate with a zero denominator returns `NA_real_` and one warning. Precision is
   undefined if nothing is predicted positive. In that case F1 is zero as long as
-  there are some actual positives.
+  there are some actual positives. F1 is also zero if there are false alarms but no
+  actual positives. That was `NaN` before.
 
 ## Inputs
 
 * Outcomes and predictions must have the same length. Missing values cause an
   error unless you set `na_rm = TRUE`.
+* Matrices with one column, time series and labelled numbers count as vectors, as
+  before. Dates, times and `integer64` values are an error. Convert them with
+  `as.numeric()` first.
 * For a factor with two levels, the second level is the event. Use `event` to
   choose another, or for codes such as 1 and 2. `ce()` compares factors by label.
 * Binary metrics ask for `event` if the order of two text labels depends on
@@ -117,8 +125,19 @@
 * `auc()`, and each class in `mauc()`, can skip the full sort when the scores are
   already in order, have many repeated values or can be split into ranges. The
   result is the same as with a full sort.
+* The median of 42 benchmarked calls is 11 times as fast as in 1.2.2.2 at one
+  million rows, and most need less memory. The simplest ones take up to 0.01 ms longer on small data,
+  because the inputs are checked first. See the article "Where ModelMetrics saves
+  time".
 * `logLoss()` uses a more accurate logarithm for small probabilities. Only
   binomial probabilities are clipped, to [1e-15, 1 - 1e-15].
+* Every metric now checks and adds up the data in small blocks, which modern
+  processors handle quickly. Curves, gains and cutoff tables no longer copy the
+  data first, and reports with many cutoffs don't sort it. The last digit of a
+  result can change.
+* `modelMetrics()` and `binaryMetrics()` have a `threads` argument for reports
+  with `group_by` or class columns. It defaults to 1, and the result is the same
+  for any number of threads.
 * The package no longer imports data.table.
 
 # ModelMetrics 1.2.0

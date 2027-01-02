@@ -95,6 +95,15 @@ z <- gains_table(y, x)
 z$deciles[1:2, c("target_depth", "depth", "band_n")]  # both select 2/7
 z$points$lift[3]  # (3/4) / (4/7) = 1.3125 at threshold 0.7
 }
+\references{
+D. Tasche (2009). Estimating discriminatory power and PD curves when the number of defaults
+  is small. Section 3, accuracy ratios and ties.
+  \href{https://arxiv.org/abs/0905.3928}{arxiv.org}.
+
+  T. Fawcett (2006). An introduction to ROC analysis. Pattern Recognition Letters 27,
+  861-874.
+  \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
+}
 \seealso{
 \code{\link{ranking_curves}} for ROC and precision-recall points.
 }

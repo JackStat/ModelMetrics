@@ -1,0 +1,41 @@
+version	call	result
+1.2.2.2	specificity(c(0, 1), c(.5, .9))	0
+1.2.2.2	mcc(c(0, 1, 1), c(.5, .9, .2), .5)	-0.5
+1.2.2.2	kappa(c(0, 1), c(.5, .9))	0
+1.2.2.2	precision(c(0, 1), c(.1, .2))	0
+1.2.2.2	npv(c(0, 1), c(.8, .9))	0
+1.2.2.2	f1Score(c(0, 0), c(.2, .3))	NaN
+1.2.2.2	f1Score(c(0, 0), c(.2, .8))	NaN
+1.2.2.2	recall(c(0, 0), c(.2, .3))	NaN
+1.2.2.2	auc(c(0, 0), c(.1, .2))	NaN
+1.2.2.2	brier(numeric(), numeric())	NaN
+1.2.2.2	specificity(factor(c("no", "yes")), c(.2, .9))	NaN
+1.2.2.2	auc(c("Good", "bad"), c(.1, .9))	0
+1.2.2.2	auc(c(1, 2), c(.2, .9))	0
+1.2.2.2	ce(factor("a"), factor("a", levels = c("b", "a")))	1
+1.2.2.2	gini(c(0, 0, 1, 1), rep(.5, 4))	-1
+1.2.2.2	gini(c(1, 1, 0, 0), rep(.5, 4))	1
+1.2.2.2	mse(c(1, NA, 4), c(2, 3, 4))	NA
+1.2.2.2	auc(c(0, 1, 1), c(.2, NA, .9))	1
+1.2.2.2	auc(c(0, 1), c(800, 500), direction = "lower")	0
+1.2.2.2	auc(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1))	0.5
+1.2.2.2	auc(c(0, 1), c(.1, .9), wieghts = c(2, 3))	1
+1.2.2.2	brier(c(0, 1), c(-.1, 1.1))	0.01
+1.2.2.2	logLoss(c(0, 1), c(-.1, 1.1))	9.992e-16
+1.2.2.2	msle(-.5, 0)	0.4805
+1.2.2.2	fScore(c(0, 1), c(.1, .8), beta = 0)	1
+1.2.2.2	gini(c(1.5, 2, 3), c(1, 2, 3))	1
+1.2.2.2	mae(as.Date("2026-01-01"), as.Date("2026-01-03"))	2
+1.2.2.2	logLoss(5, 5, "poisson")	5.787
+1.2.2.2	logLoss(0, 0, "poisson")	1e-15
+1.2.2.2	logLoss(1, 0, "poisson")	34.54
+1.2.2.2	mauc(c("a", "b"), cbind(b = c(.2, .9), a = c(.8, .1)))$mauc	0
+1.2.2.2	mlogLoss(c("a", "b"), cbind(b = c(.2, .9), a = c(.8, .1)))	1.956
+1.2.2.2	mlogLoss(c("a", "b"), cbind(c(.8, .1), c(.2, .9)))	0.1643
+1.2.2.2	mlogLoss(c("a", "b"), cbind(a = c(.4, .05), b = c(.1, .45)))	0.8574
+1.2.2.2	mauc(c("a", "b"), cbind(a = c(.8, .1), b = c(.2, .9)))$auc	1, 1
+1.2.2.2	ce(glm(y ~ x, binomial(), d))	1
+1.2.2.2	ce(lm(y ~ x, d))	1
+1.2.2.2	logLoss(glm(n ~ x, poisson(), d))	2.86
+1.2.2.2	logLoss(rpart::rpart(factor(y) ~ x, d, minsplit = 2))	1.112
+1.2.2.2	confusionMatrix(c(0, 1), c(.5, .9), use_names = TRUE)	Error: unused argument (use_names = TRUE)

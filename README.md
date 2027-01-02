@@ -228,16 +228,21 @@ outcomes and predictions.
 - **All binary metrics with a cutoff** now treat a score equal to the cutoff the
   same way. Before, some counted it as positive and others as negative.
 
-The [release notes](NEWS.md) list every change, and the
-[numerical review](tools/mm-49/README.md) records how 1.x behaved.
+[Moving from 1.x to 2.0](vignettes/articles/migration.Rmd) has the old and the new
+result for every change. The [release notes](NEWS.md) list the new functions too, and
+the [numerical review](tools/mm-49/README.md) records how 1.x behaved.
 
 ## Articles
 
-- [Getting started](vignettes/articles/start.Rmd) fits a small model and scores it on held-out rows.
+- [Getting started](vignettes/articles/start.Rmd) fits a small model, scores held-out rows, and gets a report for all rows and for each group.
+- [Which metric should I use?](vignettes/articles/choosing.Rmd) has every function in one table.
+- [What AUC counts](vignettes/articles/auc-pairs.Rmd) lists every pair in a small example and shows why a tie counts half.
+- [A good ranking isn’t a good probability](vignettes/articles/calibration.Rmd) has two models with the same AUC and different probabilities.
+- [Why accuracy misleads on rare events](vignettes/articles/rare-events.Rmd) compares a fraud model with a rule that never flags anything.
 - [Reproducing the Classics](vignettes/articles/classics.Rmd) recalculates results from nine published studies. The data come with the development version.
 - [Fraud review](vignettes/articles/fraud.Rmd) works out how many alerts to review when each review costs money.
 - [Demand forecasting](vignettes/articles/retail.Rmd) has two forecasts that swap places depending on how you measure error.
-- [AUC benchmarks](vignettes/articles/performance.Rmd) has timings for version 1.x, an experimental prototype and the development version, all from one machine.
+- [Benchmarks](vignettes/articles/performance.Rmd) compares the speed and memory use of the development version with 1.x and other packages.
 
 To build the documentation site yourself, see the [site build instructions](tools/site/README.md).
 
