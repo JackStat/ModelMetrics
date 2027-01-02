@@ -121,10 +121,12 @@ for (n in sizes) {
     here <- vapply(names(x$routes), function(r) all(vapply(package_of(r), requireNamespace, NA, quietly = TRUE)), NA)
     run <- lapply(x$routes[here], function(call) eval(base::call("function", NULL, call), e))
     times <- status <- gap <- bytes <- list()
+    slow <- FALSE
     for (r in names(run)) {
       start <- Sys.time()
       z <- tryCatch(suppressWarnings(suppressMessages(run[[r]]())), error = identity)
       first <- as.numeric(difftime(Sys.time(), start, units = "secs"))
+      slow <- slow || first > 2
       if (inherits(z, "error")) { status[[r]] <- paste("error:", gsub("[\t\n]", " ", conditionMessage(z))); run[[r]] <- NULL; next }
       got <- if (is.null(x$read[[r]])) number(z) else as.numeric(x$read[[r]](z))
       if (!length(want)) want <- got   # no base R formula: the routes have to agree with each other
@@ -136,7 +138,8 @@ for (n in sizes) {
       attr(run[[r]], "times") <- max(1, min(100, ceiling(.004 / first)))
       rm(z)
     }
-    for (b in seq_len(batches)) for (r in names(run)[(seq_along(run) + b) %% length(run) + 1]) {
+    # Nine paired batches, or three if one call of any route takes over two seconds.
+    for (b in seq_len(if (slow) min(3L, batches) else batches)) for (r in names(run)[(seq_along(run) + b) %% length(run) + 1]) {
       reps <- attr(run[[r]], "times"); f <- run[[r]]
       if (!b %% 3) gc(FALSE)
       start <- Sys.time()

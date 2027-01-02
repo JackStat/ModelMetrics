@@ -13,7 +13,7 @@ peak() {
 }
 printf 'build\tcall\tbytes\n' > "$out"
 # Memory does not depend on what else runs, so the builds share the computer.
-for call in none auc gini brier logLoss recall none_classes mauc mlogLoss; do
+for call in none auc gini brier logLoss recall none_2_classes mlogLoss_2_classes none_10_classes mauc_10_classes mlogLoss_10_classes; do
   for run in 1 2 3; do
     for build in cran github candidate; do peak "$build" "$call" >> "$out" & done
     wait

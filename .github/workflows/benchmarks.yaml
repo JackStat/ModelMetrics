@@ -39,7 +39,7 @@ jobs:
             any::yardstick
           needs: check
       - if: runner.os == 'macOS'
-        run: brew install libomp time || true
+        run: brew install libomp
       - name: Install the candidate and both 1.x builds
         run: |
           Rscript --vanilla tools/ci/build.R

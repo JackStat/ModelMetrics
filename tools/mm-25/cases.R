@@ -3,6 +3,7 @@
 routine <- c(1e3, 1e4, 1e5, 1e6)
 headline <- c(routine, 5e6)
 # 1e7 and 1e8 rows are for one dedicated run, and only on request.
+dedicated <- c(headline, 1e7, 1e8)
 
 make_inputs <- function(n, seed = 2501) {
   RNGkind("Mersenne-Twister", "Inversion", "Rejection")
@@ -86,7 +87,7 @@ ranking <- function(y, x, sizes = routine) {
 }
 decision <- function(call, want) case(call, bquote(with(as.list(cells(y, uniform)), .(want))))
 cases <- list(
-  auc_uniform = ranking("y", "uniform", headline),
+  auc_uniform = ranking("y", "uniform", dedicated),
   auc_skewed = ranking("y", "skewed", headline),
   auc_four_decimals = ranking("y", "four_decimals", headline),
   auc_integers = ranking("y", "integers", headline),
@@ -114,8 +115,8 @@ cases <- list(
   auc_and_gini = case(quote(c(auc(y, uniform), gini(y, uniform))),
                       quote(c(area(y, uniform), 2 * area(y, uniform) - 1)),
                       quote(unlist(modelMetrics(y, uniform, c("auc", "gini"))$summary[c("auc", "gini")]))),
-  brier = case(quote(brier(y, uniform)), quote(mean((y - uniform)^2)), sizes = headline),
-  logLoss = case(quote(logLoss(y, uniform)), quote(-mean(log(ifelse(y == 1, uniform, 1 - uniform)))), sizes = headline),
+  brier = case(quote(brier(y, uniform)), quote(mean((y - uniform)^2)), sizes = dedicated),
+  logLoss = case(quote(logLoss(y, uniform)), quote(-mean(log(ifelse(y == 1, uniform, 1 - uniform)))), sizes = dedicated),
   logLoss_poisson = case(quote(logLoss(count, mean, "poisson")), quote(-mean(dpois(count, mean, log = TRUE)))),
   mae = case(quote(mae(amount, estimate)), quote(mean(abs(amount - estimate)))),
   mse = case(quote(mse(amount, estimate)), quote(mean((amount - estimate)^2))),
