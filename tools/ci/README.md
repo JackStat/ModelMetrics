@@ -47,6 +47,11 @@ also retains `metric-review`, `coverage` and `pkgdown-preview`. Open
 render check looks for 0.25 in the CE reference output. Publishing and a
 canonical URL remain pending.
 
+The [MM-11 ranking review](../mm-11/README.md) checks the installed
+archive against three independent AUC references. The review job saves
+`ranking.txt` and, on numerical disagreement, `ranking-failure.rds`
+in the `metric-review` artifact.
+
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full
 transcript, predictions, independent counts and versions. The review flags

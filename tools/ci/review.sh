@@ -15,3 +15,5 @@ Rscript --vanilla tools/mm-09/verify.R > artifacts/review/fitted-metrics.txt
 cat artifacts/review/fitted-metrics.txt
 Rscript --vanilla tools/mm-10/verify.R > artifacts/review/serial-ranking.txt
 cat artifacts/review/serial-ranking.txt
+Rscript --vanilla tools/mm-11/verify.R > artifacts/review/ranking.txt
+cat artifacts/review/ranking.txt
