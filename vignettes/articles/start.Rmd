@@ -1,0 +1,66 @@
+---
+title: "Choosing a metric for your predictions"
+output: rmarkdown::html_document
+---
+
+Start with the question the prediction needs to answer. Ranking a queue, forecasting a probability and making a yes/no decision can all use the same model. Each asks a different question of its output.
+
+## Score unseen rows
+
+Install the released package once with `install.packages("ModelMetrics")`. Use the included `testDF` data to fit a logistic regression on 80 rows. Keep every fifth row out of training. In a real project, split by time, person or site when observations are related.
+
+```{r}
+data(testDF, package = "ModelMetrics")
+train <- seq_len(nrow(testDF)) %% 5 != 0
+fit <- glm(y ~ x1 + x2, data = testDF[train, ], family = binomial())
+test <- testDF[!train, ]
+y <- test$y
+p <- predict(fit, newdata = test, type = "response")
+stopifnot(length(y) == length(p), !anyNA(y), all(is.finite(p)),
+          all(y %in% 0:1), all(p >= 0 & p <= 1))
+```
+
+Here 1 is the event. With a factor, make the mapping explicit, for example `as.integer(outcome == "yes")`. With a probability matrix, select the column named for that same event. Check the observation IDs before reducing the data to vectors.
+
+## Ask three different questions
+
+```{r}
+z <- as.integer(p > .5)
+c(auc = ModelMetrics::auc(y, p),
+  brier = ModelMetrics::brier(y, p),
+  error = ModelMetrics::ce(y, z))
+ModelMetrics::confusionMatrix(y, z)
+```
+
+The held-out set has 12 events and 8 non-events. The model orders 93 of the 96 possible event versus non-event pairs correctly. Its Brier score is about 0.0563. The decision rule makes one false positive and misses no events. These 20 rows illustrate the calculation. A deployment choice needs a larger, representative evaluation.
+
+## Why perfect ranking can miss every event
+
+```{r}
+y <- c(0, 0, 1, 1)
+a <- c(.10, .20, .30, .40)
+b <- c(.10, .20, .80, .90)
+evaluate <- function(p) {
+  c(AUC = ModelMetrics::auc(y, p),
+    Brier = ModelMetrics::brier(y, p),
+    Recall = ModelMetrics::recall(y, p, .5))
+}
+rbind(A = evaluate(a), B = evaluate(b))
+```
+
+Both models give every event a higher score than every non-event. Only B puts events above 0.50. Its squared probability errors are also smaller. Four observations cannot establish calibration, but they explain why a single number is rarely enough.
+
+## Choose the input first
+
+| Question | Pass to the function | Start with |
+|:---|:---|:---|
+| Which rows rank highest? | Event scores | `auc()`, `gini()` |
+| Are the probabilities useful? | Probabilities from 0 to 1 | `brier()`, `logLoss()` |
+| Which decisions failed? | Final 0/1 labels | `ce()`, `confusionMatrix()` |
+| How reliable are alerts? | Scores and cutoff | `ppv()`, `recall()` |
+| Which of several classes? | Ordered probability columns | `mauc()`, `mlogLoss()` |
+| How far off is a forecast? | Numeric forecasts | `mae()`, `rmse()` |
+
+## Make the comparison reproducible
+
+Save the evaluation row IDs, positive class, prediction time, missing-data rules and package version. Choose the cutoff on validation data. Use untouched data for the final comparison. When a group has no events, report that count and leave its AUC undefined. For an exact boundary, compute the decision vector once and pass it to all binary decision measures with cutoff 0.5. This avoids differences in equality handling across 1.x functions.

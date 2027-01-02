@@ -1,0 +1,55 @@
+---
+title: "When two credit scores rank accounts identically"
+output: rmarkdown::html_document
+---
+
+A challenger gives every account a higher probability of default. Yet the risk team sees exactly the same AUC. Is one model broken? Ten synthetic loans show why both results can be correct.
+
+## Fix the horizon and direction
+
+Use a single origination cohort with a complete 12-month performance window. Define the event as reaching 90 days past due within that window. Higher scores mean higher risk. The second forecast is a square-root transformation chosen to preserve ordering while changing probabilities.
+
+```{r}
+y <- c(0, 0, 0, 1, 0, 0, 1, 0, 1, 1)
+a <- c(.01, .02, .04, .06, .08, .12, .18, .25, .35, .55)
+b <- sqrt(a)
+stopifnot(identical(order(a), order(b)))
+```
+
+The ten labels belong to originated accounts with observed outcomes. A review of these rows alone cannot tell you how declined applicants would have performed. In a real comparison, hold the evaluation period and inclusion rules fixed.
+
+## Separate order from probability
+
+```{r}
+score <- function(p) {
+  c(AUC = ModelMetrics::auc(y, p),
+    Gini = ModelMetrics::gini(y, p),
+    Brier = ModelMetrics::brier(y, p),
+    LogLoss = ModelMetrics::logLoss(y, p))
+}
+results <- rbind(original = score(a), challenger = score(b))
+round(results, 4)
+```
+
+Both models win 20 of the 24 possible event versus non-event comparisons. Their AUC is 0.8333 and their normalized Gini is 0.6667. The challenger reduces Brier loss from 0.2266 to 0.1655 and log loss from 0.6746 to 0.5020. It assigns more probability to the four defaults, enough to outweigh the penalty on the other six accounts.
+
+<div class="demo" data-demo="credit"></div>
+
+## Compare a review queue with a probability limit
+
+If reviewers can examine three accounts, both versions select the same three. Two of the four defaults sit in that group. Its event rate is two thirds, compared with 40% overall. That is a lift of 1.67.
+
+```{r}
+top <- order(a, decreasing = TRUE)[1:3]
+c(capture = sum(y[top]) / sum(y),
+  lift = mean(y[top]) / mean(y),
+  original_over_20 = sum(a > .20),
+  challenger_over_20 = sum(b > .20))
+stopifnot(sum(a > .20) == 3, sum(b > .20) == 7)
+```
+
+At a fixed 20% probability limit the queue grows from three to seven. An unchanged rank metric therefore says little about workload under a fixed probability policy. On rounded scorecards specify how equal scores at the boundary are handled. For a tie-adjusted binary Gini use `2 * ModelMetrics::auc(y, a) - 1`.
+
+## Check the next vintage
+
+For each mature origination month, record the account count, observed defaults, average forecast and losses. Inspect observed versus predicted rates within fixed bands. A lower aggregate Brier score in ten rows cannot establish calibration. Any recalibration needs its own fitting sample and a later untouched evaluation period. Treat the transformation here as a teaching device.

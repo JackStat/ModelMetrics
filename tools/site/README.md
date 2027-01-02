@@ -1,0 +1,55 @@
+# ModelMetrics site build
+
+The site uses pkgdown for reference and article HTML, then applies the custom
+theme and adds a single-file preview.
+
+Build from the package root with an installed copy of this checkout:
+
+```sh
+R CMD INSTALL --preclean --clean .
+Rscript --vanilla tools/site/build.R
+python3 tools/site/render.py
+```
+
+The R build needs `pkgdown`, `knitr`, and `rmarkdown`; the renderer needs
+Python 3, `lxml`, and Pandoc on the executable path. The installed package
+version must match `DESCRIPTION`.
+The build writes the regular pkgdown site to `docs/`, the themed pages to
+`site-output/`, and the standalone preview to `ModelMetrics-Preview.html`.
+Those generated outputs are ignored by Git. Keep the font license with the
+bundled DM Sans files in `assets/`.
+
+The reference interaction code lives in `pkgdown/extra.js` and
+`pkgdown/extra.css`. Article source lives in `vignettes/articles/`; the page
+map and custom layout live in `sections.json` and `render.py`. The custom
+renderer reads the current checkout's pkgdown pages so reference content stays
+connected to package help.
+
+## Writing metric chapters
+
+Edit the Markdown under `tools/site/metrics/`. Each level-one heading gives
+the exported name followed by keys from `sources.json`. The four level-two
+headings correspond to the formula, interpretation, computation and history.
+Use a blockquote for a worked example with the initial lab values. Link to
+other metrics by filename. Pandoc renders the equations as offline MathML.
+
+The Python step inserts the same chapters into native reference HTML, themed
+pages and the one-file preview. Run it again after any pkgdown rebuild.
+The package help files and metric code are separate from these site chapters.
+When the implementation changes, review `metric_notes.py` source links,
+the documented conventions, the lab logic and the performance article together.
+
+## Updating the AUC benchmark
+
+The performance article renders all 48 comparisons offline from
+`tools/site/mm-03-summary.tsv`, a verbatim copy of
+[the MM-03 summary](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/summary.tsv).
+The article uses `rprojroot` to locate `auc_benchmarks.R` during knitting.
+The default view works without JavaScript. The controls in `pkgdown/extra.js`
+switch between the other recorded runs.
+
+Keep this snapshot as the 1.x baseline. For a new comparison, pin the build
+and evidence revision, verify agreement with the reference, and identify
+whether the timing includes public input checks. Report the hardware, actual
+thread count and memory measurement method with each run. Keep results for
+a released function separate from measurements of the prototype.

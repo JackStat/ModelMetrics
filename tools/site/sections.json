@@ -1,0 +1,131 @@
+{
+  "Ranking": {
+    "auc": {
+      "alias": [],
+      "title": "Area under the ROC curve",
+      "desc": "How often does a randomly selected event receive a higher score than a non-event? AUC compares every event with every non-event, giving ties half credit."
+    },
+    "gini": {
+      "alias": [],
+      "title": "Normalized Gini coefficient",
+      "desc": "Measure how much sooner events accumulate when cases are sorted from highest to lowest score, relative to an ideal ordering."
+    }
+  },
+  "Probability scores": {
+    "brier": {
+      "alias": [],
+      "title": "Brier score",
+      "desc": "How close are predicted event probabilities to observed binary outcomes? Each observation contributes its squared probability error."
+    },
+    "logLoss": {
+      "alias": [],
+      "title": "Log loss",
+      "desc": "Score the probability assigned to the outcome that actually occurred. A confident mistake contributes much more than an uncertain one."
+    }
+  },
+  "Classification": {
+    "confusionMatrix": {
+      "alias": [],
+      "title": "Confusion matrix",
+      "desc": "Count correct and incorrect binary decisions at one operating point. Start here when a rate looks surprising."
+    },
+    "ce": {
+      "alias": [],
+      "title": "Classification error",
+      "desc": "What fraction of decisions disagree with the observed labels? Compare final class decisions after applying the chosen threshold."
+    },
+    "ppv": {
+      "alias": [
+        "precision"
+      ],
+      "title": "Precision",
+      "desc": "Of the observations flagged positive, how many really are events? Positive predictive value describes the yield of a review queue."
+    },
+    "recall": {
+      "alias": [
+        "sensitivity",
+        "tpr"
+      ],
+      "title": "Recall",
+      "desc": "Of all observed events, what fraction did the model flag? Sensitivity and true positive rate are other names for recall."
+    },
+    "tnr": {
+      "alias": [
+        "specificity"
+      ],
+      "title": "Specificity",
+      "desc": "Among observed non-events, what fraction were correctly left unflagged? This is the true negative rate."
+    },
+    "npv": {
+      "alias": [],
+      "title": "Negative predictive value",
+      "desc": "Of the cases the model cleared, how many are true non-events? NPV describes the reliability of negative decisions."
+    },
+    "f1Score": {
+      "alias": [],
+      "title": "F1 score",
+      "desc": "Summarize precision and recall with their harmonic mean. A shortfall in either one pulls the score down."
+    },
+    "fScore": {
+      "alias": [],
+      "title": "F-beta score",
+      "desc": "Combine precision and recall while assigning more emphasis to one of them. Choose beta before comparing models."
+    },
+    "mcc": {
+      "alias": [],
+      "title": "Matthews correlation coefficient",
+      "desc": "Measure correlation between binary decisions and actual classes using all four confusion counts."
+    },
+    "kappa": {
+      "alias": [],
+      "title": "Cohen’s kappa",
+      "desc": "How much does observed class agreement improve on agreement expected from the two marginal class frequencies?"
+    }
+  },
+  "Multiclass": {
+    "mauc": {
+      "alias": [],
+      "title": "Multiclass ROC AUC",
+      "desc": "How well does each class outrank the remaining classes? Calculate one ROC AUC per class and average them with equal class weights."
+    },
+    "mlogLoss": {
+      "alias": [],
+      "title": "Multiclass log loss",
+      "desc": "How much probability did the forecast assign to the correct class for each row? Score the full probability distribution before taking its largest entry."
+    }
+  },
+  "Regression": {
+    "mae": {
+      "alias": [],
+      "title": "Mean absolute error",
+      "desc": "How many units away from the outcome is a prediction on average? Absolute error gives every extra unit of error the same weight."
+    },
+    "mse": {
+      "alias": [],
+      "title": "Mean squared error",
+      "desc": "Measure the average squared residual. Doubling a miss multiplies its contribution by four."
+    },
+    "rmse": {
+      "alias": [],
+      "title": "Root mean squared error",
+      "desc": "Summarize squared errors on the original scale. Large misses have a stronger effect than they do under absolute error."
+    },
+    "msle": {
+      "alias": [],
+      "title": "Mean squared logarithmic error",
+      "desc": "Compare nonnegative forecasts on a compressed scale. This gives a miss of one unit more influence at low volumes than at very high volumes."
+    },
+    "rmsle": {
+      "alias": [],
+      "title": "Root mean squared logarithmic error",
+      "desc": "Take the square root of mean squared log error to describe typical discrepancies on a log scale."
+    }
+  },
+  "Example data": {
+    "testDF": {
+      "alias": [],
+      "title": "Example binary outcomes",
+      "desc": "A small data frame for checking metric calls and fitting a logistic regression."
+    }
+  }
+}

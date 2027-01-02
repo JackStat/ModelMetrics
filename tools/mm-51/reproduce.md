@@ -57,6 +57,9 @@ installation, raw logs and archive should stay out of Git.
    version family, digest, unreviewed file membership or changed content.
    It permits R-generated DESCRIPTION fields and folding, records CRLF-only
    text differences and verifies an internal MD5 manifest if supplied.
+   When the reviewed commit excludes `^vignettes/articles$` in `.Rbuildignore`,
+   the verifier expects those site-only files to be absent. Regular vignettes
+   remain part of the comparison.
    Review the generated author, maintainer, compilation and packaging
    fields separately. Examine new build outputs before revising the file list.
 3. The [audit](audit.R) compares observed signatures with the development

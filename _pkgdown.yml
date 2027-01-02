@@ -1,32 +1,66 @@
 template:
   bootstrap: 5
-  bootswatch: flatly
-  light-switch: true
+  bslib:
+    primary: "#006e67"
+    bg: "#ffffff"
+    fg: "#183344"
+development:
+  mode: release
+news:
+  cran_dates: false
+navbar:
+  structure:
+    left: [start, reference, articles, news]
+    right: [search, github]
+  components:
+    start:
+      text: Get started
+      href: articles/start.html
+    github:
+      icon: fa-github
+      href: https://github.com/JackStat/ModelMetrics
+      aria-label: GitHub
+articles:
+  - title: Foundations
+    contents:
+      - articles/start
+      - articles/performance
+  - title: Industry examples
+    contents:
+      - articles/pharma
+      - articles/credit
+      - articles/fraud
+      - articles/retail
+      - articles/routing
 home:
-  title: "ModelMetrics · Evaluate model predictions in R"
-  description: "Calculate ranking, classification and regression metrics with R and C++."
+  sidebar:
+    html: pkgdown/sidebar.html
 reference:
-  - title: Ranking and probability
+  - title: Ranking
     contents:
       - auc
       - gini
-      - mauc
+  - title: Probability scores
+    contents:
       - brier
       - logLoss
-      - mlogLoss
-  - title: Classification decisions
+  - title: Classification
     contents:
-      - ce
       - confusionMatrix
+      - ce
       - ppv
-      - npv
       - recall
       - tnr
+      - npv
       - f1Score
       - fScore
       - mcc
       - kappa
-  - title: Regression error
+  - title: Multiclass
+    contents:
+      - mauc
+      - mlogLoss
+  - title: Regression
     contents:
       - mae
       - mse

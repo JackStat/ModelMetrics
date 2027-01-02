@@ -1,7 +1,31 @@
 # ModelMetrics
 
-Evaluate predictions in R with a small set of functions for ranking,
-probability accuracy, classification decisions and regression error.
+Evaluate models in R with a consistent set of functions for ranking, classification, probability scoring and regression.
+
+## Install from CRAN
+
+See the [CRAN package page](https://cran.r-project.org/package=ModelMetrics)
+for the current release and source archive. This preview describes the development version.
+
+```r
+install.packages("ModelMetrics")
+```
+
+## A first example
+
+Use 1 for an event and give higher scores to rows more likely to experience it. AUC is the fraction of event and non-event pairs ranked correctly, with half credit for ties.
+
+```r
+library(ModelMetrics)
+y <- c(0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0, 1, 1, 1, 1)
+p <- seq(.03, .93, by = .06)
+auc(y, p)
+#> [1] 0.859375
+```
+
+<div class="demo" data-demo="roc"></div>
+
+At 0.50, six of eight events are detected and two non-events are flagged. Changing the cutoff changes those decisions. The scores retain the same order, so AUC stays fixed.
 
 ## From probabilities to decisions
 
@@ -29,6 +53,8 @@ predictions. For held-out data or custom cutoffs, pass explicit labels as above.
 
 ## Choose a metric
 
+Read the [getting started guide](articles/start.html) or browse the [function reference](reference/index.html). For classification error, pass explicit decisions to `ce()`. For example, use `ce(y, as.integer(p > .5))`.
+
 | Question | Function | Input |
 | --- | --- | --- |
 | Do events rank above non-events? | [ROC AUC](reference/auc.html) | Scores |
@@ -36,17 +62,9 @@ predictions. For held-out data or custom cutoffs, pass explicit labels as above.
 | How many events did the decision rule catch? | [Recall](reference/recall.html) | Scores and a cutoff |
 | How large are prediction errors in the original units? | [Mean absolute error](reference/mae.html) | Numeric predictions |
 
-## Install from CRAN
+## Worked examples
 
-See the [CRAN package page](https://cran.r-project.org/package=ModelMetrics)
-for the current release and source archive.
-
-```r
-install.packages("ModelMetrics")
-```
-
-This preview documents the development checkout. See the
-[function reference](reference/index.html) for the available arguments and examples.
+Explore the [industry articles](articles/index.html) on trial endpoints, credit risk, fraud review, retail demand and support ticket routing.
 
 ## Reporting a problem
 

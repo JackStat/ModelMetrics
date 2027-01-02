@@ -1,0 +1,49 @@
+---
+title: "Forecasting demand through a promotion"
+output: rmarkdown::html_document
+---
+
+A replenishment team has two forecasts for one product. One is accurate in seven ordinary weeks and misses a promotion. The other is consistently off by five units. An average weekly error and a squared error give different recommendations.
+
+## Keep forecast horizons aligned
+
+Each prediction is a synthetic one-week-ahead forecast made before the sales week. Week eight is a promotion known when the forecast was created. The observations represent demand with no stockouts.
+
+```{r}
+units <- c(30, 40, 28, 35, 42, 31, 38, 96)
+steady <- c(31, 39, 29, 34, 43, 30, 39, 72)
+promo  <- c(35, 35, 33, 30, 47, 26, 43, 91)
+compare <- function(p) {
+  c(MAE = ModelMetrics::mae(units, p),
+    RMSE = ModelMetrics::rmse(units, p),
+    RMSLE = ModelMetrics::rmsle(units, p),
+    bias = mean(p - units))
+}
+round(rbind(steady = compare(steady), promo = compare(promo)), 3)
+```
+
+The steady forecast wins on MAE at 3.875 units versus 5. The promotion model wins on RMSE at 5 units versus about 8.54. The steady forecast has a 24-unit miss in the final week. Squaring that one miss gives it 576 of 583 total squared units.
+
+<div class="demo" data-demo="retail"></div>
+
+## Count shortages separately
+
+MAE treats overstock and understock symmetrically. Suppose one unsold unit costs one point and one unavailable unit costs four. A direct cost calculation makes that choice visible.
+
+```{r}
+cost <- function(p) {
+  extra <- sum(pmax(p - units, 0))
+  short <- sum(pmax(units - p, 0))
+  c(extra = extra, short = short, total = extra + 4 * short)
+}
+rbind(steady = cost(steady), promo = cost(promo))
+stopifnot(cost(steady)["total"] == 112, cost(promo)["total"] == 100)
+```
+
+The promotion forecast has 20 units of excess and 20 units of shortage. The steady forecast has only four excess units but 27 short. Under those illustrative costs, the promotion forecast saves 12 points.
+
+## Carry the right comparison forward
+
+RMSLE compresses large values and can be useful when proportional differences matter across products. It can also conceal a large shortfall in units. Keep the unit and cost views alongside it.
+
+Backtest across several promotions with rolling forecast origins. Check whether stockouts censored recorded sales and use only promotion plans available at each origin. When pooling stores, aggregate squared residuals before taking a square root if each store-week should receive equal weight.

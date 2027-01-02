@@ -1,0 +1,90 @@
+---
+title: "Auditing a binary trial endpoint"
+output: rmarkdown::html_document
+---
+
+A study programmer reports that a response model got every prediction wrong. The reviewer can see several high response probabilities next to observed responses. What would reconcile those two findings?
+
+This example uses 12 invented records and a fictional week-12 response flag. The task is to reproduce a prediction metric. It cannot establish a treatment effect, support a clinical decision or validate software for a regulated use.
+
+## Define the analysis set
+
+Take one row per participant in a held-out set. A value of 1 means the participant met the example response definition at week 12. A value of 0 means the participant did not. The probability is for response. The exercise uses a fixed rule of strictly greater than 0.50. It was chosen to expose an equality case.
+
+```{r}
+d <- data.frame(
+  id = sprintf("S%02d", 1:12),
+  y = c(1, 0, 1, 1, 0, 0, 1, 0, 0, 1, 0, 1),
+  p = c(.92, .64, .81, .50, .28, .48,
+        .70, .10, .23, .68, .36, .44)
+)
+stopifnot(!anyDuplicated(d$id), !anyNA(d),
+          all(d$y %in% 0:1), all(d$p >= 0 & d$p <= 1))
+```
+
+Here every record has a known endpoint. In an actual analysis, document the population, visit window, data cutoff, handling of missing outcomes and prediction time before building this table. A missing response should never silently become a zero. If the two inputs arrive separately, match by participant and visit, and reconcile unmatched keys.
+
+## Locate the disagreement
+
+The vector method of `ce()` counts unequal values. None of the twelve probabilities is exactly zero or one. Comparing those probabilities directly with binary labels produces twelve mismatches. Turn each probability into a decision first.
+
+```{r}
+d$decision <- as.integer(d$p > .50)
+d$miss <- d$decision != d$y
+d[d$miss, c("id", "y", "p", "decision")]
+c(raw_mismatches = sum(d$y != d$p),
+  decision_errors = sum(d$miss),
+  error_rate = ModelMetrics::ce(d$y, d$decision))
+```
+
+S02 is a false positive. S04 and S12 are false negatives. S04 has a probability of exactly 0.50. Including equality would change its classification and reduce the error count to two. Keep the specified rule even if another produces a more attractive result.
+
+<div class="demo" data-demo="trial"></div>
+
+## Reconcile independent counts
+
+Construct the table independently in base R. Set both factor levels explicitly so an empty cell cannot disappear. ModelMetrics uses predicted rows and observed columns.
+
+```{r}
+as01 <- function(x) factor(x, levels = 0:1)
+manual <- table(predicted = as01(d$decision), actual = as01(d$y))
+mm <- ModelMetrics::confusionMatrix(d$y, d$decision, .5)
+stopifnot(all(mm == manual),
+          identical(d$id[d$miss], c("S02", "S04", "S12")),
+          ModelMetrics::ce(d$y, d$decision) == 3/12,
+          sum(d$y != as.integer(d$p >= .5)) == 2)
+manual
+```
+
+Four of six responders were identified. Five of six non-responders were correctly classified. The overall error of 25% hides that difference. For a review, retain both denominators, the full count table and the rule used to derive decisions.
+
+## Check a fitted model separately
+
+A small implementation check can isolate the fitted-model path from the trial example. In these eight artificial rows, the two fitted group probabilities are 0.25 and 0.75. Hand-counting gives one error in each group.
+
+```{r}
+probe <- data.frame(x = rep(0:1, each = 4),
+                    y = c(0, 0, 0, 1, 0, 1, 1, 1))
+fit <- glm(y ~ x, family = binomial(), data = probe)
+p <- unname(predict(fit, type = "response"))
+z <- as.integer(p > .5)
+stopifnot(isTRUE(fit$converged), mean(z != probe$y) == .25)
+checks <- c(hand = mean(z != probe$y), labels = ModelMetrics::ce(probe$y, z),
+  fitted_method = ModelMetrics::ce(fit))
+stopifnot(all(checks == .25))
+checks
+```
+
+CRAN 1.2.2.2 returned 1 for this fitted call because it compared labels with continuous probabilities. The development version applies a strict 0.5 cutoff and returns 0.25, matching the explicit decisions. It also uses the event probability for supported binary classification trees. Recalculate affected reports from the original predictions. For held-out rows, select the named event column from `predict(tree, newdata, type = "prob")` and apply the specified rule.
+
+This eight-row fit is a software check using its training rows. It estimates no out-of-sample performance.
+
+## Leave a reproducible record
+
+Keep the approved input snapshot identifier, model version, endpoint mapping, decision rule, R session, and the independently calculated counts together. Review discrepancies before sharing aggregate results. Reproduce issues for maintainers with synthetic records.
+
+```{r}
+list(package = as.character(packageVersion("ModelMetrics")),
+     rule = "response probability > 0.50", n = nrow(d),
+     counts = unclass(manual), error = mean(d$miss))
+```

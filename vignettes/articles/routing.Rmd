@@ -1,0 +1,60 @@
+---
+title: "Keeping class probabilities aligned in support routing"
+output: rmarkdown::html_document
+---
+
+After a service upgrade, a support model sends a probability matrix with the same three names in a different order. The predicted labels look unchanged. The monitoring report shows a jump in log loss. Check the interface before retraining the model.
+
+## Reproduce the column swap
+
+These six fictional tickets each belong to exactly one queue. The model produces a probability for Billing, Delivery and Returns. The service now sends Delivery first.
+
+```{r}
+classes <- c("Billing", "Delivery", "Returns")
+y <- factor(c("Billing", "Returns", "Delivery",
+              "Delivery", "Billing", "Returns"), levels = classes)
+p <- rbind(c(.70, .20, .10), c(.10, .55, .35),
+           c(.20, .70, .10), c(.40, .50, .10),
+           c(.45, .50, .05), c(.25, .30, .45))
+colnames(p) <- classes
+incoming <- p[, c("Delivery", "Billing", "Returns")]
+```
+
+The 1.x multiclass functions read columns by position. A valid probability matrix can still be mapped to the wrong outcomes. Column names make it possible to check and repair that mapping before scoring.
+
+## Validate the model output
+
+```{r}
+align <- function(y, x) {
+  stopifnot(is.factor(y), !anyNA(y), all(table(y) > 0),
+            is.matrix(x), is.numeric(x), nrow(x) == length(y),
+            !is.null(colnames(x)), !anyDuplicated(colnames(x)),
+            setequal(colnames(x), levels(y)),
+            all(is.finite(x)), all(x >= 0 & x <= 1),
+            all(abs(rowSums(x) - 1) < 1e-8))
+  x[, levels(y), drop = FALSE]
+}
+safe <- align(y, incoming)
+stopifnot(identical(safe, p))
+c(misaligned = ModelMetrics::mlogLoss(y, incoming),
+  aligned = ModelMetrics::mlogLoss(y, safe))
+```
+
+Reordering alone reduces the reported log loss from 1.113 to 0.676. The underlying model did not change. The first ticket is a billing case and the correct probability is 0.70. The swapped matrix gives it 0.20. That single contribution moves from about 0.357 to 1.609.
+
+<div class="demo" data-demo="routing"></div>
+
+## Find the weak queue
+
+```{r}
+result <- ModelMetrics::mauc(y, safe)
+c(macro = result$mauc, setNames(result$auc, levels(y)))
+chosen <- colnames(safe)[max.col(safe, ties.method = "first")]
+table(observed = y, routed = factor(chosen, levels = classes))
+```
+
+Macro AUC is 0.9375. Delivery has the lowest one-vs-rest AUC at 0.8125. Two tickets are routed incorrectly and both go to Delivery. A strong average ranking can coexist with workload concentrated in one queue.
+
+## Turn the example into a contract test
+
+Store the ordered vocabulary with the model and rerun the permutation check on every export. Match rows by ticket ID before joining outcomes. Reject duplicate names and unknown classes. If a reporting window contains no examples of a class, mark its one-vs-rest AUC as undefined and document how the macro result is handled. Do not silently change the class vocabulary to fit the window.

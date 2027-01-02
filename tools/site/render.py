@@ -1,0 +1,208 @@
+"""Lay out pkgdown's rendered reference and article bodies in the ModelMetrics theme.
+Run from the package root after tools/site/build.R. Requires Python 3.12+ and lxml.
+"""
+import base64, html, json, re, posixpath, shutil
+from pathlib import Path
+from lxml import html as H
+from metric_notes import compile_notes, describe_arguments, native_page, themed_notes
+esc=html.escape
+here=Path(__file__).parent
+assets=here/'assets'
+docs=Path('docs')
+public=Path('site-output')
+public.mkdir(exist_ok=True)
+shutil.copytree(assets,public/'assets',dirs_exist_ok=True)
+for ext in ('js','css'):
+ shutil.copyfile(Path('pkgdown')/('extra.'+ext),public/'assets'/('metrics.'+ext))
+groups=json.loads((here/'sections.json').read_text())
+chapters=compile_notes(groups)
+GH='https://github.com/JackStat/ModelMetrics'
+CRAN='https://cran.r-project.org/package=ModelMetrics'
+ver=re.search(r'^Version: (.*)$',Path('DESCRIPTION').read_text(),re.M)[1]
+meta={
+'start':('Get started','Choosing a metric','Fit a logistic regression, score unseen rows and choose the right input for each metric.','auc brier ce confusionMatrix'),
+'performance':('Benchmarks','AUC benchmarks and performance','Compare 1.x AUC timings with the 2.0 prototype from 100,000 to five million rows, then see when a shared sort pays off.','auc confusionMatrix fScore ce mauc mlogLoss'),
+'pharma':('Pharma','Binary trial endpoints','Audit a week-12 response flag, reconcile individual discrepancies and reproduce a fitted-model error.','ce confusionMatrix recall tnr npv brier kappa'),
+'credit':('Credit risk','Default probabilities','Two scorecards put every account in the same order. Their probability estimates tell a different story.','auc gini brier logLoss'),
+'fraud':('Payments','Fraud review capacity','Compare three queues of alerts and work out when the next investigation is worthwhile.','ppv recall f1Score fScore mcc'),
+'retail':('Retail','Demand forecasting','A promotion changes which forecast wins. Compare errors in units, squared loss and shortage costs.','mae mse rmse msle rmsle'),
+'routing':('Customer support','Ticket routing','Find a column-order bug in a multiclass monitoring report before retraining the model.','mauc mlogLoss')}
+def icon(name):
+ paths={
+ 'performance':'M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M6 13h1m10 0h1M12 5v2',
+ 'pharma':'M9 3h6m-5 0v7L4.2 19a1.3 1.3 0 0 0 1.2 2h13.2a1.3 1.3 0 0 0 1.2-2L14 10V3M8 14h8M11 18h.2',
+ 'credit':'M3 9h18L12 3 3 9ZM5 19h14M3 22h18M6 12v4m6-4v4m6-4v4',
+ 'fraud':'M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5 11 14l4.8-5',
+ 'retail':'M4 8h16l1.5 13h-19L4 8ZM8 10V6a4 4 0 0 1 8 0v4',
+ 'routing':'M3 13v-2a9 9 0 0 1 18 0v5q0 5-7 5M3 11h4v7H5a2 2 0 0 1-2-2zm18 0h-4v7h2a2 2 0 0 0 2-2z',
+ 'start':'M3 5q4-2 9 1 5-3 9-1v14q-4-2-9 1-5-3-9-1zM12 6v14',
+ 'moon':'M20.7 14a8.9 8.9 0 0 1-10.8-11 9 9 0 1 0 10.8 11Z',
+ 'sun':'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+ 'search':'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6',
+ 'arrow':'M4 12h16m-6-6 6 6-6 6','out':'M6 18 18 6M7 6h11v11',
+ 'close':'m6 6 12 12M6 18 18 6','menu':'M3 6h18M3 12h18M3 18h18',
+ 'copy':'M8 8h12v13H8zM15 5V3H4v13h1'}
+ return f'<svg class="i {name}" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{paths[name]}"/></svg>'
+def ser(node):return H.tostring(node,encoding='unicode',with_tail=False)
+def main(path):
+ tree=H.fromstring((docs/path).read_text())
+ node=tree.xpath('//main')[0]
+ for elem in node.xpath('./section[@class="mm-notes"]'):elem.drop_tree()
+ for elem in node.xpath('.//*[@class="d-none name" or @class="anchor" or @class="dont-index"]'):elem.drop_tree()
+ for elem in node.xpath('.//a[@href]'):
+  loc=elem.get('href')
+  if loc.startswith(('http','#','mailto:')):continue
+  elem.set('href',posixpath.normpath(posixpath.join(posixpath.dirname(path),loc)))
+ for elem in node.xpath('.//pre'):
+  if elem.xpath('ancestor::div[@class="sourceCode"]') and (elem.get('class') or '').find('sourceCode')<0:
+   elem.set('class','console')
+  if elem.xpath('./code'):
+   elem.text=None
+   if elem.text_content().startswith('## '):elem.set('class','console')
+ for elem in node.xpath('.//table'):
+  elem.set('class','read-table')
+ for elem in node.xpath('.//h2'):
+  if not elem.get('id'):elem.set('id',re.sub(r'\W+','-',elem.text_content().strip().lower()))
+ return node
+def nav(path,label,ext=False):
+ return f'<a href="{path}">{label}'+(icon('out') if ext else '')+'</a>'
+def art(id):return 'articles/'+id+'.html'
+def ref(id):return 'reference/'+id+'.html'
+def fn(id):return id+('()' if id!='testDF' else '')
+def names(n,v):return ', '.join(fn(s) for s in [n]+v['alias'])
+def rl(n):return nav(ref(n),'<code>'+fn(n)+'</code>')
+def header():
+ return f'''<header><div class="wrap head">
+ <a class="brand" href="index.html"><img src="assets/mark.svg" width="35" height="38" alt="">ModelMetrics</a>
+ <span class="version" title="Development documentation">{ver} dev</span>
+ <nav id="mainnav" aria-label="Primary">{nav(art('start'),'Get started')}{nav(ref('index'),'Reference')}{nav(art('index'),'Articles')}</nav>
+ <div class="tools"><button id="lookup" aria-label="Search documentation">{icon('search')}<span>Search</span><kbd>/</kbd></button><button id="theme" aria-label="Toggle light and dark mode">{icon('moon')}{icon('sun')}</button>
+ <a class="git" href="{GH}" aria-label="GitHub repository"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .8a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.16c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a10.9 10.9 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04a4.32 4.32 0 0 1 1.18 3.08c0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .8Z"/></svg></a>
+ <button id="menu" aria-expanded="false" aria-controls="mainnav" aria-label="Menu">{icon('menu')}</button></div></div></header>'''
+def newtitle(top,title,desc):
+ return f'<div class="eyebrow">{top}</div><h1>{esc(title)}</h1><p class="lead">{esc(desc)}</p>'
+def toc(body):
+ d=H.fragment_fromstring(body,create_parent='div')
+ return '<nav class="toc" aria-label="On this page"><h3>On this page</h3>'+''.join(nav('#'+e.get('id'),esc(e.text_content().strip())) for e in d.xpath('.//h2[@id]'))+'</nav>'
+def artlinks(ids):
+ return '<div class="guide-list">'+''.join(nav(art(i),icon(i)+'<span>'+meta[i][1]+'</span>') for i in ids)+'</div>'
+def minihead(title,url,tag):
+ return f'<div class="eyebrow">{nav(url,title)}<b>/</b>{tag}</div>'
+pages={}; search=[]
+def add(path,title,body,side,cat,extra=''):
+ markup=f'<div class="wrap layout {cat}"><main id="content" tabindex="-1">{body}</main><aside>{side}</aside></div>'
+ pages[path]=(title,markup)
+ plain=H.fragment_fromstring(body,create_parent='div')
+ search.append([path,title,extra,' '.join(' '.join(e.text_content().split()) for e in plain.xpath('.//ul[@class="mm-papers"]/li|.//p|.//h2'))[:5200]])
+home=main('index.html')
+def home_section(anchor):
+ sections=home.xpath('.//h2[@id=$anchor]/..',anchor=anchor)
+ if len(sections)!=1:
+  raise ValueError(f"Expected one homepage section for {anchor}")
+ return sections[0]
+install=home_section('install-from-cran').xpath('.//pre')[0]
+example=home_section('a-first-example').xpath('.//pre')[0]
+intro=home.xpath('.//p')[0].text_content().strip()
+body=f'''<h1>ModelMetrics</h1><p class="lead">{intro}</p>
+<div class="jump">{nav(art('start'),'Get started '+icon('arrow'))}{nav(ref('index'),'Browse the reference '+icon('arrow'))}</div>
+<h2 id="roc">Explore the ROC curve</h2>
+<p>Move the cutoff to see which events you catch and how many false alarms you raise. The curve shows all possible cutoffs for the same 16 predictions.</p>
+<div class="demo" data-demo="roc"></div>
+<h2 id="first">Run it in R</h2>
+<p>Use 1 for an event and give higher scores to more likely events. Here the model orders 55 of 64 event and non-event pairs correctly. Try changing the scores on the {rl("auc")} reference page.</p>
+{ser(example)}
+<p>For a tied pair, {rl("auc")} gives half credit. To count classification errors, turn scores into decisions first and pass the decisions to {rl("ce")}.</p>
+<pre class="sourceCode"><code>z &lt;- as.integer(p &gt; .50)
+ce(y, z)
+<span class="co">#&gt; [1] 0.25</span></code></pre>
+{ser(home_section('from-probabilities-to-decisions'))}
+<h2 id="pick">Which metric should I use?</h2>'''
+for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle'])]:
+ body+='<div class="pick"><span>'+title+'</span><span>'+' · '.join(map(rl,ids))+'</span></div>'
+body+=ser(home_section('reporting-a-problem'))
+side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the latest release from CRAN.</p></section>
+<section><h3>Industry guides</h3>{artlinks(list(meta)[2:])}</section>
+<section><h3>Performance</h3>{artlinks(['performance'])}</section>
+<section class="links"><h3>Package</h3>{nav(CRAN,'View on CRAN',True)}{nav(GH,'Browse source',True)}{nav('authors.html','Authors and citation')}<p class="small">GPL (≥ 2) · Tyler Hunt</p></section>'''
+add('index.html','ModelMetrics',body,side,'home','install CRAN introduction ROC')
+for k,(sector,short,desc,related) in meta.items():
+ path=art(k);tree=main(path);title=' '.join(tree.xpath('.//h1')[0].text_content().split())
+ body=minihead('Articles',art('index'),sector)+''.join(ser(e) for e in tree)
+ side=toc(body)+'<section><h3>Related functions</h3><div class="related">'+''.join(map(rl,related.split()))+'</div></section>'
+ side+='<section><h3>Explore next</h3>'+artlinks([j for j in meta if j!=k][:2])+'</section>'
+ add(path,title,body,side,'article',sector+' '+short+' '+related)
+body=newtitle('Learn by doing','Articles','Choose a metric, learn where the computations save time, or work through five industry problems with synthetic data and runnable R code.')
+for k,(sector,short,desc,related) in meta.items():
+ title=pages[art(k)][0]
+ body+=f'<a class="story" href="{art(k)}">{icon(k)}<div><span class="eyebrow">{sector}</span><strong>{title}</strong><p>{desc}</p></div>{icon("arrow")}</a>'
+add(art('index'),'Articles',body,'<section><h3>Browse by problem</h3>'+artlinks(meta)+'</section>','list','industry guides tutorials')
+idx=newtitle('ModelMetrics for R','Function reference','Explore 21 metrics and 25 function names. Try the data, work through the equations and trace each measure back to its sources.')
+idx+='<p>'+nav(art('performance'),'Where ModelMetrics saves time '+icon('arrow'))+'</p>'
+for group,listing in groups.items():
+ idx+=f'<h2 id="{group.lower().replace(" ","-")}">{group}</h2>'
+ for k,t in listing.items():
+  path=ref(k); tree=main(path); nm=names(k,t)
+  idx+=f'<a class="fnrow" href="{path}"><code>{nm}</code><span>{t["title"]}</span>{icon("arrow")}</a>'
+  body=minihead('Reference',ref('index'),group)+f'<h1>{esc(t["title"])}</h1><div class="signature">{nm}</div>'
+  parts={};desc=f'<div class="ref-description"><p>{esc(t["desc"])}</p></div>'
+  for e in tree:
+   if not isinstance(e.tag,str):continue
+   if 'ref-description' in e.get('class',''):continue
+   if not e.xpath('.//h2'):continue
+   head=e.xpath('.//h2')[0];key=head.get('id')
+   if key=='arguments':describe_arguments(e,k,group)
+   if key=='ref-usage' and 'S3 method' in e.text_content():
+    u=e.xpath('.//code')[0].text_content()
+    default=next(line for line in u.splitlines() if 'actual' in line)
+    parts[key]=f'<h2 id="ref-usage">Usage</h2><pre class="sourceCode"><code>{esc(default)}</code></pre><details><summary>All fitted-model methods</summary>'+ser(e.xpath('.//pre')[0])+'</details>'
+   else:parts[key]=ser(e)
+  if k!='testDF':
+   native_page(docs/path,chapters[k])
+   parts.update(themed_notes(chapters[k]))
+   desc+='<nav class="metric-jumps" aria-label="Metric guide">'+''.join(
+     nav('#'+key,label) for key,label in [('formula','Formula'),('interpretation','Interpretation'),('computation','Performance'),('history','Sources')])+'</nav>'
+   desc+=f'<div class="mm-lab" data-metric="{k}"><h2 id="try-it">Try it</h2><noscript>Enable JavaScript to edit the data, or run the R example below.</noscript></div>'
+  body+=desc+''.join(parts.pop(n,'') for n in ['formula','interpretation','ref-usage','value','arguments','ref-examples','computation','history','see-also'])+''.join(parts.values())
+  ids=[j for j,d in meta.items() if j!='performance' and k in d[3].split()]
+  if not ids:ids=['retail'] if group=='Regression' else ['start'] if group=='Example data' else ['fraud','pharma']
+  side=toc(body)+'<section><h3>In practice</h3>'+artlinks(ids[:3])+'</section>'
+  add(path,t['title'],body,side,'topic',nm+' '+group)
+add(ref('index'),'Function reference',idx,toc(idx),'list','functions aliases')
+tree=main('authors.html');auth=''.join(ser(e) for e in tree)
+add('authors.html','Authors and citation',auth,toc(auth),'article','maintainer citation')
+copy=icon('copy')
+foot=f'<footer class="wrap"><span>Developed by Tyler Hunt</span><span>Built with {nav("https://pkgdown.r-lib.org/","pkgdown")} · {nav("authors.html","Citation")}</span></footer>'
+dialog=f'<dialog id="find"><div class="query">{icon("search")}<input type="search" autocomplete="off" aria-label="Search documentation" placeholder="Search metrics and articles"><button aria-label="Close">{icon("close")}</button></div><div id="hits"></div></dialog>'
+def shell(path,single):
+ title,markup=pages[path]
+ title_text='ModelMetrics · Model evaluation in R' if path=='index.html' else esc(title)+' · ModelMetrics'
+ prefix='../' if not single and '/' in path else ''
+ hdr=header()
+ sty=(assets/'site.css').read_text(); js=(assets/'site.js').read_text()
+ def data(name):
+  mime={'ttf':'font/ttf','svg':'image/svg+xml'}[name.split('.')[-1]]
+  return 'data:'+mime+';base64,'+base64.b64encode((assets/name).read_bytes()).decode()
+ if single:
+  sty+='\n'+Path('pkgdown/extra.css').read_text()
+  js=Path('pkgdown/extra.js').read_text()+'\n'+js
+  for f in assets.glob('*.ttf'):sty=sty.replace(f.name,data(f.name))
+  hdr=hdr.replace('assets/mark.svg',data('mark.svg'))
+  embedded=''.join(f'<template data-page="{u}">{m}</template>' for u,(t,m) in pages.items())
+  resources='<style>'+sty+'</style><template id="dm-sans-license">'+esc((assets/'OFL.txt').read_text())+'</template>'
+  tail=embedded+'<script>'+js+'</script>'
+  logo=data('mark.svg')
+ else:
+  logo='assets/mark.svg'
+  resources='<link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/metrics.css">'
+  tail='<script src="assets/metrics.js"></script><script src="assets/site.js"></script>'
+ out=f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{title_text}</title><link rel="icon" href="{logo}">{resources}</head>
+<body><a class="skip" href="#content">Skip to content</a>{hdr}<div id="view">{markup}</div>{foot}{dialog}<template id="copy">{copy}</template>
+<script>const single={json.dumps(single)},currentPath={json.dumps(path)},root={json.dumps(prefix)},allPages={json.dumps(search,ensure_ascii=False).replace("</","<\\/")};</script>{tail}</body></html>'''
+ if not single:out=re.sub(r'(href|src)="(?!https?:|#|mailto:)',r'\1="'+prefix,out)
+ return out
+for path in pages:
+ target=public/path;target.parent.mkdir(exist_ok=True)
+ target.write_text(shell(path,False))
+Path('ModelMetrics-Preview.html').write_text(shell(ref('auc'),True))
+shutil.copyfile(docs/'pkgdown.yml',public/'pkgdown.yml')
+print('Rendered',len(pages),'pages')
