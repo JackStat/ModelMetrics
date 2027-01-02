@@ -17,6 +17,10 @@ residual_means_ <- function(actual, predicted, weights, keep, total, absolute, s
     .Call('_ModelMetrics_residual_means_', PACKAGE = 'ModelMetrics', actual, predicted, weights, keep, total, absolute, squared, logarithmic)
 }
 
+calibration_bins_ <- function(actual, predicted, weights, groups, edges, keep_bins) {
+    .Call('_ModelMetrics_calibration_bins_', PACKAGE = 'ModelMetrics', actual, predicted, weights, groups, edges, keep_bins)
+}
+
 observed_probabilities_ <- function(column, predicted) {
     .Call('_ModelMetrics_observed_probabilities_', PACKAGE = 'ModelMetrics', column, predicted)
 }

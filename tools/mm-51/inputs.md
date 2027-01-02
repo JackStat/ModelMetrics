@@ -101,8 +101,21 @@ rejects a binary cutoff for class columns.
 `edge-modelMetrics.groups` uses the `two_vintages` contract fixture. Each
 vintage has AUC 1, the pooled AUC is 3/4 and both group means are 1. Compare
 the key columns, counts and empty `undefined` table. `edge-modelMetrics.key`
-requires an error for a missing key. The audit now has 39 exports and 139
-cases.
+requires an error for a missing key. This brought the audit to 139 cases.
+
+## Calibration after MM-22
+
+For `calibration_table()`, masses 2, 3, 1 and 4 sit at forecasts 0.2, 0.4,
+0.5 and 1 with edges 0, 0.42, 0.5 and 1. The forecast 0.5 opens the last bin
+and the middle bin is empty. Forecast masses are 1.6 and 4.5 and event masses
+3 and 4, so ECE is (1.4 + 0.5) / 10 and O/E is 7 / 6.1. A fifth row without a
+forecast is omitted.
+
+`edge-calibration_table.edges` rejects bins that stop at 0.5.
+`edge-modelMetrics.calibration` scores two groups in two bins. Group A has
+forecasts of zero, so its ratio is undefined with the reason
+`zero_denominator` while its ECE is 0.5. The audit now has 40 exports and
+142 cases.
 
 ## Historical inputs and decision rules
 

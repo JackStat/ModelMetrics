@@ -17,8 +17,8 @@
 #' @param thresholds Optional cutoffs for \code{details$thresholds}. The
 #'   table keeps their order and duplicates.
 #' @param details Optional tables, any of \code{"confusion"}, \code{"curves"},
-#'   \code{"gains"} and \code{"deciles"}. With \code{group_by}, also
-#'   \code{"overall"}.
+#'   \code{"gains"}, \code{"deciles"} and \code{"calibration"}. With
+#'   \code{group_by}, also \code{"overall"}.
 #' @param event Event label. Defaults to 1, TRUE or the second factor level.
 #'   Character labels use factor order. Other numeric codes require an event.
 #' @param weights Optional finite nonnegative case weights, one per row.
@@ -30,10 +30,11 @@
 #' @param direction Use "lower" if smaller scores indicate the event.
 #'   Probabilities require "higher".
 #' @param type Use "probability" for event probabilities in [0, 1]. Required
-#'   for \code{brier} and \code{logLoss}. The default "score" accepts any
-#'   finite values.
+#'   for losses and calibration. The default "score" accepts any finite values.
 #' @param beta Positive weight on recall for \code{fScore}.
 #' @param fpr_range Increasing false positive rates in [0, 1] for \code{pauc}.
+#' @param bins Increasing edges from 0 to 1 for \code{ece} and
+#'   \code{"calibration"}, as in \code{\link{calibration_table}}.
 #' @details \code{modelMetrics} chooses the report from \code{predicted}. It
 #'   passes a vector to \code{binaryMetrics} and returns a multiclass report
 #'   for class columns. Use the individual functions for fitted models.
@@ -44,7 +45,8 @@
 #'       \code{\link{ranking_curves}} scalars \code{pauc}, \code{ks},
 #'       \code{ks_signed}, \code{ks_threshold}, \code{average_precision}
 #'       and \code{pr_auc_trapezoid}.}
-#'     \item{Probability}{\code{brier} and \code{logLoss}.}
+#'     \item{Probability}{\code{brier}, \code{logLoss}, and the
+#'       \code{\link{calibration_table}} scalars \code{ece} and \code{oe}.}
 #'     \item{Decisions at a cutoff}{\code{accuracy}, \code{balancedAccuracy},
 #'       \code{ce}, \code{precision}, \code{ppv}, \code{npv}, \code{recall},
 #'       \code{sensitivity}, \code{tpr}, \code{specificity}, \code{tnr},
@@ -56,8 +58,8 @@
 #'   An option that cannot affect the request is an error. For example,
 #'   \code{cutoff} requires a decision metric or the confusion matrix.
 #'
-#'   Scores are not sorted for decisions at one cutoff or for probability
-#'   losses. Curves, gains and \code{thresholds} share one ordering.
+#'   Scores are not sorted for decisions at one cutoff, probability losses or
+#'   calibration. Curves, gains and \code{thresholds} share one ordering.
 #' @section Groups:
 #'   \code{group_by} scores each observed combination of keys separately, in
 #'   the order the combinations first appear. The key columns come first in
@@ -108,16 +110,19 @@
 #'       per group.}
 #'     \item{details}{A named list of the requested tables. \code{confusion}
 #'       is the named matrix from \code{\link{confusionMatrix}}, \code{curves}
-#'       the points from \code{\link{ranking_curves}}, and \code{gains} and
-#'       \code{deciles} the tables from \code{\link{gains_table}}.
+#'       the points from \code{\link{ranking_curves}}, \code{gains} and
+#'       \code{deciles} the tables from \code{\link{gains_table}}, and
+#'       \code{calibration} the bins from \code{\link{calibration_table}}.
 #'       \code{thresholds} has the weighted counts and each requested
 #'       decision metric at every cutoff. A multiclass report can hold
 #'       \code{by_class}.}
 #'     \item{diagnostics}{\code{rows} gives the input, retained and dropped
 #'       row counts and the retained weight. \code{undefined} names the table,
-#'       row, metric and reason for each \code{NA}. The reasons are
+#'       row, metric and reason for each undefined metric. The reasons are
 #'       \code{empty}, \code{zero_weight}, \code{one_class} and
-#'       \code{zero_denominator}, in that order of priority.
+#'       \code{zero_denominator}, in that order of priority. Decile bands and
+#'       calibration bins without cases are \code{NA} in their own tables and
+#'       are not listed.
 #'       \code{missing_keys} is present with \code{group_by}.}
 #'   }
 #'   Undefined results do not raise warnings. Zero-weight rows count as
@@ -132,6 +137,12 @@
 #'
 #' # Precision has no denominator when no score clears the cutoff.
 #' modelMetrics(y, p, c("precision", "recall"), cutoff = .95)$diagnostics$undefined
+#'
+#' # Compare forecasts with event rates in two fixed bins.
+#' z <- modelMetrics(y, p, c("ece", "oe"), type = "probability",
+#'                   details = "calibration", bins = c(0, .5, 1))
+#' z$summary              # ECE 0.05, two events against two expected
+#' z$details$calibration
 #'
 #' # Compare vintages. Each ranks perfectly, but their score levels differ.
 #' loans <- data.frame(default = c(0, 1, 0, 1), score = c(.1, .2, .8, .9),
@@ -149,7 +160,8 @@
 #' z$summary           # macro AUC 11/12, log loss 0.747
 #' z$details$by_class  # AUC 0.75 for a, then 1 for b and c
 #' @seealso \code{\link{threshold_diagnostics}}, \code{\link{ranking_curves}},
-#'   \code{\link{gains_table}}, \code{\link{mauc}}, \code{\link{mlogLoss}}
+#'   \code{\link{gains_table}}, \code{\link{calibration_table}},
+#'   \code{\link{mauc}}, \code{\link{mlogLoss}}
 #' @export
 modelMetrics <- function(actual, predicted, ...) {
   if (missing(predicted)) .need_predictions("modelMetrics", actual)
@@ -163,7 +175,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
                           thresholds = NULL, details = character(), event = NULL,
                           weights = NULL, group_by = NULL, na_rm = FALSE, inclusive = FALSE,
                           direction = "higher", type = "score", beta = 1,
-                          fpr_range = c(0, 1)) {
+                          fpr_range = c(0, 1), bins = 0:10 / 10) {
   if (missing(predicted)) .need_predictions("binaryMetrics", actual)
   if (!is.null(dim(predicted)))
     stop("binaryMetrics() needs one score vector. Use modelMetrics() for class columns.")
@@ -175,6 +187,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   if (!is.null(thresholds)) .check_decision(thresholds, inclusive, direction, type)
   .check_beta(beta)
   .check_fpr_range(fpr_range)
+  .check_bins(bins)
   plan <- .report_plan(metrics, details, !is.null(thresholds), type, !is.null(group_by), supplied)
 
   lower <- direction == "lower"
@@ -208,9 +221,12 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
       use <- .compact_rows(parts[[g]])
       .pair_auc(use$actual, if (lower) -use$predicted else use$predicted, use$weights)
     })
+    calibration <- if (any(metrics %in% .calibration_names) || "calibration" %in% details)
+      .calibration(d, bins, rows, "calibration" %in% details)
     scalars <- lapply(metrics, function(name) {
       if (name %in% names(.decision_names)) return(.named_decision(name, d$cells, beta))
       switch(name,
+        ece = , oe = calibration[[name]],
         brier = each(is.na(reason), function(g) {
           x <- parts[[g]]
           residual_means_(x$actual, x$predicted, x$weights, x$keep, x$weight_sum,
@@ -229,21 +245,27 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
       confusion = if (is.null(d$id)) list(data = .cell_matrix(d$cells, TRUE)) else
         list(group = groups, data = .cell_frame(d$cells)),
       curves = .stack_groups(lapply(curves, `[[`, "points"), .empty_curve()$points),
+      calibration = list(group = rep(groups, each = length(bins) - 1L), data = calibration$bins),
       .stack_groups(lapply(lift, `[[`, if (name == "gains") "points" else "deciles"),
                     .gains_summary(NULL)[[if (name == "gains") "points" else "deciles"]])))
     names(tables) <- details
+    # A missing class explains a gap before an individual denominator does.
+    # Calibration never needs both classes.
+    ranking[ranked] <- "zero_denominator"
     if (!is.null(thresholds)) {
       decisions <- intersect(metrics, names(.decision_names))
       columns <- lapply(decisions, .named_decision, cells = ordered$counts, beta = beta)
       names(columns) <- decisions
       cuts <- rep(as.numeric(thresholds), length(groups))
+      group <- rep(groups, each = length(thresholds))
       tables$thresholds <- list(
-        group = rep(groups, each = length(thresholds)), gaps = decisions,
+        group = group, gaps = decisions, why = ranking[group],
         data = data.frame(c(list(cutoff = cuts), .cell_frame(ordered$counts), columns)))
     }
-    # A missing class explains a gap before an individual denominator does.
-    ranking[ranked] <- "zero_denominator"
-    list(scalars = scalars, why = ranking, tables = tables)
+    why <- rep(list(ranking), length(metrics))
+    why[metrics %in% .calibration_names] <-
+      list(replace(reason, is.na(reason), "zero_denominator"))
+    list(scalars = scalars, why = why, tables = tables)
   }
   .report(length(actual), d, score, details, thresholds)
 }
@@ -281,6 +303,8 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
              numeric(1))
     })
     names(scalars) <- metrics
+    # With positive weight present, only an absent or sole class leaves a gap.
+    reason[is.na(reason)] <- "one_class"
     tables <- list()
     names(tables) <- character()
     if (by_class) {
@@ -295,22 +319,22 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
       })
       empty <- data.frame(class = character(), n_retained = integer(), weight_sum = numeric(),
                           auc = numeric(), stringsAsFactors = FALSE)
-      tables$by_class <- c(.stack_groups(pieces, empty), gaps = "auc")
+      tables$by_class <- .stack_groups(pieces, empty)
+      tables$by_class[c("gaps", "why")] <- list("auc", reason[tables$by_class$group])
     }
-    # With positive weight present, only an absent or sole class leaves a gap.
-    reason[is.na(reason)] <- "one_class"
-    list(scalars = scalars, why = reason, tables = tables)
+    list(scalars = scalars, why = rep(list(reason), length(metrics)), tables = tables)
   }
   .report(length(actual), d, score, details)
 }
 
-# Assemble one report from `score`, which returns the scalars, a reason per
-# group for any gap, and tables with the group index of each row.
+# Assemble one report from `score`. It returns the scalars with the reason for
+# any gap in each group, and tables with the group index of each row. A table
+# that can hold undefined metrics names them in `gaps` and explains them in `why`.
 .report <- function(n, d, score, details, thresholds = NULL) {
   keys <- d$keys
   grouped <- !is.null(d$id)
   z <- score(d, setdiff(details, "overall"), thresholds)
-  groups <- seq_along(z$why)
+  groups <- seq_along(d$n_retained)
   if ("overall" %in% details)
     z$tables$overall <- .overall(z, score(.pool_groups(d), character(), NULL), d$weight_sum)
   tables <- z$tables[c(details, if (!is.null(thresholds)) "thresholds")]
@@ -321,7 +345,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   }
   undefined <- c(list(gaps("summary", z$scalars, z$why, groups)), lapply(names(tables), function(name) {
     x <- tables[[name]]
-    gaps(name, if (length(x$gaps)) x$data[x$gaps], if (is.null(x$why)) z$why[x$group] else x$why, x$group)
+    gaps(name, if (length(x$gaps)) x$data[x$gaps], x$why, x$group)
   }))
   size <- if (grouped) tabulate(d$id, length(groups)) else n
   rows <- data.frame(n_input = size, n_retained = d$n_retained, n_dropped = size - d$n_retained,
@@ -366,9 +390,10 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   order <- c("empty", "zero_weight", "one_class", "zero_denominator")
   counted <- weight > 0
   combine <- function(x, w) if (length(x)) sum(w / max(w) * x) / sum(w / max(w)) else NA_real_
-  blame <- function(bad) if (any(bad)) order[min(match(z$why[bad], order))] else pooled$why
-  why <- lapply(z$scalars, function(x)
-    c(pooled$why, blame(is.na(x)), blame(is.na(x) & counted)))
+  why <- Map(function(x, why, pooled) {
+    blame <- function(bad) if (any(bad)) order[min(match(why[bad], order))] else pooled
+    c(pooled, blame(is.na(x)), blame(is.na(x) & counted))
+  }, z$scalars, z$why, pooled$why)
   data <- data.frame(c(list(aggregate = c("pooled", "macro", "weighted")), Map(function(x, all)
     c(all, combine(x, rep.int(1, length(x))), combine(x[counted], weight[counted])),
     z$scalars, pooled$scalars)), stringsAsFactors = FALSE)
@@ -393,7 +418,8 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 .pair_names <- c("auc", "gini", "somers_d")
 .curve_names <- c("pauc", "ks", "ks_signed", "ks_threshold", "average_precision", "pr_auc_trapezoid")
 .loss_names <- c("brier", "logLoss")
-.detail_names <- c("confusion", "curves", "gains", "deciles", "overall")
+.calibration_names <- c("ece", "oe")
+.detail_names <- c("confusion", "curves", "gains", "deciles", "calibration", "overall")
 
 # Name an option that belongs to the other kind of report.
 .check_family <- function(other, own, supplied, input) {
@@ -422,17 +448,20 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 # Decide which intermediate results the request needs before reading a row.
 .report_plan <- function(metrics, details, sweep, type, grouped, supplied) {
   .check_request(metrics, details,
-                 c(.pair_names, .curve_names, .loss_names, names(.decision_names)),
+                 c(.pair_names, .curve_names, .loss_names, .calibration_names, names(.decision_names)),
                  .detail_names, grouped, sweep = sweep)
-  losses <- any(metrics %in% .loss_names)
-  if (losses && type != "probability") stop('brier and logLoss require type = "probability"')
+  forecasts <- intersect(c(metrics, details), c(.loss_names, .calibration_names, "calibration"))
+  if (length(forecasts) && type != "probability")
+    stop(forecasts[1L], ' requires type = "probability"')
   single <- any(metrics %in% names(.decision_names)) || "confusion" %in% details
   unused <- c(cutoff = !single, inclusive = !single && !sweep,
-              beta = !"fScore" %in% metrics, fpr_range = !"pauc" %in% metrics)
+              beta = !"fScore" %in% metrics, fpr_range = !"pauc" %in% metrics,
+              bins = !any(c("ece", "calibration") %in% c(metrics, details)))
   ignored <- intersect(names(unused)[unused], supplied)
   if (length(ignored)) stop(ignored[1L], " does not apply to the requested results")
-  list(single = single, rows = sweep || any(c("curves", "gains", "deciles") %in% details) ||
-         any(metrics %in% c(.pair_names, .curve_names, .loss_names)))
+  list(single = single, rows = sweep || length(forecasts) > 0L ||
+         any(c("curves", "gains", "deciles") %in% details) ||
+         any(metrics %in% c(.pair_names, .curve_names)))
 }
 
 .named_decision <- function(name, cells, beta) {

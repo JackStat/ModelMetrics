@@ -1,5 +1,6 @@
 #include <Rcpp.h>
 #include <climits>
+#include "core/calibration.hpp"
 #include "core/counts.hpp"
 #include "core/loss.hpp"
 #include "core/residuals.hpp"
@@ -167,4 +168,48 @@ Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights,
         Rcpp::_["mae"] = abs_sum.mean(total), Rcpp::_["mse"] = mse,
         Rcpp::_["rmse"] = square_sum.mean(total, true), Rcpp::_["brier"] = mse,
         Rcpp::_["msle"] = log_sum.mean(total), Rcpp::_["rmsle"] = log_sum.mean(total, true));
+}
+
+// Each index list selects one group's retained rows. The shared scan has
+// already checked the domains. Keep the bin table only on request.
+// [[Rcpp::export(rng = false)]]
+Rcpp::List calibration_bins_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::List groups,
+                             Rcpp::NumericVector edges, bool keep_bins) {
+    const R_xlen_t n = Rf_xlength(actual), k = edges.size() - 1;
+    if (k < 1 || k > INT_MAX || groups.size() > INT_MAX / (keep_bins ? k : 1) ||
+        edges[0] != 0 || edges[k] != 1)
+        Rcpp::stop("Invalid calibration dimensions");
+    const bool unit = Rf_isNull(weights);
+    const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
+    const int ng = groups.size();
+    Rcpp::NumericMatrix bins(keep_bins ? ng * k : 0, 6);
+    Rcpp::NumericVector ece(ng, NA_REAL), oe(ng, NA_REAL);
+    for (int g = 0; g < ng; ++g) {
+        const Rcpp::IntegerVector rows = groups[g];
+        modelmetrics::Calibration table(edges.begin(), k);
+        for (R_xlen_t i = 0; i < rows.size(); ++i) {
+            if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
+            if (rows[i] == NA_INTEGER || rows[i] < 1 || rows[i] > n) Rcpp::stop("Invalid group index");
+            const R_xlen_t j = rows[i] - 1;
+            const double mass = unit ? 1 : w[j];
+            if (mass > 0) table.add(y[j] == 1, x[j], mass);
+        }
+        const bool scored = table.total().rows > 0;
+        if (scored) {
+            ece[g] = table.ece();
+            const double ratio = table.oe();
+            if (!ISNAN(ratio)) oe[g] = ratio;
+        }
+        for (int b = 0; keep_bins && b < k; ++b) {
+            const modelmetrics::CalibrationBin& bin = table[b];
+            const R_xlen_t row = g * k + b;
+            bins(row, 0) = bin.rows;
+            bins(row, 1) = bin.events;
+            bins(row, 2) = bin.weight.value();
+            bins(row, 3) = scored ? bin.weight.over(table.total().weight) : NA_REAL;
+            bins(row, 4) = bin.rows ? bin.mean_predicted() : NA_REAL;
+            bins(row, 5) = bin.rows ? bin.event_rate() : NA_REAL;
+        }
+    }
+    return Rcpp::List::create(Rcpp::_["bins"] = bins, Rcpp::_["ece"] = ece, Rcpp::_["oe"] = oe);
 }

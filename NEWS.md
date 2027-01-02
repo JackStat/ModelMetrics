@@ -1,5 +1,9 @@
 # ModelMetrics (development version)
 
+* `calibration_table()` compares forecasts with observed event rates in fixed
+  probability bins. It also returns the expected calibration error and the
+  observed-to-expected ratio. `modelMetrics()` and `binaryMetrics()` accept
+  `ece`, `oe` and `details = "calibration"`, with or without groups.
 * `modelMetrics()` and `binaryMetrics()` return several metrics from one
   validated pass. Ask for scalars by name, and optionally for the confusion
   matrix, curves, gains, deciles or a table of cutoffs. Give

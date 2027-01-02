@@ -80,6 +80,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 | --- | --- | --- |
 | Binary ranking | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` | Binary outcomes and scores that increase with event likelihood |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
+| Calibration | `calibration_table()` | Binary outcomes, event probabilities and optional bin edges |
 | Count forecasts | `logLoss(..., distribution = "poisson")` | Nonnegative integer counts and predicted means |
 | Classification error | `ce()` | Comparable labels or probabilities with `type = "probability"` |
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
@@ -140,6 +141,21 @@ report <- modelMetrics(loans$default, loans$score, "auc",
 report$summary          # AUC 1 in each vintage
 report$details$overall  # pooled 0.75, mean of the vintages 1
 ```
+
+Ask for `ece`, `oe` or the `"calibration"` table to compare forecasts with what
+happened. These four loans fall into two bins. Each bin has one default, so the
+low forecasts are too low and the high ones too high.
+
+```r
+defaulted <- c(0, 1, 0, 1)
+chance <- c(.1, .3, .8, 1)
+report <- modelMetrics(defaulted, chance, c("ece", "oe"), type = "probability",
+                       details = "calibration", bins = c(0, .5, 1))
+report$summary              # calibration error 0.35, observed over expected 0.91
+report$details$calibration  # mean forecasts 0.2 and 0.9, event rate 0.5 in both
+```
+
+`calibration_table()` returns the same bins and both numbers on their own.
 
 ## Working with development inputs
 

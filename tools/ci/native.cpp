@@ -1,6 +1,7 @@
 #define CATCH_CONFIG_MAIN
 #include "catch.hpp"
 #include "label_error.h"
+#include "core/calibration.hpp"
 #include "core/counts.hpp"
 #include "core/curves.hpp"
 #include "core/gains.hpp"
@@ -241,4 +242,38 @@ TEST_CASE("gains include whole blocks and accumulate the last band directly") {
     CHECK(lift(1e-300, 1e300, 2e-300, 1e300) == Approx(.5));
     CHECK_THROWS_AS(sweep(negative, positive, 1, point, decile), std::invalid_argument);
     CHECK_THROWS_AS(sweep(positive, positive, 1, point, decile), std::invalid_argument);
+}
+
+TEST_CASE("calibration bins own their lower edge and the last one owns 1") {
+    const double edges[] = {0, .5, 1}, below = std::nextafter(.5, 0.);
+    modelmetrics::Calibration table(edges, 2);
+    CHECK(std::isnan(table.oe()));
+    table.add(false, 0, 1);
+    CHECK(std::isnan(table.oe()));
+    CHECK(table.ece() == 0);
+    table.add(true, below, 1);
+    table.add(false, .5, 1);
+    table.add(true, 1, 1);
+    CHECK(table[0].rows == 2);
+    CHECK(table[1].rows == 2);
+    CHECK(table[0].events == 1);
+    CHECK(table[1].mean_predicted() == .75);
+    CHECK(table.ece() == Approx(.25));
+    CHECK(table.oe() == Approx(1));
+}
+
+TEST_CASE("calibration keeps ratios exact where masses leave the double range") {
+    const double edges[] = {0, .25, .5, 1};
+    modelmetrics::Calibration table(edges, 3);
+    table.add(true, 1e-200, 1e-200);
+    table.add(false, 0, 1e300);
+    CHECK(table.total().expected.value() == 0);
+    CHECK(table.oe() / 1e200 == Approx(1));
+    CHECK(table[1].rows == 0);
+    CHECK(table[1].weight.value() == 0);
+    modelmetrics::Calibration tenths(edges, 3);
+    for (int i = 0; i < 7; ++i) tenths.add(true, 1, .1);
+    CHECK(tenths[2].event_rate() == 1);
+    CHECK(tenths[2].weight.over(tenths.total().weight) == 1);
+    CHECK(tenths.ece() == 0);
 }

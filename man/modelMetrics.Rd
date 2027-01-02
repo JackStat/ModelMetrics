@@ -23,7 +23,8 @@ binaryMetrics(
   direction = "higher",
   type = "score",
   beta = 1,
-  fpr_range = c(0, 1)
+  fpr_range = c(0, 1),
+  bins = 0:10/10
 )
 }
 \arguments{
@@ -47,8 +48,8 @@ See Details for the choices.}
 table keeps their order and duplicates.}
 
 \item{details}{Optional tables, any of \code{"confusion"}, \code{"curves"},
-\code{"gains"} and \code{"deciles"}. With \code{group_by}, also
-\code{"overall"}.}
+\code{"gains"}, \code{"deciles"} and \code{"calibration"}. With
+\code{group_by}, also \code{"overall"}.}
 
 \item{event}{Event label. Defaults to 1, TRUE or the second factor level.
 Character labels use factor order. Other numeric codes require an event.}
@@ -67,12 +68,14 @@ prediction, weight or group key is missing. The default raises an error.}
 Probabilities require "higher".}
 
 \item{type}{Use "probability" for event probabilities in [0, 1]. Required
-for \code{brier} and \code{logLoss}. The default "score" accepts any
-finite values.}
+for losses and calibration. The default "score" accepts any finite values.}
 
 \item{beta}{Positive weight on recall for \code{fScore}.}
 
 \item{fpr_range}{Increasing false positive rates in [0, 1] for \code{pauc}.}
+
+\item{bins}{Increasing edges from 0 to 1 for \code{ece} and
+\code{"calibration"}, as in \code{\link{calibration_table}}.}
 }
 \value{
 A list with three elements.
@@ -82,16 +85,19 @@ A list with three elements.
       per group.}
     \item{details}{A named list of the requested tables. \code{confusion}
       is the named matrix from \code{\link{confusionMatrix}}, \code{curves}
-      the points from \code{\link{ranking_curves}}, and \code{gains} and
-      \code{deciles} the tables from \code{\link{gains_table}}.
+      the points from \code{\link{ranking_curves}}, \code{gains} and
+      \code{deciles} the tables from \code{\link{gains_table}}, and
+      \code{calibration} the bins from \code{\link{calibration_table}}.
       \code{thresholds} has the weighted counts and each requested
       decision metric at every cutoff. A multiclass report can hold
       \code{by_class}.}
     \item{diagnostics}{\code{rows} gives the input, retained and dropped
       row counts and the retained weight. \code{undefined} names the table,
-      row, metric and reason for each \code{NA}. The reasons are
+      row, metric and reason for each undefined metric. The reasons are
       \code{empty}, \code{zero_weight}, \code{one_class} and
-      \code{zero_denominator}, in that order of priority.
+      \code{zero_denominator}, in that order of priority. Decile bands and
+      calibration bins without cases are \code{NA} in their own tables and
+      are not listed.
       \code{missing_keys} is present with \code{group_by}.}
   }
   Undefined results do not raise warnings. Zero-weight rows count as
@@ -113,7 +119,8 @@ Validate the rows once, then return the requested scalars,
       \code{\link{ranking_curves}} scalars \code{pauc}, \code{ks},
       \code{ks_signed}, \code{ks_threshold}, \code{average_precision}
       and \code{pr_auc_trapezoid}.}
-    \item{Probability}{\code{brier} and \code{logLoss}.}
+    \item{Probability}{\code{brier}, \code{logLoss}, and the
+      \code{\link{calibration_table}} scalars \code{ece} and \code{oe}.}
     \item{Decisions at a cutoff}{\code{accuracy}, \code{balancedAccuracy},
       \code{ce}, \code{precision}, \code{ppv}, \code{npv}, \code{recall},
       \code{sensitivity}, \code{tpr}, \code{specificity}, \code{tnr},
@@ -125,8 +132,8 @@ Validate the rows once, then return the requested scalars,
   An option that cannot affect the request is an error. For example,
   \code{cutoff} requires a decision metric or the confusion matrix.
 
-  Scores are not sorted for decisions at one cutoff or for probability
-  losses. Curves, gains and \code{thresholds} share one ordering.
+  Scores are not sorted for decisions at one cutoff, probability losses or
+  calibration. Curves, gains and \code{thresholds} share one ordering.
 }
 \section{Groups}{
 
@@ -188,6 +195,12 @@ z$details$thresholds
 # Precision has no denominator when no score clears the cutoff.
 modelMetrics(y, p, c("precision", "recall"), cutoff = .95)$diagnostics$undefined
 
+# Compare forecasts with event rates in two fixed bins.
+z <- modelMetrics(y, p, c("ece", "oe"), type = "probability",
+                  details = "calibration", bins = c(0, .5, 1))
+z$summary              # ECE 0.05, two events against two expected
+z$details$calibration
+
 # Compare vintages. Each ranks perfectly, but their score levels differ.
 loans <- data.frame(default = c(0, 1, 0, 1), score = c(.1, .2, .8, .9),
                     vintage = c("A", "A", "B", "B"))
@@ -206,5 +219,6 @@ z$details$by_class  # AUC 0.75 for a, then 1 for b and c
 }
 \seealso{
 \code{\link{threshold_diagnostics}}, \code{\link{ranking_curves}},
-  \code{\link{gains_table}}, \code{\link{mauc}}, \code{\link{mlogLoss}}
+  \code{\link{gains_table}}, \code{\link{calibration_table}},
+  \code{\link{mauc}}, \code{\link{mlogLoss}}
 }
