@@ -17,6 +17,7 @@ binaryMetrics(
   details = character(),
   event = NULL,
   weights = NULL,
+  group_by = NULL,
   na_rm = FALSE,
   inclusive = FALSE,
   direction = "higher",
@@ -46,15 +47,19 @@ See Details for the choices.}
 table keeps their order and duplicates.}
 
 \item{details}{Optional tables, any of \code{"confusion"}, \code{"curves"},
-\code{"gains"} and \code{"deciles"}.}
+\code{"gains"} and \code{"deciles"}. With \code{group_by}, also
+\code{"overall"}.}
 
 \item{event}{Event label. Defaults to 1, TRUE or the second factor level.
 Character labels use factor order. Other numeric codes require an event.}
 
 \item{weights}{Optional finite nonnegative case weights, one per row.}
 
+\item{group_by}{Optional data frame with one row per outcome and one named
+column per key, such as \code{loans[c("vintage", "channel")]}.}
+
 \item{na_rm}{If TRUE, omit a row from every result when its outcome,
-prediction or weight is missing. The default raises an error.}
+prediction, weight or group key is missing. The default raises an error.}
 
 \item{inclusive}{If TRUE, a score equal to a cutoff predicts the event.}
 
@@ -72,8 +77,9 @@ finite values.}
 \value{
 A list with three elements.
   \describe{
-    \item{summary}{A one-row data frame with \code{n_input},
-      \code{n_retained}, \code{weight_sum} and the requested metrics.}
+    \item{summary}{A data frame with \code{n_input}, \code{n_retained},
+      \code{weight_sum} and the requested metrics. It has one row, or one
+      per group.}
     \item{details}{A named list of the requested tables. \code{confusion}
       is the named matrix from \code{\link{confusionMatrix}}, \code{curves}
       the points from \code{\link{ranking_curves}}, and \code{gains} and
@@ -85,7 +91,8 @@ A list with three elements.
       row counts and the retained weight. \code{undefined} names the table,
       row, metric and reason for each \code{NA}. The reasons are
       \code{empty}, \code{zero_weight}, \code{one_class} and
-      \code{zero_denominator}, in that order of priority.}
+      \code{zero_denominator}, in that order of priority.
+      \code{missing_keys} is present with \code{group_by}.}
   }
   Undefined results do not raise warnings. Zero-weight rows count as
   retained.
@@ -121,11 +128,37 @@ Validate the rows once, then return the requested scalars,
   Scores are not sorted for decisions at one cutoff or for probability
   losses. Curves, gains and \code{thresholds} share one ordering.
 }
+\section{Groups}{
+
+  \code{group_by} scores each observed combination of keys separately, in
+  the order the combinations first appear. The key columns come first in
+  \code{summary}, in each detail table and in \code{diagnostics}. A group
+  stays in the report even if every one of its rows is omitted. Rows with a
+  missing key belong to no group, and \code{diagnostics$missing_keys} counts
+  them. The event and class order come from the whole input.
+
+  \code{confusion} becomes a data frame with one row of \code{tp},
+  \code{fp}, \code{fn} and \code{tn} per group. \code{"overall"} adds
+  three ways to summarize all groups.
+  \describe{
+    \item{\code{pooled}}{The metric on all retained rows together. A pooled
+      AUC also compares events with non-events from other groups.}
+    \item{\code{macro}}{The mean of the group values, counting every group
+      equally.}
+    \item{\code{weighted}}{The mean of the group values, weighted by
+      retained weight. Groups without weight do not count.}
+  }
+  These can differ widely. In the example, scores rank perfectly within
+  each vintage, but the vintages sit at different levels. Both means of AUC
+  are 1 and the pooled AUC is 0.75. A mean is \code{NA} if any group it
+  counts is undefined.
+}
+
 \section{Multiclass reports}{
 
   With class columns, \code{modelMetrics} accepts \code{metrics},
-  \code{details}, \code{weights}, \code{na_rm} and \code{type} as above,
-  and two more options.
+  \code{details}, \code{weights}, \code{group_by}, \code{na_rm} and
+  \code{type} as above, and two more options.
   \describe{
     \item{\code{classes}}{The complete class order, as in \code{\link{mauc}}.
       Named columns always match by label. Unnamed columns require it.}
@@ -134,9 +167,10 @@ Validate the rows once, then return the requested scalars,
   }
   The metrics are \code{mauc}, the average one-vs-rest AUC, and
   \code{mlogLoss}. The log loss requires \code{type = "probability"}, which
-  checks that every row sums to one. The one detail table is
+  checks that every row sums to one. The detail tables are
   \code{"by_class"}, with the label, retained rows, retained weight and AUC
-  of each class. Options for binary decisions and curves are errors.
+  of each class, and \code{"overall"} for groups. Options for binary
+  decisions and curves are errors.
 
   If a class is absent or is the only one present, its AUC and \code{mauc}
   are \code{NA} with the reason \code{one_class}. Request \code{"by_class"}
@@ -153,6 +187,14 @@ z$details$thresholds
 
 # Precision has no denominator when no score clears the cutoff.
 modelMetrics(y, p, c("precision", "recall"), cutoff = .95)$diagnostics$undefined
+
+# Compare vintages. Each ranks perfectly, but their score levels differ.
+loans <- data.frame(default = c(0, 1, 0, 1), score = c(.1, .2, .8, .9),
+                    vintage = c("A", "A", "B", "B"))
+z <- modelMetrics(loans$default, loans$score, "auc",
+                  group_by = loans["vintage"], details = "overall")
+z$summary          # AUC 1 in each vintage
+z$details$overall  # pooled 0.75, both means 1
 
 # Supply one named column per class for a multiclass report.
 y <- c("a", "a", "b", "c")

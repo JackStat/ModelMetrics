@@ -34,3 +34,5 @@ Rscript --vanilla tools/mm-16/verify.R > artifacts/review/multiclass-auc.txt
 cat artifacts/review/multiclass-auc.txt
 Rscript --vanilla tools/mm-20/verify.R > artifacts/review/combined.txt
 cat artifacts/review/combined.txt
+Rscript --vanilla tools/mm-21/verify.R > artifacts/review/grouped.txt
+cat artifacts/review/grouped.txt

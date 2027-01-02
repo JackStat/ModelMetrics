@@ -128,6 +128,19 @@ report$summary           # mauc 0.917, mlogLoss 0.747
 report$details$by_class  # AUC 0.75 for a, 1 for b and c
 ```
 
+Use `group_by` to score each group separately. In this example every vintage
+ranks its loans perfectly, but the vintages have different score levels, so
+the pooled AUC is lower than either one.
+
+```r
+loans <- data.frame(default = c(0, 1, 0, 1), score = c(.1, .2, .8, .9),
+                    vintage = c("A", "A", "B", "B"))
+report <- modelMetrics(loans$default, loans$score, "auc",
+                       group_by = loans["vintage"], details = "overall")
+report$summary          # AUC 1 in each vintage
+report$details$overall  # pooled 0.75, mean of the vintages 1
+```
+
 ## Working with development inputs
 
 Keep outcomes, predictions and any weights in the same row order. Missing

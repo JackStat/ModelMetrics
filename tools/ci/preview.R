@@ -87,4 +87,5 @@ if (!grepl("0.875", examples, fixed = TRUE) || !grepl("zero_denominator", exampl
   stop("Missing rendered combined report")
 if (!grepl("0.9166667", examples, fixed = TRUE) || !grepl("n_retained weight_sum  auc", examples, fixed = TRUE))
   stop("Missing rendered multiclass report")
+if (!grepl("1    pooled 0.75", examples, fixed = TRUE)) stop("Missing rendered grouped report")
 cat("Verified the combined reports and their undefined-metric reason.\n")

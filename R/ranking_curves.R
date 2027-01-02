@@ -96,21 +96,24 @@ ranking_curves <- function(actual, predicted, ..., event = NULL, weights = NULL,
     if (!d$positive || !d$negative) "one_class" else NA_character_
   blocks <- NULL
   if (is.na(reason))
-    blocks <- .order_scores(d, direction == "lower", keep_counts = keep_counts)$blocks
+    blocks <- .order_scores(d, direction == "lower", keep_counts = keep_counts)$blocks[[1L]]
   info <- list(direction = direction, n_input = length(actual), n_retained = d$n_retained,
                weight_sum = d$weight_sum, reason = reason)
   list(blocks = blocks, info = info)
 }
 
-# One ordering serves the score blocks and any fixed cutoffs.
+# One ordering per group serves the score blocks and any fixed cutoffs.
 .order_scores <- function(d, lower, cutoff = numeric(), inclusive = TRUE,
-                          keep_blocks = TRUE, keep_counts = FALSE) {
+                          keep_blocks = TRUE, keep_counts = FALSE, rows = .group_rows(d)) {
   weights <- if (is.null(d$weights)) rep.int(1, length(d$actual)) else d$weights
   orient <- function(x) if (lower) -x else x
   raw <- threshold_counts_(as.integer(d$actual), orient(d$predicted), weights,
-                           list(which(d$keep)), orient(cutoff), inclusive, keep_blocks, keep_counts)
-  blocks <- if (keep_blocks) raw$blocks[[1L]]
-  if (lower && keep_blocks) blocks[, 1L] <- -blocks[, 1L]
+                           rows, orient(cutoff), inclusive, keep_blocks, keep_counts)
+  blocks <- raw$blocks
+  if (lower) blocks <- lapply(blocks, function(x) {
+    x[, 1L] <- -x[, 1L]
+    x
+  })
   list(counts = raw$counts, blocks = blocks)
 }
 

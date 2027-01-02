@@ -104,14 +104,13 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
 }
 
 # One-vs-rest areas and class masses in class order. AUC consumes one score
-# column at a time. Keep the physical order and a shared row mask instead of
+# column at a time. Keep the physical order and a shared row index instead of
 # copying a second score matrix.
-.class_areas <- function(d) {
-  rows <- d$keep
-  w <- d$weights
+.class_areas <- function(d, rows = which(d$keep)) {
+  w <- d$weights[rows]
   if (!is.null(w)) {
-    rows <- rows & w > 0
-    w <- w[rows]
+    rows <- rows[w > 0]
+    w <- w[w > 0]
     # Equal positive weights cancel from all pairs and class shares.
     if (all(w == w[1L])) w <- NULL
   }

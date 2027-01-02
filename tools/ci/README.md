@@ -63,6 +63,9 @@ artifact includes `multiclass-auc.txt`.
 The [MM-20 combined review](../mm-20/README.md) compares mixed binary and
 multiclass requests with the contract fixtures and direct calculations.
 Its results are in `combined.txt`.
+The [MM-21 grouped review](../mm-21/README.md) checks each group, the pooled
+value and both group means against direct calculations. Its results are in
+`grouped.txt`.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

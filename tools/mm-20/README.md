@@ -88,7 +88,7 @@ for the binary one.
   Code that always passes `cutoff` must drop it for a ranking-only request.
 - `brier` and `logLoss` require `type = "probability"`. The default is `"score"`.
 - `ce` compares scores with the cutoff. Literal labels stay with `ce()`.
-- `confusion` is one matrix. MM-21 must choose its shape for several groups.
+- `confusion` is one matrix. [MM-21](../mm-21/README.md) uses one row per group instead.
 - Multiclass requests go through `modelMetrics()` only. The plan names two
   exports, so `classes` and `average` arrive through `...` and have their own
   help section. A third export, such as `multiclassMetrics()`, would put them
@@ -102,8 +102,8 @@ for the binary one.
 
 All binary metrics use the same outcome, prediction and weight, so joint
 omission drops the same rows as the separate calls. The same holds for
-`mauc` and `mlogLoss`, which both need every class column. Group keys in
-MM-21 can change that.
+`mauc` and `mlogLoss`, which both need every class column. Group keys join
+the mask in MM-21.
 
 ## Not included
 
@@ -112,7 +112,7 @@ MM-21 can change that.
   highest score. The contract has no rule for tied scores, and no separate
   function exists to match.
 - Fitted models. Use the [individual methods](../../man/fitted_metrics.Rd).
-- Groups (MM-21) and calibration (MM-22). `group_by` is an error for now.
+- Calibration (MM-22). [MM-21](../mm-21/README.md) adds groups.
 - Timing claims. MM-23 and MM-25 own the measurements.
 
 ## Reproduce

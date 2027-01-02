@@ -4,8 +4,10 @@
   validated pass. Ask for scalars by name, and optionally for the confusion
   matrix, curves, gains, deciles or a table of cutoffs. Give
   `modelMetrics()` one column per class for `mauc`, `mlogLoss` and a table
-  of class results. Undefined values are `NA` with a reason in
-  `diagnostics`. Grouped and fitted-model reports are not supported yet.
+  of class results. Use `group_by` to score each group separately, and
+  `details = "overall"` to compare pooled values with group means.
+  Undefined values are `NA` with a reason in `diagnostics`. Fitted-model
+  reports are not supported yet.
 * `mauc()` now names each one-vs-rest AUC by its class. The default
   remains the macro mean. Use `average = "prevalence"` to weight each
   area by its class share and `weights` to give cases different weights.

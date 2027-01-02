@@ -199,7 +199,7 @@ test_that("requests are explicit and inapplicable options are rejected", {
   expect_error(modelMetrics(y, p, "recall", thresholds = Inf), "finite")
   expect_error(modelMetrics(y, p, "fScore", beta = 0), "beta")
   expect_error(modelMetrics(y, p, "pauc", fpr_range = c(.5, .5)), "fpr_range")
-  expect_error(modelMetrics(y, p, "auc", group_by = y), "unused")
+  expect_error(modelMetrics(y, p, "auc", group = y), "unused")
   expect_error(modelMetrics(y, c(.2, NA), "auc"), "Missing predicted")
   expect_error(modelMetrics(y, .2, "auc"), "same length")
   expect_error(modelMetrics(c(1.5, 2.5), p, "auc"), "binary truth")

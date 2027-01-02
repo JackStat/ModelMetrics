@@ -139,7 +139,7 @@ test_that("multiclass requests are explicit and validated before scoring", {
   for (option in list(list(cutoff = .5), list(thresholds = .5), list(event = "a"), list(beta = 2),
                       list(inclusive = TRUE), list(direction = "lower"), list(fpr_range = c(0, .5))))
     expect_error(do.call(ask, c("mauc", option)), paste(names(option), "does not apply to class columns"))
-  expect_error(ask("mauc", group_by = labels), "unused")
+  expect_error(ask("mauc", group = labels), "unused")
   # Scores need not be probabilities. Declared probabilities must be.
   expect_equal(ask("mauc", p = probs * 10 - 3)$summary$mauc, 11/12)
   expect_error(ask("mauc", p = probs * 2, type = "probability"), "\\[0,1\\]")

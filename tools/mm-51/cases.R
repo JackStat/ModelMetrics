@@ -238,6 +238,22 @@ edges <- list(
          diagnostics = list(rows = data.frame(n_input = 4L, n_retained = 4L, n_dropped = 0L, weight_sum = 8),
                             undefined = data.frame(table = character(), row = integer(), metric = character(),
                                                    reason = character(), stringsAsFactors = FALSE)))),
+  modelMetrics.groups = case("two vintages, pooled and averaged",
+    list(c(0, 1, 0, 1), c(.1, .2, .8, .9), "auc", details = "overall",
+         group_by = data.frame(vintage = c("A", "A", "B", "B"), stringsAsFactors = FALSE)),
+    local({
+      rows <- data.frame(vintage = c("A", "B"), n_input = 2L, n_retained = 2L, weight_sum = 2,
+                         stringsAsFactors = FALSE)
+      none <- data.frame(vintage = character(), table = character(), row = integer(),
+                         metric = character(), reason = character(), stringsAsFactors = FALSE)
+      list(summary = cbind(rows, auc = 1),
+           details = list(overall = data.frame(aggregate = c("pooled", "macro", "weighted"),
+                                               auc = c(.75, 1, 1), stringsAsFactors = FALSE)),
+           diagnostics = list(rows = cbind(rows[1:3], n_dropped = 0L, rows[4]), undefined = none,
+                              missing_keys = 0L))
+    })),
+  modelMetrics.key = case("missing group key", list(0:1, c(.1, .9), "auc", group_by = data.frame(g = c(1, NA))),
+                          NULL, "Missing g at row 2"),
   modelMetrics.family = case("binary cutoff with class columns", c(queue, list("mauc", cutoff = .5)), NULL,
                              "cutoff does not apply"),
   modelMetrics.scale = case("probability loss on scores", list(0:1, c(300, 700), "brier"), NULL,
