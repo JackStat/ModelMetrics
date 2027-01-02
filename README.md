@@ -134,7 +134,8 @@ report$details$by_class  # AUC 0.75 for a, 1 for b and c
 Missing values cause an error unless you set `na_rm = TRUE`, which drops any row
 with a missing outcome, prediction or weight. If the outcome is a factor, its
 second level is the event. Use `event` to choose a different one, and make sure
-the scores are for that event.
+the scores are for that event. Text labels such as `"Good"` and `"bad"` always
+need it, because their sorted order depends on the locale.
 
 ```r
 outcome <- factor(c("yes", "no", "yes"), levels = c("yes", "no"))
@@ -154,7 +155,7 @@ logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1))  # 1.740302
 For multiclass predictions, `mauc()` and `mlogLoss()` match column names to the
 labels, and the match has to be exact. If the matrix has no column names, pass
 them in order with `classes`. For `mlogLoss()`, the probabilities in each row
-must sum to one within `1e-12`. If a class doesn't occur in the data you are
+must sum to one within `1e-6`. If a class doesn't occur in the data you are
 scoring, keep its factor level and its column.
 
 `mauc()` returns an AUC for each class and their average. Use

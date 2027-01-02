@@ -70,7 +70,7 @@ Lower is better. A model that spreads its probability evenly over the classes sc
 
 > **Example.** The four starting rows give 0.80, 0.30, 0.70 and 0.60 to the correct class. Their negative logs average 0.574, compared with 1.099 for an even three-way split. Row 2 costs 1.204, and only its probability for class B matters.
 
-Name each column after its class, or pass `classes` in column order if the matrix has no names. Labels must match exactly, so `01` and `1` are different. Each row must contain probabilities between 0 and 1 that sum to one within `1e-12`. Keep a column for every class, including any that don’t appear in the data you are scoring.
+Name each column after its class, or pass `classes` in column order if the matrix has no names. Labels must match exactly, so `01` and `1` are different. Each row must contain probabilities between 0 and 1 that sum to one within `1e-6`. Keep a column for every class, including any that don’t appear in the data you are scoring.
 
 ## Computation
 

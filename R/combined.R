@@ -19,7 +19,8 @@
 #' @param details Optional tables, any of \code{"confusion"}, \code{"curves"},
 #'   \code{"gains"} and \code{"deciles"}.
 #' @param event Event label. Defaults to 1, TRUE or the second factor level.
-#'   Character labels use factor order. Other numeric codes require an event.
+#'   For text labels it is the second in sorted order. Name the event if
+#'   capitals or the locale could change that order, and for other numeric codes.
 #' @param weights Optional finite nonnegative case weights, one per row.
 #' @param na_rm If TRUE, omit a row from every result when its outcome,
 #'   prediction or weight is missing. The default raises an error.

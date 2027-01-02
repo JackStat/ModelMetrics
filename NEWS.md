@@ -70,6 +70,9 @@
   error unless you set `na_rm = TRUE`.
 * For a factor with two levels, the second level is the event. Use `event` to
   choose another, or for codes such as 1 and 2. `ce()` compares factors by label.
+* Binary metrics ask for `event` if the order of two text labels depends on
+  capitals or the locale, as with "Good" and "bad". Otherwise the same code could
+  pick a different event on another computer.
 * Vector calls accept nonnegative case `weights`. Rows with zero weight are still checked but don't affect the result.
 * Vector calls to `auc()` and `gini()` also accept `direction = "lower"`, and
   `sorted = TRUE` to check that the scores are in order. Scores can be ascending or
@@ -79,6 +82,9 @@
   no column names. Include unused factor levels. Numeric labels must match exactly,
   so use text labels for codes such as "01". If a class is absent, its AUC and the
   average are undefined, and the other AUCs and the log loss are still returned.
+* For `mlogLoss()`, the probabilities in each row must sum to one within 1e-6.
+  Earlier development builds used 1e-12, which rejected single-precision
+  predictions, including in `caret::mnLogLoss()`.
 
 ## Fitted models
 

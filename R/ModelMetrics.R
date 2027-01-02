@@ -20,7 +20,7 @@ NULL
 #'   factor. Factors are matched by label.
 #' @param predicted A matrix or data frame of probabilities, with one column for
 #'   each class. Name the columns after the classes. Each row must add up to one,
-#'   within 1e-12.
+#'   within 1e-6.
 #' @param ... Not used. Options after this must be named.
 #' @param classes All the classes, in order, including any that don't appear in
 #'   \code{actual}. The default is the factor levels, or the observed labels in
@@ -31,7 +31,10 @@ NULL
 #'   default missing values cause an error.
 #' @param weights Optional case weights, one per row. They must be finite and not
 #'   negative.
-#' @details Probabilities are clipped to between 1e-15 and 1 - 1e-15 before taking
+#' @details Single-precision predictions are usually within the row-sum limit. With
+#'   many hundreds of classes, divide each row by its sum first.
+#'
+#'   Probabilities are clipped to between 1e-15 and 1 - 1e-15 before taking
 #'   the log, so a class that was given zero probability adds a large but finite
 #'   loss. Every column is checked first, including in rows with zero weight.
 #'
@@ -162,8 +165,9 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
 #' @param actual Observed binary outcomes.
 #' @param ... Not used. Options after this must be named.
 #' @param event The label that counts as the event. Defaults to 1, TRUE or the
-#'   second factor level. Character labels are ordered as \code{factor()} would
-#'   order them. Required for other numeric codes, such as 1 and 2.
+#'   second factor level. For text labels it is the second in sorted order, but
+#'   you have to name the event if capitals or the locale could change that order.
+#'   Also required for other numeric codes, such as 1 and 2.
 #' @param na_rm If TRUE, drop rows with a missing value in any input. By default
 #'   missing values cause an error.
 #' @param predicted Scores or probabilities for the event, in the same order as

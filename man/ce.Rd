@@ -60,8 +60,9 @@ For "probability", predictions and cutoff must be between 0 and 1 and
 direction must be "higher".}
 
 \item{event}{The label that counts as the event. Defaults to 1, TRUE or the
-second factor level. Character labels are ordered as \code{factor()} would
-order them. Required for other numeric codes, such as 1 and 2.}
+second factor level. For text labels it is the second in sorted order, but
+you have to name the event if capitals or the locale could change that order.
+Also required for other numeric codes, such as 1 and 2.}
 
 \item{cutoff}{A single number. Scores above it predict the event. By default a
 score equal to the cutoff predicts the non-event.}

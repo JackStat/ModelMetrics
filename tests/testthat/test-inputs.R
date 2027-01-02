@@ -207,3 +207,51 @@ test_that("weighted ranking matches an independent pair count after omission", {
     expect_equal(auc(y, x, weights = w, na_rm = TRUE, direction = "lower"), 1 - want)
   }
 })
+
+test_that("probability rows allow single-precision rounding and nothing coarser", {
+  single <- function(x) {
+    x[] <- readBin(writeBin(as.vector(x), raw(), size = 4L), "numeric", length(x), size = 4L)
+    x
+  }
+  y <- c("a", "b", "c")
+  p <- cbind(a = c(.7, .2, .1), b = c(.2, .7, 1/3), c = c(.1, .1, 17/30))
+  q <- single(p)
+  expect_gt(max(abs(rowSums(q) - 1)), 1e-9)
+  expect_equal(mlogLoss(y, q), -mean(log(c(.7, .7, 17/30))), tolerance = 1e-7)
+  expect_equal(mlogLoss(y, as.data.frame(q)), mlogLoss(y, q))
+  expect_equal(modelMetrics(y, q, "mlogLoss", type = "probability")$summary$mlogLoss, mlogLoss(y, q))
+  shift <- function(by) replace(p, 1, .7 + by)
+  for (by in c(-9e-7, 9e-7)) expect_equal(mlogLoss(y, shift(by)), mlogLoss(y, p), tolerance = 1e-6)
+  for (by in c(-2e-6, 2e-6, 1e-4)) expect_error(mlogLoss(y, shift(by)), "sum to one within 1e-6")
+})
+
+test_that("text labels need an event when their order depends on the locale", {
+  x <- c(.1, .9)
+  # Results that were already the same everywhere keep the default.
+  for (y in list(c("no", "yes"), c("No", "Yes"), c("Case", "control"), c("0", "1"),
+                 c("<=50K", ">50K")))
+    expect_equal(auc(y, x), 1)
+  for (y in list(c("Good", "bad"), c("bad", "Good"), c("a", "A"), c("Yes", "no"))) {
+    expect_error(auc(y, x), "Supply event.*locale")
+    expect_error(brier(y, x), "Supply event.*locale")
+    expect_error(confusionMatrix(y, x), "Supply event.*locale")
+    expect_error(modelMetrics(y, x, "auc"), "Supply event.*locale")
+    expect_equal(auc(y, x, event = y[2]), 1)
+    expect_equal(auc(y, x, event = y[1]), 0)
+    # Factor levels state the order, and direct labels have no event.
+    expect_equal(auc(factor(y, levels = y), x), 1)
+    expect_equal(ce(y, rev(y)), 1)
+  }
+  expect_error(auc(c("Good", NA, "bad"), c(.1, .5, .9), na_rm = TRUE), "Supply event")
+})
+
+test_that("the default text event is the same in every locale", {
+  old <- Sys.getlocale("LC_COLLATE")
+  on.exit(Sys.setlocale("LC_COLLATE", old))
+  outcome <- function(y) tryCatch(auc(y, c(.1, .9)), error = function(e) "event needed")
+  labels <- list(c("no", "yes"), c("Good", "bad"), c("a", "A"), c("Case", "control"))
+  for (locale in c("C", "en_US.UTF-8")) {
+    if (suppressWarnings(Sys.setlocale("LC_COLLATE", locale)) == "") next
+    expect_identical(lapply(labels, outcome), list(1, "event needed", "event needed", 1))
+  }
+})

@@ -10,7 +10,7 @@ from lxml import html
 HERE = Path(__file__).parent
 # Link to the implementation the metric chapters describe. Move this pin when
 # the code changes, and review the Computation sections at the same time.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/0748b475851894594c8e8cc8b1351e1ea9480139/"
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/2a84259b84b552185ee0e951f6a48cc4a4bc508b/"
 FILES = {
     "auc": ("R/auc.R", "src/core/auc.hpp", "src/core/weighted_auc.hpp"),
     "gini": ("R/gini.R", "R/auc.R", "src/core/auc.hpp"),

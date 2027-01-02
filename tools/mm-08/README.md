@@ -34,7 +34,8 @@ mauc(y, unname(p), classes = c("b", "a", "c"))
   The macro mean is NA. Other class AUCs and the loss remain available.
 - Use finite scores for [mauc](../../man/mauc.Rd) and probabilities for
   [mlogLoss](../../man/mlogLoss.Rd). Each probability must be in [0, 1]
-  and each complete row must sum to one within 1e-12. With `na_rm = TRUE`,
+  and each complete row must sum to one within 1e-6 (1e-12 until the
+  [MM-02 sign-off](../mm-02/README.md#maintainer-sign-off)). With `na_rm = TRUE`,
   a missing value in any class column removes the whole row. An unknown
   label still raises an error even if a prediction is missing.
 

@@ -55,8 +55,9 @@ Continuous outcomes aren't supported.}
 \item{predicted}{Scores for the event.}
 
 \item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
-TRUE or the second factor level. Character labels are ordered as
-\code{factor()} would order them. Required for other numeric codes, such as 1 and 2.}
+TRUE or the second factor level. For text labels it is the second in sorted
+order, but you have to name the event if capitals or the locale could change that
+order. Also required for other numeric codes, such as 1 and 2.}
 
 \item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
 missing values cause an error.}

@@ -12,7 +12,7 @@ factor. Factors are matched by label.}
 
 \item{predicted}{A matrix or data frame of probabilities, with one column for
 each class. Name the columns after the classes. Each row must add up to one,
-within 1e-12.}
+within 1e-6.}
 
 \item{...}{Not used. Options after this must be named.}
 
@@ -38,7 +38,10 @@ The average negative log of the probability given to the class that
   was observed. Lower is better.
 }
 \details{
-Probabilities are clipped to between 1e-15 and 1 - 1e-15 before taking
+Single-precision predictions are usually within the row-sum limit. With
+  many hundreds of classes, divide each row by its sum first.
+
+  Probabilities are clipped to between 1e-15 and 1 - 1e-15 before taking
   the log, so a class that was given zero probability adds a large but finite
   loss. Every column is checked first, including in rows with zero weight.
 
