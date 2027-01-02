@@ -38,3 +38,18 @@ pages and the one-file preview. Run it again after any pkgdown rebuild.
 The package help files and metric code are separate from these site chapters.
 When the implementation changes, review `metric_notes.py` source links,
 the documented conventions, the lab logic and the performance article together.
+
+## Updating the AUC benchmark
+
+The performance article renders all 48 comparisons offline from
+`tools/site/mm-03-summary.tsv`, a verbatim copy of
+[the MM-03 summary](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/summary.tsv).
+The article uses `rprojroot` to locate `auc_benchmarks.R` during knitting.
+The default view works without JavaScript. The controls in `pkgdown/extra.js`
+switch between the other recorded runs.
+
+Keep this snapshot as the 1.x baseline. For a new comparison, pin the build
+and evidence revision, verify agreement with the reference, and identify
+whether the timing includes public input checks. Report the hardware, actual
+thread count and memory measurement method with each run. Keep results for
+a released function separate from measurements of the prototype.

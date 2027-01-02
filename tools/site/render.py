@@ -21,7 +21,7 @@ CRAN='https://cran.r-project.org/package=ModelMetrics'
 ver=re.search(r'^Version: (.*)$',Path('DESCRIPTION').read_text(),re.M)[1]
 meta={
 'start':('Get started','Choosing a metric','Fit a logistic regression, score unseen rows and choose the right input for each metric.','auc brier ce confusionMatrix'),
-'performance':('Implementation','Where ModelMetrics saves time','Follow the rank calculation and compare one cutoff with 99 using measured reporting times.','auc confusionMatrix fScore ce mauc mlogLoss'),
+'performance':('Benchmarks','AUC benchmarks and performance','Compare 1.x AUC timings with the 2.0 prototype from 100,000 to five million rows, then see when a shared sort pays off.','auc confusionMatrix fScore ce mauc mlogLoss'),
 'pharma':('Pharma','Binary trial endpoints','Audit a week-12 response flag, reconcile individual discrepancies and reproduce a fitted-model error.','ce confusionMatrix recall tnr npv brier kappa'),
 'credit':('Credit risk','Default probabilities','Two scorecards put every account in the same order. Their probability estimates tell a different story.','auc gini brier logLoss'),
 'fraud':('Payments','Fraud review capacity','Compare three queues of alerts and work out when the next investigation is worthwhile.','ppv recall f1Score fScore mcc'),
