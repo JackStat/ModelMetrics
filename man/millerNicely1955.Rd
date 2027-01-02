@@ -16,7 +16,7 @@ A data frame with 36 cells and 3 columns.
 G. A. Miller and P. E. Nicely (1955). An analysis of perceptual
   confusions among some English consonants. Journal of the Acoustical
   Society of America 27, 338-352, Table XVIII, p. 346.
-  \doi{10.1121/1.1907526}
+  \href{https://doi.org/10.1121/1.1907526}{10.1121/1.1907526}
 }
 \usage{
 millerNicely1955

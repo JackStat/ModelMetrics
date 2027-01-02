@@ -110,6 +110,7 @@ The package currently uses column position even when names are present.
 
 ## Examples and performance
 
+- [Reproducing the Classics](vignettes/articles/classics.Rmd) uses nine historical datasets included in the development build. Try `data(brier1950)` and `with(brier1950, brier(rain, probability))` to recover the binary score of 0.095.
 - [Getting started](vignettes/articles/start.Rmd) walks through a fitted model and held-out predictions.
 - [Fraud review](vignettes/articles/fraud.Rmd) compares precision and recall when review capacity is limited.
 - [Demand forecasting](vignettes/articles/retail.Rmd) shows how the choice of error measure changes which forecast wins.

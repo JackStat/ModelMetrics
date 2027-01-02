@@ -153,7 +153,17 @@
     if(other)out.push(call(other,other));
     return out.join("\n");
   }
-  const api={titles,aliases,names,family,classification,scenarios,example,calculate,rebalance,rCode};
+  // M3 first-horizon sMAPE. Keep small differences visible when naming a winner.
+  function forecastComparison(actual, forecasts){
+    const errors=forecasts.map(f=>200*Math.abs(actual-f)/(actual+f));
+    const [a,b]=errors;
+    let digits=2;
+    while(digits<12 && ((a!==b && a.toFixed(digits)===b.toFixed(digits)) ||
+          errors.some(e=>e>0 && Number(e.toFixed(digits))===0))) digits++;
+    return {errors,labels:errors.map(e=>e.toFixed(digits)+"%"),
+            winner:a===b?"Tie":a<b?"Naive2":"Theta"};
+  }
+  const api={titles,aliases,names,family,classification,scenarios,example,calculate,rebalance,rCode,forecastComparison};
   if(typeof module!=="undefined"&&module.exports){module.exports=api;return}
   const ink="var(--lab-accent)",orange="var(--lab-dot)",muted="var(--lab-line)";
   function graph(label,body){
@@ -562,8 +572,10 @@
       el.innerHTML=`<div class="classic-actions">${controls}</div>
         <div class="study-view"></div><div class="classic-summary" aria-live="polite"></div>`;
       const input=el.querySelector("select,input"), buttons=el.querySelectorAll("button");
+      let lastValid=input.value;
       function update(){
         if(!input.validity.valid || input.value==="")return;
+        lastValid=input.value;
         const [view,stats]=render(Number(input.value));
         el.querySelector(".study-view").innerHTML=view;
         el.querySelector(".classic-summary").innerHTML=Object.entries(stats)
@@ -571,7 +583,7 @@
       }
       input.oninput=update;
       input.onchange=()=>{
-        if(!input.validity.valid || input.value==="")input.value=input.defaultValue;
+        if(!input.validity.valid || input.value==="")input.value=lastValid;
         update();
       };
       update();
@@ -626,14 +638,13 @@
         button("Previous")+button("Next"),value=>{
           const i=value-1, y=data.actual[i], methods=["Naive2","Theta"];
           const forecasts=[data.naive2[i],data.theta[i]];
-          const errors=forecasts.map(f=>200*Math.abs(y-f)/(y+f));
+          const {errors,labels,winner}=forecastComparison(y,forecasts);
           const scale=Math.max(...errors,Number.EPSILON);
-          const rows=methods.map((name,j)=>[name+" · "+forecasts[j].toFixed(2),errors[j].toFixed(2)+"%",errors[j]/scale]);
+          const rows=methods.map((name,j)=>[name+" · "+forecasts[j].toFixed(2),labels[j],errors[j]/scale]);
           const buttons=el.querySelectorAll("button");
           buttons[0].disabled=value===1;
           buttons[1].disabled=value===n;
-          return [bars(rows),{Series:data.series[i],Actual:y.toFixed(2),"Lower error":
-            errors[0]===errors[1]?"Tie":methods[errors[0]<errors[1]?0:1]}];
+          return [bars(rows),{Series:data.series[i],Actual:y.toFixed(2),"Lower error":winner}];
         });
       ui.buttons[0].onclick=()=>ui.set(Math.max(1,Number(ui.input.value)-1));
       ui.buttons[1].onclick=()=>ui.set(Math.min(n,Number(ui.input.value)+1));

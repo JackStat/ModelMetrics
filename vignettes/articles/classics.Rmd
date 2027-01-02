@@ -25,7 +25,7 @@ Explore nine studies with the data that ship with ModelMetrics. Each article pai
 
 ## Load the data in R
 
-The examples ship with this development build of ModelMetrics. After installing it, use the standard R data and help commands. The data load locally without downloads or extra packages.
+The historical datasets require the development build of ModelMetrics. Install it with `remotes::install_github("JackStat/ModelMetrics", ref = "codex/integration")` and restart R if an older version is loaded. Then use the standard R data and help commands. The data load locally without downloads or extra packages.
 
 ```{r, message=FALSE}
 library(ModelMetrics)

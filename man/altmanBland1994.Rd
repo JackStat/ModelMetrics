@@ -13,9 +13,9 @@ A data frame with 344 rows and 2 columns.
 }
 \source{
 D. G. Altman and J. M. Bland (1994). Diagnostic tests 1.
-  Sensitivity and specificity. BMJ 308, 1552. \doi{10.1136/bmj.308.6943.1552}
+  Sensitivity and specificity. BMJ 308, 1552. \href{https://doi.org/10.1136/bmj.308.6943.1552}{10.1136/bmj.308.6943.1552}
   See also Diagnostic tests 2. Predictive values. BMJ 309, 102.
-  \doi{10.1136/bmj.309.6947.102}
+  \href{https://doi.org/10.1136/bmj.309.6947.102}{10.1136/bmj.309.6947.102}
 }
 \usage{
 altmanBland1994

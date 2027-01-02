@@ -4,8 +4,8 @@
 #'
 #' @param actual Observed binary labels. Use 1 for the event and 0 for the non-event.
 #' @param predicted Scores in observation order. Higher scores favor the event.
-#' @param \dots additional parameters to be passed the the s3 methods
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#' @param \dots Additional arguments passed to the S3 methods.
+#' @param modelObject A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.
 #'
 #' @details The empirical AUC counts a tie as half a win. See
 #'   \code{\link{hanleyMcNeil1982}} for grouped CT ratings and

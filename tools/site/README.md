@@ -71,3 +71,8 @@ package solely on a version match, since older builds can share the version.
 Add future datasets to the Example data lists in `_pkgdown.yml` and
 `sections.json`. Link the paper and distinguish reported values from fresh
 calculations on a subset.
+
+The CI preview also uses Node.js to check the M3 study. Run
+`Rscript --vanilla tools/ci/preview.R` after `tools/ci/build.R` to verify the
+rendered payload. The check compares the displayed errors and winner for
+each of the 3,003 series, including small errors hidden by ordinary rounding.

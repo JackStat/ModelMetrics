@@ -35,7 +35,7 @@
 #' @source G. A. Miller and P. E. Nicely (1955). An analysis of perceptual
 #'   confusions among some English consonants. Journal of the Acoustical
 #'   Society of America 27, 338-352, Table XVIII, p. 346.
-#'   \doi{10.1121/1.1907526}
+#'   \href{https://doi.org/10.1121/1.1907526}{10.1121/1.1907526}
 #' @examples
 #' data(millerNicely1955)
 #' with(millerNicely1955, 1 - ce(rep(as.integer(spoken), count),
@@ -57,7 +57,7 @@
 #' }
 #' @source G. E. P. Box and D. R. Cox (1964). An analysis of transformations.
 #'   Journal of the Royal Statistical Society, Series B 26, Tables 1 and 2,
-#'   pp. 220-221. \doi{10.1111/j.2517-6161.1964.tb00553.x}
+#'   pp. 220-221. \href{https://doi.org/10.1111/j.2517-6161.1964.tb00553.x}{10.1111/j.2517-6161.1964.tb00553.x}
 #' @examples
 #' data(boxCox1964)
 #' fit <- stats::lm(time ~ poison + treatment, data = boxCox1964)
@@ -79,7 +79,7 @@
 #' }
 #' @source J. A. Hanley and B. J. McNeil (1982). The meaning and use of the
 #'   area under a receiver operating characteristic (ROC) curve.
-#'   Radiology 143, 29-36, Tables I and II. \doi{10.1148/radiology.143.1.7063747}
+#'   Radiology 143, 29-36, Tables I and II. \href{https://doi.org/10.1148/radiology.143.1.7063747}{10.1148/radiology.143.1.7063747}
 #' @examples
 #' data(hanleyMcNeil1982)
 #' with(hanleyMcNeil1982, table(abnormal, rating))
@@ -98,9 +98,9 @@
 #'   \item{predicted}{Liver scan result with the same coding.}
 #' }
 #' @source D. G. Altman and J. M. Bland (1994). Diagnostic tests 1.
-#'   Sensitivity and specificity. BMJ 308, 1552. \doi{10.1136/bmj.308.6943.1552}
+#'   Sensitivity and specificity. BMJ 308, 1552. \href{https://doi.org/10.1136/bmj.308.6943.1552}{10.1136/bmj.308.6943.1552}
 #'   See also Diagnostic tests 2. Predictive values. BMJ 309, 102.
-#'   \doi{10.1136/bmj.309.6947.102}
+#'   \href{https://doi.org/10.1136/bmj.309.6947.102}{10.1136/bmj.309.6947.102}
 #' @examples
 #' data(altmanBland1994)
 #' with(altmanBland1994, confusionMatrix(actual, predicted))
@@ -124,7 +124,7 @@
 #' }
 #' @source S. Makridakis and M. Hibon (2000). The M3-Competition.
 #'   International Journal of Forecasting 16, 451-476, Appendix B, Table 6.
-#'   \doi{10.1016/S0169-2070(00)00057-1}
+#'   \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{10.1016/S0169-2070(00)00057-1}
 #'   Extracted by series identifier from M3 and M3Forecast in Mcomp 2.8,
 #'   R. Hyndman and contributors (GPL-3). \url{https://pkg.robjhyndman.com/Mcomp/}
 #' @examples
@@ -149,7 +149,7 @@
 #' }
 #' @source T. Fawcett (2006). An introduction to ROC analysis.
 #'   Pattern Recognition Letters 27, 861-874, Figure 3.
-#'   \doi{10.1016/j.patrec.2005.10.010}
+#'   \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}
 #' @examples
 #' data(fawcett2006)
 #' with(fawcett2006, auc(actual, score))
@@ -172,9 +172,9 @@
 #'   \item{poor}{Count with poor six-month outcome at this score, the event.}
 #' }
 #' @source X. Robin et al. (2011). pROC. BMC Bioinformatics 12, 77, Figure 1.
-#'   \doi{10.1186/1471-2105-12-77} Aggregated from aSAH in pROC 1.19.0.1
+#'   \href{https://doi.org/10.1186/1471-2105-12-77}{10.1186/1471-2105-12-77} Aggregated from aSAH in pROC 1.19.0.1
 #'   (GPL-3 or later), originally from N. Turck et al. (2010).
-#'   \doi{10.1007/s00134-009-1641-y}
+#'   \href{https://doi.org/10.1007/s00134-009-1641-y}{10.1007/s00134-009-1641-y}
 #' @examples
 #' data(robin2011)
 #' with(subset(robin2011, marker == "wfns"), {
@@ -199,7 +199,7 @@
 #' @source D. Chicco and G. Jurman (2020). The advantages of the Matthews
 #'   correlation coefficient (MCC) over F1 score and accuracy in binary
 #'   classification evaluation. BMC Genomics 21, 6, Table 4.
-#'   \doi{10.1186/s12864-019-6413-7}
+#'   \href{https://doi.org/10.1186/s12864-019-6413-7}{10.1186/s12864-019-6413-7}
 #' @examples
 #' data(chiccoJurman2020)
 #' with(subset(chiccoJurman2020, scenario == "A1"),

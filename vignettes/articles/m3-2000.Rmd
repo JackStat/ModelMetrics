@@ -37,7 +37,7 @@ This uses [mean absolute error](../reference/mae.html) on a pair of rescaled vec
 
 ## Inspect a series
 
-Move from N0001 to N0003 to see the winner change. The bars show the percentage error for one observation. The shorter bar contributes less to the method’s overall score.
+Move from N0001 to N0003 to see the winner change. The bars show the percentage error for one observation. The shorter bar contributes less to the method’s overall score. Try N2181 to see why the display sometimes adds decimal places. Naive2 is exact, while Theta’s small error would also round to 0.00% at two decimal places.
 
 ```{r, echo=FALSE, results='asis'}
 source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
@@ -53,7 +53,9 @@ The first column of Table 6 gives **10.5% for Naive2** and **8.4% for Theta**. C
 error <- function(y, f) 200 * abs(y - f) / (y + f)
 a <- with(d, error(actual, naive2))
 b <- with(d, error(actual, theta))
-c(Theta = sum(b < a), Naive2 = sum(a < b), ties = sum(a == b))
+wins <- c(Theta = sum(b < a), Naive2 = sum(a < b), ties = sum(a == b))
+stopifnot(all(wins == c(1790, 1213, 0)))
+wins
 ```
 
 Theta had lower error on 1,790 series and Naive2 on 1,213. Those counts describe the packaged first-step forecasts. Rankings over longer horizons require the [remaining forecasts](https://pkg.robjhyndman.com/Mcomp/reference/M3Forecast.html).
