@@ -1,0 +1,16 @@
+date: 2027-01-02
+commit: e30d244f37f2b50f2424a30d697d2f0b43d11edb
+system: Windows Server x64 x86-64
+processor: Intel64 Family 6 Model 173 Stepping 1, GenuineIntel
+processors: 4
+R: R version 4.6.2 (2026-10-29 ucrt)
+compiler: G__~1.EXE (GCC) 14.3.0
+flags: -O2 -Wall -mfpmath=sse -msse2 -mstackrealign
+data.table threads by default: 2
+Rcpp: 1.1.2
+data.table: 1.18.6.1
+pROC: 1.19.1
+ROCR: 1.0.12
+Metrics: 0.1.4
+caret: 7.1.0
+yardstick: 1.5.0

@@ -50,7 +50,7 @@ For a count $y$ and predicted mean $\lambda$, the loss for one row is $\lambda-y
 
 ## Computation
 
-After the inputs are checked, a C++ loop adds up the loss for each row. It uses `-log(p)` for an event and `-log1p(-p)` for a non-event, and evaluates the Poisson log probability directly for counts. Rows with zero weight are skipped. The total is divided by the sum of the weights, and the individual losses are never stored.
+After the inputs are checked, a C++ loop adds up the loss for each row. It uses `-log(p)` for an event and `-log1p(-p)` for a non-event. For counts it evaluates the Poisson log probability, and below 256 it looks up the part that depends only on the count. Rows with zero weight are skipped. The total is divided by the sum of the weights, and the individual losses are never stored.
 
 ## History and sources
 

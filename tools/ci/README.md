@@ -77,6 +77,9 @@ The [MM-24 thread review](../mm-24/README.md) checks grouped and multiclass
 values on 1, 2, 4 and 8 threads against direct calculations. Its results are in
 `threads.txt`. The native job runs the worker tests with the thread sanitizer
 and times the scheduler next to OpenMP, also in `kernels-x86`.
+The review also checks that the tables in the [MM-25 benchmark](../mm-25/README.md)
+and its article match the recorded results. A [separate workflow](../../.github/workflows/benchmarks.yaml)
+measures them again when the benchmark scripts change.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

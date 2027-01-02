@@ -3,115 +3,192 @@ title: "Where ModelMetrics saves time"
 output: rmarkdown::html_document
 ---
 
-On one million continuous scores, the median time for one AUC call was **84.32 ms** with ModelMetrics 1.2.2.2 and **7.35 ms** with an experimental C++ function. Both gave the same answer. The benchmark was run on January 1, 2027 to set a 1.x baseline for version 2.0.
+On one million continuous scores, `auc()` takes a median of **8.2 ms** in the development version of 2.0. It takes **86 ms** in version 1.2.2.2 from CRAN. Both give the same answer.
 
-The experimental function, called the prototype below, skips the input checks that the public `auc()` has to make. The development version of `auc()` now uses similar shortcuts, but it is still slower than the prototype. Its own timings are [further down this page](#public-auc).
+We timed 42 calls in both versions on January 2, 2027, as you would make them in R, with the input checks included. At one million rows the middle result was **11 times** as fast. [Some calls on small data are slower](#slower).
 
-## AUC benchmarks {#auc-benchmarks}
+## AUC and other benchmarks {#auc-benchmarks}
 
-Choose a 1.x build and a number of rows to compare the two. Each comparison used the same outcomes and scores. The two installed builds were tested in separate R sessions, and each has its own set of prototype timings.
+Choose a 1.x version, a number of rows and a kind of metric.
 
-```{r auc-benchmarks, echo=FALSE, results='asis'}
-source(rprojroot::find_package_root_file("tools", "site", "auc_benchmarks.R"), local = TRUE)
+```{r benchmarks, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "benchmarks.R"), local = TRUE)
 ```
 
-The ratio is the installed package’s median time divided by the prototype’s. At one million rows, the CRAN version took **11.47×** as long on continuous scores and **35.82×** as long on whole numbers. Whole numbers from 0 to 1,000 have only 1,001 possible values, so the prototype counts events and non-events at each value and never has to sort the rows.
+The multiplier is the old median time divided by the new one. This table has more of the calls.
 
-The skewed scores are the continuous scores raised to the fourth power. That keeps their order, so the AUC is the same even though the timing can differ. Rounding can create ties and change the AUC slightly, so each case was checked against a reference value for its own scores.
+| Call | 1.2.2.2 | 2.0 | Times as fast |
+|:---|---:|---:|---:|
+| `auc()` | 85.5 | 8.23 | 10 |
+| `auc()`, very uneven scores | 79.4 | 31.3 | 2.5 |
+| `auc()`, four decimal places | 54.7 | 3.31 | 17 |
+| `auc()`, scores in falling order | 109 | 4.27 | 26 |
+| `auc()` in 100 groups | 98.7 | 18.1 | 5.5 |
+| `gini()` | 113 | 8.29 | 14 |
+| `confusionMatrix()` | 63.1 | 0.87 | 72 |
+| `f1Score()` | 126 | 0.88 | 144 |
+| Seven rates at one cutoff | 456 | 1.05 | 433 |
+| `brier()` | 13.8 | 1.40 | 9.8 |
+| `logLoss()` | 20.8 | 10.7 | 1.9 |
+| `logLoss()`, Poisson | 53.0 | 11.2 | 4.7 |
+| `rmse()` | 8.82 | 1.33 | 6.6 |
+| `mae()` | 5.33 | 1.32 | 4.0 |
+| `msle()` | 17.8 | 5.80 | 3.1 |
+| `mauc()`, ten classes | 811 | 72.5 | 11 |
+| `mlogLoss()`, ten classes | 87.9 | 14.9 | 5.9 |
+| `mlogLoss()`, two classes | 25.6 | 13.5 | 1.9 |
 
-## Accuracy and repeatability
+"Seven rates" are recall, specificity, precision, NPV, F1, MCC and kappa. Version 1.x needs seven calls for them, and version 2.0 needs one call to `modelMetrics()`.
 
-The prototype and both installed builds matched an independent average-rank calculation exactly in all **48 comparisons**, which covered three sample sizes, four kinds of scores, two builds and two thread settings. For the million-row continuous case, every method gave an AUC of about 0.774304.
+## Why it is faster
 
-We also repeated the example from [issue #29](https://github.com/JackStat/ModelMetrics/issues/29), where `auc()` gave a different answer on each call. All 400 calls to the installed packages returned `0.50307777185083868`. The original report came from an Intel Mac running R-devel, and we haven’t been able to explain it.
+- **No ranks.** Version 1.x ranked every score with `data.table`, then added up the ranks of the events. Version 2.0 splits the scores into ranges and compares each event only with the non-events in its own range. If there are few distinct values, it counts events and non-events at each value. Very uneven scores still need a full sort, so they gain less. The [AUC page](../reference/auc.html) has the details.
+- **One pass.** Version 1.x went through the data once for each cell of the confusion matrix. `f1Score()` did that twice, for precision and for recall. Version 2.0 counts all four cells in one pass.
+- **Blocks of rows.** Checks and sums run over small blocks, so that the processor can work on several rows at once.
+- **Fewer logarithms.** Binary log loss takes one logarithm per row instead of two, which halves the time. Poisson log loss looks up the part that depends only on the count. For multiclass log loss, version 1.x took the logarithm of every probability and built a matrix of zeros and ones just as large. Version 2.0 only needs the probability of the observed class.
 
-## Memory at five million rows
+## Where 1.x is faster {#slower}
 
-| Measurement across runs | Installed 1.x | Prototype |
+Every call in 2.0 checks its inputs first. That costs about 0.02 ms, whatever the number of rows. With 1,000 rows, this is longer than the calculation for the simplest metrics. `mae()` takes 0.017 ms instead of 0.007 ms, for example. Nothing was slower from 10,000 rows on this machine. On a Linux machine, `auc()` was 8% slower for very uneven scores at 100,000 rows.
+
+| Metrics | 1,000 | 10,000 | 100,000 | 1,000,000 |
+|:---|---:|---:|---:|---:|
+| AUC, continuous scores | 3.0–4.3 | 2.7–10 | 2.1–11 | 2.5–12 |
+| AUC, repeated scores | 3.1–7.6 | 4.2–22 | 5.0–18 | 5.0–18 |
+| AUC, scores in order | 4.1–5.3 | 9.0–16 | 10–17 | 12–26 |
+| Gini, alone or with AUC | 3.2–10 | 13–16 | 29–38 | 14–27 |
+| Counts and rates at a cutoff | 0.91–3.5 | 6.5–24 | 17–63 | 20–73 |
+| F1 and F scores | 5.4–5.5 | 41 | 119 | 144 |
+| Classification error | 0.50 | 2.3 | 5.2 | 5.8 |
+| Brier score | 0.85 | 4.5 | 9.0 | 9.8 |
+| Log loss, binary | 1.2 | 2.1 | 1.9 | 1.9 |
+| Log loss, Poisson | 2.9 | 4.6 | 4.8 | 4.7 |
+| MAE, MSE and RMSE | 0.44–0.66 | 1.9–3.1 | 3.7–6.2 | 4.0–6.7 |
+| MSLE and RMSLE | 0.75–0.77 | 2.4 | 3.1 | 3.1 |
+| Multiclass AUC | 6.5–20 | 9.7–17 | 8.7–14 | 9.8–11 |
+| Multiclass log loss | 0.92–8.8 | 1.5–13 | 1.7–9.4 | 1.9–5.9 |
+
+The table shows how many times as fast 2.0 is, and a range means the calls in that row differ. Values below 1 are slower.
+
+The largest difference with 1,000 rows was 0.009 ms per call, and 0.024 ms on the slower machines below. It only matters if you score thousands of small data sets, and then one [grouped report](#reports) is much faster than a loop.
+
+## Memory
+
+| Peak memory, MB | 1.2.2.2 | 2.0 |
 |:---|---:|---:|
-| Peak resident memory of the R process | 321–385 MB | 174–221 MB |
-| R allocations during a warmed call | 167–207 MB | 0 MB |
+| Data only | 232 | 231 |
+| `auc()` | 421 | 231 |
+| `gini()` | 646 | 232 |
+| `brier()` | 232 | 231 |
+| `recall()` | 231 | 231 |
+| `logLoss()` | 272 | 231 |
+| Data only, two classes | 500 | 498 |
+| `mlogLoss()`, two classes | 739 | 508 |
+| Data only, ten classes | 309 | 307 |
+| `mauc()`, ten classes | 492 | 329 |
+| `mlogLoss()`, ten classes | 397 | 328 |
 
-Peak resident memory covers everything in the process, including R itself, the input data and the warm-up. The second row comes from `Rprofmem`, which only sees memory allocated by R. The prototype does use memory in C++, but it doesn’t show up there. [These measurements](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/memory.tsv) are in decimal megabytes.
+This is the highest memory use of the whole R process, including R itself and the data. The "Data only" rows make no call. The ten-class data have one million rows and the others have five million.
 
-## How the benchmark was run
+## Other packages
 
-Each case had one warm-up and nine timed pairs, and the two functions took turns going first. At 100,000 rows each timing is the average of three calls. The larger cases time single calls. The clock covers R dispatch and the work inside the function. Creating the data, compiling the code and checking the answers were not timed. Nine pairs are enough for a median and an interquartile range (IQR), but they say little about rare slow calls.
+| One million rows, ms | ModelMetrics 2.0 | Metrics | pROC | ROCR | caret |
+|:---|---:|---:|---:|---:|---:|
+| AUC | 8.27 | 176 | 457 | 733 |  |
+| Partial AUC | 36.9 |  | 455 |  |  |
+| ROC points | 44.4 |  | 457 | 839 |  |
+| Log loss | 10.7 | 16.3 |  |  |  |
+| Brier score | 1.43 | 2.65 |  |  |  |
+| RMSE | 1.33 | 2.66 |  |  | 2.65 |
+| Seven rates at one cutoff | 1.07 |  |  |  | 36.7 |
+| Log loss, ten classes | 14.8 |  |  |  | 74.8 |
 
-The machine was an Apple M1 Max with 64 GiB of RAM, running R 4.6.2 on arm64 macOS 26.5.2. This build of `data.table` 1.18.2.1 had no OpenMP support, so everything ran on one thread and the two thread settings amount to repeat runs.
+An empty cell means the package has no function for it, or wasn’t part of that comparison. All answers agree to 12 digits. With 1,000 rows, Metrics is faster for the Brier score, RMSE and MAE, at 0.007 ms instead of 0.02 ms. So is caret for RMSE and MAE.
 
-All inputs were finite, unweighted doubles with both classes present, 1 as the event and higher scores for events. These results don’t tell you about other platforms, weighted data, missing values, fitted models or parallel runs.
+yardstick 1.5.0 was compared on a Linux machine, where everything takes longer than in the table above.
 
-The [benchmark report](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/README.md), [all medians and IQRs](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/summary.tsv) and [instructions for reproducing it](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/reproduce.md) are on GitHub. Rerunning the prototype also needs a project archive that isn’t in the repository. The 1.2.3 build is [commit 3da8b84](https://github.com/JackStat/ModelMetrics/commit/3da8b8452deef2b0775348318b6f035ebf71765a).
-
-## Timings for the public function {#public-auc}
-
-When the shortcuts were added to `auc()`, the public function was timed on the same machine against the development build just before the change. These are medians for one million rows, with input checks included.
-
-| Scores | Before | After |
+| One million rows, ms | ModelMetrics 2.0 | yardstick |
 |:---|---:|---:|
-| Uniform random values | 107 ms | 50 ms |
-| Four-decimal probabilities | 92 ms | 22 ms |
-| Whole numbers from 0 to 1,000 | 76 ms | 21 ms |
-| Already in ascending order | 22 ms | 22 ms |
+| AUC | 14.9 | 156 |
+| ROC points | 72.2 | 192 |
+| Log loss | 14.5 | 218 |
+| Brier score | 1.32 | 32.9 |
+| RMSE | 1.30 | 11.7 |
+| Seven rates at one cutoff | 1.12 | 288 |
+| AUC in 100 groups | 27.6 | 265 |
+| Weighted AUC | 52.9 | 191 |
+| Average precision | 66.5 | 180 |
+| Log loss, ten classes | 25.7 | 482 |
+| Multiclass AUC, ten classes | 133 | 2035 |
 
-Some inputs saw no gain. If even one score falls just off the four-decimal grid, that shortcut is abandoned and everything is sorted. That case took about 85 ms both before and after. The [full results](https://github.com/JackStat/ModelMetrics/blob/d95deb49fbce08705562bff4b934b2eb2ff49b7a/tools/mm-12/evidence/timings.tsv) cover more kinds of scores and sizes up to five million rows.
+## One report or separate calls {#reports}
 
-## How 1.x and the development version work
+`modelMetrics()` checks the data once, sorts it once and returns a data frame. The report itself costs about 0.1 ms. With 1,000 rows, separate calls are often faster. With a million rows, the report is.
 
-Comparing every event with every non-event gets expensive quickly. With 100,000 rows split evenly between the classes, there are 2.5 billion pairs. Version 1.x avoids this by ranking the scores and adding up the ranks of the events.
-
-Take four different scores where the events are in positions 2 and 4. The first event beats one non-event and the second beats two. You get the same total by subtracting the lowest positions the events could have had from their actual positions, (2 − 1) + (4 − 2) = 3. There are four pairs, so the AUC is 0.75.
-
-```r
-y <- c(0, 1, 0, 1)
-s <- c(.1, .3, .4, .9)
-ModelMetrics::auc(y, s)
-#> [1] 0.75
-```
-
-Tied scores get their average rank, which gives each tied pair half credit. In the benchmarked 1.2.3 build, [the R method](https://github.com/JackStat/ModelMetrics/blob/3da8b8452deef2b0775348318b6f035ebf71765a/R/auc.R) calls [data.table’s ranking function](https://rdatatable.gitlab.io/data.table/reference/frank.html) and [the C++ code](https://github.com/JackStat/ModelMetrics/blob/3da8b8452deef2b0775348318b6f035ebf71765a/src/auc_.cpp) adds up the event ranks. Most of the time goes into ranking.
-
-The development version doesn’t use ranks or `data.table`. It reads the scores in order and counts wins as it goes. Where it can, it avoids a full sort by counting repeated values or sorting smaller ranges. The [AUC page](../reference/auc.html) has the details. The demonstrations on this site are small enough to compare every pair directly.
-
-## Where the time goes in other metrics
-
-R handles the function call, and [Rcpp](https://doi.org/10.18637/jss.v040.i08) passes the data to compiled C++. That is much faster than calling an R function on every row. It isn’t always faster than vectorized base R, which also runs compiled code. The number of passes over the data, memory allocation, type conversion and sorting all matter.
-
-| Calculation | Work | What takes the time |
-|:---|:---|:---|
-| Classification error on labels | One pass | Comparing two vectors |
-| Any metric at a single cutoff | One pass | Checking inputs and adding up four weighted counts |
-| Regression errors | One pass | Checking inputs and adding up errors, with one logarithm per row for MSLE and RMSLE |
-| Multiclass AUC | One AUC per class | Putting each score column in order |
-| Multiclass log loss | One pass over the whole matrix | Checking that every row is a valid set of probabilities |
-
-Each call makes its own pass. If you need several rates at the same cutoff, get the confusion matrix once and work from that.
-
-```r
-m <- ModelMetrics::confusionMatrix(y, s, cutoff = .5)
-tp <- m[2, 2]
-ratio <- function(a, b) if (b > 0) a / b else NA_real_
-c(precision = ratio(tp, sum(m[2, ])),
-  recall = ratio(tp, sum(m[, 2])),
-  error = (m[1, 2] + m[2, 1]) / sum(m))
-```
+| Report, ms | 1,000 rows: one report | separate calls | 1,000,000 rows: one report | separate calls |
+|:---|---:|---:|---:|---:|
+| AUC alone | 0.11 | 0.025 | 7.30 | 8.23 |
+| AUC, Gini, KS and average precision | 0.17 | 0.12 | 36.1 | 59.0 |
+| Nine metrics | 0.18 | 0.44 | 25.8 | 32.9 |
+| AUC with curves, gains and deciles | 0.30 | 0.18 | 81.5 | 96.3 |
+| AUC and log loss for ten classes | 0.19 | 0.16 | 82.5 | 86.9 |
 
 ## Many cutoffs at once
 
-The project also timed an **internal routine** that reports results at many cutoffs. It sorts the scores once in each fold and then adds up the counts for every cutoff in order. With a single cutoff it just counts. In the development version, `ranking_curves()` and `gains_table()` also sort once and reuse the result. Functions such as `precision()` and `recall()` go through the data again on every call.
+A tuning run often compares many cutoffs on each held-out fold. This example has 500 rows in ten folds, 99 cutoffs and eight rates, averaged over the folds.
 
-The test used 100,000 rows in ten folds, and every method produced the same eight summary measures. Times are medians of five runs after a warm-up, and they don’t include fitting the model. The single cutoff was 0.50, and the 99 cutoffs ran from 0.01 to 0.99.
+| 500 rows, ten folds, 99 cutoffs | ms |
+|:---|---:|
+| ModelMetrics | 1.58 |
+| repeated confusionMatrix() | 20.4 |
+| base R | 5.23 |
+| caret | 794 |
 
-| Reporting method | One cutoff | 99 cutoffs |
-|:---|---:|---:|
-| Direct counts in base R | 7 ms | 292 ms |
-| Repeated ModelMetrics confusion matrices | 11 ms | 577 ms |
-| Internal grouped calculation | 10 ms | 16 ms |
+`modelMetrics()` takes the cutoffs as `thresholds` and the folds as `group_by`. On 100,000 rows, the counts for 99 cutoffs in ten folds take 2.5 ms. Repeated calls to `confusionMatrix()` in 1.2.2.2 took 568 ms.
 
-Base R was fastest for one cutoff. For 99 cutoffs, sorting once saved hundreds of milliseconds. These timings are for this reporting job only and don’t describe individual AUC, regression or loss calls.
+## More than one processor
 
-The test ran on R 4.6.2 on Apple silicon, with Apple clang 17 and default thread settings. See the [design and instructions](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/README.md), [raw timings](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/evidence/measurements.tsv) and [C++ code](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/thresholds.cpp).
+Reports by group or by class can use several threads. AUC and KS for 100 groups take 47 ms on one thread and 22 ms on four, with one million rows. Everything else on this page uses one thread.
+
+```r
+modelMetrics(y, p, c("auc", "ks"), group_by = loans["vintage"], threads = 4)
+```
+
+## Other computers
+
+The same benchmark ran on two of GitHub’s hosted machines, an AMD EPYC with Linux and an Intel processor with Windows. These are milliseconds for one million rows, in 1.2.2.2 and then in 2.0.
+
+| Call | Apple M1 Max | Linux | Windows |
+|:---|---:|---:|---:|
+| `auc()` | 85.5 → 8.23 | 106 → 14.7 | 127 → 17.4 |
+| `auc()`, four decimal places | 54.7 → 3.31 | 66.8 → 9.72 | 83.5 → 10.7 |
+| `gini()` | 113 → 8.29 | 163 → 14.7 | 184 → 17.5 |
+| `confusionMatrix()` | 63.1 → 0.87 | 74.9 → 0.68 | 78.4 → 1.34 |
+| `brier()` | 13.8 → 1.40 | 18.2 → 1.18 | 18.2 → 2.21 |
+| `logLoss()` | 20.8 → 10.7 | 27.3 → 14.3 | 78.9 → 32.9 |
+| `rmse()` | 8.82 → 1.33 | 11.7 → 1.05 | 5.48 → 2.05 |
+| `mauc()`, ten classes | 811 → 72.5 | 942 → 132 | 1366 → 168 |
+| `mlogLoss()`, ten classes | 87.9 → 14.9 | 158 → 31.9 | 434 → 49.8 |
+
+| Times as fast, all calls | Apple M1 Max | Linux | Windows |
+|:---|---:|---:|---:|
+| Median at 1,000 rows | 3.4 | 2.5 | 3.1 |
+| Median at 100,000 rows | 10 | 7.4 | 7.9 |
+| Median at 1,000,000 rows | 11 | 9.3 | 8.1 |
+
+## Very large data
+
+With 100 million rows, `auc()` took 2.6 seconds instead of 8.2, `brier()` 0.14 instead of 1.4 and `logLoss()` 1.1 instead of 2.1. Peak memory was 2.5 GB instead of 6.7 GB. The gain for AUC is smaller than at one million rows.
+
+## How the benchmark was run
+
+Each version ran in its own R sessions, in three rounds with the order changed each time. Every result is the median of nine batches. A batch is one call or as many as fill four milliseconds. Creating the data and checking the answers were not timed.
+
+The main machine was an Apple M1 Max with R 4.6.2, Apple clang 17 and R’s default compiler settings. `data.table` had no OpenMP support on it, so the 1.x versions ranked scores on one thread. The data are random, with about 20% events unless a test says otherwise.
+
+Each answer was compared with a direct formula in base R. Version 2.0 matched in every test, to 15 digits. Version 1.x differed in two places. Its Poisson log loss clipped the predicted means, and its Gini lost the last few digits from 100,000 rows.
+
+The [benchmark report](https://github.com/JackStat/ModelMetrics/blob/codex/integration/tools/mm-25/README.md) has all timings, the scripts and the steps to repeat it. An [earlier study](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/README.md) measured the 1.x versions in more detail. It also repeated the example from [issue #29](https://github.com/JackStat/ModelMetrics/issues/29), where `auc()` gave a different answer on each call. All 400 calls gave the same answer, and we haven’t been able to explain the report.
 
 ## Running your own comparison
 
