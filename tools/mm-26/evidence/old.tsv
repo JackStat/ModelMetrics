@@ -5,6 +5,7 @@ version	call	result
 1.2.2.2	precision(c(0, 1), c(.1, .2))	0
 1.2.2.2	npv(c(0, 1), c(.8, .9))	0
 1.2.2.2	f1Score(c(0, 0), c(.2, .3))	NaN
+1.2.2.2	f1Score(c(0, 0), c(.2, .8))	NaN
 1.2.2.2	recall(c(0, 0), c(.2, .3))	NaN
 1.2.2.2	auc(c(0, 0), c(.1, .2))	NaN
 1.2.2.2	brier(numeric(), numeric())	NaN

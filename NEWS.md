@@ -71,7 +71,8 @@ AUC, calibration and rare events.
   `type = "score"`.
 * A rate with a zero denominator returns `NA_real_` and one warning. Precision is
   undefined if nothing is predicted positive. In that case F1 is zero as long as
-  there are some actual positives.
+  there are some actual positives. F1 is also zero if there are false alarms but no
+  actual positives. That was `NaN` before.
 
 ## Inputs
 

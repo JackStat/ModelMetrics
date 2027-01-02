@@ -37,7 +37,7 @@ Use `inclusive = TRUE` for the rule that specificity, MCC and kappa had before. 
 
 ## Undefined results
 
-A rate without a denominator was sometimes 0 and sometimes `NaN`. It is now `NA`, with one warning.
+A rate without a denominator was sometimes 0 and sometimes `NaN`. It is now `NA`, with one warning. An F score without any events is 0 if something was flagged, and `NA` if nothing was.
 
 ```{r undefined, echo=FALSE, results='asis'}
 show_changes("undefined", old)

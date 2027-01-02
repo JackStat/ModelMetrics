@@ -1,0 +1,113 @@
+name: Downstream packages
+
+# Checks each CRAN and Bioconductor package that uses ModelMetrics, with CRAN 1.2.2.2
+# and with this branch. Runs only if its scripts change, or by hand.
+on:
+  push:
+    paths: [tools/mm-28/*.R, .github/workflows/downstream.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  find:
+    name: Find the packages
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.index.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - id: index
+        run: Rscript --vanilla tools/mm-28/downstream.R list >> "$GITHUB_OUTPUT"
+
+  baselines:
+    name: All 1.x functions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+      - name: Install the candidate and both 1.x builds
+        run: |
+          Rscript --vanilla tools/ci/build.R > build.log 2>&1 || { tail -50 build.log; exit 1; }
+          sh tools/mm-25/setup.sh artifacts/baselines
+      - name: Compare functions, arguments and methods
+        run: Rscript --vanilla tools/mm-28/interface.R artifacts/baselines/cran artifacts/baselines/github artifacts/library artifacts/interface.tsv
+      - name: Compare results with CRAN 1.2.2.2
+        run: Rscript --vanilla tools/mm-28/compare.R artifacts/baselines/cran artifacts/library artifacts/compare cran
+      - name: Compare results with GitHub 1.2.3
+        run: Rscript --vanilla tools/mm-28/compare.R artifacts/baselines/github artifacts/library artifacts/compare github
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: baselines
+          path: |
+            artifacts/interface.tsv
+            artifacts/compare/*.tsv
+
+  check:
+    name: ${{ matrix.package }}
+    needs: find
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJson(needs.find.outputs.packages) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::${{ matrix.package }}
+            any::data.table
+            any::Rcpp
+            any::sessioninfo
+          dependencies: 'TRUE'
+      - name: Install the candidate and both 1.x builds
+        run: |
+          Rscript --vanilla tools/ci/build.R > build.log 2>&1 || { tail -50 build.log; exit 1; }
+          sh tools/mm-25/setup.sh artifacts/baselines
+      - name: Where it uses ModelMetrics
+        run: R_LIBS=artifacts/library Rscript --vanilla tools/mm-28/downstream.R uses ${{ matrix.package }}
+      - name: Call its functions with each build
+        run: |
+          for lib in artifacts/baselines/cran artifacts/baselines/github artifacts/library; do
+            Rscript --vanilla tools/mm-28/probe.R "$lib" ${{ matrix.package }}
+          done
+      - name: Check with CRAN 1.2.2.2 and the candidate
+        if: always()
+        run: |
+          Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} cran artifacts/baselines/cran &
+          Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} candidate artifacts/library
+          wait
+      - name: Compare
+        if: always()
+        run: Rscript --vanilla tools/mm-28/downstream.R compare ${{ matrix.package }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: downstream-${{ matrix.package }}
+          path: |
+            artifacts/downstream/*/*.Rcheck/00check.log
+            artifacts/downstream/*/*.Rcheck/00install.out
+            artifacts/downstream/*/*.Rcheck/**/*.Rout*

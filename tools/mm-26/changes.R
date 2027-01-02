@@ -9,7 +9,7 @@ changes <- list(
     list("mcc(c(0, 1, 1), c(.5, .9, .2), .5)", "mcc(c(0, 1, 1), c(.5, .9, .2), .5, inclusive = TRUE)"),
     list("kappa(c(0, 1), c(.5, .9))", "kappa(c(0, 1), c(.5, .9), inclusive = TRUE)")),
   undefined = list(
-    list("precision(c(0, 1), c(.1, .2))"), list("npv(c(0, 1), c(.8, .9))"), list("f1Score(c(0, 0), c(.2, .3))"),
+    list("precision(c(0, 1), c(.1, .2))"), list("npv(c(0, 1), c(.8, .9))"), list("f1Score(c(0, 0), c(.2, .3))"), list("f1Score(c(0, 0), c(.2, .8))"),
     list("recall(c(0, 0), c(.2, .3))"), list("auc(c(0, 0), c(.1, .2))"), list("brier(numeric(), numeric())")),
   labels = list(
     list('specificity(factor(c("no", "yes")), c(.2, .9))'),
