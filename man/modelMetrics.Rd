@@ -3,7 +3,7 @@
 \name{modelMetrics}
 \alias{modelMetrics}
 \alias{binaryMetrics}
-\title{Evaluate several binary metrics in one call}
+\title{Evaluate several metrics in one call}
 \usage{
 modelMetrics(actual, predicted, ...)
 
@@ -26,12 +26,16 @@ binaryMetrics(
 )
 }
 \arguments{
-\item{actual}{Binary outcomes, one per row.}
+\item{actual}{Outcomes, one per row. Binary for \code{binaryMetrics}.
+\code{modelMetrics} also accepts class labels with class columns.}
 
-\item{predicted}{A numeric vector with one score or event probability per row.}
+\item{predicted}{A numeric vector with one score or event probability per row.
+For \code{modelMetrics}, a matrix or data frame with one column per class
+requests a multiclass report.}
 
-\item{...}{For \code{modelMetrics}, the remaining arguments of
-\code{binaryMetrics}. Otherwise reserved. Supply options by name.}
+\item{...}{For \code{modelMetrics}, \code{metrics} and the options of
+\code{binaryMetrics} or of a multiclass report. Otherwise reserved.
+Supply options by name.}
 
 \item{metrics}{Distinct names of the scalars to return, in column order.
 See Details for the choices.}
@@ -75,7 +79,8 @@ A list with three elements.
       the points from \code{\link{ranking_curves}}, and \code{gains} and
       \code{deciles} the tables from \code{\link{gains_table}}.
       \code{thresholds} has the weighted counts and each requested
-      decision metric at every cutoff.}
+      decision metric at every cutoff. A multiclass report can hold
+      \code{by_class}.}
     \item{diagnostics}{\code{rows} gives the input, retained and dropped
       row counts and the retained weight. \code{undefined} names the table,
       row, metric and reason for each \code{NA}. The reasons are
@@ -91,12 +96,11 @@ Validate the rows once, then return the requested scalars,
   matches the separate function of the same name on the same inputs.
 }
 \details{
-\code{modelMetrics} is the general entry point. It currently
-  accepts binary outcomes with one score column and passes them to
-  \code{binaryMetrics}. Use \code{\link{mauc}} or \code{\link{mlogLoss}}
-  for class columns, and the individual functions for fitted models.
+\code{modelMetrics} chooses the report from \code{predicted}. It
+  passes a vector to \code{binaryMetrics} and returns a multiclass report
+  for class columns. Use the individual functions for fitted models.
 
-  Choose from these metrics.
+  Choose from these metrics for a binary outcome.
   \describe{
     \item{Ranking}{\code{auc}, \code{gini}, \code{somers_d}, and the
       \code{\link{ranking_curves}} scalars \code{pauc}, \code{ks},
@@ -117,6 +121,28 @@ Validate the rows once, then return the requested scalars,
   Scores are not sorted for decisions at one cutoff or for probability
   losses. Curves, gains and \code{thresholds} share one ordering.
 }
+\section{Multiclass reports}{
+
+  With class columns, \code{modelMetrics} accepts \code{metrics},
+  \code{details}, \code{weights}, \code{na_rm} and \code{type} as above,
+  and two more options.
+  \describe{
+    \item{\code{classes}}{The complete class order, as in \code{\link{mauc}}.
+      Named columns always match by label. Unnamed columns require it.}
+    \item{\code{average}}{How \code{mauc} combines the class areas, either
+      \code{"macro"} (default) or \code{"prevalence"}.}
+  }
+  The metrics are \code{mauc}, the average one-vs-rest AUC, and
+  \code{mlogLoss}. The log loss requires \code{type = "probability"}, which
+  checks that every row sums to one. The one detail table is
+  \code{"by_class"}, with the label, retained rows, retained weight and AUC
+  of each class. Options for binary decisions and curves are errors.
+
+  If a class is absent or is the only one present, its AUC and \code{mauc}
+  are \code{NA} with the reason \code{one_class}. Request \code{"by_class"}
+  to see which class. The log loss is still returned.
+}
+
 \examples{
 y <- c(0, 1, 0, 1)
 p <- c(.1, .5, .5, .9)
@@ -127,8 +153,16 @@ z$details$thresholds
 
 # Precision has no denominator when no score clears the cutoff.
 modelMetrics(y, p, c("precision", "recall"), cutoff = .95)$diagnostics$undefined
+
+# Supply one named column per class for a multiclass report.
+y <- c("a", "a", "b", "c")
+p <- cbind(a = c(.7, .3, .2, .4), b = c(.2, .5, .6, .2), c = c(.1, .2, .2, .4))
+z <- modelMetrics(y, p, c("mauc", "mlogLoss"), type = "probability",
+                  details = "by_class")
+z$summary           # macro AUC 11/12, log loss 0.747
+z$details$by_class  # AUC 0.75 for a, then 1 for b and c
 }
 \seealso{
 \code{\link{threshold_diagnostics}}, \code{\link{ranking_curves}},
-  \code{\link{gains_table}}
+  \code{\link{gains_table}}, \code{\link{mauc}}, \code{\link{mlogLoss}}
 }

@@ -121,3 +121,66 @@ for (trial in 1:200) {
 }
 cat("200 mixed requests matched", scalars, "independent scalars and", rows, "threshold rows\n")
 cat(gaps, "undefined values each had one correct reason\n")
+
+# Multiclass. Start from the contract fixture in every column order.
+fixtures <- jsonlite::read_json("tools/mm-02/fixtures.json")
+f <- fixtures[[which(vapply(fixtures, function(x) x$id == "named_classes", NA))]]
+p <- do.call(rbind, lapply(f$input$x, unlist))
+colnames(p) <- unlist(f$input$classes)
+for (order in list(1:3, c(1, 3, 2), c(2, 1, 3), c(2, 3, 1), c(3, 1, 2), 3:1)) {
+  z <- modelMetrics(unlist(f$input$y), p[, order], c("mauc", "mlogLoss"), type = "probability")
+  same(unlist(z$summary[4:5]), c(mauc = f$expected$mauc, mlogLoss = f$expected$mlogLoss))
+}
+cat("named_classes matched both metrics in six column orders\n")
+
+# Work in label coordinates. Enumerate every pair and read each observed
+# probability by name, without the package's class map or row mask.
+set.seed(2003)
+areas <- holes <- 0L
+for (trial in 1:200) {
+  k <- sample(2:6, 1)
+  n <- sample(6:40, 1)
+  labels <- paste0("class-", sample.int(50, k))
+  absent <- if (trial %% 4 == 0) labels[1]
+  y <- sample(c(setdiff(labels, absent), NA), n, TRUE, c(rep(5, k - length(absent)), 1))
+  raw <- matrix(sample(1:5, n * k, TRUE), n, dimnames = list(NULL, sample(labels)))
+  p <- raw / rowSums(raw)
+  p[sample(length(p), 1)] <- NA
+  w <- if (trial %% 3) sample(c(0, .5, 1, 2, 7, NA), n, TRUE, c(2, 2, 4, 2, 1, .5))
+  if (trial %% 25 == 0) w <- rep(0, n)
+  average <- sample(c("macro", "prevalence"), 1)
+  z <- modelMetrics(factor(y, levels = labels), if (trial %% 2) p else as.data.frame(p, check.names = FALSE),
+                    c("mlogLoss", "mauc"), type = "probability", weights = w, na_rm = TRUE,
+                    average = average, details = "by_class")
+  mass <- if (is.null(w)) rep(1, n) else w
+  keep <- !is.na(y) & !is.na(mass) & !apply(is.na(p), 1, any)
+  a <- y[keep]
+  q <- p[keep, , drop = FALSE]
+  m <- mass[keep]
+  by_class <- vapply(labels, function(name) {
+    yes <- which(a == name & m > 0)
+    no <- which(a != name & m > 0)
+    if (!length(yes) || !length(no)) return(NA_real_)
+    credit <- outer(q[yes, name], q[no, name], ">") + outer(q[yes, name], q[no, name], "==") / 2
+    sum(credit * outer(m[yes], m[no])) / (sum(m[yes]) * sum(m[no]))
+  }, 0)
+  share <- vapply(labels, function(name) sum(m[a == name]), 0)
+  loss <- if (sum(m) > 0) -sum(m * log(mapply(function(i, name) q[i, name], seq_along(a), a))) / sum(m) else NA_real_
+  want <- c(mlogLoss = loss, mauc = if (average == "macro") mean(by_class) else sum(share * by_class) / sum(share))
+  stopifnot(identical(is.na(unlist(z$summary[4:5])), is.na(want)))
+  same(unlist(z$summary[4:5]), ifelse(is.na(want), NA_real_, want))
+  table <- z$details$by_class
+  stopifnot(identical(table$class, labels),
+            identical(table$n_retained, vapply(labels, function(name) sum(a == name), 0L, USE.NAMES = FALSE)),
+            z$diagnostics$rows$n_dropped == sum(!keep))
+  same(table$weight_sum, unname(share))
+  same(table$auc, unname(by_class))
+  gap <- z$diagnostics$undefined
+  reason <- if (!length(a)) "empty" else if (!sum(m)) "zero_weight" else "one_class"
+  stopifnot(all(gap$reason == reason), identical(gap$metric[gap$table == "summary"], names(want)[is.na(want)]),
+            identical(gap$row[gap$table == "by_class"], unname(which(is.na(by_class)))))
+  areas <- areas + k
+  holes <- holes + nrow(gap)
+}
+cat("200 multiclass requests matched", areas, "direct pair areas and 400 summary values\n")
+cat(holes, "undefined multiclass values each had one correct reason\n")

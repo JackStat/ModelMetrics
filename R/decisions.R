@@ -1,8 +1,7 @@
 # All fixed-cutoff calls accumulate during validation, including grouped calls.
 .check_decision <- function(cutoff, inclusive, direction, type) {
   if (!.flag(inclusive)) stop("inclusive must be a single logical value")
-  if (!identical(type, "score") && !identical(type, "probability"))
-    stop("type must be score or probability")
+  .check_type(type)
   if (!identical(direction, "higher") && !identical(direction, "lower"))
     stop("direction must be higher or lower")
   if (!.plain_numeric(cutoff) || !length(cutoff) || any(!is.finite(cutoff)))
@@ -29,6 +28,11 @@
     return(NA_real_)
   }
   value
+}
+
+.check_type <- function(type) {
+  if (!identical(type, "score") && !identical(type, "probability"))
+    stop("type must be score or probability")
 }
 
 .check_beta <- function(beta) {
