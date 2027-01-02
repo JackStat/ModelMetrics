@@ -1,11 +1,11 @@
 MM-22 local review on 1 January 2027 (America/Boise)
-Tested commit c3c7f08. It holds MM-22, MM-21 (PR #76) and integration
-2a84259 (PR #75).
+Tested commit 5a0c7b5. It holds MM-22, MM-21 (PR #76) and integration
+afe439a (PR #73 and PR #75).
 R 4.6.2 on arm64 macOS. The package archive matched the commit.
 R CMD check --as-cran --no-manual with remote incoming checks off
 0 errors, 0 warnings, 1 NOTE.
 [ FAIL 0 | WARN 0 | SKIP 0 | PASS 7358 ]
-Changed lines covered against 2a84259: R 214/214, native 66/66.
+Changed lines covered against afe439a: R 214/214, native 66/66.
 
 Independent review (verify.R, seed 2202)
 bins: ECE 0.35 and O/E 10/11 from both calls
@@ -30,7 +30,8 @@ weights ignored, an unweighted ECE, signed gaps in ECE and an inverted ratio.
 R: a ratio blamed on a missing class, ignored bins, an unrequested table,
 bins accepted without effect, bins in the wrong group, a reversed gap,
 duplicate edges and overall reasons from the first metric. The 21 faults from
-MM-20 and MM-21 were planted again and still failed.
+MM-20 and MM-21 were planted again and still failed. The faults ran on
+c3c7f08, whose code is the same apart from comments.
 
 Native and UBSan each passed 120 assertions in 18 cases. AddressSanitizer
 hangs at startup with Apple clang 17.0.0 on this Mac and was not run here.
