@@ -1,5 +1,4 @@
-# Describe the computer and the software. Usage: Rscript tools/mm-25/environment.R CANDIDATE
-a <- commandArgs(TRUE)
+# Describe the computer and the software. Usage: Rscript tools/mm-25/environment.R
 ask <- function(...) tryCatch(suppressWarnings(system2(..., stdout = TRUE, stderr = FALSE))[1], error = function(e) NA)
 cpu <- switch(Sys.info()[["sysname"]], Darwin = ask("sysctl", c("-n", "machdep.cpu.brand_string")),
               Linux = sub(".*: ", "", grep("^model name", readLines("/proc/cpuinfo"), value = TRUE)[1]), Sys.getenv("PROCESSOR_IDENTIFIER"))

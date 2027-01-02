@@ -14,6 +14,12 @@ inline double binomial_loss(bool event, double probability) {
     return event ? -std::log(p) : -std::log1p(-p);
 }
 
+// The loss of a count is smallest if the mean equals the count. `least` is that
+// value, and the rest is the cost of the difference. Needs one logarithm.
+inline double poisson_loss(double count, double mean, double least) {
+    return count == 0 ? mean : least + ((mean - count) - count * std::log(mean / count));
+}
+
 // A raw product of loss and weight can overflow, while dividing each term by
 // the total first can erase a representable mean when individual
 // contributions are subnormal. Keep the scaled sum for those.

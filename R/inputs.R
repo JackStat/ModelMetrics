@@ -77,6 +77,12 @@
   structure(columns, row.names = .set_row_names(length(columns[[1L]])), class = "data.frame")
 }
 
+# Set operations on distinct names. Those of base R take a quarter of a small
+# report, because they first look for methods.
+.shared <- function(x, y) x[x %in% y]
+.without <- function(x, y) x[!x %in% y]
+.same_set <- function(x, y) all(x %in% y) && all(y %in% x)
+
 # CRAN allows a package two cores while it is checked.
 .check_threads <- function(threads) {
   if (!.plain_numeric(threads) || length(threads) != 1L || !is.finite(threads) ||
@@ -165,7 +171,7 @@
   if (length(columns) != size || anyNA(columns) || any(!nzchar(columns)) ||
       anyDuplicated(columns) || anyDuplicated(labels))
     stop("Supply one unique, nonempty class name per prediction column")
-  if (!setequal(columns, labels) || (is.factor(actual) && !setequal(levels(actual), labels)))
+  if (!.same_set(columns, labels) || (is.factor(actual) && !.same_set(levels(actual), labels)))
     stop("Prediction columns must match the full class vocabulary, including unused levels")
 
   if (.plain_numeric(actual)) {
@@ -180,20 +186,23 @@
     }
     index <- match(actual, keys)
   } else if (is.factor(actual)) {
-    index <- match(levels(actual), labels)[as.integer(actual)]
+    index <- .renumber(as.integer(actual), match(levels(actual), labels))
   } else {
     index <- match(as.character(actual), labels)
   }
-  index[is.na(actual)] <- NA_integer_
-  if (any(is.na(index) & !is.na(actual))) stop("Unknown class in actual")
+  if (anyNA(actual)) index[is.na(actual)] <- NA_integer_
+  if (anyNA(index) && any(is.na(index) & !is.na(actual))) stop("Unknown class in actual")
   list(index = index, columns = match(labels, columns), labels = labels)
 }
+
+# Look codes up in `to`, unless that would return the same codes.
+.renumber <- function(codes, to) if (identical(to, seq_along(to))) codes else to[codes]
 
 # Return the joint row scan with the class map. Probability rows also carry
 # the observed-class probability in `predicted` for the log loss.
 .class_inputs <- function(actual, predicted, classes, na_rm, probability, weights = NULL,
                           group = NULL) {
-  if (!.label_vector(actual) || any(is.infinite(actual)))
+  if (!.label_vector(actual) || (is.double(actual) && any(is.infinite(actual))))
     stop("actual must contain finite class labels")
   if (length(actual) > .Machine$integer.max) stop("Unsupported input length")
   if (is.data.frame(predicted)) {
@@ -209,11 +218,13 @@
   if (probability) {
     # Keep missing outcomes in the joint mask. A placeholder column allows
     # full validation of their rows without inventing another class.
-    column <- map$columns[map$index]
-    column[is.na(column)] <- 1L
-    selected <- observed_probabilities_(column, predicted)
+    column <- .renumber(map$index, map$columns)
     observed <- rep.int(1L, length(actual))
-    observed[is.na(map$index)] <- NA_integer_
+    if (anyNA(column)) {
+      observed[is.na(column)] <- NA_integer_
+      column[is.na(column)] <- 1L
+    }
+    selected <- observed_probabilities_(column, predicted)
   } else {
     selected <- complete_rows_(predicted)
     observed <- map$index

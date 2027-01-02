@@ -254,7 +254,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     # Calibration never needs both classes.
     ranking[ranked] <- "zero_denominator"
     if (!is.null(thresholds)) {
-      decisions <- intersect(metrics, names(.decision_names))
+      decisions <- .shared(metrics, names(.decision_names))
       columns <- lapply(decisions, .named_decision, cells = ordered$counts, beta = beta)
       names(columns) <- decisions
       cuts <- rep(as.numeric(thresholds), length(groups))
@@ -327,7 +327,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 .report <- function(n, d, score, details, thresholds = NULL) {
   keys <- d$keys
   grouped <- !is.null(d$id)
-  z <- score(d, setdiff(details, "overall"), thresholds)
+  z <- score(d, .without(details, "overall"), thresholds)
   groups <- seq_along(d$n_retained)
   if ("overall" %in% details)
     z$tables$overall <- .overall(z, score(.pool_groups(d), character(), NULL), d$weight_sum)
@@ -357,7 +357,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 
 .with_keys <- function(keys, group, table) {
   if (!length(keys)) return(table)
-  clash <- intersect(names(keys), names(table))
+  clash <- .shared(names(keys), names(table))
   if (length(clash))
     stop("group_by column ", clash[1L], " has the name of a report column. Rename it")
   # Row indexing would also make every repeated row name unique.
@@ -423,7 +423,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 
 # Name an option that belongs to the other kind of report.
 .check_family <- function(other, own, supplied, input) {
-  wrong <- intersect(setdiff(names(formals(other)), names(formals(own))), supplied)
+  wrong <- .shared(.without(names(formals(other)), names(formals(own))), supplied)
   if (length(wrong)) stop(wrong[1L], " does not apply to ", input)
 }
 
@@ -431,7 +431,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   check <- function(x, label, allowed) {
     if (!is.character(x) || anyNA(x) || anyDuplicated(x))
       stop(label, " must be a character vector of distinct names")
-    unknown <- setdiff(x, allowed)
+    unknown <- .without(x, allowed)
     if (length(unknown))
       stop("Unknown ", label, input, ": ", paste(unknown, collapse = ", "), ". Choose from ",
            paste(allowed, collapse = ", "))
@@ -450,14 +450,14 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
   .check_request(metrics, details,
                  c(.pair_names, .curve_names, .loss_names, .calibration_names, names(.decision_names)),
                  .detail_names, grouped, sweep = sweep)
-  forecasts <- intersect(c(metrics, details), c(.loss_names, .calibration_names, "calibration"))
+  forecasts <- .shared(c(metrics, details), c(.loss_names, .calibration_names, "calibration"))
   if (length(forecasts) && type != "probability")
     stop(forecasts[1L], ' requires type = "probability"')
   single <- any(metrics %in% names(.decision_names)) || "confusion" %in% details
   unused <- c(cutoff = !single, inclusive = !single && !sweep,
               beta = !"fScore" %in% metrics, fpr_range = !"pauc" %in% metrics,
               bins = !any(c("ece", "calibration") %in% c(metrics, details)))
-  ignored <- intersect(names(unused)[unused], supplied)
+  ignored <- .shared(names(unused)[unused], supplied)
   if (length(ignored)) stop(ignored[1L], " does not apply to the requested results")
   list(single = single, rows = sweep || length(forecasts) > 0L ||
          any(c("curves", "gains", "deciles") %in% details) ||

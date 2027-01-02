@@ -128,9 +128,22 @@ static const int* row_mask(SEXP keep, R_xlen_t n, double total, const char* labe
     return Rf_isNull(keep) ? nullptr : LOGICAL(keep);
 }
 
+// Small counts take the constant part of their loss from a table. Large counts,
+// and means so small that a ratio could underflow, go to R's log Poisson mass.
+static double count_loss(double count, double mean) {
+    constexpr int size = 256;
+    static const std::vector<double> least = [] {
+        std::vector<double> x(size);
+        for (int k = 0; k < size; ++k) x[k] = -R::dpois(k, k, true);
+        return x;
+    }();
+    if (count >= 0 && count < size && (mean > 1e-290 || mean == 0))
+        return modelmetrics::poisson_loss(count, mean, least[static_cast<std::size_t>(count)]);
+    return -R::dpois(count, mean, true);
+}
+
 // The shared scan has already checked the domains and formed the joint mask.
-// Evaluate R's log Poisson mass on the main thread. No clipped prediction or
-// per-observation loss vector is needed.
+// No clipped prediction or per-observation loss vector is needed.
 // [[Rcpp::export(rng = false)]]
 double log_loss_(SEXP actual, SEXP predicted, SEXP weights, SEXP keep,
                  double total, bool poisson) {
@@ -143,7 +156,7 @@ double log_loss_(SEXP actual, SEXP predicted, SEXP weights, SEXP keep,
     modelmetrics::each_block(y, x, unit ? nullptr : &w, kept, 0, n, Rcpp::checkUserInterrupt,
         [&](const double* a, const double* b, const double* mass, int m) {
             double loss[modelmetrics::block_rows];
-            if (poisson) for (int i = 0; i < m; ++i) loss[i] = -R::dpois(a[i], b[i], true);
+            if (poisson) for (int i = 0; i < m; ++i) loss[i] = count_loss(a[i], b[i]);
             else for (int i = 0; i < m; ++i) loss[i] = modelmetrics::binomial_loss(a[i] == 1, b[i]);
             // A positive count at zero rate has infinite loss at any positive
             // weight. Keep infinity out of the compensated sum.
