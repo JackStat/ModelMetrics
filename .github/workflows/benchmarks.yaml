@@ -1,0 +1,63 @@
+name: Benchmarks
+
+# Runs only if the benchmark itself changes, or by hand.
+on:
+  push:
+    paths: [tools/mm-25/**, .github/workflows/benchmarks.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::data.table
+            any::pROC
+            any::ROCR
+            any::Metrics
+            any::caret
+            any::yardstick
+          needs: check
+      - if: runner.os == 'macOS'
+        run: brew install libomp time || true
+      - name: Install the candidate and both 1.x builds
+        run: |
+          Rscript --vanilla tools/ci/build.R
+          sh tools/mm-25/setup.sh artifacts/baselines
+      - name: Compare
+        env:
+          SIZES: 1000,100000,1000000
+        run: sh tools/mm-25/run.sh artifacts/baselines artifacts/library artifacts/benchmark
+      - name: Print the tables for the record
+        run: |
+          for name in environment.txt summary.tsv tasks.tsv sweep.tsv peak.tsv; do
+            [ -f "artifacts/benchmark/$name" ] || continue
+            echo "@@@ $name"
+            cat "artifacts/benchmark/$name"
+          done
+          echo "@@@ end"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: benchmark-${{ matrix.os }}
+          path: artifacts/benchmark/
