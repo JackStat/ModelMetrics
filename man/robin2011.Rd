@@ -15,9 +15,9 @@ A data frame with 55 rows and 4 columns.
 }
 \source{
 X. Robin et al. (2011). pROC. BMC Bioinformatics 12, 77, Figure 1.
-  \doi{10.1186/1471-2105-12-77} Aggregated from aSAH in pROC 1.19.0.1
+  \href{https://doi.org/10.1186/1471-2105-12-77}{10.1186/1471-2105-12-77} Aggregated from aSAH in pROC 1.19.0.1
   (GPL-3 or later), originally from N. Turck et al. (2010).
-  \doi{10.1007/s00134-009-1641-y}
+  \href{https://doi.org/10.1007/s00134-009-1641-y}{10.1007/s00134-009-1641-y}
 }
 \usage{
 robin2011

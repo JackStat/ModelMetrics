@@ -17,7 +17,7 @@ A data frame with 600 rows and 3 columns.
 D. Chicco and G. Jurman (2020). The advantages of the Matthews
   correlation coefficient (MCC) over F1 score and accuracy in binary
   classification evaluation. BMC Genomics 21, 6, Table 4.
-  \doi{10.1186/s12864-019-6413-7}
+  \href{https://doi.org/10.1186/s12864-019-6413-7}{10.1186/s12864-019-6413-7}
 }
 \usage{
 chiccoJurman2020

@@ -15,7 +15,7 @@ A data frame with 109 rows and 2 columns.
 \source{
 J. A. Hanley and B. J. McNeil (1982). The meaning and use of the
   area under a receiver operating characteristic (ROC) curve.
-  Radiology 143, 29-36, Tables I and II. \doi{10.1148/radiology.143.1.7063747}
+  Radiology 143, 29-36, Tables I and II. \href{https://doi.org/10.1148/radiology.143.1.7063747}{10.1148/radiology.143.1.7063747}
 }
 \usage{
 hanleyMcNeil1982

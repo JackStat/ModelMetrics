@@ -16,7 +16,7 @@ A data frame with 3,003 rows and 4 columns.
 \source{
 S. Makridakis and M. Hibon (2000). The M3-Competition.
   International Journal of Forecasting 16, 451-476, Appendix B, Table 6.
-  \doi{10.1016/S0169-2070(00)00057-1}
+  \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{10.1016/S0169-2070(00)00057-1}
   Extracted by series identifier from M3 and M3Forecast in Mcomp 2.8,
   R. Hyndman and contributors (GPL-3). \url{https://pkg.robjhyndman.com/Mcomp/}
 }

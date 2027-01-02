@@ -15,7 +15,7 @@ A data frame with 48 rows and 3 columns.
 \source{
 G. E. P. Box and D. R. Cox (1964). An analysis of transformations.
   Journal of the Royal Statistical Society, Series B 26, Tables 1 and 2,
-  pp. 220-221. \doi{10.1111/j.2517-6161.1964.tb00553.x}
+  pp. 220-221. \href{https://doi.org/10.1111/j.2517-6161.1964.tb00553.x}{10.1111/j.2517-6161.1964.tb00553.x}
 }
 \usage{
 boxCox1964

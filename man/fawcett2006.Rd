@@ -15,7 +15,7 @@ A data frame with 20 rows and 3 columns.
 \source{
 T. Fawcett (2006). An introduction to ROC analysis.
   Pattern Recognition Letters 27, 861-874, Figure 3.
-  \doi{10.1016/j.patrec.2005.10.010}
+  \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}
 }
 \usage{
 fawcett2006
