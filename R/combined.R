@@ -375,7 +375,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 # Treat every retained row as one group, under the same mask.
 .pool_groups <- function(d) {
   d["id"] <- list(NULL)
-  d$keys <- data.frame(row.names = 1L)
+  d$keys <- .no_keys
   for (name in c("n_retained", "weight_sum", "positive", "negative")) d[[name]] <- sum(d[[name]])
   if (!is.finite(d$weight_sum)) stop("Weight sum overflow")
   d$cells <- matrix(colSums(d$cells), 1L)

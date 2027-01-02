@@ -11,9 +11,13 @@
     typeof(x) %in% c("character", "logical", "integer", "double")))
 }
 
+# The keys of an ungrouped call: one row without columns. Building it takes a
+# quarter of a small call, so it is made once.
+.no_keys <- data.frame(row.names = 1L)
+
 # Keep first-seen complete keys, including groups that lose all predictions.
 .group_keys <- function(group, n, na_rm) {
-  if (is.null(group)) return(list(id = NULL, keys = data.frame(row.names = 1L)))
+  if (is.null(group)) return(list(id = NULL, keys = .no_keys))
   if (!is.data.frame(group) || ncol(group) == 0L || nrow(group) != n ||
       anyDuplicated(names(group)) || anyNA(names(group)) || any(!nzchar(names(group))))
     stop("group_by must be an aligned data frame with unique named columns")
