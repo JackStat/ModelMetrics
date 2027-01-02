@@ -5,6 +5,11 @@
 
 using namespace Rcpp;
 
+#ifdef RCPP_USE_GLOBAL_ROSTREAM
+Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
+Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
+#endif
+
 // avg_rank
 NumericVector avg_rank(Rcpp::NumericVector x);
 RcppExport SEXP _ModelMetrics_avg_rank(SEXP xSEXP) {
@@ -303,6 +308,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// threshold_counts_
+Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector score, Rcpp::NumericVector weight, Rcpp::List groups, Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks);
+RcppExport SEXP _ModelMetrics_threshold_counts_(SEXP truthSEXP, SEXP scoreSEXP, SEXP weightSEXP, SEXP groupsSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP keep_blocksSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type truth(truthSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type score(scoreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type weight(weightSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type groups(groupsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type cutoff(cutoffSEXP);
+    Rcpp::traits::input_parameter< bool >::type inclusive(inclusiveSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep_blocks(keep_blocksSEXP);
+    rcpp_result_gen = Rcpp::wrap(threshold_counts_(truth, score, weight, groups, cutoff, inclusive, keep_blocks));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_avg_rank", (DL_FUNC) &_ModelMetrics_avg_rank, 1},
@@ -329,6 +350,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_logLoss_", (DL_FUNC) &_ModelMetrics_logLoss_, 2},
     {"_ModelMetrics_mlogLoss_", (DL_FUNC) &_ModelMetrics_mlogLoss_, 2},
     {"_ModelMetrics_plogLoss_", (DL_FUNC) &_ModelMetrics_plogLoss_, 2},
+    {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 7},
     {NULL, NULL, 0}
 };
 

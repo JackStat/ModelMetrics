@@ -97,3 +97,7 @@ plogLoss_ <- function(actual, predicted) {
     .Call('_ModelMetrics_plogLoss_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
 
+threshold_counts_ <- function(truth, score, weight, groups, cutoff, inclusive, keep_blocks) {
+    .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', truth, score, weight, groups, cutoff, inclusive, keep_blocks)
+}
+

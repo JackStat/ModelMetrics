@@ -1,0 +1,20 @@
+inclusive FALSE verified 990 rows, 21 columns
+inclusive TRUE verified 990 rows, 21 columns
+caret rows changing under >= instead of > 0
+sweep agrees on all 792 macro estimates
+direct agrees on all 792 macro estimates
+legacy agrees on all 792 macro estimates
+caret agrees on all 792 macro estimates
+yardstick agrees on all 792 macro estimates
+inclusive FALSE verified 990 rows, 21 columns
+inclusive TRUE verified 990 rows, 21 columns
+large rows changing under >= instead of > 0
+sweep agrees on all 792 macro estimates
+direct agrees on all 792 macro estimates
+legacy agrees on all 792 macro estimates
+inclusive FALSE verified 10 rows, 21 columns
+inclusive TRUE verified 10 rows, 21 columns
+single rows changing under >= instead of > 0
+sweep agrees on all 8 macro estimates
+direct agrees on all 8 macro estimates
+legacy agrees on all 8 macro estimates
