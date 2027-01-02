@@ -5,23 +5,28 @@ questions already answered and verify links and recipients before use.
 
 ## Technical inquiry
 
+**Subject — ModelMetrics fitted classification error and OpenVal2027.03.00**
+
 Hello OpenVal team,
 
-We reproduced fitted classification error problems on ModelMetrics 1.2.2.2.
+Thank you for documenting the fitted classification error in your
+[November case study](https://www.atorusresearch.com/real-package-validation-beyond-cran/).
+I maintain ModelMetrics and reproduced the symptom on CRAN 1.2.2.2.
 In a [synthetic binomial example](https://github.com/JackStat/ModelMetrics/blob/abca0cfc331a2e22314ca67d4821f9e96df78b80/tools/mm-46/README.md),
-two of eight decisions were wrong. Explicit labels gave 0.25 and the
-fitted call gave 1. The classification tree method also used a squared
-logarithmic loss. A maintenance correction is under review.
+two of eight decisions were wrong when the probability of class 1 had
+to exceed 0.5. Explicit labels gave 0.25 and the fitted call gave 1.
+A maintenance candidate gives 0.25 for both calls and is still under review.
 
-Which package and R versions, platform, model class, event and decision
-rule did you assess? Could you share the expected and observed results,
-any other outstanding findings and, if possible, a synthetic example?
-Please omit confidential information. Our [issue tracker](https://github.com/JackStat/ModelMetrics/issues)
-accepts public reproductions.
+Could you share a sanitized reproduction of your original example, including
+the package and R versions, platform, model class, event, cutoff, treatment
+of ties and expected and observed results? Please omit confidential data.
+I monitor the maintainer mailbox and our [issue tracker](https://github.com/JackStat/ModelMetrics/issues).
 
-Is the planned March entry still active? Which version and snapshot are in
-scope, and could a corrected patch qualify? What evidence, supported
-environments and customer request, if any, are needed for reassessment?
+Is the [planned March entry](https://www.atorusresearch.com/openval/openval-packages/)
+still active? Which package version is in the snapshot, and could a
+corrected patch qualify for March or June? If those windows are closed,
+which snapshot is next? Please let me know of any outstanding findings,
+evidence requirements or customer request needed for reassessment.
 
 Thank you,
 

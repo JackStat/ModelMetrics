@@ -1,0 +1,18 @@
+section	edition	rows	version	cutoff	release
+released	OpenVal2023.09.00	263			11-Oct-23
+released	OpenVal2023.09.01	316			29-Dec-23
+released	OpenVal2023.09.02	316			31-Jan-24
+released	OpenVal2024.03.00	355			29-Mar-24
+released	OpenVal2024.03.00.01	356			6-May-24
+released	OpenVal2024.03.01	391			1-Jul-24
+released	OpenVal2024.09.00	407			2-Oct-24
+released	OpenVal2024.09.01	416			13-Dec-24
+released	OpenVal2025.03.00	429			28-Mar-25
+released	OpenVal2025.03.01	454			4-Aug-25
+released	OpenVal2025.09.00	514			12-Sep-25
+released	OpenVal2025.09.01	533			15-Dec-25
+released	OpenVal2026.03.00	580			13-Mar-26
+released	OpenVal2026.03.01	616			12-Jun-26
+released	OpenVal2026.09.00	709		1-May-26*	11-Sep-26
+released	OpenVal2026.09.01	731		28-Aug-26	11-Dec-26
+future	OpenVal2027.03.00	89		30-Oct-26*	12-Mar-27

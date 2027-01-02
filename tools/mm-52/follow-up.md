@@ -16,7 +16,9 @@ ranking was available for this review. Keep the assessment reply separate.
 The [Atorus article](https://www.atorusresearch.com/real-package-validation-beyond-cran/)
 describes an earlier exclusion. The [future list](https://www.atorusresearch.com/openval/openval-packages/)
 names ModelMetrics for OpenVal2027.03.00 without an exact package version.
-Neither source establishes the current review outcome.
+Neither source establishes the current review outcome. The
+[MM-45 status record](../mm-45/README.md) covers the released tables,
+the pending contact decision and how to check the listing again.
 
 Before contacting Atorus, check the monitored mailbox for an existing thread
 and verify the recipient. Otherwise use the [public contact form](https://www.atorusresearch.com/contact/)
