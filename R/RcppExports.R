@@ -37,15 +37,15 @@ rmse_ <- function(actual, predicted) {
     .Call('_ModelMetrics_rmse_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
 
-gini_ <- function(actual) {
-    .Call('_ModelMetrics_gini_', PACKAGE = 'ModelMetrics', actual)
-}
-
 mlogLoss_ <- function(actual, predicted) {
     .Call('_ModelMetrics_mlogLoss_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
 
 threshold_counts_ <- function(truth, score, weight, groups, cutoff, inclusive, keep_blocks) {
     .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', truth, score, weight, groups, cutoff, inclusive, keep_blocks)
+}
+
+weighted_auc_ <- function(actual, predicted, weights) {
+    .Call('_ModelMetrics_weighted_auc_', PACKAGE = 'ModelMetrics', actual, predicted, weights)
 }
 

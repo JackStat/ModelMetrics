@@ -78,7 +78,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 
 | What do you want to measure? | Functions | What to supply |
 | --- | --- | --- |
-| Binary ranking | `auc()`, `gini()` | Binary outcomes and scores that increase with event likelihood |
+| Binary ranking | `auc()`, `gini()`, `somers_d()` | Binary outcomes and scores that increase with event likelihood |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
 | Count forecasts | `logLoss(..., distribution = "poisson")` | Nonnegative integer counts and predicted means |
 | Classification error | `ce()` | Comparable labels or probabilities with `type = "probability"` |
@@ -158,9 +158,12 @@ independent check.
 
 The [numerical review](tools/mm-49/README.md) records earlier 1.x behavior.
 The development build matches named multiclass columns and accepts Poisson
-means above one. Binary decisions use one cutoff rule. Tied scores
-can change `gini()` when rows are reordered. For a tie-neutral binary Gini,
-use `2 * auc(renewed, p) - 1`.
+means above one. Binary decisions use one cutoff rule.
+Binary Gini and Somers’ D of score given outcome both equal
+`2 * auc(renewed, p) - 1`. Recompute earlier Gini estimates if events and
+non-events shared scores. Tied pairs now contribute zero net advantage
+regardless of row order. Use `weights` for case weights and
+`direction = "lower"` when smaller scores favor the event.
 
 ## Examples and performance
 

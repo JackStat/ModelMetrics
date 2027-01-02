@@ -35,15 +35,14 @@ test_that("ties and adjacent doubles stay distinct across the former route bound
   }
 })
 
-test_that("serial gain agrees with the ordered cumulative reference", {
+test_that("serial Gini agrees with independent average ranks in every order", {
   set.seed(10)
   y <- rep_len(0:1, 503L)
   x <- sample.int(9, length(y), replace = TRUE)
-  area <- function(z) sum(cumsum(z) / sum(z) - seq_along(z) / length(z))
   for (i in list(seq_along(y), rev(seq_along(y)), sample.int(length(y)))) {
     truth <- y[i]
     score <- x[i]
-    expected <- area(truth[order(-score)]) / area(sort(truth, decreasing = TRUE))
+    expected <- 2 * auc_ranks(truth, score) - 1
     expect_equal(gini(truth, score), expected, tolerance = 1e-12)
   }
 })

@@ -54,8 +54,11 @@ in the `metric-review` artifact.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full
-transcript, predictions, independent counts and versions. The review flags
-known differences separately from unexpected changes, which fail the job.
+transcript, predictions, independent counts and versions. The [weighted ranking review](../mm-13/README.md)
+compares the installed package with signed pairs and literal replication.
+All six [numerical checks](../mm-49/blockers.R) must pass, including both
+orders of tied binary Gini. Results are saved in `weighted-ranking.txt`
+and `numerical-checks.txt` in the review artifact.
 The targets include proposed 2.0 options. For linear models, regression trees
 and Poisson or Gaussian GLMs, the target is a model-specific rejection.
 The numeric cutoffs in MM-46 for regression fits are diagnostics only.

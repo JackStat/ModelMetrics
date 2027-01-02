@@ -1,0 +1,45 @@
+MM-13 local review on 1 January 2027 (America/Boise)
+Base MM-12 590af60b0af7859a189b65ae157dfc904c29572e plus the local MM-13 changes
+Base Actions https://github.com/JackStat/ModelMetrics/actions/runs/53248497701
+ModelMetrics_1.2.3.tar.gz SHA-256 8da5eabde0846f1b71894cdbd8d3f31885cd68726e08f6086aca143a55ffaaf9
+96 archive files. All except the build-generated DESCRIPTION matched the checkout byte for byte.
+R 4.6.2, Rcpp 1.1.1-1.1 on arm64 macOS 26.5.2, Apple clang 17.0.0
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE for the existing package Date field.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1616 ]
+Native and LLVM 23 ASan/UBSan runs each passed 68 assertions in 12 cases.
+
+Installed ranking review
+Fixture                 AUC          Binary Gini     Somers' D of score given outcome
+tie                     0.75         0.5             0.5
+weighted                2/3          1/3             1/3
+all_tied                0.5          0               0
+one_class               NA           NA              NA
+zero_weight             NA           NA              NA
+
+All six placements of two events among four tied scores gave zero Gini
+and zero Somers' D with unit and fractional weights. The MM-12 control
+returned -1 for negatives first and +1 for positives first.
+Seed 1301, 200 integer and 200 fractional weight cases passed.
+Maximum absolute error 1.998401e-15 relative to independent pair and rank results.
+The native weighted entry point rejected length INT_MAX + 1 before conversion.
+The MM-11 and MM-12 reviews passed. Serial and diagnostic OpenMP runs
+with 1, 2 and 4 measured workers matched 35 summaries and 3,500 values per run.
+
+Independent signed-pair checks of the five fitted Gini methods
+glm 0.5, randomForest -0.1953125, glmerMod 0.65625, gbm 0.125, rpart 0.125.
+The fitted audit passed 46 supported comparisons and the rejection controls.
+25 original exports and 57 S3 methods retained positional arguments and defaults.
+The only new export is somers_d. All six MM-49 numerical checks passed
+on this development build. The historical release hold remains separate.
+
+covr 4.1.0 against the MM-12 commit
+R overall 538/544 (98.9%), changed 6/6 (100%)
+Native overall 418/422 (99.1%), changed 54/55 (98.2%)
+The missed line at src/weighted_auc.cpp:15 throws the invalid-input error.
+Two package tests require that error. Six direct calls separately confirmed
+the exact message for invalid outcomes, nonfinite scores and invalid weights.
+
+The rendered reference matched six Gini lab examples including reversed
+rows and ties. All 53 themed pages passed the link check. Both reference
+builds and the offline preview included somers_d.

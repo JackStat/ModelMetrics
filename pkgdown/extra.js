@@ -88,15 +88,16 @@
       const order=p.map((_,i)=>i).sort((a,b)=>p[b]-p[a]||a-b);
       const total=y.reduce((a,b)=>a+b,0);
       let seen=0;const path=[[0,0]], gain=[[0,0]];
-      let aucWins=0,neg=0;
+      let neg=0;
       for(let j=0;j<order.length;j++){
         const i=order[j];
-        if(y[i])seen++;else {aucWins+=seen;neg++}
-        if(p[i]!==p[order[j+1]])path.push([neg/(y.length-total),seen/total]);
-        gain.push([(j+1)/y.length,seen/total]);
+        if(y[i])seen++;else neg++;
+        if(p[i]!==p[order[j+1]]){
+          path.push([neg/(y.length-total),seen/total]);
+          gain.push([(j+1)/y.length,seen/total]);
+        }
       }
-      // Stable original order within a tie reproduces gini.default in 1.x.
-      const value=k==="auc"?stats.value:2*aucWins/stats.count-1;
+      const value=k==="auc"?stats.value:2*stats.value-1;
       return {value,stats,path,gain};
     }
     if(k==="mauc"){
@@ -206,7 +207,7 @@
       const {tp,fn,fp,tn}=counts(s);
       g+=mark(fp/(fp+tn),tp/(tp+fn));
     }else{
-      const rank=s.p.filter((v,i)=>v>s.p[s.row]||(v===s.p[s.row]&&i<=s.row)).length;
+      const rank=new Set(s.p.filter(v=>v>=s.p[s.row])).size;
       g+=point(...curve[rank]);
     }
     return graph(auc?"ROC curve with the selected operating point":"Cumulative gains against random and ideal order",g);
@@ -327,8 +328,8 @@
       const {wins,ties,count,value}=r.stats;
       if(!count)return "The R example returns NA until both outcomes are present.";
       if(k==="auc")return wins+" wins and "+ties+(ties===1?" tie":" ties")+" in "+count+" pairs. Change a score to reorder pairs. Moving only the cutoff leaves AUC fixed.";
-      if(ties)return "ModelMetrics 1.x uses row order within ties. Half credit for tied pairs would give "+fmt(2*value-1)+" instead.";
-      return "The higher line shows perfect ordering. With no tied pairs, Gini equals 2 × "+fmt(value)+" − 1, up to rounding.";
+      if(ties)return "Tied scores enter the curve together. Each tied pair contributes zero to Gini.";
+      return "The dashed upper line shows perfect ordering. Gini equals 2 × "+fmt(value)+" − 1, up to rounding.";
     }
     if(k==="mauc")return Number.isFinite(r.value)?"Each class contributes one third. Moving probabilities changes AUC only when it changes order or ties.":"Undefined AUC for "+letters.filter((_,j)=>!Number.isFinite(r.parts[j])).join(", ")+". R warns and returns NA for the macro average. Other defined areas are preserved.";
     if(k==="mlogLoss")return "Row "+(i+1)+" assigns "+prob(s.p[i][s.y[i]])+" to class "+letters[s.y[i]]+" and contributes "+fmt(r.losses[i])+" before averaging. The other two probabilities adjust automatically.";

@@ -4,7 +4,7 @@
 #include "core/counts.hpp"
 #include "core/loss.hpp"
 #include "core/auc.hpp"
-#include "core/ranking.hpp"
+#include "core/weighted_auc.hpp"
 #include <limits>
 
 static double label_error(const double* truth, const double* decisions, std::size_t n) {
@@ -86,8 +86,6 @@ TEST_CASE("serial rank blocks award half credit only at exact ties") {
     CHECK(modelmetrics::binary_auc(y, x, 5) == .75);
     CHECK(modelmetrics::binary_auc(y, same, 5) == .5);
     CHECK(modelmetrics::binary_auc(y, adjacent, 2) == 1);
-    CHECK(modelmetrics::ordered_gini(y, 2) == -1);
-    CHECK(modelmetrics::ordered_gini(y + 1, 2) == 1);
 }
 
 TEST_CASE("ranking pair counts exceed 32 bits without overflow") {
@@ -96,7 +94,6 @@ TEST_CASE("ranking pair counts exceed 32 bits without overflow") {
     std::fill(y.begin(), y.begin() + n / 2, 1.);
     CHECK(modelmetrics::binary_auc(y.data(), x.data(), n) == .5);
     CHECK(modelmetrics::binary_auc(y.data(), y.data(), n) == 1.);
-    CHECK(modelmetrics::ordered_gini(y.data(), n) == 1.);
 }
 
 TEST_CASE("AUC dispatch verifies all keys and restarts from the original rows") {
@@ -151,4 +148,26 @@ TEST_CASE("AUC pair credit widens before multiplying at the length limit") {
     credit.add(others);
     credit.add(events);
     CHECK(credit.value(n) == 1.);
+}
+
+TEST_CASE("weighted AUC groups exact ties before counting either class") {
+    const double y[] = {0, 1, 0, 1};
+    const double w[] = {2, 3, 1, 4};
+    const double tied[] = {.5, .5, .5, .5};
+    const double scores[] = {.1, .5, .9, .5};
+    const double ascending[] = {.1, .5, .5, .9};
+    const double descending[] = {.9, .5, .5, .1};
+    CHECK(modelmetrics::weighted_auc(y, tied, w, 4, 4, 2) == .5);
+    CHECK(modelmetrics::weighted_auc(y, scores, w, 4, 4, 2) == Approx(2. / 3));
+    CHECK(modelmetrics::weighted_auc(y, ascending, w, 4, 4, 2) == Approx(19.5 / 21));
+    CHECK(modelmetrics::weighted_auc(y, descending, w, 4, 4, 2) == Approx(1.5 / 21));
+}
+
+TEST_CASE("class scaling protects products at both ends of the exponent range") {
+    const double y[] = {0, 1, 0};
+    const double scores[] = {-1, 0, 1};
+    for (double unit : {1e-300, 1e300, std::numeric_limits<double>::denorm_min()}) {
+        const double w[] = {2 * unit, 3 * unit, unit};
+        CHECK(modelmetrics::weighted_auc(y, scores, w, 3, w[1], w[0]) == Approx(2. / 3));
+    }
 }

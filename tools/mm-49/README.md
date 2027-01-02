@@ -1,8 +1,12 @@
 # MM-49 · Release review and integration evidence
 
 **The 1.x release remains on hold.** The fitted classification error repair
-passed the automated comparisons. Six other numerical comparisons remain open,
-and the proposed maintenance archive still needs independent review.
+passed the automated comparisons. Six numerical comparisons failed on
+the proposed maintenance archive, which still needs independent review.
+
+The [MM-13 development review](../mm-13/README.md) now passes all six
+checks on its own build. The archived maintenance candidate and its
+independent review status are unchanged.
 
 ## Which results apply to which build?
 
@@ -18,7 +22,7 @@ and the proposed maintenance archive still needs independent review.
   records the five supported fits, cutoff and alignment controls, and rejections.
   The regression cases use explicit labels only. See the [package tests](../../tests/testthat/test-fitted-ce.R).
 
-## Open numerical findings
+## Numerical findings on the earlier archives
 
 The [baseline](evidence/blockers-base.txt), [maintenance candidate](evidence/blockers-candidate.txt)
 and [development build](evidence/blockers-integration.txt) all produced the following
@@ -43,7 +47,7 @@ sh tools/ci/review.sh
 Rscript --vanilla tools/mm-49/blockers.R artifacts/library
 ```
 
-The CI review requires correct fitted results and flags the known differences
-in other metrics. The separate release probe exits 1 if any comparison misses
+The CI review now requires correct fitted results and runs the six-case
+release probe. It exits 1 if any comparison misses
 its reference by more than 1e-12. Recheck the exact replacement archive after
 fixes and obtain independent method review before releasing it.

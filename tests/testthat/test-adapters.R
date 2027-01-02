@@ -1,5 +1,5 @@
 # The reference comes from original outcomes and prediction APIs, independent
-# of the fitted methods. For Gini this checks extraction only (MM-13 owns ties).
+# of the fitted methods.
 adapter_data <- function() {
   d <- data.frame(x = rep(0:1, each = 4), y = c(0, 0, 0, 1, 0, 1, 1, 1))
   d <- d[rep(seq_len(8), 12), ]
@@ -23,6 +23,7 @@ compare_fit <- function(fit, y, p, family, methods) {
       next
     }
     expected <- switch(name, ce = mean(y != (p > .5)),
+                       gini = 2 * auc_ranks(y, p) - 1,
                        logLoss = logLoss(y, p, family), metric(y, p))
     expect_equal(metric(fit), expected, tolerance = 1e-11, info = name)
     expect_error(metric(fit, unused = TRUE), "unused|explicit labels")
