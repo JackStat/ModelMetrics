@@ -1,0 +1,36 @@
+Apple clang version 17.0.0 (clang-1700.0.13.5)
+Apple M1 Max
+Vectorized lines by file, with the default -O2 and no processor flags
+   2 src/core/auc.hpp
+   6 src/core/blocks.hpp
+   1 src/core/residuals.hpp
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	1.404	0.366	yes
+row check	blocks	1000000	0.539	0.150	yes
+row check	neon	1000000	0.463	0.179	yes
+squared sum	rows	1000000	7.238	0.007	yes
+squared sum	blocks	1000000	0.804	0.001	yes
+squared sum	neon	1000000	0.505	0.000	yes
+pair count	rows	1000000	17.474	0.034	yes
+pair count	blocks	1000000	1.187	0.008	yes
+pair count	neon	1000000	1.054	0.007	yes
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	1.263	0.004	yes
+row check	blocks	1000000	0.486	0.007	yes
+row check	neon	1000000	0.417	0.002	yes
+squared sum	rows	1000000	7.285	0.131	yes
+squared sum	blocks	1000000	0.811	0.016	yes
+squared sum	neon	1000000	0.504	0.009	yes
+pair count	rows	1000000	17.481	0.181	yes
+pair count	blocks	1000000	1.181	0.006	yes
+pair count	neon	1000000	1.050	0.002	yes
+kernel	form	rows	median_ms	iqr_ms	equal
+row check	rows	1000000	1.262	0.003	yes
+row check	blocks	1000000	0.485	0.001	yes
+row check	neon	1000000	0.416	0.001	yes
+squared sum	rows	1000000	7.239	0.011	yes
+squared sum	blocks	1000000	0.803	0.002	yes
+squared sum	neon	1000000	0.502	0.000	yes
+pair count	rows	1000000	18.019	0.509	yes
+pair count	blocks	1000000	1.218	0.037	yes
+pair count	neon	1000000	1.091	0.030	yes

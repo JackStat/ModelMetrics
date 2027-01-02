@@ -138,7 +138,9 @@ test_that("one scan and at most one ordering serve the whole request", {
   expect_identical(count_calls(modelMetrics(
     y, p, c("auc", "gini", "ks", "pauc", "recall", "brier"), type = "probability",
     thresholds = c(.1, .9, .5), details = c("curves", "gains", "deciles", "confusion"))), ranked)
-  expect_identical(count_calls(modelMetrics(y, p, "recall", thresholds = c(.5, .2))), ranked)
+  # Fixed cutoffs alone need one pass over the rows and no ordering.
+  expect_identical(count_calls(modelMetrics(y, p, "recall", thresholds = c(.5, .2))),
+                   replace(one, "threshold_counts_", 1))
   # Without curves, AUC and Gini share one call to the fast pair count.
   expect_identical(count_calls(modelMetrics(y, p, c("auc", "gini", "somers_d", "recall"))),
                    replace(one, "auc_", 1))

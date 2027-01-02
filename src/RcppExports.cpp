@@ -42,14 +42,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // log_loss_
-double log_loss_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector keep, double total, bool poisson);
+double log_loss_(SEXP actual, SEXP predicted, SEXP weights, SEXP keep, double total, bool poisson);
 RcppExport SEXP _ModelMetrics_log_loss_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP keepSEXP, SEXP totalSEXP, SEXP poissonSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
     Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
     Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
-    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type keep(keepSEXP);
     Rcpp::traits::input_parameter< double >::type total(totalSEXP);
     Rcpp::traits::input_parameter< bool >::type poisson(poissonSEXP);
     rcpp_result_gen = Rcpp::wrap(log_loss_(actual, predicted, weights, keep, total, poisson));
@@ -57,14 +57,14 @@ BEGIN_RCPP
 END_RCPP
 }
 // residual_means_
-Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector keep, double total, bool absolute, bool squared, bool logarithmic);
+Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights, SEXP keep, double total, bool absolute, bool squared, bool logarithmic);
 RcppExport SEXP _ModelMetrics_residual_means_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP keepSEXP, SEXP totalSEXP, SEXP absoluteSEXP, SEXP squaredSEXP, SEXP logarithmicSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
     Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
     Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
-    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type keep(keepSEXP);
     Rcpp::traits::input_parameter< double >::type total(totalSEXP);
     Rcpp::traits::input_parameter< bool >::type absolute(absoluteSEXP);
     Rcpp::traits::input_parameter< bool >::type squared(squaredSEXP);
@@ -100,31 +100,33 @@ BEGIN_RCPP
 END_RCPP
 }
 // threshold_counts_
-Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector score, Rcpp::NumericVector weight, Rcpp::List groups, Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks, bool keep_counts);
-RcppExport SEXP _ModelMetrics_threshold_counts_(SEXP truthSEXP, SEXP scoreSEXP, SEXP weightSEXP, SEXP groupsSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP keep_blocksSEXP, SEXP keep_countsSEXP) {
+Rcpp::List threshold_counts_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::List groups, Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks, bool keep_counts, bool lower);
+RcppExport SEXP _ModelMetrics_threshold_counts_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP groupsSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP keep_blocksSEXP, SEXP keep_countsSEXP, SEXP lowerSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type truth(truthSEXP);
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type score(scoreSEXP);
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type weight(weightSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
     Rcpp::traits::input_parameter< Rcpp::List >::type groups(groupsSEXP);
     Rcpp::traits::input_parameter< Rcpp::NumericVector >::type cutoff(cutoffSEXP);
     Rcpp::traits::input_parameter< bool >::type inclusive(inclusiveSEXP);
     Rcpp::traits::input_parameter< bool >::type keep_blocks(keep_blocksSEXP);
     Rcpp::traits::input_parameter< bool >::type keep_counts(keep_countsSEXP);
-    rcpp_result_gen = Rcpp::wrap(threshold_counts_(truth, score, weight, groups, cutoff, inclusive, keep_blocks, keep_counts));
+    Rcpp::traits::input_parameter< bool >::type lower(lowerSEXP);
+    rcpp_result_gen = Rcpp::wrap(threshold_counts_(actual, predicted, weights, groups, cutoff, inclusive, keep_blocks, keep_counts, lower));
     return rcpp_result_gen;
 END_RCPP
 }
 // curve_points_
-Rcpp::List curve_points_(Rcpp::NumericMatrix blocks, double left, double right);
-RcppExport SEXP _ModelMetrics_curve_points_(SEXP blocksSEXP, SEXP leftSEXP, SEXP rightSEXP) {
+Rcpp::List curve_points_(Rcpp::NumericMatrix blocks, double left, double right, bool points);
+RcppExport SEXP _ModelMetrics_curve_points_(SEXP blocksSEXP, SEXP leftSEXP, SEXP rightSEXP, SEXP pointsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type blocks(blocksSEXP);
     Rcpp::traits::input_parameter< double >::type left(leftSEXP);
     Rcpp::traits::input_parameter< double >::type right(rightSEXP);
-    rcpp_result_gen = Rcpp::wrap(curve_points_(blocks, left, right));
+    Rcpp::traits::input_parameter< bool >::type points(pointsSEXP);
+    rcpp_result_gen = Rcpp::wrap(curve_points_(blocks, left, right, points));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -158,8 +160,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_residual_means_", (DL_FUNC) &_ModelMetrics_residual_means_, 8},
     {"_ModelMetrics_calibration_bins_", (DL_FUNC) &_ModelMetrics_calibration_bins_, 6},
     {"_ModelMetrics_observed_probabilities_", (DL_FUNC) &_ModelMetrics_observed_probabilities_, 2},
-    {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 8},
-    {"_ModelMetrics_curve_points_", (DL_FUNC) &_ModelMetrics_curve_points_, 3},
+    {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 9},
+    {"_ModelMetrics_curve_points_", (DL_FUNC) &_ModelMetrics_curve_points_, 4},
     {"_ModelMetrics_gains_points_", (DL_FUNC) &_ModelMetrics_gains_points_, 1},
     {"_ModelMetrics_weighted_auc_", (DL_FUNC) &_ModelMetrics_weighted_auc_, 3},
     {NULL, NULL, 0}

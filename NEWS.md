@@ -119,6 +119,10 @@
   result is the same as with a full sort.
 * `logLoss()` uses a more accurate logarithm for small probabilities. Only
   binomial probabilities are clipped, to [1e-15, 1 - 1e-15].
+* Every metric now checks and adds up the data in small blocks, which modern
+  processors handle quickly. Curves, gains and cutoff tables no longer copy the
+  data first, and reports with many cutoffs don't sort it. The last digit of a
+  result can change.
 * The package no longer imports data.table.
 
 # ModelMetrics 1.2.0

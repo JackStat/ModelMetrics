@@ -4,9 +4,9 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
-#include <numeric>
 #include <unordered_map>
 #include <vector>
+#include "ordering.hpp"
 
 namespace modelmetrics {
 
@@ -51,12 +51,61 @@ double scan_auc(const Y* y, const X* x, int n, Row row) {
     return credit.value(n);
 }
 
+// Twice the wins of the events over the others, where a tie counts as one.
+// Comparing every pair needs no branches. Four events at a time give the
+// compiler a loop of constant length.
+template<class X>
+std::int64_t compare_pairs(const X* events, int a, const X* others, int b) {
+    std::int64_t wins = 0;
+    int i = 0;
+    for (; i + 4 <= a; i += 4) {
+        std::int64_t count[4] = {};
+        for (int j = 0; j < b; ++j) {
+            const X score = others[j];
+            for (int k = 0; k < 4; ++k) count[k] += (score < events[i + k]) + (score <= events[i + k]);
+        }
+        wins += count[0] + count[1] + count[2] + count[3];
+    }
+    for (; i < a; ++i)
+        for (int j = 0; j < b; ++j) wins += (others[j] < events[i]) + (others[j] <= events[i]);
+    return wins;
+}
+
+// For small sets that costs less than sorting, and the bound on the pairs
+// keeps the total work linear. Larger sets are sorted in place and merged.
+template<class X>
+std::int64_t twice_wins(X* events, std::int64_t a, X* others, std::int64_t b) {
+    if (!a || !b) return 0;
+    if (a <= 4096 && b <= 4096 && a * b <= 32 * (a + b)) {
+        const int m = static_cast<int>(a), n = static_cast<int>(b);
+        return a <= b ? compare_pairs(events, m, others, n) : 2 * a * b - compare_pairs(others, n, events, m);
+    }
+    std::sort(events, events + a);
+    std::sort(others, others + b);
+    std::int64_t wins = 0, below = 0, through = 0;
+    for (std::int64_t i = 0; i < a; ++i) {
+        while (below < b && others[below] < events[i]) ++below;
+        through = std::max(through, below);
+        while (through < b && others[through] == events[i]) ++through;
+        wins += below + through;
+    }
+    return wins;
+}
+
+inline double pair_share(std::int64_t twice, std::int64_t events, std::int64_t others) {
+    return static_cast<double>(twice) / (2 * events * others);
+}
+
+// The fallback for every input: copy the scores of each class and sort them.
 template<class Y, class X>
-double binary_auc(const Y* y, const X* x, int n) {
-    std::vector<int> index(n);
-    std::iota(index.begin(), index.end(), 0);
-    std::sort(index.begin(), index.end(), [x](int a, int b) { return x[a] < x[b]; });
-    return scan_auc(y, x, n, [&](int i) { return index[i]; });
+double sorted_auc(const Y* y, const X* x, int n) {
+    int events = 0;
+    for (int i = 0; i < n; ++i) events += y[i] == 1;
+    std::vector<X> scores(n);
+    X* next[2] = {scores.data() + events, scores.data()};
+    for (int i = 0; i < n; ++i) *next[y[i] == 1]++ = x[i];
+    return pair_share(twice_wins(scores.data(), events, scores.data() + events, n - events),
+                      events, n - events);
 }
 
 inline double histogram_auc(const std::vector<AucCounts>& bins, int n) {
@@ -102,38 +151,39 @@ bool sparse_auc(const Y* y, const X* x, int n, double& result) {
     return true;
 }
 
-// A single monotone partition. Only the original scores determine order
-// within a bucket. No recursion, score copies or quadratic pair comparisons.
+// Copy the scores of each class into buckets, so that a bucket is read from
+// one short stretch of memory. Ties always share a bucket.
 template<class Y, class X>
 bool partition_auc(const Y* y, const X* x, int n, double& result) {
     const auto range = std::minmax_element(x, x + n);
-    const double low = *range.first, span = static_cast<double>(*range.second) - low;
-    if (!std::isfinite(span) || span <= 0) return false;
-    const int k = std::min(16384, n / 64 + 1);
-    const double scale = k / span;
-    if (!std::isfinite(scale) || scale <= 0) return false;
-    auto bucket = [=](double score) {
-        const double offset = (score - low) * scale;
-        return offset >= k ? k - 1 : static_cast<int>(offset);
-    };
-    std::vector<int> ends(k);
-    for (int i = 0; i < n; ++i)
-        if (++ends[bucket(x[i])] > n / 4) return false;
+    Buckets bucket;
+    if (!bucket.set(*range.first, *range.second, std::min(65536, n / 32 + 1))) return false;
+    const int k = bucket.count;
+    std::vector<int> ends(2 * k);
+    for (int i = 0; i < n; ++i) ++ends[2 * bucket(x[i]) + (y[i] == 1)];
     int start = 0;
-    for (int& count : ends) {
-        const int size = count;
-        count = start;
-        start += size;
+    std::int64_t events = 0;
+    for (int b = 0; b < k; ++b) {
+        if (ends[2 * b] + ends[2 * b + 1] > n / 4) return false;
+        events += ends[2 * b + 1];
+        for (int j = 2 * b; j < 2 * b + 2; ++j) {
+            const int size = ends[j];
+            ends[j] = start;
+            start += size;
+        }
     }
-    std::vector<int> index(n);
-    for (int i = 0; i < n; ++i) index[ends[bucket(x[i])]++] = i;
+    std::vector<X> scores(n);
+    for (int i = 0; i < n; ++i) scores[ends[2 * bucket(x[i]) + (y[i] == 1)]++] = x[i];
+    std::int64_t twice = 0, lower = 0;
     start = 0;
-    for (int end : ends) {
-        std::sort(index.begin() + start, index.begin() + end,
-                  [x](int a, int b) { return x[a] < x[b]; });
+    for (int b = 0; b < k; ++b) {
+        const int middle = ends[2 * b], end = ends[2 * b + 1];
+        twice += 2 * lower * (end - middle) +
+            twice_wins(scores.data() + middle, end - middle, scores.data() + start, middle - start);
+        lower += middle - start;
         start = end;
     }
-    result = scan_auc(y, x, n, [&](int i) { return index[i]; });
+    result = pair_share(twice, events, n - events);
     return true;
 }
 
@@ -148,8 +198,12 @@ AucResult fast_auc(const Y* y, const X* x, int n) {
         return {scan_auc(y, x, n, [=](int i) { return up ? i : n - 1 - i; }),
                 AucRoute::ordered};
 
-    auto fallback = [=]() { return AucResult{binary_auc(y, x, n), AucRoute::fallback}; };
-    if (n < 2048) return fallback();
+    auto fallback = [=]() { return AucResult{sorted_auc(y, x, n), AucRoute::fallback}; };
+    double value;
+    if (n < 2048) {
+        if (n >= 128 && partition_auc(y, x, n, value)) return {value, AucRoute::partition};
+        return fallback();
+    }
 
     // The prefix only selects a candidate. Every selected shortcut checks
     // the whole input and discards partial counts on failed qualification.
@@ -170,7 +224,6 @@ AucResult fast_auc(const Y* y, const X* x, int n) {
         }
         return {histogram_auc(bins, n), AucRoute::bounded};
     }
-    double value;
     if (grid) {
         if (grid_auc(y, x, n, value)) return {value, AucRoute::grid};
         return fallback();

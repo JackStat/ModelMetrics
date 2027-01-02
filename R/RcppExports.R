@@ -25,12 +25,12 @@ observed_probabilities_ <- function(column, predicted) {
     .Call('_ModelMetrics_observed_probabilities_', PACKAGE = 'ModelMetrics', column, predicted)
 }
 
-threshold_counts_ <- function(truth, score, weight, groups, cutoff, inclusive, keep_blocks, keep_counts = FALSE) {
-    .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', truth, score, weight, groups, cutoff, inclusive, keep_blocks, keep_counts)
+threshold_counts_ <- function(actual, predicted, weights, groups, cutoff, inclusive, keep_blocks, keep_counts = FALSE, lower = FALSE) {
+    .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', actual, predicted, weights, groups, cutoff, inclusive, keep_blocks, keep_counts, lower)
 }
 
-curve_points_ <- function(blocks, left, right) {
-    .Call('_ModelMetrics_curve_points_', PACKAGE = 'ModelMetrics', blocks, left, right)
+curve_points_ <- function(blocks, left, right, points = TRUE) {
+    .Call('_ModelMetrics_curve_points_', PACKAGE = 'ModelMetrics', blocks, left, right, points)
 }
 
 gains_points_ <- function(blocks) {
