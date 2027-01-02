@@ -1,5 +1,14 @@
 # ModelMetrics (development version)
 
+* In the 2.0 development branch, vector metrics require aligned inputs.
+  Missing values now raise an error unless you specify `na_rm = TRUE`.
+  Binary factors use their second level by default. Specify `event` for
+  other encodings such as 1/2. Direct `ce()` compares factor labels.
+* Supply class names on multiclass prediction columns or specify `classes`
+  for unnamed matrices. Probability losses reject invalid probabilities.
+  Poisson loss now accepts nonnegative means above one.
+* Vector `auc()` and `brier()` now use supplied case weights. Vector `auc()`
+  also accepts `direction = "lower"` when smaller scores indicate the event.
 * Recalculate classification errors obtained with `ce(fit)` in CRAN
   1.2.2.2 and earlier development builds of 1.2.3.
   Fitted methods could compare outcomes with probabilities or log odds,

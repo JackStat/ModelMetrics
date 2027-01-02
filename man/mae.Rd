@@ -12,7 +12,7 @@
 \usage{
 mae(...)
 
-\method{mae}{default}(actual, predicted, ...)
+\method{mae}{default}(actual, predicted, ..., na_rm = FALSE)
 
 \method{mae}{glm}(modelObject, ...)
 
@@ -25,11 +25,14 @@ mae(...)
 \method{mae}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
 
 \item{actual}{A vector of the labels}
 
 \item{predicted}{A vector of predicted values}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 
 \item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
 }

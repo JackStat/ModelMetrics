@@ -2,8 +2,13 @@
 #' @description Calculates the Brier score
 #'
 #' @param actual A vector of the labels
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param weights Optional finite nonnegative case weights, one per row.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
-#' @param \dots additional parameters to be passed the the s3 methods
+#' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
 #'
 #' @export
@@ -14,8 +19,13 @@ brier <- function(...){
 
 #' @rdname brier
 #' @export
-brier.default <- function(actual, predicted, ...){
-  brier_(actual, predicted)
+brier.default <- function(actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .scalar_inputs(actual, predicted, "probability", event = event,
+                      weights = weights, na_rm = na_rm)
+  if (.undefined_input(d)) return(NA_real_)
+  if (is.null(weights)) return(brier_(d$actual, d$predicted))
+  stats::weighted.mean((d$actual - d$predicted)^2, d$weights)
 }
 
 

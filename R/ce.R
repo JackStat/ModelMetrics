@@ -1,10 +1,12 @@
 #' Classification error
 #'
 #' @description The fraction of incorrect class decisions. The two-vector
-#'   call compares numeric labels directly. It never thresholds its inputs.
-#'   Both vectors must have equal lengths and contain no missing labels.
+#'   call compares numeric or text labels directly. Factors use displayed labels.
+#'   Supply equal-length vectors of decisions. No threshold is applied.
 #'   Two empty vectors return \code{NA_real_} with a warning.
-#' @param actual Numeric class labels.
+#' @param actual Numeric, character or factor class labels.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted Class decisions in the same order and encoding as \code{actual}.
 #' @param modelObject A supported binary classification fit with retained outcomes.
 #' @param ... Arguments for method dispatch. Fitted methods take only the model.
@@ -45,8 +47,11 @@ ce <- function(...) {
 
 #' @rdname ce
 #' @export
-ce.default <- function(actual, predicted, ...) {
-  ce_(actual, predicted)
+ce.default <- function(actual, predicted, ..., na_rm = FALSE) {
+  .check_dots(...)
+  d <- .scalar_inputs(actual, predicted, "labels", na_rm = na_rm)
+  if (.undefined_input(d)) return(NA_real_)
+  ce_(d$actual, d$predicted)
 }
 
 # All fitted methods supply one event probability per retained observation.

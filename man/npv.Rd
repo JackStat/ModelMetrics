@@ -4,7 +4,7 @@
 \alias{npv}
 \title{Negative Predictive Value}
 \usage{
-npv(actual, predicted, cutoff = 0.5)
+npv(actual, predicted, cutoff = 0.5, ..., event = NULL, na_rm = FALSE)
 }
 \arguments{
 \item{actual}{A vector of the labels}
@@ -12,6 +12,14 @@ npv(actual, predicted, cutoff = 0.5)
 \item{predicted}{A vector of predicted values}
 
 \item{cutoff}{A cutoff for the predicted values}
+
+\item{...}{Reserved. Supply options by name.}
+
+\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
+factor level. Character labels use factor order. Other numeric codes require an event.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 }
 \description{
 True Negatives / (True Negatives + False Negatives)

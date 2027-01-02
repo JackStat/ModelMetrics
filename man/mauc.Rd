@@ -4,15 +4,23 @@
 \alias{mauc}
 \title{Multiclass Area Under the Curve}
 \usage{
-mauc(actual, predicted)
+mauc(actual, predicted, ..., classes = NULL, na_rm = FALSE)
 }
 \arguments{
 \item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
 
-\item{predicted}{A data.frame of predicted values. Can be \code{matrix, data.frame}}
+\item{predicted}{Numeric matrix or data frame of finite class scores.}
+
+\item{...}{Reserved. Supply options by name.}
+
+\item{classes}{Class order. Required for unnamed matrices. Named columns match by label.
+Defaults to factor levels or sorted observed labels.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 }
 \description{
-Calculates the area under the curve for a binary classifcation model
+One-vs-rest AUC for each class and the macro mean.
 }
 \examples{
 setosa <- glm(I(Species == 'setosa') ~ Sepal.Length, data = iris, family = 'binomial')

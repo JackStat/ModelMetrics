@@ -12,7 +12,7 @@
 \usage{
 brier(...)
 
-\method{brier}{default}(actual, predicted, ...)
+\method{brier}{default}(actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE)
 
 \method{brier}{glm}(modelObject, ...)
 
@@ -25,11 +25,19 @@ brier(...)
 \method{brier}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
 
 \item{actual}{A vector of the labels}
 
 \item{predicted}{A vector of predicted values}
+
+\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
+factor level. Character labels use factor order. Other numeric codes require an event.}
+
+\item{weights}{Optional finite nonnegative case weights, one per row.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 
 \item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
 }

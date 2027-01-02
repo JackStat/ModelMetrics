@@ -13,23 +13,13 @@ check <- function(name, value, legacy, target) {
 
 y <- c(0, 1)
 s <- c(.5, .9)
-f <- factor(c("no", "yes"), levels = c("no", "yes"))
 check("specificity at cutoff", specificity(y, s), 0, 1)
 check("MCC at cutoff", mcc(y, s, .5), NaN, 1)
 check("kappa at cutoff", kappa(y, s), 0, 1)
-check("factor specificity", specificity(f, c(.2, .9)), NaN, 1)
-check("reversed factor codes", ce(f, factor(f, levels = rev(levels(f)))), 1, 0)
-check("lower score", auc(y, c(800, 500), direction = "lower"), 0, 1)
-check("weighted AUC", auc(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1)), .5, 2/3)
 check("Gini ties", gini(c(0, 0, 1, 1), rep(.5, 4)), -1, 0)
 check("Gini reversed ties", gini(c(1, 1, 0, 0), rep(.5, 4)), 1, 0)
-check("pairwise omission", mse(c(1, NA, 4), c(2, 3, 4), na_rm = TRUE), NA_real_, .5)
-check("Poisson mean above 1", logLoss(5, 5, "poisson"), 5.78749174278205, -dpois(5, 5, log = TRUE))
-check("Poisson impossible", logLoss(1, 0, "poisson"), -log(1e-15), Inf)
-actual <- factor(c("a", "b"), levels = c("a", "b"))
-p <- cbind(b = c(.2, .9), a = c(.8, .1))
-check("named multiclass AUC", mauc(actual, p)$mauc, 0, 1)
-check("named multiclass loss", mlogLoss(actual, p), -mean(log(c(.2, .1))), -mean(log(c(.8, .9))))
+# Input, weight, Poisson and column-order regressions are required to pass
+# in tests/testthat/test-inputs.R, with no legacy fallback.
 
 # Fitted CE now requires the corrected result or a model-specific rejection.
 check_rejection <- function(name, value, pattern) {
