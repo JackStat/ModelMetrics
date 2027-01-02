@@ -52,6 +52,10 @@ archive against three independent AUC references. The review job saves
 `ranking.txt` and, on numerical disagreement, `ranking-failure.rds`
 in the `metric-review` artifact.
 
+The [MM-14 curve review](../mm-14/README.md) checks both PR conventions,
+full and partial ROC area, and signed KS against direct threshold counts.
+The job saves `ranking-curves.txt` in the review artifact.
+
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full
 transcript, predictions, independent counts and versions. The [weighted ranking review](../mm-13/README.md)

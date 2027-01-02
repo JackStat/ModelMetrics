@@ -58,3 +58,10 @@ for (row in rows) {
   stopifnot(isTRUE(all.equal(shown, observed, tolerance = 1e-12)))
 }
 cat("Verified six Gini lab examples and complete tie blocks against the installed package.\n")
+
+curves <- xml2::read_html("docs/reference/ranking_curves.html")
+examples <- xml2::xml_text(xml2::xml_find_all(curves, "//pre"))
+for (value in c("0.8333333", "0.7916667", "0.375"))
+  if (!any(grepl(paste("[1]", value), examples, fixed = TRUE)))
+    stop("Missing rendered ranking curve example for ", value)
+cat("Verified average precision, trapezoidal PR area and raw partial ROC area.\n")

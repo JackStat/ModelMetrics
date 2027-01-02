@@ -85,7 +85,7 @@ def compile_notes(groups):
 
     for group, topics in groups.items():
         for metric in topics:
-            if group == "Example data":
+            if group == "Example data" or topics[metric].get("reference_only"):
                 continue
             sections = notes[metric]
             sections["history"] += papers[metric]

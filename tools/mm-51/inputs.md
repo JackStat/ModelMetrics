@@ -33,13 +33,21 @@ one false negative and two true negatives at a strict cutoff of 0.5.
 Sensitivity is 2/3 and specificity is 1/2. These counts give accuracy 4/7,
 balanced accuracy 7/12, FPR 1/2, FNR 1/3, Youden's J 1/6, Jaccard 2/5,
 positive and negative likelihood ratios 4/3 and 2/3, and diagnostic odds 2.
-The nine additional exports bring the audit to 34 exports, 57 registered
-methods and 34 extra cases. Historical evidence uses its original fixtures.
+At MM-19, these nine functions brought the audit to 34 exports, 57
+registered methods and 34 extra cases. Historical evidence uses its original fixtures.
 
 ## Ranking fixtures
 
 For `somers_d()`, the event of weight 3 outranks a non-event of weight 2
 and loses to one of weight 1. The signed pair difference is (6 − 3) / 9.
+
+For `ranking_curves()`, descending labels 1, 0, 1 give ROC area 1/2
+and raw partial area 1/4 over false positive rates 0.25 to 0.75. The first
+maximum absolute gap occurs at 0.9. The two recall jumps give average
+precision 5/6 and trapezoidal PR area 19/24. Compare the complete points,
+summaries, direction, counts and missing reason. Run
+`Rscript tools/mm-51/test-compare.R` to check the comparator's handling of
+structure, exact metadata, missing values, infinities and numeric tolerance.
 
 ## Historical inputs and decision rules
 

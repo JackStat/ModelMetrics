@@ -3,7 +3,7 @@ lib <- normalizePath("artifacts/library", mustWork = TRUE)
 ns <- loadNamespace("ModelMetrics", lib.loc = lib)
 stopifnot(normalizePath(getNamespaceInfo(ns, "path")) == file.path(lib, "ModelMetrics"))
 baseline <- jsonlite::read_json("tools/mm-01/evidence/github-1.2.3/api.json")
-stopifnot(setequal(c(names(baseline$exports), "somers_d"), getNamespaceExports(ns)))
+stopifnot(setequal(c(names(baseline$exports), "somers_d", "ranking_curves"), getNamespaceExports(ns)))
 registered <- getNamespaceInfo(ns, "S3methods")
 stopifnot(all(names(baseline$s3) %in% registered[, 3]))
 for (name in c(names(baseline$exports), names(baseline$s3))) {

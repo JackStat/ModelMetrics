@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 mkdir -p artifacts/review
+Rscript --vanilla tools/mm-51/test-compare.R
 Rscript --vanilla tools/mm-02/observe.R artifacts/library > artifacts/review/observations.log
 (cd tools/mm-46 && Rscript --vanilla reproduce.R ../../artifacts/library checkout ../../artifacts/review)
 Rscript --vanilla tools/ci/review.R > artifacts/review/summary.txt || {
@@ -25,3 +26,5 @@ Rscript --vanilla tools/mm-49/blockers.R artifacts/library > artifacts/review/nu
 cat artifacts/review/numerical-checks.txt
 mkdir -p artifacts/review/mm-51
 Rscript --vanilla tools/mm-51/audit.R artifacts/library artifacts/review/mm-51 --check-cases
+Rscript --vanilla tools/mm-14/verify.R > artifacts/review/ranking-curves.txt
+cat artifacts/review/ranking-curves.txt

@@ -50,7 +50,8 @@ O(n log n + k) per group. Inputs and group indices are linear in observations.
 The result has one row per group and cutoff. The native scratch space holds
 one group's scores and k + 1 bins. There is no observation-by-cutoff table.
 Optional `keep_blocks = TRUE` exposes ordered score, non-event mass and
-event mass for curve consumers without sorting again.
+event mass. [MM-14](../mm-14/README.md) consumes these blocks directly
+and can request only the ordering when no fixed cutoffs are needed.
 
 ## Verification
 

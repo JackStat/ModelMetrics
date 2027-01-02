@@ -79,6 +79,11 @@ jobs:
             any::rpart
           needs: check
       - run: Rscript --vanilla tools/ci/build.R
+      - name: Verify source archive against the checked-out commit
+        run: |
+          archive="artifacts/$(cat artifacts/archive.txt)"
+          digest=$(sha256sum "$archive" | cut -d ' ' -f 1)
+          python3 tools/mm-51/verify.py "$archive" "$digest" "$(git rev-parse HEAD)" --trial
       - name: Compare known discrepancies with independent expectations
         run: sh tools/ci/review.sh
       - name: Verify serial results in an OpenMP-enabled diagnostic build

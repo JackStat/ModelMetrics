@@ -2,6 +2,8 @@
 #include <algorithm>
 #include <vector>
 #include "core/counts.hpp"
+#include "core/curves.hpp"
+#include <climits>
 
 namespace {
 struct Mass {
@@ -25,8 +27,9 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
                              Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks) {
     const R_xlen_t n = truth.size();
     const R_xlen_t k = cutoff.size();
-    if (score.size() != n || weight.size() != n || !k ||
-        k > INT_MAX || groups.size() > INT_MAX / k)
+    // A curves-only request retains the blocks without any fixed cutoffs.
+    if (n > INT_MAX || score.size() != n || weight.size() != n || (!k && !keep_blocks) ||
+        k > INT_MAX || groups.size() > INT_MAX / std::max<R_xlen_t>(1, k))
         Rcpp::stop("Invalid threshold dimensions");
 
     std::vector<int> order(k);
@@ -64,15 +67,21 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
         }
 
         // A block enters the first passing threshold, or the final overflow bin.
-        // Compact in place so future ROC/PR consumers can reuse this ordering.
+        // Compact in place so ROC and PR share this ordering.
         size_t used = 0;
         int j = 0;
         for (size_t i = 0; i < points.size();) {
-            Block block = points[i++];
-            while (i < points.size() && points[i].score == block.score)
-                block.mass.add(points[i++].mass);
+            Block block = points[i];
+            modelmetrics::weighted::Sum positive, negative;
+            do {
+                positive.add(points[i].mass.positive);
+                negative.add(points[i].mass.negative);
+                ++i;
+            } while (i < points.size() && points[i].score == block.score);
+            block.mass.negative = negative.value();
+            block.mass.positive = positive.value();
             while (j < k && !modelmetrics::passes(block.score, cutoff[order[j]], inclusive)) ++j;
-            bins[j].add(block.mass);
+            if (k) bins[j].add(block.mass);
             if (keep_blocks) points[used++] = block;
         }
         if (keep_blocks) {
@@ -100,4 +109,29 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
     }
     return Rcpp::List::create(Rcpp::Named("counts") = counts, Rcpp::Named("sorts") = sorts,
                               Rcpp::Named("blocks") = blocks);
+}
+
+// [[Rcpp::export(rng = false)]]
+Rcpp::List curve_points_(Rcpp::NumericMatrix blocks, double left, double right) {
+    const int n = blocks.nrow();
+    if (blocks.ncol() != 3 || n == 0 || n == INT_MAX)
+        Rcpp::stop("Invalid curve block dimensions");
+    Rcpp::NumericVector tp(n + 1), fp(n + 1), fpr(n + 1), tpr(n + 1), precision(n + 1);
+    const auto result = modelmetrics::ranking_curves(
+        &blocks(0, 1), &blocks(0, 2), n, left, right,
+        [&](int i, double events, double others, double x, double y, double pr) {
+            if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
+            tp[i] = events;
+            fp[i] = others;
+            fpr[i] = x;
+            tpr[i] = y;
+            precision[i] = pr;
+        });
+    return Rcpp::List::create(
+        Rcpp::_["tp"] = tp, Rcpp::_["fp"] = fp, Rcpp::_["fpr"] = fpr,
+        Rcpp::_["tpr"] = tpr, Rcpp::_["precision"] = precision,
+        Rcpp::_["auc"] = result.auc, Rcpp::_["pauc"] = result.pauc,
+        Rcpp::_["ks_signed"] = result.ks_signed, Rcpp::_["ks_row"] = result.ks_index + 1,
+        Rcpp::_["average_precision"] = result.average_precision,
+        Rcpp::_["pr_auc_trapezoid"] = result.pr_auc_trapezoid);
 }

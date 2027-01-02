@@ -78,7 +78,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 
 | What do you want to measure? | Functions | What to supply |
 | --- | --- | --- |
-| Binary ranking | `auc()`, `gini()`, `somers_d()` | Binary outcomes and scores that increase with event likelihood |
+| Binary ranking | `auc()`, `gini()`, `somers_d()`, `ranking_curves()` | Binary outcomes and scores that increase with event likelihood |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
 | Count forecasts | `logLoss(..., distribution = "poisson")` | Nonnegative integer counts and predicted means |
 | Classification error | `ce()` | Comparable labels or probabilities with `type = "probability"` |
