@@ -66,6 +66,9 @@ Its results are in `combined.txt`.
 The [MM-21 grouped review](../mm-21/README.md) checks each group, the pooled
 value and both group means against direct calculations. Its results are in
 `grouped.txt`.
+The [MM-22 calibration review](../mm-22/README.md) checks every bin, ECE and
+the observed-to-expected ratio against direct sums, alone and by group. Its
+results are in `calibration.txt`.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

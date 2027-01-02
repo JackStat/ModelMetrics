@@ -33,6 +33,10 @@
   separately, and `details = "overall"` to compare the pooled value with the means
   over the groups. Undefined values are `NA`, with the reason in `diagnostics`
   instead of a warning. Reports from a fitted model aren't supported yet.
+* `calibration_table()` compares predicted probabilities with the event rate in
+  fixed bins. It also returns the expected calibration error and the ratio of
+  observed to expected events. In a report, ask for `ece`, `oe` or
+  `details = "calibration"`, with or without groups.
 * `mauc()` can weight the average by how common each class is, with
   `average = "prevalence"`. The default is still the plain average. The `auc`
   values in the result are now named by class, so use `unname(result$auc)` if you

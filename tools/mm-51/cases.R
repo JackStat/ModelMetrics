@@ -104,6 +104,19 @@ vector_case <- function(metric) {
     return(case("weighted tied scores crossing decile boundaries",
                 list(c(1, 0, 1, 0), c(.9, .5, .5, .1), weights = c(2, 1, 2, 5)), want))
   }
+  if (metric == "calibration_table") {
+    # Masses 2, 3, 1 and 4 at 0.2, 0.4, 0.5 and 1. The edge 0.5 opens the last
+    # bin. Forecast mass is 0.4 + 1.2, then 0.5 + 4. The middle bin is empty.
+    bins <- data.frame(bin = 1:3, lower = c(0, .42, .5), upper = c(.42, .5, 1), n = c(2L, 0L, 2L),
+                       events = c(1L, 0L, 1L), weight = c(5, 0, 5), share = c(.5, 0, .5),
+                       mean_predicted = c(1.6/5, NA, 4.5/5), event_rate = c(3/5, NA, 4/5),
+                       gap = c(1.4/5, NA, -.5/5))
+    want <- list(bins = bins, ece = (1.4 + .5) / 10, oe = 7/6.1, n_input = 5L, n_retained = 4L,
+                 weight_sum = 10, reason = NA_character_)
+    return(case("weighted bins with an exact edge and one omitted row",
+                list(c(0, 1, 0, 1, 1), c(.2, .4, .5, 1, NA), bins = c(0, .42, .5, 1),
+                     weights = c(2, 3, 1, 4, 1), na_rm = TRUE), want))
+  }
   if (metric == "modelMetrics") {
     # Three pairs win and one ties. At 0.95 nothing is predicted positive.
     rows <- data.frame(n_input = 4L, n_retained = 4L, weight_sum = 4)
@@ -250,6 +263,23 @@ edges <- list(
            details = list(overall = data.frame(aggregate = c("pooled", "macro", "weighted"),
                                                auc = c(.75, 1, 1), stringsAsFactors = FALSE)),
            diagnostics = list(rows = cbind(rows[1:3], n_dropped = 0L, rows[4]), undefined = none,
+                              missing_keys = 0L))
+    })),
+  calibration_table.edges = case("bins that stop short of one", list(0:1, c(.1, .9), bins = c(0, .5)), NULL,
+                                 "increasing edges from 0 to 1"),
+  modelMetrics.calibration = case("two groups and two bins, one without forecast mass",
+    list(c(0, 1, 0, 1), c(0, 0, .5, .75), c("ece", "oe"), type = "probability", bins = c(0, .5, 1),
+         details = "calibration", group_by = data.frame(g = c("A", "A", "B", "B"), stringsAsFactors = FALSE)),
+    local({
+      rows <- data.frame(g = c("A", "B"), n_input = 2L, n_retained = 2L, weight_sum = 2, stringsAsFactors = FALSE)
+      bins <- data.frame(g = c("A", "A", "B", "B"), bin = c(1L, 2L, 1L, 2L), lower = c(0, .5, 0, .5),
+                         upper = c(.5, 1, .5, 1), n = c(2L, 0L, 0L, 2L), events = c(1L, 0L, 0L, 1L),
+                         weight = c(2, 0, 0, 2), share = c(1, 0, 0, 1), mean_predicted = c(0, NA, NA, .625),
+                         event_rate = c(.5, NA, NA, .5), gap = c(.5, NA, NA, -.125), stringsAsFactors = FALSE)
+      list(summary = cbind(rows, ece = c(.5, .125), oe = c(NA, .8)), details = list(calibration = bins),
+           diagnostics = list(rows = cbind(rows[1:3], n_dropped = 0L, rows[4]),
+                              undefined = data.frame(g = "A", table = "summary", row = 1L, metric = "oe",
+                                                     reason = "zero_denominator", stringsAsFactors = FALSE),
                               missing_keys = 0L))
     })),
   modelMetrics.key = case("missing group key", list(0:1, c(.1, .9), "auc", group_by = data.frame(g = c(1, NA))),

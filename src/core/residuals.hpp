@@ -44,6 +44,13 @@ public:
         }
         return std::ldexp(fraction, power);
     }
+
+    bool zero() const { return sum == 0; }
+    double value() const { return std::ldexp(sum, exponent); }
+    // Divide before rounding either sum to double.
+    double over(const ResidualSum& other) const {
+        return std::ldexp(sum / other.sum, exponent - other.exponent);
+    }
 };
 }
 #endif

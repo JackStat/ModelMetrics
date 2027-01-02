@@ -73,6 +73,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// calibration_bins_
+Rcpp::List calibration_bins_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::List groups, Rcpp::NumericVector edges, bool keep_bins);
+RcppExport SEXP _ModelMetrics_calibration_bins_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP groupsSEXP, SEXP edgesSEXP, SEXP keep_binsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type groups(groupsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type edges(edgesSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep_bins(keep_binsSEXP);
+    rcpp_result_gen = Rcpp::wrap(calibration_bins_(actual, predicted, weights, groups, edges, keep_bins));
+    return rcpp_result_gen;
+END_RCPP
+}
 // observed_probabilities_
 Rcpp::NumericVector observed_probabilities_(Rcpp::NumericVector column, SEXP predicted);
 RcppExport SEXP _ModelMetrics_observed_probabilities_(SEXP columnSEXP, SEXP predictedSEXP) {
@@ -141,6 +156,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 11},
     {"_ModelMetrics_log_loss_", (DL_FUNC) &_ModelMetrics_log_loss_, 6},
     {"_ModelMetrics_residual_means_", (DL_FUNC) &_ModelMetrics_residual_means_, 8},
+    {"_ModelMetrics_calibration_bins_", (DL_FUNC) &_ModelMetrics_calibration_bins_, 6},
     {"_ModelMetrics_observed_probabilities_", (DL_FUNC) &_ModelMetrics_observed_probabilities_, 2},
     {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 8},
     {"_ModelMetrics_curve_points_", (DL_FUNC) &_ModelMetrics_curve_points_, 3},

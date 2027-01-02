@@ -89,3 +89,9 @@ if (!grepl("0.9166667", examples, fixed = TRUE) || !grepl("n_retained weight_sum
   stop("Missing rendered multiclass report")
 if (!grepl("1    pooled 0.75", examples, fixed = TRUE)) stop("Missing rendered grouped report")
 cat("Verified the combined reports and their undefined-metric reason.\n")
+
+calibration <- xml2::read_html("docs/reference/calibration_table.html")
+examples <- paste(xml2::xml_text(xml2::xml_find_all(calibration, "//pre")), collapse = "\n")
+if (!grepl("[1] 0.35", examples, fixed = TRUE) || !grepl("[1] 0.9090909", examples, fixed = TRUE))
+  stop("Missing rendered calibration error or observed-to-expected ratio")
+cat("Verified the calibration example.\n")

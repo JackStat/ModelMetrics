@@ -80,6 +80,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 | --- | --- | --- |
 | Binary ranking | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` | Binary outcomes and scores, higher for more likely events |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
+| Calibration | `calibration_table()` | Binary outcomes, event probabilities and, if you like, your own bin edges |
 | Count forecasts | `logLoss(..., distribution = "poisson")` | Counts and predicted means |
 | Classification error | `ce()` | Two vectors of labels, or outcomes and probabilities with `type = "probability"` |
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
@@ -103,7 +104,7 @@ round(rmse(sales, forecast), 3)     # 1.291
 ## Report several metrics together
 
 `modelMetrics()` checks the rows once and returns the metrics you name. The
-outcomes and probabilities in these two examples are made up.
+outcomes and probabilities in these examples are made up.
 
 ```r
 late <- c(0, 1, 0, 1)
@@ -141,6 +142,21 @@ report <- modelMetrics(loans$default, loans$score, "auc",
 report$summary          # AUC 1 in each vintage
 report$details$overall  # pooled 0.75, mean of the vintages 1
 ```
+
+To see whether the probabilities match what happened, ask for `ece`, `oe` or the
+`"calibration"` table. These four loans fall into two bins with one default each.
+The low probabilities are too low and the high ones are too high.
+
+```r
+defaulted <- c(0, 1, 0, 1)
+chance <- c(.1, .3, .8, 1)
+report <- modelMetrics(defaulted, chance, c("ece", "oe"), type = "probability",
+                       details = "calibration", bins = c(0, .5, 1))
+report$summary              # calibration error 0.35, observed over expected 0.91
+report$details$calibration  # mean predictions 0.2 and 0.9, event rate 0.5 in both
+```
+
+`calibration_table()` gives you the same bins and both numbers without a report.
 
 ## Missing values, event labels and weights
 
