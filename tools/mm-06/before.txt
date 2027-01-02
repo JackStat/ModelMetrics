@@ -1,0 +1,22 @@
+confusionMatrix(y, x)
+     [,1] [,2]
+[1,]    1    0
+[2,]    0    1
+specificity(y, x)
+[1] 0
+mcc(y, x, 0.5)
+[1] NaN
+kappa(y, x)
+[1] 0
+confusionMatrix(y, x, inclusive = TRUE)
+Error unused metric argument
+precision(y, c(0.1, 0.3))
+[1] 0
+npv(y, c(0.8, 0.9))
+[1] 0
+f1Score(c(0, 0), c(0.1, 0.3))
+[1] NaN
+ce(y, x)
+[1] 1
+ce(y, x, type = "probability")
+Error unused metric argument

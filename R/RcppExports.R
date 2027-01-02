@@ -17,56 +17,16 @@ auc3_ <- function(actual, predicted, ranks) {
     .Call('_ModelMetrics_auc3_', PACKAGE = 'ModelMetrics', actual, predicted, ranks)
 }
 
-input_rows_ <- function(actual, predicted, weights, group, ng, kind, na_rm) {
-    .Call('_ModelMetrics_input_rows_', PACKAGE = 'ModelMetrics', actual, predicted, weights, group, ng, kind, na_rm)
-}
-
-confusionMatrix_ <- function(actual, predicted, cutoff, use_names = FALSE) {
-    .Call('_ModelMetrics_confusionMatrix_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff, use_names)
-}
-
-ppv_ <- function(actual, predicted, cutoff) {
-    .Call('_ModelMetrics_ppv_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff)
-}
-
-npv_ <- function(actual, predicted, cutoff) {
-    .Call('_ModelMetrics_npv_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff)
-}
-
-tnr_ <- function(actual, predicted, cutoff) {
-    .Call('_ModelMetrics_tnr_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff)
-}
-
-recall_ <- function(actual, predicted, cutoff) {
-    .Call('_ModelMetrics_recall_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff)
-}
-
-fScore_ <- function(actual, predicted, cutoff, beta) {
-    .Call('_ModelMetrics_fScore_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff, beta)
-}
-
-f1Score_ <- function(actual, predicted, cutoff) {
-    .Call('_ModelMetrics_f1Score_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff)
-}
-
-brier_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_brier_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
-mcc_ <- function(actual, predicted, cutoff) {
-    .Call('_ModelMetrics_mcc_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff)
-}
-
-kappa_ <- function(actual, predicted, cutoff) {
-    .Call('_ModelMetrics_kappa_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff)
+input_rows_ <- function(actual, predicted, weights, group, ng, kind, na_rm, cutoff = NA_real_, inclusive = FALSE, lower = FALSE) {
+    .Call('_ModelMetrics_input_rows_', PACKAGE = 'ModelMetrics', actual, predicted, weights, group, ng, kind, na_rm, cutoff, inclusive, lower)
 }
 
 mae_ <- function(actual, predicted) {
     .Call('_ModelMetrics_mae_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
 
-ce_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_ce_', PACKAGE = 'ModelMetrics', actual, predicted)
+brier_ <- function(actual, predicted) {
+    .Call('_ModelMetrics_brier_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
 
 mse_ <- function(actual, predicted) {

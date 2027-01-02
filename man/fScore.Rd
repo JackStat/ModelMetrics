@@ -11,17 +11,21 @@ fScore(
   beta = 1,
   ...,
   event = NULL,
-  na_rm = FALSE
+  na_rm = FALSE,
+  weights = NULL,
+  inclusive = FALSE,
+  direction = "higher",
+  type = "score"
 )
 }
 \arguments{
 \item{actual}{A vector of the labels}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Finite scores or event probabilities.}
 
-\item{cutoff}{A cutoff for the predicted values}
+\item{cutoff}{One finite threshold. Equality predicts the non-event by default.}
 
-\item{beta}{the desired beta value (lower increases weight of precision over recall). Defaults to 1}
+\item{beta}{A finite positive number. Values above one give more weight to recall.}
 
 \item{...}{Reserved. Supply options by name.}
 
@@ -30,6 +34,19 @@ factor level. Character labels use factor order. Other numeric codes require an 
 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
+
+\item{weights}{Optional finite nonnegative case weights, one per row.}
+
+\item{inclusive}{Set TRUE to count equality as a positive prediction.}
+
+\item{direction}{With "higher", predict the event above the cutoff.
+With "lower", predict it below the cutoff.}
+
+\item{type}{Use "score" for arbitrary scores or "probability" for event
+probabilities and a cutoff in [0, 1]. Probabilities require "higher".}
+}
+\value{
+A numeric rate or NA with a warning for an undefined denominator.
 }
 \description{
 Calculates the F score and allows different specifications of the beta value (F0.5)
