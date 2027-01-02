@@ -4,15 +4,19 @@ Based on [integration 9f21afb](https://github.com/JackStat/ModelMetrics/commit/9
 [Local evidence](evidence.txt) · [Package regressions](../../tests/testthat/test-serial-ranking.R) ·
 [Native tests](../ci/native.cpp) · [Migration notes](../../NEWS.md)
 
+This record describes the MM-10 build. [MM-12](../mm-12/README.md)
+retains its serial sort as the fallback and adds checked AUC fast paths
+and a named vector option, `sorted`.
+
 ## What changed
 
 The released 1.2.2.2 wrapper tested `length(actual > 10000)`, which is
 true for any nonempty vector. By MM-05 the branch was gone, but all
-unweighted calls still used `frankv()` and a shared rank sum. No sample
-size selects a different algorithm now. The regression suite tests 9,999,
+unweighted calls still used `frankv()` and a shared rank sum. MM-10 used the
+same serial algorithm at every size. The regression suite tests 9,999,
 10,000 and 10,001 rows, exact ties and adjacent doubles.
 
-- [AUC](../../src/core/ranking.hpp) sorts an index vector and visits each
+- [MM-10 AUC](https://github.com/JackStat/ModelMetrics/blob/7ff100edae9a9fe824a98dac1194043ca10db72b/src/core/ranking.hpp) sorts an index vector and visits each
   group of exactly equal scores once. For each event, two units count a win
   and one counts a tie. The largest possible total for the supported
   32-bit row limit fits in a signed 64-bit integer. Only the final ratio

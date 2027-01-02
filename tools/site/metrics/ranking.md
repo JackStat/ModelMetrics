@@ -22,7 +22,11 @@ $$W+\tfrac12 T=R_+-\frac{n_+(n_++1)}{2}$$
 
 [Reproduce the 1982 CT example](../articles/hanley-mcneil-1982.html) with [the 109 ratings](hanleyMcNeil1982.html) and see where the half-credit rule matters.
 
-The serial calculation sorts row indices by score, then visits each equal-score group once. Each event beats every lower-scored non-event and gets half credit for non-events in its group. With equal weights, counting twice the credit keeps the numerator integral. With unequal weights, the calculation uses class mass. The ordering takes linear space. With 50,000 rows per class this avoids enumerating 2.5 billion pairs.
+Each event beats every lower-scored non-event and gets half credit for non-events in its group. With equal weights, counting twice the credit keeps the numerator integral. With unequal weights, the calculation uses class mass. With 50,000 rows per class this avoids enumerating 2.5 billion pairs.
+
+For vector inputs, `auc(y, score, sorted = TRUE)` checks that retained scores run in either ascending or descending order. Ties are allowed. A change of direction raises an error. Use `direction = "lower"` when smaller scores favor the event, regardless of row order.
+
+The unweighted calculation detects ordered scores automatically. It can count repeated scores or sort smaller ranges separately. A probability grid is safe only when all scores in an occupied slot are exactly equal. If distinct scores share a slot, the calculation discards the counts and sorts the original scores.
 
 ## History and sources
 
