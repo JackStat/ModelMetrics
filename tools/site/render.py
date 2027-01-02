@@ -192,11 +192,9 @@ for group,listing in groups.items():
    head=e.xpath('.//h2')[0];key=head.get('id')
    if key=='ref-usage' and 'S3 method' in e.text_content():
     u=e.xpath('.//code')[0].text_content()
-    default=u[u.index('actual'):] if 'actual' in u else ''
-    if default:
-     signature=u[:u.index('actual')].splitlines()[-1]
-     default=signature+default.split(')',1)[0]+')'
-    else:default=u.splitlines()[0]
+    # pkgdown wraps longer default methods over multiple lines.
+    default=next((block.split('\n',1)[-1] for block in u.split('\n\n')
+                  if block.startswith('# Default S3 method')),u.splitlines()[0])
     parts[key]=f'<h2 id="ref-usage">Usage</h2><pre class="sourceCode"><code>{esc(default)}</code></pre><details><summary>All fitted-model methods</summary>'+ser(e.xpath('.//pre')[0])+'</details>'
    else:parts[key]=ser(e)
   if k in chapters:
