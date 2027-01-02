@@ -59,6 +59,10 @@ git = members(subprocess.check_output(["git", "archive", args.commit]), "")
 expected = {k: v for k, v in git.items()
             if k in {"DESCRIPTION", "NAMESPACE", "NEWS.md", "README.md", "LICENSE", "LICENSE.md"}
             or k.startswith(("R/", "src/", "tests/", "data/", "man/", "inst/", "vignettes/"))}
+# pkgdown articles are site-only when the reviewed commit excludes that
+# directory. Do not discard archive entries or exempt regular vignettes.
+if b"^vignettes/articles$" in git.get(".Rbuildignore", b"").splitlines():
+    expected = {k: v for k, v in expected.items() if not k.startswith("vignettes/articles/")}
 if "MD5" in contents:
     manifest = contents.pop("MD5").decode().splitlines()
     computed = [hashlib.md5(b).hexdigest() + " *" + k for k, b in contents.items()]

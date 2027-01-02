@@ -118,7 +118,13 @@ def add(path,title,body,side,cat,extra=''):
  plain=H.fragment_fromstring(body,create_parent='div')
  search.append([path,title,extra,' '.join(' '.join(e.text_content().split()) for e in plain.xpath('.//ul[@class="mm-papers"]/li|.//p|.//h2'))[:5200]])
 home=main('index.html')
-codes=home.xpath('.//pre')
+def home_section(anchor):
+ sections=home.xpath('.//h2[@id=$anchor]/..',anchor=anchor)
+ if len(sections)!=1:
+  raise ValueError(f"Expected one homepage section for {anchor}")
+ return sections[0]
+install=home_section('install-from-cran').xpath('.//pre')[0]
+example=home_section('a-first-example').xpath('.//pre')[0]
 intro=home.xpath('.//p')[0].text_content().strip()
 body=f'''<h1>ModelMetrics</h1><p class="lead">{intro}</p>
 <div class="jump">{nav(art('start'),'Get started '+icon('arrow'))}{nav(ref('index'),'Browse the reference '+icon('arrow'))}</div>
@@ -127,17 +133,19 @@ body=f'''<h1>ModelMetrics</h1><p class="lead">{intro}</p>
 <div class="demo" data-demo="roc"></div>
 <h2 id="first">Run it in R</h2>
 <p>Use 1 for an event and give higher scores to more likely events. Here the model orders 55 of 64 event and non-event pairs correctly. Try changing the scores on the {rl("auc")} reference page.</p>
-{ser(codes[1])}
+{ser(example)}
 <p>For a tied pair, {rl("auc")} gives half credit. To count classification errors, turn scores into decisions first and pass the decisions to {rl("ce")}.</p>
 <pre class="sourceCode"><code>z &lt;- as.integer(p &gt; .50)
 ce(y, z)
 <span class="co">#&gt; [1] 0.25</span></code></pre>
+{ser(home_section('from-probabilities-to-decisions'))}
 <h2 id="classics">{nav(art('classics'),'Reproducing the Classics '+icon('arrow'))}</h2>
 <p>Load nine historical datasets in R. Revisit {nav(art('brier-1950'),'ten forecasts of rain')} or follow {nav(art('hanley-mcneil-1982'),'109 CT ratings')} from the original tables to the published scores.</p>
 <h2 id="pick">Which metric should I use?</h2>'''
 for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle'])]:
  body+='<div class="pick"><span>'+title+'</span><span>'+' · '.join(map(rl,ids))+'</span></div>'
-side=f'''<section><h3>Installation</h3><div class="install">{ser(codes[0])}</div><p class="small">Installs the CRAN release. The historical datasets require the development build.</p></section>
+body+=ser(home_section('reporting-a-problem'))
+side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the CRAN release. The historical datasets require the development build.</p></section>
 <section><h3>{nav(art('classics'),'Reproducing the Classics')}</h3>{artlinks(['brier-1950','hanley-mcneil-1982'])}{nav(art('classics'),'Browse all nine studies '+icon('arrow'))}</section>
 <section><h3>Industry guides</h3>{artlinks(industry)}</section>
 <section><h3>Performance</h3>{artlinks(['performance'])}</section>

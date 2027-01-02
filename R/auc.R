@@ -46,7 +46,8 @@ auc.default <- function(actual, predicted, ...){
   }
 
   if(length(actual > 10000)){
-    ranks = frankv(predicted)
+    # frankv can remove names by reference, including from a glm's fitted values.
+    ranks = frankv(unname(predicted))
     AUC <- auc3_(actual, predicted, ranks)
   } else {
     AUC <- auc_(actual, predicted)

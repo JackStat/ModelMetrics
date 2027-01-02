@@ -9,7 +9,7 @@ from lxml import html
 
 HERE = Path(__file__).parent
 # This revision contains the audited 1.2.3 implementations and MM-50 timings.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/"
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/"
 FILES = {
     "auc": ("R/auc.R", "src/auc_.cpp"),
     "gini": ("R/gini.R", "src/gini_.cpp"),

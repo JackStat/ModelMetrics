@@ -7,7 +7,26 @@ The scripts reuse installed dependencies and create a fresh ModelMetrics
 installation. The runner verifies the loaded namespace and native library
 paths. Use only a trusted, reviewed source archive.
 
-## Rehearse the current build
+## Repeat the integration rehearsal
+
+For development build `6a1e99d`, download the Ubuntu release artifact and
+verify the tarball against the digest recorded at the time of the audit.
+Keep a private archive copy for use after artifact expiry.
+
+```sh
+out=$(mktemp -d)
+gh run download 53221784196 -R JackStat/ModelMetrics -n check-ubuntu-latest-release -D "$out"
+archive="$out/ModelMetrics_1.2.3.tar.gz"
+sha=4487599ae4123fefb64334b2a088a13b99ea3299430fd122bb5c3b06885d9009
+commit=6a1e99d6d21186b212ebf6961ea1730ea34ffb07
+sh tools/mm-51/run.sh "$archive" "$sha" "$commit" 53221784196 "$out/review" --trial
+```
+
+Expect exit 1 with a completed suite and 30 entries in `review/HOLD`.
+Inspect the installation, suite and audit logs. Compare case IDs and statuses
+with the [integration evidence](evidence/integration-6a1e99d/) before interpreting the exit code.
+
+## Repeat the original MM-50 rehearsal
 
 The GitHub CLI may require sign-in. Use the retained source bytes when
 the [Linux artifact](https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/artifacts/18431684470)
@@ -38,6 +57,9 @@ installation, raw logs and archive should stay out of Git.
    version family, digest, unreviewed file membership or changed content.
    It permits R-generated DESCRIPTION fields and folding, records CRLF-only
    text differences and verifies an internal MD5 manifest if supplied.
+   When the reviewed commit excludes `^vignettes/articles$` in `.Rbuildignore`,
+   the verifier expects those site-only files to be absent. Regular vignettes
+   remain part of the comparison.
    Review the generated author, maintainer, compilation and packaging
    fields separately. Examine new build outputs before revising the file list.
 3. The [audit](audit.R) compares observed signatures with the development

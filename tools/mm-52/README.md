@@ -11,8 +11,9 @@ standing alerts or public response commitments.
 
 ## Release status
 
-MM-31 remains open. There is no 2.0 candidate. The [MM-51 rehearsal](../mm-51/README.md)
-on development 1.2.3 has 38 cases requiring review, and the separate
+MM-31 remains open. There is no 2.0 candidate. The [MM-51 integration rehearsal](../mm-51/README.md#integration-rehearsal-on-1-january-2027)
+on development 1.2.3 at `6a1e99d` has 30 cases requiring review, down from
+38 on the [earlier build](review.md#development-build-verification). The separate
 [MM-49 maintenance decision](https://github.com/JackStat/ModelMetrics/blob/671459de09b759497407ef09d035be7721bd466d/tools/mm-49/README.md)
 holds 1.2.2.3. Keep MM-32 pending. Before submission, obtain sign-off on the
 exact archive, all reference cases, downstream results, documentation,

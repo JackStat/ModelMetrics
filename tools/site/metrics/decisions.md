@@ -36,7 +36,7 @@ The fraction lies between 0 and 1. Lower is better. On representative unseen cas
 
 > **Check the label rule.** At 0.60 the starting example makes one false alarm and misses two events, so error is 3/10. Always predicting 0 would miss four events, for 4/10. The one fewer error hides a trade between misses and false alarms.
 
-`ce()` compares numeric labels literally. Create them with `as.integer(p > cutoff)` before calling it. Fitted methods in this version can compare outcomes directly with probabilities and give incorrect results. Use explicit decisions on held-out rows. Empty vectors return `NA` with a warning.
+`ce()` compares numeric labels literally. Create them with `as.integer(p > cutoff)` before calling it. This development version converts event probabilities to decisions with a strict 0.5 cutoff for supported binary fits. Recalculate fitted results from CRAN 1.2.2.2 and earlier development builds. Use explicit decisions on held-out rows or with a different cutoff. Empty vectors return `NA` with a warning.
 
 ## Computation
 

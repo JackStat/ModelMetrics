@@ -25,14 +25,39 @@ for the other known input and result changes.
 | --- | --- |
 | OV-01 Support | [Reporting route](../mm-47/README.md) and [dated triage](../mm-47/triage.md) record the monitored mailbox and tested tracker. Confirm backup, response policy and reporting links on the released page. |
 | OV-02 Reference | The [synthetic hand calculation](inputs.md) gives two errors in eight. Recheck the exact candidate against independent answers. Atorus inputs, original version, environment and reuse permission are unknown. |
-| OV-03 Adapters | [Method results](evidence/interfaces.tsv) and [boundary cases](evidence/boundaries.tsv) exercise the development build. Resolve every differing result and document intended rejections. Obtain method-by-method review on the candidate. |
+| OV-03 Adapters | [Integration results](evidence/integration-6a1e99d/interfaces.tsv) and [boundary cases](evidence/integration-6a1e99d/boundaries.tsv) exercise the development build. Resolve every differing result and document intended rejections. Obtain method-by-method review on the candidate. |
 | OV-04 Documentation | [Input and example map](inputs.md) links current helpers, help topics and limits. Map every new input and changed default, test the release site and confirm the change table and benchmark links. |
 | OV-05 Build | [Archive identity](evidence/identity.txt), [dependencies and licenses](evidence/dependencies.tsv) and [build checks](evidence/checks.txt) cover a rehearsal. Repeat for 2.0 with full manual, incoming, license and downstream review. |
 | OV-06 Quality | [MM-50 evidence](../mm-50/README.md) covers the internal sweep. Review coverage by file, sanitizer output, serial and parallel repeatability, all platforms and any exclusions on one frozen 2.0 build. |
 | OV-07 Change control | No approval. Have a second person [repeat the audit](reproduce.md) in a clean library, compare the digest and source, and sign each result. Any replacement archive requires fresh evidence. |
 | OV-08 External status | See [external status](#external-status). Record an authorized request, receipt, assessment and published inclusion as separate events. |
 
-## Rehearsal on the development archive
+## Integration rehearsal on 1 January 2027
+
+The [integration archive](https://github.com/JackStat/ModelMetrics/actions/runs/53221784196/artifacts/18433309122)
+at [6a1e99d](https://github.com/JackStat/ModelMetrics/commit/6a1e99d6d21186b212ebf6961ea1730ea34ffb07)
+is development 1.2.3. All 58 files passed the [source comparison](evidence/integration-6a1e99d/identity.txt).
+The hosted Ubuntu release suite passed 365 assertions without warnings or skips.
+A clean local installation of the same archive passed the package suite.
+The [112-case audit](evidence/integration-6a1e99d/summary.txt) then exited 1 as expected.
+
+| Development archive | Matches | Expected rejections | Cases requiring review |
+| --- | ---: | ---: | ---: |
+| Original MM-50 build, `c975d02` | 71 | 3 | 38 |
+| Integration, `6a1e99d` | 76 | 6 | 30 |
+
+The same 112 IDs were compared. Five [fitted CE methods](evidence/integration-6a1e99d/interfaces.tsv)
+now match independent decisions for GLM, mixed model, boosting, forest and tree fits.
+The example GLM returns 0.25. A linear model and the [regression tree and Poisson cases](evidence/integration-6a1e99d/boundaries.tsv)
+now raise the expected errors. No other case changed status.
+
+The [30 remaining cases](evidence/integration-6a1e99d/HOLD) include 26 numerical differences,
+two unexpected errors and two missing or incorrect rejections. Some test proposed
+behavior. These counts do not measure distinct defects. The [signatures](evidence/integration-6a1e99d/signatures.tsv)
+are unchanged and all help aliases are present. See the [dependency inventory](evidence/integration-6a1e99d/dependencies.tsv)
+and [reproduction steps](reproduce.md). Independent sign-off and a 2.0 candidate remain pending.
+
+## Original rehearsal on the development archive
 
 The [MM-50 Linux release artifact](https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/artifacts/18431684470)
 contains **ModelMetrics 1.2.3**, built at [c975d02](https://github.com/JackStat/ModelMetrics/commit/c975d025cda65541aa8d63d0f5b9b44505d8c07a).

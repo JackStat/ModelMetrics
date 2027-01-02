@@ -1,5 +1,7 @@
 # How to read the development audit
 
+This page describes the original MM-50 archive. The [integration rehearsal](README.md#integration-rehearsal-on-1-january-2027) uses the same cases and records the corrected fitted CE results separately.
+
 Use the IDs in [interfaces.tsv](evidence/interfaces.tsv) and
 [boundaries.tsv](evidence/boundaries.tsv) to reproduce an observation.
 The [runner](audit.R) calls each export, invokes each registered default

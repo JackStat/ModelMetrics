@@ -117,6 +117,9 @@
   specificity <- ratio(d, b + d)
   fpr <- ratio(b, b + d)
   fnr <- ratio(c, a + c)
+  # A tiny positive margin can occur twice. Multiplying before taking
+  # square roots would turn a valid MCC denominator into zero.
+  mcc_denom <- sqrt(a + b) * sqrt(a + c) * sqrt(d + b) * sqrt(d + c)
   data.frame(sensitivity = recall, specificity = specificity,
              precision = ratio(a, a + b), npv = ratio(d, c + d),
              accuracy = ratio(a + d, total), ce = ratio(b + c, total),
@@ -126,5 +129,5 @@
              youden_j = recall + specificity - 1, fpr = fpr, fnr = fnr,
              jaccard = ratio(a, a + b + c), lr_plus = ratio(recall, fpr),
              lr_minus = ratio(fnr, specificity), diagnostic_odds = ratio(a * d, b * c),
-             mcc = ratio(a * d - b * c, sqrt((a + b) * (a + c) * (d + b) * (d + c))))
+             mcc = ratio(a * d - b * c, mcc_denom))
 }

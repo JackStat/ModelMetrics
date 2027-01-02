@@ -69,11 +69,13 @@ fit <- glm(y ~ x, family = binomial(), data = probe)
 p <- unname(predict(fit, type = "response"))
 z <- as.integer(p > .5)
 stopifnot(isTRUE(fit$converged), mean(z != probe$y) == .25)
-c(hand = mean(z != probe$y), labels = ModelMetrics::ce(probe$y, z),
+checks <- c(hand = mean(z != probe$y), labels = ModelMetrics::ce(probe$y, z),
   fitted_method = ModelMetrics::ce(fit))
+stopifnot(all(checks == .25))
+checks
 ```
 
-In the reviewed 1.x builds, the fitted method forwards continuous probabilities and returns 1 on this fixture. The explicit labels give 0.25. The separate classification-tree method calls a log-error routine internally. For a classification tree, extract the named event column from `predict(tree, newdata, type = "prob")` and apply the specified rule. Recheck these paths whenever the package changes.
+CRAN 1.2.2.2 returned 1 for this fitted call because it compared labels with continuous probabilities. The development version applies a strict 0.5 cutoff and returns 0.25, matching the explicit decisions. It also uses the event probability for supported binary classification trees. Recalculate affected reports from the original predictions. For held-out rows, select the named event column from `predict(tree, newdata, type = "prob")` and apply the specified rule.
 
 This eight-row fit is a software check using its training rows. It estimates no out-of-sample performance.
 

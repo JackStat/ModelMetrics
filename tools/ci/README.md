@@ -51,10 +51,10 @@ transcript, predictions, independent counts and versions. The review flags
 known differences separately from unexpected changes, which fail the job.
 The targets include proposed 2.0 options. For linear models, regression trees
 and Poisson or Gaussian GLMs, the target is a model-specific rejection.
-The numeric cutoffs in MM-46 are diagnostics only. The review allows the
-recorded legacy outputs until MM-48 and fails on unexpected errors. When a repair
-lands, move its expectation into the required suite and remove the legacy
-allowance. Fitted CE still needs MM-48. Use explicit decisions in the meantime.
+The numeric cutoffs in MM-46 for regression fits are diagnostics only.
+Fitted classification error must match the independent counts for supported
+models. Legacy fitted results fail this check. The historical evidence files
+record the original MM-04 run before this repair.
 
 ## Coverage review
 

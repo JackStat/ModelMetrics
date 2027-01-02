@@ -55,7 +55,7 @@ ModelMetrics::auc(y, s)
 #> [1] 0.75
 ```
 
-Average ranks give half credit to ties. In the 1.2.3 development code, [the R method](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/R/auc.R) calls [data.table’s ranking routine](https://rdatatable.gitlab.io/data.table/reference/frank.html). [The C++ calculation](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/src/auc_.cpp) sums event ranks. Time depends mainly on ranking, with linear storage for ranks. The small browser demonstration counts pairs directly so it can show wins and ties.
+Average ranks give half credit to ties. In the 1.2.3 development code, [the R method](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/R/auc.R) calls [data.table’s ranking routine](https://rdatatable.gitlab.io/data.table/reference/frank.html). [The C++ calculation](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/auc_.cpp) sums event ranks. Time depends mainly on ranking, with linear storage for ranks. The small browser demonstration counts pairs directly so it can show wins and ties.
 
 ## What compiled code buys
 
@@ -94,7 +94,7 @@ The experiment used 100,000 rows in ten folds. Each route produced the same eigh
 
 Direct base R counting won at one cutoff. At 99 cutoffs, reusing the ordering saved hundreds of milliseconds. The advantage depends on how often the work can be reused. These timings describe this reporting job only. They do not measure individual AUC, regression or loss calls.
 
-The recorded environment used R 4.6.2 on Apple silicon with Apple clang 17 and default thread settings. See the [benchmark design and reproduction instructions](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/README.md), [raw timings](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/evidence/measurements.tsv) and [grouped C++ routine](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/src/thresholds.cpp).
+The recorded environment used R 4.6.2 on Apple silicon with Apple clang 17 and default thread settings. See the [benchmark design and reproduction instructions](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/README.md), [raw timings](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/evidence/measurements.tsv) and [grouped C++ routine](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/thresholds.cpp).
 
 ## Compare like with like
 
