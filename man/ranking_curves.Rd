@@ -94,5 +94,5 @@ ranking_curves(c(0, 0, 1, 1), c(.1, .7, .6, .9),
 }
 \references{
 Fawcett (2006), An introduction to ROC analysis.
-  \doi{10.1016/j.patrec.2005.10.010}.
+  \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
 }

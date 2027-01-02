@@ -33,8 +33,8 @@ one false negative and two true negatives at a strict cutoff of 0.5.
 Sensitivity is 2/3 and specificity is 1/2. These counts give accuracy 4/7,
 balanced accuracy 7/12, FPR 1/2, FNR 1/3, Youden's J 1/6, Jaccard 2/5,
 positive and negative likelihood ratios 4/3 and 2/3, and diagnostic odds 2.
-The nine additional exports bring the audit to 34 exports, 57 registered
-methods and 34 extra cases. Historical evidence uses its original fixtures.
+At MM-19, these nine functions brought the audit to 34 exports, 57
+registered methods and 34 extra cases. Historical evidence uses its original fixtures.
 
 ## Ranking fixtures
 
