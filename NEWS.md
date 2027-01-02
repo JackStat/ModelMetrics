@@ -25,6 +25,13 @@
 
 ## New functions and data
 
+* `modelMetrics()` and `binaryMetrics()` calculate several metrics in one call and
+  check the data only once. Name the metrics you want. You can also ask for the
+  confusion matrix, curves, gains, deciles or a table of cutoffs. For multiclass
+  predictions, give `modelMetrics()` one column per class to get `mauc`,
+  `mlogLoss` and a table of results by class. Undefined values are `NA`, with the
+  reason in `diagnostics` instead of a warning. Reports by group or from a fitted
+  model aren't supported yet.
 * `mauc()` can weight the average by how common each class is, with
   `average = "prevalence"`. The default is still the plain average. The `auc`
   values in the result are now named by class, so use `unname(result$auc)` if you

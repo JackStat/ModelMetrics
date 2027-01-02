@@ -5,8 +5,8 @@ auc_ <- function(actual, predicted) {
     .Call('_ModelMetrics_auc_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
 
-input_rows_ <- function(actual, predicted, weights, group, ng, kind, na_rm, cutoff = NA_real_, inclusive = FALSE, lower = FALSE) {
-    .Call('_ModelMetrics_input_rows_', PACKAGE = 'ModelMetrics', actual, predicted, weights, group, ng, kind, na_rm, cutoff, inclusive, lower)
+input_rows_ <- function(actual, predicted, weights, group, ng, kind, na_rm, cutoff = NA_real_, inclusive = FALSE, lower = FALSE, mask = FALSE) {
+    .Call('_ModelMetrics_input_rows_', PACKAGE = 'ModelMetrics', actual, predicted, weights, group, ng, kind, na_rm, cutoff, inclusive, lower, mask)
 }
 
 log_loss_ <- function(actual, predicted, weights, keep, total, poisson) {

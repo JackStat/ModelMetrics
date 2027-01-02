@@ -1,4 +1,12 @@
 {
+  "Combined reports": {
+    "modelMetrics": {
+      "alias": ["binaryMetrics"],
+      "reference_only": true,
+      "title": "Several metrics in one call",
+      "desc": "Name the metrics you want and get them from one check of the data, with optional tables and the reason for any undefined result."
+    }
+  },
   "Ranking": {
     "auc": {
       "alias": [],

@@ -86,6 +86,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 | Combined measures at a cutoff | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
 | Other rates at a cutoff | `accuracy()`, `balancedAccuracy()`, `fpr()`, `fnr()`, `youdenJ()`, `jaccard()`, `lrPlus()`, `lrMinus()`, `diagnosticOdds()` | Binary outcomes, scores and a cutoff |
 | Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and a matrix with one named column per class |
+| Several metrics at once | `modelMetrics()`, `binaryMetrics()` | Binary outcomes with one score vector, or class labels with one named column per class for `modelMetrics()` |
 | Regression error | `mae()`, `mse()`, `rmse()`, `msle()`, `rmsle()` | Observed and predicted values, zero or above for `msle()` and `rmsle()` |
 
 Here a demand forecast is off by zero, one and two units. The mean absolute
@@ -97,6 +98,35 @@ forecast <- c(10, 11, 16)
 
 mae(sales, forecast)                # 1
 round(rmse(sales, forecast), 3)     # 1.291
+```
+
+## Report several metrics together
+
+`modelMetrics()` checks the rows once and returns the metrics you name. The
+outcomes and probabilities in these two examples are made up.
+
+```r
+late <- c(0, 1, 0, 1)
+risk <- c(.1, .5, .5, .9)
+report <- modelMetrics(late, risk, c("auc", "recall", "brier"),
+                       type = "probability", thresholds = c(.5, .2))
+report$summary             # AUC 0.875, recall 0.5, Brier score 0.13
+report$details$thresholds  # recall rises to 1 at the 0.2 cutoff
+```
+
+If a metric is undefined, its value is `NA`. Reports don't give a warning, so look
+in `report$diagnostics$undefined` for the reason.
+
+For more than two classes, give it one named column per class. Ask for
+`"by_class"` to see the AUC of each class as well as the average.
+
+```r
+queue <- c("a", "a", "b", "c")
+chance <- cbind(a = c(.7, .3, .2, .4), b = c(.2, .5, .6, .2), c = c(.1, .2, .2, .4))
+report <- modelMetrics(queue, chance, c("mauc", "mlogLoss"),
+                       type = "probability", details = "by_class")
+report$summary           # mauc 0.917, mlogLoss 0.747
+report$details$by_class  # AUC 0.75 for a, 1 for b and c
 ```
 
 ## Missing values, event labels and weights

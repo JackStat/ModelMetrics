@@ -142,7 +142,7 @@ ce(y, z)
 <h2 id="classics">{nav(art('classics'),'Reproducing the Classics '+icon('arrow'))}</h2>
 <p>The package includes data from nine published studies, with articles that recalculate their results. Start with {nav(art('brier-1950'),'ten rain forecasts')} or {nav(art('hanley-mcneil-1982'),'109 CT ratings')}.</p>
 <h2 id="pick">Which metric should I use?</h2>'''
-for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle'])]:
+for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle']),('Get several metrics at once',['modelMetrics'])]:
  body+='<div class="pick"><span>'+title+'</span><span>'+' · '.join(map(rl,ids))+'</span></div>'
 body+=ser(home_section('reporting-a-problem'))
 side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the CRAN release. The historical datasets are only in the development version.</p></section>

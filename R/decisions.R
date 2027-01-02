@@ -1,8 +1,7 @@
 # All fixed-cutoff calls accumulate during validation, including grouped calls.
 .check_decision <- function(cutoff, inclusive, direction, type) {
   if (!.flag(inclusive)) stop("inclusive must be a single logical value")
-  if (!identical(type, "score") && !identical(type, "probability"))
-    stop("type must be score or probability")
+  .check_type(type)
   if (!identical(direction, "higher") && !identical(direction, "lower"))
     stop("direction must be higher or lower")
   if (!.plain_numeric(cutoff) || !length(cutoff) || any(!is.finite(cutoff)))
@@ -15,16 +14,12 @@
                       inclusive, direction, type, beta = 1, use_names = FALSE) {
   .check_decision(cutoff, inclusive, direction, type)
   if (length(cutoff) != 1L) stop("Supply one cutoff")
-  if (!.plain_numeric(beta) || length(beta) != 1L || !is.finite(beta) || beta <= 0)
-    stop("beta must be one finite positive number")
+  .check_beta(beta)
   if (!.flag(use_names)) stop("use_names must be logical")
   d <- .metric_inputs(actual, predicted, type, weights, event = event, na_rm = na_rm,
                       cutoff = cutoff, inclusive = inclusive, lower = direction == "lower")
   x <- d$cells
-  if (metric == "matrix") {
-    labels <- if (use_names) list(c("predicted_0", "predicted_1"), c("actual_0", "actual_1"))
-    return(matrix(x[c(4L, 2L, 3L, 1L)], 2L, dimnames = labels))
-  }
+  if (metric == "matrix") return(.cell_matrix(x, use_names))
   if (.undefined_input(d)) return(NA_real_)
   value <- .cell_metric(metric, x[1L], x[2L], x[3L], x[4L], beta)
   if (is.na(value)) {
@@ -33,6 +28,22 @@
     return(NA_real_)
   }
   value
+}
+
+.check_type <- function(type) {
+  if (!identical(type, "score") && !identical(type, "probability"))
+    stop("type must be score or probability")
+}
+
+.check_beta <- function(beta) {
+  if (!.plain_numeric(beta) || length(beta) != 1L || !is.finite(beta) || beta <= 0)
+    stop("beta must be one finite positive number")
+}
+
+# Cells arrive as TP, FP, FN, TN. Predictions go in rows, non-event first.
+.cell_matrix <- function(cells, use_names) {
+  labels <- if (use_names) list(c("predicted_0", "predicted_1"), c("actual_0", "actual_1"))
+  matrix(cells[c(4L, 2L, 3L, 1L)], 2L, dimnames = labels)
 }
 
 .ratio <- function(x, y) {

@@ -32,3 +32,5 @@ Rscript --vanilla tools/mm-15/verify.R > artifacts/review/gains.txt
 cat artifacts/review/gains.txt
 Rscript --vanilla tools/mm-16/verify.R > artifacts/review/multiclass-auc.txt
 cat artifacts/review/multiclass-auc.txt
+Rscript --vanilla tools/mm-20/verify.R > artifacts/review/combined.txt
+cat artifacts/review/combined.txt
