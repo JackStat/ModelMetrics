@@ -6,7 +6,8 @@
 #'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject the model object. Currently supported \code{lm}
+#' @param modelObject A supported fitted linear model or GLM.
+#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #'
 #' @seealso \code{\link{boxCox1964}} for a published residual sum of squares.
 #' @examples
@@ -25,6 +26,7 @@ mse <- function(...){
 #' @rdname mse
 #' @export
 mse.default <- function(actual, predicted, ..., na_rm = FALSE) {
+  if (missing(predicted)) .need_predictions("mse", actual)
   .check_dots(...)
   d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
   if (.undefined_input(d)) return(NA_real_)
@@ -33,29 +35,15 @@ mse.default <- function(actual, predicted, ..., na_rm = FALSE) {
 
 #' @rdname mse
 #' @export
-mse.lm <- function(modelObject, ...){
-
-  predicted <- modelObject$fitted.values
-  actual <- modelObject$residuals + predicted
-
-  mse.default(actual, predicted)
+mse.lm <- function(modelObject, ...) {
+  .fit_score("mse", .linear_rows(modelObject), ...)
 }
 
 #' @rdname mse
 #' @export
-mse.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  mse.default(actual, predicted)
+mse.glm <- function(modelObject, ...) {
+  .fit_score("mse", .linear_rows(modelObject), ...)
 }
-
 
 #' @title Root-Mean Square Error
 #' @description Calculates the root mean square error
@@ -65,7 +53,8 @@ mse.glm <- function(modelObject, ...){
 #'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject the model object. Currently supported \code{lm}
+#' @param modelObject A supported fitted linear model or GLM.
+#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #'
 #' @examples
 #' data(testDF)
@@ -76,7 +65,6 @@ mse.glm <- function(modelObject, ...){
 #'
 #' @export
 
-
 rmse <- function(...){
   UseMethod("rmse")
 }
@@ -84,6 +72,7 @@ rmse <- function(...){
 #' @rdname rmse
 #' @export
 rmse.default <- function(actual, predicted, ..., na_rm = FALSE) {
+  if (missing(predicted)) .need_predictions("rmse", actual)
   .check_dots(...)
   d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
   if (.undefined_input(d)) return(NA_real_)
@@ -92,31 +81,12 @@ rmse.default <- function(actual, predicted, ..., na_rm = FALSE) {
 
 #' @rdname rmse
 #' @export
-rmse.lm <- function(modelObject, ...){
-
-  predicted <- modelObject$fitted.values
-  actual <- modelObject$residuals + predicted
-
-  rmse.default(actual, predicted)
+rmse.lm <- function(modelObject, ...) {
+  .fit_score("rmse", .linear_rows(modelObject), ...)
 }
 
 #' @rdname rmse
 #' @export
-rmse.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  rmse.default(actual, predicted)
+rmse.glm <- function(modelObject, ...) {
+  .fit_score("rmse", .linear_rows(modelObject), ...)
 }
-
-
-
-
-
-

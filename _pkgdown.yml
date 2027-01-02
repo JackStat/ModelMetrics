@@ -48,6 +48,9 @@ home:
   sidebar:
     html: pkgdown/sidebar.html
 reference:
+  - title: Fitted models
+    contents:
+      - fitted_metrics
   - title: Ranking
     contents:
       - auc

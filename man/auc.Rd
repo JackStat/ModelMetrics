@@ -49,7 +49,8 @@ The default raises an error on missing values.}
 
 \item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
 
-\item{modelObject}{A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.}
+\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
+See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \value{
 The fraction of event and non-event pairs ranked correctly, including half credit for ties.

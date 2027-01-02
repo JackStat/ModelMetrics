@@ -48,7 +48,7 @@ and the [confusion matrix](reference/confusionMatrix.html) for the four counts.
 **Using a fitted model?** This development version corrects `ce(fit)` for
 supported binary models. It uses a strict 0.5 cutoff on the event probability.
 Recalculate results from CRAN 1.2.2.2 and earlier development builds.
-See the [model-specific rules](reference/ce.html) for training and out-of-bag
+See the [fitted model guide](reference/fitted_metrics.html) for training and out-of-bag
 predictions. For held-out data or custom cutoffs, pass explicit labels as above.
 
 ## Choose a metric
