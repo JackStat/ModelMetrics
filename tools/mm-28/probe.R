@@ -28,6 +28,12 @@ switch(pkg,
     fit <- glm(y ~ x, data = d, family = binomial())
     result <- Dyn4cast::MLMetrics(d, d$y, fit, 2, "Log", "GLM", .5, "Binary")
     check("classification error of a fit", result[["Classification Error"]], .25)
+    # Its own example scores a linear model of counts. Five results need a yes or no outcome.
+    counts <- get(load(system.file("data", "Data.rda", package = pkg)))
+    fit <- lm(states ~ splines::bs(sequence, knots = c(30, 115)), data = counts)
+    five <- c("Log Loss", "Mean Log Loss", "Precision", "Recall", "Brier score", "GINI Coefficient")
+    result <- tryCatch(suppressWarnings(Dyn4cast::MLMetrics(counts, counts$states, fit, 2, "Linear", "LM", 0, "Number")), error = conditionMessage)
+    cat("  its example with lm():", if (is.character(result)) result else paste0(intersect(five, names(result)), " ", unlist(result[intersect(five, names(result))]), collapse = ", "), "\n")
   },
   RaSEn = check("auc", binding("auc")(y, p), .75),
   TSPred = check("rmse", TSPred::RMSE_eval()$func(y, p), sqrt(mean((y - p)^2))),

@@ -1,31 +1,51 @@
 name: Downstream packages
 
-# Checks each CRAN and Bioconductor package that uses ModelMetrics, with CRAN 1.2.2.2
-# and with this branch. Runs only if its scripts change, or by hand.
+# Builds one candidate archive and sends it through two comparisons: every 1.x function
+# against both 1.x builds, and each CRAN and Bioconductor package that uses ModelMetrics
+# against CRAN 1.2.2.2. Runs only if its scripts change, or by hand.
 on:
   push:
-    paths: [tools/mm-28/*.R, .github/workflows/downstream.yaml]
+    paths: [tools/mm-28/*.R, tools/mm-28/patches/*, .github/workflows/downstream.yaml]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  find:
-    name: Find the packages
+  candidate:
+    name: Build the candidate and find the packages
     runs-on: ubuntu-latest
     outputs:
       packages: ${{ steps.index.outputs.packages }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+      - name: Build the candidate and compare it with the commit
+        run: |
+          Rscript --vanilla tools/ci/build.R > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
+          archive=$(ls artifacts/*.tar.gz)
+          python3 tools/mm-51/verify.py "$archive" "$(sha256sum "$archive" | cut -d' ' -f1)" "$GITHUB_SHA" --trial
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate
+          path: |
+            artifacts/*.tar.gz
+            artifacts/manifest.txt
+            artifacts/sessionInfo.txt
       - id: index
         run: Rscript --vanilla tools/mm-28/downstream.R list >> "$GITHUB_OUTPUT"
 
   baselines:
     name: All 1.x functions / ${{ matrix.os }}
+    needs: candidate
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -39,6 +59,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate
+          path: artifacts/candidate
       - uses: r-lib/actions/setup-pandoc@v2
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -50,7 +74,9 @@ jobs:
           needs: check
       - name: Install the candidate and both 1.x builds
         run: |
-          Rscript --vanilla tools/ci/build.R > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
+          openssl dgst -sha256 artifacts/candidate/*.tar.gz
+          mkdir artifacts/library
+          R CMD INSTALL --library=artifacts/library artifacts/candidate/*.tar.gz
           sh tools/mm-25/setup.sh artifacts/baselines
       - name: Compare functions, arguments and methods
         run: Rscript --vanilla tools/mm-28/interface.R artifacts/baselines/cran artifacts/baselines/github artifacts/library artifacts/interface.tsv
@@ -74,18 +100,24 @@ jobs:
 
   check:
     name: ${{ matrix.package }}
-    needs: find
-    # BiocParallel, which preciseTAD needs, doesn't compile with the GCC of Ubuntu 26.04.
+    needs: candidate
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    env:
+      # The release for R 4.6. pak would take 3.23, whose BiocParallel doesn't compile with today's BH.
+      R_BIOC_VERSION: '3.24'
     strategy:
       fail-fast: false
       matrix:
-        package: ${{ fromJson(needs.find.outputs.packages) }}
+        package: ${{ fromJson(needs.candidate.outputs.packages) }}
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: candidate
+          path: artifacts/candidate
       - uses: r-lib/actions/setup-pandoc@v2
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -98,11 +130,14 @@ jobs:
             any::data.table
             any::Rcpp
             any::sessioninfo
+      - uses: r-lib/actions/setup-tinytex@v2
       - name: Install what the check still needs
         run: Rscript tools/mm-28/downstream.R deps ${{ matrix.package }}
       - name: Install the candidate and both 1.x builds
         run: |
-          Rscript --vanilla tools/ci/build.R > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
+          openssl dgst -sha256 artifacts/candidate/*.tar.gz
+          mkdir artifacts/library
+          R CMD INSTALL --library=artifacts/library artifacts/candidate/*.tar.gz
           sh tools/mm-25/setup.sh artifacts/baselines
       - name: Where it uses ModelMetrics
         run: R_LIBS=artifacts/library Rscript --vanilla tools/mm-28/downstream.R uses ${{ matrix.package }}
@@ -114,9 +149,12 @@ jobs:
       - name: Check with CRAN 1.2.2.2 and the candidate
         if: always()
         run: |
-          Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} cran artifacts/baselines/cran &
-          Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} candidate artifacts/library
-          wait
+          patched=
+          if [ -f tools/mm-28/patches/${{ matrix.package }}.patch ]; then patched=-patched; fi
+          for version in '' $patched; do
+            Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} "cran$version" artifacts/baselines/cran
+            Rscript --vanilla tools/mm-28/downstream.R check ${{ matrix.package }} "candidate$version" artifacts/library
+          done
       - name: Compare
         if: always()
         run: Rscript --vanilla tools/mm-28/downstream.R compare ${{ matrix.package }}

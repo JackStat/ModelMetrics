@@ -2,8 +2,10 @@
 #   list                 The direct reverse dependencies on CRAN and Bioconductor today, as JSON
 #   uses PACKAGE         The lines of its source that mention ModelMetrics or call its functions
 #   deps PACKAGE         Install what its check needs and isn't there yet
-#   check PACKAGE NAME LIB   R CMD check with the ModelMetrics in LIB, into artifacts/downstream/NAME
-#   compare PACKAGE      What differs between the checks with cran and with candidate
+#   check PACKAGE NAME LIB   R CMD check with the ModelMetrics in LIB, into artifacts/downstream/NAME.
+#                        Applies patches/PACKAGE.patch if NAME ends in -patched
+#   compare PACKAGE      What differs between the checks with cran and with candidate. A package
+#                        with a patch has to pass with the patch, in both builds
 arg <- commandArgs(TRUE)
 out <- "artifacts/downstream"
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
@@ -41,10 +43,11 @@ unpack <- function(pkg) {
   utils::untar(source_archive(pkg), exdir = stage)
   file.path(stage, pkg)
 }
+patch_of <- function(pkg) file.path("tools/mm-28/patches", paste0(pkg, ".patch"))
 # Times and temporary paths differ between any two runs.
 clean <- function(x) {
   x <- x[!c(FALSE, grepl("elapsed *$", x[-length(x)]))]
-  x <- gsub("\\[[0-9ms./ ]+\\]|[0-9.]+ ?(s|secs|seconds|mins|ms)\\b|/tmp/[^ '\"]*|Rtmp[A-Za-z0-9]+|0x[0-9a-f]+", "<>", x)
+  x <- gsub("\\[[0-9ms:./ ]+\\]|[0-9.]+ ?(s|secs|seconds|mins|ms)\\b|/tmp/[^ '\"]*|Rtmp[A-Za-z0-9]+|0x[0-9a-f]+", "<>", x)
   grep("^(Date|Time|.*elapsed|.*user +system|  *<> *$)|proc[.]time|ModelMetrics.(cran|github|candidate)", x, value = TRUE, invert = TRUE)
 }
 switch(arg[1L],
@@ -85,42 +88,60 @@ switch(arg[1L],
     dir <- file.path(out, arg[3L])
     dir.create(dir, showWarnings = FALSE)
     lib <- normalizePath(arg[4L])
+    archive <- source_archive(arg[2L])
+    if (endsWith(arg[3L], "-patched")) {
+      source <- unpack(arg[2L])
+      stopifnot(system2("patch", c("-p1", "-d", shQuote(source), "-i", shQuote(normalizePath(patch_of(arg[2L]))))) == 0L)
+      archive <- file.path(normalizePath(dir), basename(archive))
+      here <- setwd(dirname(source))
+      utils::tar(archive, arg[2L], compression = "gzip", tar = "internal")
+      setwd(here)
+    }
     Sys.setenv(R_LIBS = paste(c(lib, .libPaths()), collapse = .Platform$path.sep), `_R_CHECK_FORCE_SUGGESTS_` = "false",
                `_R_CHECK_CRAN_INCOMING_` = "false", NOT_CRAN = "true")
     used <- system2("Rscript", c("--vanilla", "-e", shQuote('cat(find.package("ModelMetrics"), as.character(packageVersion("ModelMetrics")))')), stdout = TRUE)
     stopifnot(startsWith(used, lib))
     cat(arg[2L], "with ModelMetrics", sub(".* ", "", used), "\n")
-    system2(file.path(R.home("bin"), "R"), c("CMD", "check", "--no-manual", paste0("--output=", shQuote(normalizePath(dir))), shQuote(source_archive(arg[2L]))),
+    system2(file.path(R.home("bin"), "R"), c("CMD", "check", "--no-manual", paste0("--output=", shQuote(normalizePath(dir))), shQuote(archive)),
             stdout = file.path(dir, "check.out"), stderr = file.path(dir, "check.out"))
     print(table(steps(log_of(arg[3L], arg[2L]))$status))
   },
   compare = {
     pkg <- arg[2L]
     bad <- c(OK = 0, INFO = 0, SKIPPED = 0, NOTE = 1, WARNING = 2, ERROR = 3)
-    both <- lapply(c(cran = "cran", candidate = "candidate"), function(n) steps(log_of(n, pkg)))
-    all <- merge(both$cran, both$candidate, by = "name", all = TRUE, suffixes = c(".cran", ".candidate"))
     level <- function(x) ifelse(is.na(x) | !x %in% names(bad), 0, bad[x])
-    worse <- level(all$status.candidate) > level(all$status.cran)
-    better <- level(all$status.candidate) < level(all$status.cran)
     count <- function(d) sprintf("%d errors, %d warnings, %d notes", sum(d$status == "ERROR"), sum(d$status == "WARNING"), sum(d$status == "NOTE"))
-    cat(pkg, "\ncran:      ", count(both$cran), "\ncandidate: ", count(both$candidate), "\nworse:  ", sum(worse), "\nbetter: ", sum(better), "\n")
-    for (i in which(worse | better)) cat("\n--- ", all$name[i], "\n-- cran\n", all$text.cran[i], "\n-- candidate\n", all$text.candidate[i], "\n", sep = "")
-    for (i in which(!worse & !better & level(all$status.cran) > 1)) cat("\n--- in both: ", substr(all$text.cran[i], 1L, 1500L), "\n", sep = "")
-    # Results printed by the examples and tests can change without a different status.
-    printed <- function(n) {
-      dir <- file.path(out, n, paste0(pkg, ".Rcheck"))
-      files <- list.files(dir, "[.]Rout([.]fail)?$", recursive = TRUE)
-      files[!startsWith(files, paste0(pkg, "/"))]
+    # TRUE if the candidate does no worse than CRAN 1.2.2.2.
+    compare <- function(names) {
+      both <- lapply(names, function(n) steps(log_of(n, pkg)))
+      all <- merge(both[[1L]], both[[2L]], by = "name", all = TRUE, suffixes = c(".cran", ".candidate"))
+      worse <- level(all$status.candidate) > level(all$status.cran)
+      better <- level(all$status.candidate) < level(all$status.cran)
+      cat("\n", pkg, "\n", sprintf("%-18s %s\n", names, vapply(both, count, "")), sprintf("%-18s %d\n", c("worse", "better"), c(sum(worse), sum(better))), sep = "")
+      for (i in which(worse | better)) cat("\n--- ", all$name[i], "\n-- cran\n", all$text.cran[i], "\n-- candidate\n", all$text.candidate[i], "\n", sep = "")
+      for (i in which(!worse & !better & level(all$status.cran) > 1)) cat("\n--- in both: ", substr(all$text.cran[i], 1L, 1500L), "\n", sep = "")
+      # Results printed by the examples and tests can change without a different status.
+      printed <- function(n) {
+        files <- list.files(file.path(out, n, paste0(pkg, ".Rcheck")), "[.]Rout([.]fail)?$", recursive = TRUE)
+        files[!startsWith(files, paste0(pkg, "/"))]
+      }
+      for (f in union(printed(names[1L]), printed(names[2L]))) {
+        path <- file.path(out, names, paste0(pkg, ".Rcheck"), f)
+        if (!all(file.exists(path))) { cat("\n", f, " exists for one build only\n", sep = ""); next }
+        kept <- lapply(path, function(p) { t <- tempfile(); writeLines(clean(readLines(p, warn = FALSE)), t); t })
+        change <- suppressWarnings(system2("diff", c("-U2", kept[[1L]], kept[[2L]]), stdout = TRUE))
+        cat("\n", f, ": ", if (length(change)) paste0("output differs\n", paste(utils::head(change[-(1:2)], 60L), collapse = "\n")) else "same output", "\n", sep = "")
+      }
+      # Two checks that stopped early agree, but show nothing.
+      early <- any(both[[2L]]$status == "ERROR" & grepl("package dependencies|can be installed", both[[2L]]$name))
+      if (early) cat("\nThe check stopped before it used ModelMetrics\n")
+      !any(worse) && !early
     }
-    for (f in union(printed("cran"), printed("candidate"))) {
-      path <- file.path(out, c("cran", "candidate"), paste0(pkg, ".Rcheck"), f)
-      if (!all(file.exists(path))) { cat("\n", f, " exists for one build only\n", sep = ""); next }
-      kept <- lapply(path, function(p) { t <- tempfile(); writeLines(clean(readLines(p, warn = FALSE)), t); t })
-      change <- suppressWarnings(system2("diff", c("-U2", kept[[1L]], kept[[2L]]), stdout = TRUE))
-      cat("\n", f, ": ", if (length(change)) paste0("output differs\n", paste(utils::head(change[-(1:2)], 120L), collapse = "\n")) else "same output", "\n", sep = "")
+    good <- compare(c("cran", "candidate"))
+    if (file.exists(patch_of(pkg))) {
+      if (good) stop("The patch isn't needed")
+      cat("\nWith ", patch_of(pkg), "\n", sep = "")
+      good <- compare(c("cran-patched", "candidate-patched")) && !any(steps(log_of("cran-patched", pkg))$status == "ERROR")
     }
-    # Two checks that stopped early agree, but show nothing.
-    early <- any(both$candidate$status == "ERROR" & grepl("package dependencies|can be installed", both$candidate$name))
-    if (early) cat("\nThe check stopped before it used ModelMetrics\n")
-    if (any(worse) || early) quit(status = 1L)
+    if (!good) quit(status = 1L)
   })

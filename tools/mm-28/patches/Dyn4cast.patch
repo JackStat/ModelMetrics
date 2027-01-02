@@ -1,0 +1,33 @@
+--- a/R/MLMetrics.R
++++ b/R/MLMetrics.R
+@@ -204,5 +204,5 @@
+   RD13 = signif(sum(na.omit((Metrics::ll(yvalue, Preds))), 2))
+   RD14 = signif(ifelse(Form == "LM" | Form == "ALM",
+-                       ModelMetrics::logLoss(yvalue, Predy),
++                       0,
+                        ModelMetrics::logLoss(yvalue, Preds)), 2)
+   RD15 = if(Form == "GLM"){
+@@ -225,10 +225,10 @@
+   RD22 = signif(Metrics::percent_bias(yvalue, Predy), 2)
+   RD23 = signif(ifelse(Form == "LM" | Form == "ALM",
+-                       ModelMetrics::precision(yvalue, Predy),
++                       0,
+                        ModelMetrics::precision(yvalue, Preds,
+                                                cutoff = kutuf)), 2)
+   RD24 = signif(Metrics::rae(yvalue, Predy), 2)
+   RD25 = signif((ifelse(Form == "LM" | Form == "ALM",
+-                        ModelMetrics::recall(yvalue, Predy),
++                        0,
+                         ModelMetrics::recall(yvalue, Preds,
+                                              cutoff = kutuf))), 2)
+@@ -266,8 +266,8 @@
+                  signif(predict_square(modeli, verbose = FALSE)$P.square, 2), 0)
+   RD39 = signif(ifelse(Form == "LM"| TTy == "Number" | Form == "ALM",
+-                       ModelMetrics::brier(yvalue, Preds),
++                       0,
+                        ModelMetrics::brier(modeli)), 0)
+   RD40 = signif(ifelse(Form == "LM"| TTy == "Number" | Form == "ALM",
+-                       ModelMetrics::gini(yvalue, Predy),
++                       0,
+                        ModelMetrics::gini(modeli)), 0)
+   RD41 = signif(ifelse(Form == "LM" | Form == "ALM", 0,
