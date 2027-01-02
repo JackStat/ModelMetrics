@@ -61,6 +61,21 @@ table(observed = y, routed = factor(chosen, levels = classes))
 
 Macro AUC is 0.9375. Delivery has the lowest one-vs-rest AUC at 0.8125. Two tickets are routed incorrectly and both go to Delivery. A strong average ranking can coexist with workload concentrated in one queue.
 
+## What if no tickets go to Returns?
+
+Keep all three columns and factor levels. Removing the two Returns tickets
+leaves no positive examples for that class. Its AUC and the macro average
+are undefined. The other two areas and log loss remain available.
+
+```{r}
+keep <- y != "Returns"
+partial <- ModelMetrics::mauc(y[keep], incoming[keep, , drop = FALSE])
+setNames(partial$auc, classes)
+stopifnot(is.na(partial$mauc), is.na(partial$auc[3]),
+          all(is.finite(partial$auc[1:2])))
+ModelMetrics::mlogLoss(y[keep], incoming[keep, , drop = FALSE])
+```
+
 ## Turn the example into a contract test
 
 Store the ordered vocabulary with the model and rerun the permutation check on every export. Match rows by ticket ID before joining outcomes. Reject duplicate names and unknown classes. If a reporting window contains no examples of a class, mark its one-vs-rest AUC as undefined and document how the macro result is handled. Do not silently change the class vocabulary to fit the window.

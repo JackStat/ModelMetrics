@@ -7,18 +7,39 @@
 mlogLoss(actual, predicted, ..., classes = NULL, na_rm = FALSE)
 }
 \arguments{
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Numeric, logical, character or factor labels, one per row.
+Numeric labels are class values. Factors use their displayed labels.}
 
-\item{predicted}{Numeric probability matrix or data frame with rows summing to one within 1e-12.}
+\item{predicted}{A numeric matrix or data frame of probabilities in [0, 1].
+Each row must sum to one within 1e-12. Name one column per class.}
 
 \item{...}{Reserved. Supply options by name.}
 
-\item{classes}{Class order. Required for unnamed matrices. Named columns match by label.
-Defaults to factor levels or sorted observed labels.}
+\item{classes}{Complete class order, including any absent classes. Defaults
+to factor levels or sorted observed labels. For unnamed predictions,
+supply the labels in physical column order. Named columns always match
+by label, even if the order differs. Duplicate, missing, empty and
+extra names are errors. Preserve numeric names with \code{check.names = FALSE}
+when constructing data frames. Use character labels for literal codes
+such as "01" or numbers that lose precision when printed.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, omit rows missing the outcome or any prediction
+after resolving the class order. The default raises an error.}
+}
+\value{
+Mean negative log probability of the observed class, clipped to
+  [1e-15, 1 - 1e-15] before taking its logarithm. An absent class does
+  not prevent scoring. Empty inputs return NA with a warning.
 }
 \description{
 Mean negative log probability of the observed class.
+}
+\examples{
+y <- c("a", "b", "c")
+p <- cbind(b = c(.1, .7, .1), a = c(.8, .2, .2), c = c(.1, .1, .7))
+mlogLoss(y, p)
+mlogLoss(y, unname(p), classes = c("b", "a", "c"))
+}
+\seealso{
+\code{\link{mauc}}
 }

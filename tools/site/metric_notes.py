@@ -9,15 +9,15 @@ from lxml import html
 
 HERE = Path(__file__).parent
 # Link to the implementation behind the current metric chapters.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/554dd5155fcd3fe4a92e5eb605c8bb020302dd3d/"
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/be649b81fa6dfd57a1851ff3de5ee4dc934fed52/"
 FILES = {
     "auc": ("R/auc.R", "src/auc_.cpp"),
     "gini": ("R/gini.R", "src/gini_.cpp"),
     "brier": ("R/brier.R", "src/error.cpp"),
     "logLoss": ("R/logLoss.R", "src/bridge.cpp", "src/core/loss.hpp"),
     "ce": ("R/ce.R", "R/decisions.R", "src/bridge.cpp", "src/label_error.h"),
-    "mauc": ("R/ModelMetrics.R", "R/auc.R", "src/auc_.cpp"),
-    "mlogLoss": ("R/ModelMetrics.R", "src/logLoss_.cpp"),
+    "mauc": ("R/ModelMetrics.R", "R/inputs.R", "src/auc_.cpp"),
+    "mlogLoss": ("R/ModelMetrics.R", "R/inputs.R", "src/logLoss_.cpp"),
 }
 for metric in ("mae", "mse", "rmse", "msle", "rmsle"):
     FILES[metric] = ("R/" + ("mse" if metric == "rmse" else metric) + ".R", "src/error.cpp")

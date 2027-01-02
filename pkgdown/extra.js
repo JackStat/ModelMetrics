@@ -39,6 +39,7 @@
     multi: [
       ["Reference data", [0,1,2,1], [[80,10,10],[40,30,30],[10,20,70],[20,60,20]],0,1],
       ["Ticket routing", [0,2,1,1,0,2], [[70,20,10],[10,55,35],[20,70,10],[40,50,10],[45,50,5],[25,30,45]],0,1],
+      ["Class C absent", [0,1,0,1], [[80,10,10],[10,70,20],[60,20,20],[30,50,20]],0,1],
       ["Tied scores", [0,1,2,0,1,2], Array.from({length:6},()=>[34,33,33]),0,2],
       ["Confident mistake", [0,1,2,0,1,2], [[95,3,2],[95,1,4],[4,3,93],[90,7,3],[2,93,5],[3,2,95]],0,1]
     ]
@@ -139,7 +140,6 @@
       if(key==="ce")args+=', type = "probability", cutoff = '+prob(s.cut);
       else if(classification(key))args+=", cutoff = "+prob(s.cut)+(key==="fScore"?", beta = "+s.beta:"");
       let line="ModelMetrics::"+name+"("+args+")";
-      if(key==="mauc")line="if (all(table(y) > 0)) "+line+" else NA_real_";
       if(key==="auc"||key==="gini")line="if (length(unique(y)) == 2) "+line+" else NA_real_";
       if(logMetric(key))line="if (all(y >= 0) && all(p >= 0)) "+line+" else NA_real_";
       return line;
@@ -330,7 +330,7 @@
       if(ties)return "ModelMetrics 1.x uses row order within ties. Half credit for tied pairs would give "+fmt(2*value-1)+" instead.";
       return "The higher line shows perfect ordering. With no tied pairs, Gini equals 2 × "+fmt(value)+" − 1, up to rounding.";
     }
-    if(k==="mauc")return Number.isFinite(r.value)?"Each class contributes one third. Moving probabilities changes AUC only when it changes order or ties.":"At least one class is absent. The R example returns NA to keep all three classes in the comparison.";
+    if(k==="mauc")return Number.isFinite(r.value)?"Each class contributes one third. Moving probabilities changes AUC only when it changes order or ties.":"Undefined AUC for "+letters.filter((_,j)=>!Number.isFinite(r.parts[j])).join(", ")+". R warns and returns NA for the macro average. Other defined areas are preserved.";
     if(k==="mlogLoss")return "Row "+(i+1)+" assigns "+prob(s.p[i][s.y[i]])+" to class "+letters[s.y[i]]+" and contributes "+fmt(r.losses[i])+" before averaging. The other two probabilities adjust automatically.";
     if(family(k)==="numeric"){
       const sum=r.losses.reduce((a,b)=>a+b,0);

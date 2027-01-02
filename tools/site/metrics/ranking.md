@@ -66,7 +66,7 @@ Imagine choosing a class uniformly, then drawing a member and a nonmember. The s
 
 > **Ranking and routing can disagree.** In the initial data, row 2 belongs to B. Its B score of 0.30 beats both non-B scores of 0.10, yet A has the largest score on that row at 0.40. All three AUCs are 1 even though a highest-score rule misroutes that ticket.
 
-Give every class a named column, including unused factor levels. For an unnamed matrix pass `classes` in column order. An absent class leaves its area and the macro average undefined. Other defined areas remain available. Inspect the per-class values alongside [multiclass log loss](mlogLoss.html).
+Give every class a named column, including unused factor levels. For an unnamed matrix pass `classes` in column order. An absent class leaves its area and the macro average undefined. The warning identifies each undefined class. The `auc` vector keeps all entries in class order, including the defined areas. Try the **Class C absent** example. Inspect the per-class values alongside [multiclass log loss](mlogLoss.html).
 
 ## Computation
 

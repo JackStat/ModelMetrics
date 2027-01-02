@@ -7,36 +7,40 @@
 mauc(actual, predicted, ..., classes = NULL, na_rm = FALSE)
 }
 \arguments{
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Numeric, logical, character or factor labels, one per row.
+Numeric labels are class values. Factors use their displayed labels.}
 
-\item{predicted}{Numeric matrix or data frame of finite class scores.}
+\item{predicted}{Numeric matrix or data frame of finite scores with one
+column per class. Higher scores indicate stronger evidence for the class.}
 
 \item{...}{Reserved. Supply options by name.}
 
-\item{classes}{Class order. Required for unnamed matrices. Named columns match by label.
-Defaults to factor levels or sorted observed labels.}
+\item{classes}{Complete class order, including any absent classes. Defaults
+to factor levels or sorted observed labels. For unnamed predictions,
+supply the labels in physical column order. Named columns always match
+by label, even if the order differs. Duplicate, missing, empty and
+extra names are errors. Preserve numeric names with \code{check.names = FALSE}
+when constructing data frames. Use character labels for literal codes
+such as "01" or numbers that lose precision when printed.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, omit rows missing the outcome or any prediction
+after resolving the class order. The default raises an error.}
+}
+\value{
+A list with \code{mauc}, the unweighted mean, and \code{auc},
+  the vector of one-vs-rest AUCs in class order. A class without positives
+  or negatives has undefined AUC. Its entry and the mean are NA with
+  one warning. Other class results are retained.
 }
 \description{
 One-vs-rest AUC for each class and the macro mean.
 }
 \examples{
-setosa <- glm(I(Species == 'setosa') ~ Sepal.Length, data = iris, family = 'binomial')
-versicolor <- glm(I(Species == 'versicolor') ~ Sepal.Length, data = iris, family = 'binomial')
-virginica <- glm(I(Species == 'virginica') ~ Sepal.Length, data = iris, family = 'binomial')
-
-Pred <-
-  data.frame(
-    setosa = predict(setosa, type = 'response')
-    ,versicolor = predict(versicolor, type = 'response')
-    ,virginica = predict(virginica, type = 'response')
-  )
-
-Predicted = Pred/rowSums(Pred)
-Actual = iris$Species
-
-mauc(Actual, Predicted)
-
+y <- factor(c("a", "b", "c"), levels = c("c", "a", "b"))
+p <- data.frame(b = c(.3, .1, .2), a = c(.6, .7, .2), c = c(.1, .2, .6))
+mauc(y, p)  # AUCs in order c, a, b
+mauc(y, p[, c("a", "b", "c")])
+}
+\seealso{
+\code{\link{mlogLoss}}
 }
