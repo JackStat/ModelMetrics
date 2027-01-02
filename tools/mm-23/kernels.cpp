@@ -42,17 +42,6 @@ static std::int64_t pairs_rows(const double* e, int a, const double* o, int b) {
         if (o[j] < e[i]) wins += 2; else if (o[j] == e[i]) ++wins;
     return wins;
 }
-static std::int64_t pairs_block(const double* e, int a, const double* o, int b) {
-    std::int64_t wins = 0;
-    for (int i = 0; i < a; ++i) {
-        const double score = e[i];
-        int count = 0;
-        for (int j = 0; j < b; ++j) count += (o[j] < score) + (o[j] <= score);
-        wins += count;
-    }
-    return wins;
-}
-
 #if defined(__aarch64__)
 static const char* simd_name = "neon";
 static bool simd_ready() { return true; }
@@ -161,7 +150,7 @@ static const char* simd_name = "none";
 static bool simd_ready() { return false; }
 static bool valid_simd(const double* y, const double* p, int n) { return valid_rows(y, p, n); }
 static double squared_simd(const double* y, const double* p, int n) { return squared_block(y, p, n); }
-static std::int64_t pairs_simd(const double* e, int a, const double* o, int b) { return pairs_block(e, a, o, b); }
+static std::int64_t pairs_simd(const double* e, int a, const double* o, int b) { return compare_pairs(e, a, o, b); }
 #endif
 
 template<class F>
@@ -180,7 +169,9 @@ int main(int argc, char** argv) {
     for (int i = 0; i < n; ++i) { p[i] = u(random); y[i] = u(random) < .02 + .5 * p[i] * p[i]; }
     RowRule rule{};
     rule.binary = rule.probability = true;
-    const int a = 8, b = 24, sets = n / (a + b);  // one AUC bucket of average size
+    // One AUC bucket of average size. As in the package, the compiler must not
+    // know the sizes.
+    const int a = argc > 3 ? std::atoi(argv[3]) : 8, b = argc > 4 ? std::atoi(argv[4]) : 24, sets = n / (a + b);
     const bool simd = simd_ready();
     auto valid = [&](int form) {
         int good = 0;
@@ -198,7 +189,7 @@ int main(int argc, char** argv) {
         std::int64_t wins = 0;
         for (int s = 0; s < sets; ++s) {
             const double *e = &p[s * (a + b)], *o = e + a;
-            wins += form == 0 ? pairs_rows(e, a, o, b) : form == 1 ? pairs_block(e, a, o, b) : pairs_simd(e, a, o, b);
+            wins += form == 0 ? pairs_rows(e, a, o, b) : form == 1 ? compare_pairs(e, a, o, b) : pairs_simd(e, a, o, b);
         }
         return static_cast<double>(wins);
     };

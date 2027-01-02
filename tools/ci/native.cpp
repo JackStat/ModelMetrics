@@ -314,6 +314,12 @@ TEST_CASE("side by side sums keep what a plain sum loses") {
     LaneSum cancel;
     cancel.add(lanes + 1, [](int i) { return i == 0 ? 1e16 : i == 1 ? -1e16 : i == lanes; });
     CHECK(cancel.value() == 1);
+    // 2^53 + 1 is not a double. The one left over from the first block has to
+    // meet the one in the second.
+    LaneSum carried;
+    for (int start : {0, block_rows})
+        carried.add(block_rows, [=](int i) { return start + i == 0 ? 0x1p53 : (start + i) % block_rows == block_rows - lanes; });
+    CHECK(carried.value() == 0x1p53 + 2);
 }
 
 TEST_CASE("ordinary terms and the scaled fallback give the same sums") {
@@ -353,6 +359,7 @@ TEST_CASE("one extreme term sends its block to the scaled sum") {
                        std::numeric_limits<double>::quiet_NaN(), 0.}) CHECK_FALSE(ordinary(odd));
     for (double odd : {1e200, 1e-200, 1e-310}) {
         std::vector<double> term(block_rows, 0.), w(block_rows, 1.);
+        CHECK(all_ordinary(term.data(), block_rows));
         term[100] = odd;
         CHECK_FALSE(all_ordinary(term.data(), block_rows));
         BlockSum sum;

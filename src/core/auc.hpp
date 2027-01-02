@@ -52,26 +52,37 @@ double scan_auc(const Y* y, const X* x, int n, Row row) {
 }
 
 // Twice the wins of the events over the others, where a tie counts as one.
-// Small sets compare every pair, which costs less than sorting and needs no
-// branches. The bound on the pairs keeps the total work linear. Larger sets
-// are sorted in place and merged.
+// Comparing every pair needs no branches. Four events at a time give the
+// compiler a loop of constant length.
+template<class X>
+std::int64_t compare_pairs(const X* events, int a, const X* others, int b) {
+    std::int64_t wins = 0;
+    int i = 0;
+    for (; i + 4 <= a; i += 4) {
+        std::int64_t count[4] = {};
+        for (int j = 0; j < b; ++j) {
+            const X score = others[j];
+            for (int k = 0; k < 4; ++k) count[k] += (score < events[i + k]) + (score <= events[i + k]);
+        }
+        wins += count[0] + count[1] + count[2] + count[3];
+    }
+    for (; i < a; ++i)
+        for (int j = 0; j < b; ++j) wins += (others[j] < events[i]) + (others[j] <= events[i]);
+    return wins;
+}
+
+// For small sets that costs less than sorting, and the bound on the pairs
+// keeps the total work linear. Larger sets are sorted in place and merged.
 template<class X>
 std::int64_t twice_wins(X* events, std::int64_t a, X* others, std::int64_t b) {
     if (!a || !b) return 0;
-    std::int64_t wins = 0;
     if (a <= 4096 && b <= 4096 && a * b <= 32 * (a + b)) {
-        if (a > b) return 2 * a * b - twice_wins(others, b, events, a);
-        for (int i = 0; i < a; ++i) {
-            const X score = events[i];
-            int count = 0;
-            for (int j = 0; j < b; ++j) count += (others[j] < score) + (others[j] <= score);
-            wins += count;
-        }
-        return wins;
+        const int m = static_cast<int>(a), n = static_cast<int>(b);
+        return a <= b ? compare_pairs(events, m, others, n) : 2 * a * b - compare_pairs(others, n, events, m);
     }
     std::sort(events, events + a);
     std::sort(others, others + b);
-    std::int64_t below = 0, through = 0;
+    std::int64_t wins = 0, below = 0, through = 0;
     for (std::int64_t i = 0; i < a; ++i) {
         while (below < b && others[below] < events[i]) ++below;
         through = std::max(through, below);

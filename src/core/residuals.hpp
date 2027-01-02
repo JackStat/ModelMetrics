@@ -119,12 +119,8 @@ public:
 
     void add(const double* y, const double* x, const double* w, int n) {
         double gap[block_rows];
-        int wide = 0;
-        for (int i = 0; i < n; ++i) {
-            gap[i] = std::abs(y[i] - x[i]);
-            wide |= !(gap[i] <= std::numeric_limits<double>::max());
-        }
-        if (wide) {
+        each_row(n, [&](int i) { gap[i] = std::abs(y[i] - x[i]); });
+        if (any_row(n, [&](int i) { return !(gap[i] <= std::numeric_limits<double>::max()); })) {
             // Two finite values can lie further apart than any double.
             for (int i = 0; i < n; ++i) {
                 const int shift = std::isfinite(gap[i]) ? 0 : 1;
@@ -138,7 +134,7 @@ public:
         }
         if (use_logarithm) {
             // log((1 + max) / (1 + min)), stable for adjacent large values.
-            for (int i = 0; i < n; ++i) gap[i] /= 1 + std::min(y[i], x[i]);
+            each_row(n, [&](int i) { gap[i] /= 1 + std::min(y[i], x[i]); });
             for (int i = 0; i < n; ++i) gap[i] = std::log1p(gap[i]);
             logarithm.add(gap, w, n, true);
         }

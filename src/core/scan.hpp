@@ -22,26 +22,24 @@ inline bool clean_block(const double* y, const double* x, const double* w, const
                         int groups, int n, const RowRule& rule) {
     constexpr double big = std::numeric_limits<double>::max();
     const bool signless = rule.count || rule.positive;
-    int bad = 0;
+    const auto outside = [n](const double* v, double low, double high) {
+        return any_row(n, [=](int i) { return !((v[i] >= low) & (v[i] <= high)); });
+    };
     if (rule.binary) {
-        for (int i = 0; i < n; ++i) bad |= !((y[i] == 0) | (y[i] == 1));
-    } else {
-        const double low = signless ? 0 : -big;
-        for (int i = 0; i < n; ++i) bad |= !((y[i] >= low) & (y[i] <= big));
+        if (any_row(n, [=](int i) { return !((y[i] == 0) | (y[i] == 1)); })) return false;
+    } else if (outside(y, signless ? 0 : -big, big)) {
+        return false;
     }
-    if (rule.count) for (int i = 0; i < n; ++i) bad |= y[i] != std::floor(y[i]);
-    const double low = signless || rule.probability ? 0 : -big;
-    const double high = rule.probability ? 1 : big;
-    for (int i = 0; i < n; ++i) bad |= !((x[i] >= low) & (x[i] <= high));
-    if (w) for (int i = 0; i < n; ++i) bad |= !((w[i] >= 0) & (w[i] <= big));
-    if (id) for (int i = 0; i < n; ++i) bad |= (id[i] < 1) | (id[i] > groups);
-    return !bad;
+    if (rule.count && any_row(n, [=](int i) { return y[i] != std::floor(y[i]); })) return false;
+    if (outside(x, signless || rule.probability ? 0 : -big, rule.probability ? 1 : big)) return false;
+    if (w && outside(w, 0, big)) return false;
+    return !id || !any_row(n, [=](int i) { return (id[i] < 1) | (id[i] > groups); });
 }
 
 inline void decisions(const double* x, int n, const RowRule& rule, int* yes) {
     const double sign = rule.lower ? -1 : 1, bar = sign * rule.cutoff;
-    if (rule.inclusive) for (int i = 0; i < n; ++i) yes[i] = sign * x[i] >= bar;
-    else for (int i = 0; i < n; ++i) yes[i] = sign * x[i] > bar;
+    if (rule.inclusive) each_row(n, [=](int i) { yes[i] = sign * x[i] >= bar; });
+    else each_row(n, [=](int i) { yes[i] = sign * x[i] > bar; });
 }
 
 // Mass of one group.
@@ -65,19 +63,17 @@ struct Tally {
              const RowRule& rule) {
         rows += n;
         if (!w) {
-            int events = 0, misses = 0, passed = 0, hits = 0;
+            const int events = rule.binary ? count_rows(n, [=](int i) { return y[i] == 1; }) : 0;
             total += n;
-            if (rule.labels) for (int i = 0; i < n; ++i) misses += y[i] != x[i];
-            if (rule.binary) for (int i = 0; i < n; ++i) events += y[i] == 1;
+            if (rule.labels) wrong += count_rows(n, [=](int i) { return y[i] != x[i]; });
             if (rule.decide) {
-                for (int i = 0; i < n; ++i) passed += yes[i];
-                for (int i = 0; i < n; ++i) hits += yes[i] & (y[i] == 1);
+                const int passed = count_rows(n, [=](int i) { return yes[i]; });
+                const int hits = count_rows(n, [=](int i) { return yes[i] & (y[i] == 1); });
                 cells[TP] += hits;
                 cells[FP] += passed - hits;
                 cells[FN] += events - hits;
                 cells[TN] += n - events - passed + hits;
             }
-            wrong += misses;
             if (rule.binary) {
                 positive += events;
                 negative += n - events;
