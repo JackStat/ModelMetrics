@@ -29,7 +29,7 @@ switch(pkg,
     result <- Dyn4cast::MLMetrics(d, d$y, fit, 2, "Log", "GLM", .5, "Binary")
     check("classification error of a fit", result[["Classification Error"]], .25)
     # Its own example scores a linear model of counts. Five results need a yes or no outcome.
-    counts <- get(load(system.file("data", "Data.rda", package = pkg)))
+    counts <- getExportedValue(pkg, "Data")
     fit <- lm(states ~ splines::bs(sequence, knots = c(30, 115)), data = counts)
     five <- c("Log Loss", "Mean Log Loss", "Precision", "Recall", "Brier score", "GINI Coefficient")
     result <- tryCatch(suppressWarnings(Dyn4cast::MLMetrics(counts, counts$states, fit, 2, "Linear", "LM", 0, "Number")), error = conditionMessage)
