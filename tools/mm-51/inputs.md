@@ -41,6 +41,14 @@ methods and 34 extra cases. Historical evidence uses its original fixtures.
 For `somers_d()`, the event of weight 3 outranks a non-event of weight 2
 and loses to one of weight 1. The signed pair difference is (6 − 3) / 9.
 
+For `ranking_curves()`, descending labels 1, 0, 1 give ROC area 1/2
+and raw partial area 1/4 over false positive rates 0.25 to 0.75. The first
+maximum absolute gap occurs at 0.9. The two recall jumps give average
+precision 5/6 and trapezoidal PR area 19/24. Compare the complete points,
+summaries, direction, counts and missing reason. Run
+`Rscript tools/mm-51/test-compare.R` to check the comparator's handling of
+structure, exact metadata, missing values, infinities and numeric tolerance.
+
 ## Historical inputs and decision rules
 
 | Row IDs | Executable inputs and independent expectations |

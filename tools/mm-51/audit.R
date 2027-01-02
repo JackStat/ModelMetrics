@@ -25,14 +25,7 @@ topics <- function(sym) {
   if (length(keys)) paste(keys, collapse = ",") else "UNMAPPED"
 }
 render <- function(x) clean(paste(deparse(x, width.cutoff = 200), collapse = " "))
-same <- function(a, b) {
-  if (is.list(b)) {
-    return(is.list(a) && identical(names(a), names(b)) && length(a) == length(b) &&
-             all(mapply(same, a, b)))
-  }
-  is.numeric(a) && identical(dim(a), dim(b)) && length(a) == length(b) &&
-    isTRUE(all.equal(as.numeric(a), as.numeric(b), tolerance = 1e-12, scale = 1))
-}
+source(file.path(scripts, "compare.R"))
 probe <- function(kind, sym, fn, example) {
   id <- paste(kind, sym, sep = "-")
   notes <- character()

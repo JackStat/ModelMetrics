@@ -1,0 +1,51 @@
+MM-14 local review on 1 January 2027 (America/Boise)
+Base MM-13 1810d10d471fbcb7894a43e65beed16b0ec0f748 plus local MM-14 changes
+Base Actions https://github.com/JackStat/ModelMetrics/actions/runs/53249250160
+ModelMetrics_1.2.3.tar.gz SHA-256 4e65161916c42ccd843f07143e148fcb5e3f906f6b5efc9f0892c32fa7880611
+101 archive files. The 99 source files matched the checkout. R generated
+the packaged DESCRIPTION and build/partial.rdb help metadata.
+R 4.6.2 on arm64 macOS 26.5.2, Apple clang 17.0.0
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE for the existing package Date field.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1707 ]
+Native and LLVM 23 ASan/UBSan each passed 85 assertions in 14 cases.
+
+Installed ranking_curves() results
+Fixture           ROC AUC     Raw area    KS       Average precision    Trapezoidal PR
+partial           3/4         3/8         1/2      5/6                  19/24
+precision_recall  1/2         1/2         1/2      5/6                  19/24
+inverse           0           0           1        1/2                  1/4
+all_tied          1/2         1/2         0        1/2                  3/4
+tie               3/4         3/4         1/2      3/4                  3/4
+weighted          2/3         2/3         2/3      3/4                  3/8
+adjacent          1           1           1        1                    1
+one_class and zero_weight both gave missing summaries and empty points.
+FPR interval [0.25, 0.75] for partial, [0, 1] otherwise.
+The inverse signed gap was -1. The precision_recall case selected the first
+maximizer at 0.9. A single tied block selected the initial threshold.
+
+Seed 1401, 300 independent threshold comparisons with 200 integer
+replications. Maximum absolute difference 1.554312e-15. Also checked
+permutation, common rescaling, score orientation and full-area agreement.
+Seed 1, 200 fractional all-tied inputs gave KS exactly zero. A preliminary
+build had 197 tiny residuals on this machine, up to 1.01e-16.
+30 large weighted and unweighted comparisons at 101,003 observations each
+matched scalar AUC within 1.110223e-16 across the 15 MM-11 distributions.
+Seed 1411, pROC 1.19.0.1, 60 fixed-direction full and raw partial comparisons
+on tied and continuous scores, maximum absolute difference 5.551115e-16.
+
+covr 4.1.0 against the MM-13 commit
+R overall 572/578 (99.0%), changed 34/34 (100%)
+Native overall 495/500 (99.0%), changed 83/84 (98.8%)
+The remaining changed line (curves.hpp:60) protects precision when class
+totals overflow on addition. The public validator rejects an overflowing
+weight total. The installed review tested that native branch directly with
+two masses of 1e308 and obtained precision 0.5.
+
+All six MM-49 numerical checks passed. The MM-50 randomized threshold
+review passed 9,118 rows by 21 columns. Existing positional arguments and
+defaults were retained for the 25 original exports and 57 S3 methods.
+The serial and diagnostic OpenMP runs matched 3,500 results per run with
+1, 2 and 4 measured workers. All 54 themed pages passed local link checks.
+Both reference builds rendered 5/6, 19/24 and 3/8. The offline preview
+included the new topic.

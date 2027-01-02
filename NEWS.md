@@ -1,5 +1,10 @@
 # ModelMetrics (development version)
 
+* `ranking_curves()` returns ROC and precision-recall points at complete
+  score ties, the first maximum KS gap and its sign, and raw partial
+  ROC area over a chosen false positive rate interval. Average precision
+  and trapezoidal precision-recall area are reported separately.
+
 * Vector `auc()` accepts the named option `sorted = TRUE` to check that
   retained scores are in ascending or descending order. An incorrect
   assertion raises an error. Use `direction` to specify which scores favor

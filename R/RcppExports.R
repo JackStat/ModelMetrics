@@ -25,6 +25,10 @@ threshold_counts_ <- function(truth, score, weight, groups, cutoff, inclusive, k
     .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', truth, score, weight, groups, cutoff, inclusive, keep_blocks)
 }
 
+curve_points_ <- function(blocks, left, right) {
+    .Call('_ModelMetrics_curve_points_', PACKAGE = 'ModelMetrics', blocks, left, right)
+}
+
 weighted_auc_ <- function(actual, predicted, weights) {
     .Call('_ModelMetrics_weighted_auc_', PACKAGE = 'ModelMetrics', actual, predicted, weights)
 }

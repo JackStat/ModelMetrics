@@ -65,6 +65,20 @@ vector_case <- function(metric) {
     return(case("six winning and three losing pairs",
                 list(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1)), (6 - 3) / 9))
   }
+  if (metric == "ranking_curves") {
+    # Descending order is event, non-event, event. The only horizontal
+    # ROC segment is at height 1/2. Recall increases twice by 1/2.
+    points <- data.frame(threshold = c(Inf, .9, .5, .1), tp = c(0, 1, 1, 2),
+                         fp = c(0, 0, 1, 1), fpr = c(0, 0, 1, 1),
+                         tpr = c(0, .5, .5, 1), recall = c(0, .5, .5, 1),
+                         precision = c(1, 1, 1/2, 2/3))
+    want <- list(points = points, auc = 1/2, pauc = 1/4, ks = 1/2, ks_signed = 1/2,
+                 ks_threshold = .9, average_precision = 5/6, pr_auc_trapezoid = 19/24,
+                 fpr_range = c(.25, .75), direction = "higher", n_input = 3L,
+                 n_retained = 3L, weight_sum = 3, reason = NA_character_)
+    return(case("event, non-event, event with central partial area",
+                list(c(1, 0, 1), c(.9, .5, .1), fpr_range = c(.25, .75)), want))
+  }
   if (metric %in% names(cells)) {
     args <- list(y, p, cutoff = .5)
     if (metric == "fScore") args$beta <- 2
