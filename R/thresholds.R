@@ -2,31 +2,25 @@
 .threshold_sweep <- function(truth, score, cutoff, weights = NULL, group = NULL,
                              inclusive = FALSE, na_rm = FALSE, direction = "higher",
                              keep_blocks = FALSE, event = NULL, type = "score") {
-  if (!.flag(inclusive) || !.flag(keep_blocks))
-    stop("inclusive and keep_blocks must be single logical values")
-  if (!identical(type, "score") && !identical(type, "probability"))
-    stop("type must be score or probability")
-  if (!identical(direction, "higher") && !identical(direction, "lower"))
-    stop("direction must be higher or lower")
-  if (!.plain_numeric(cutoff) || !length(cutoff) || any(!is.finite(cutoff)))
-    stop("cutoff must be a nonempty vector of finite values")
-  if (type == "probability" && (direction == "lower" || any(cutoff < 0 | cutoff > 1)))
-    stop("Probability cutoffs require higher direction and values in [0,1]")
-  d <- .metric_inputs(truth, score, type, weights, group, event, na_rm)
+  if (!.flag(keep_blocks)) stop("keep_blocks must be a single logical value")
+  .check_decision(cutoff, inclusive, direction, type)
+  stream <- length(cutoff) == 1L && !keep_blocks
+  lower <- direction == "lower"
+  d <- .metric_inputs(truth, score, type, weights, group, event, na_rm,
+                      if (stream) cutoff else NA_real_, inclusive, lower)
   keys <- d$keys
   ng <- nrow(keys)
-  keep <- which(d$keep)
-  if (is.null(group)) {
-    rows <- list(keep)
-    sizes <- length(truth)
+  sizes <- if (is.null(group)) length(truth) else tabulate(d$id, nbins = ng)
+  if (stream) {
+    raw <- list(counts = d$cells, sorts = integer(ng), blocks = list())
   } else {
-    rows <- split(keep, structure(d$id[keep], levels = as.character(seq_len(ng)), class = "factor"))
-    sizes <- tabulate(d$id, nbins = ng)
+    keep <- which(d$keep)
+    rows <- if (is.null(group)) list(keep) else
+      split(keep, structure(d$id[keep], levels = as.character(seq_len(ng)), class = "factor"))
+    if (is.null(weights)) weights <- rep.int(1, length(truth))
+    raw <- threshold_counts_(as.integer(d$actual), if (lower) -score else score, weights, rows,
+                             if (lower) -cutoff else cutoff, inclusive, keep_blocks)
   }
-  if (is.null(weights)) weights <- rep.int(1, length(truth))
-  lower <- direction == "lower"
-  raw <- threshold_counts_(as.integer(d$actual), if (lower) -score else score, weights, rows,
-                           if (lower) -cutoff else cutoff, inclusive, keep_blocks)
   counts <- raw$counts
   colnames(counts) <- c("tp", "fp", "fn", "tn")
   weight_sum <- d$weight_sum
@@ -57,10 +51,7 @@
 }
 
 .threshold_measures <- function(counts) {
-  ratio <- function(x, y) {
-    y[y == 0] <- NA_real_
-    x / y
-  }
+  metric <- function(name) .cell_metric(name, counts$tp, counts$fp, counts$fn, counts$tn)
   # Ratios are scale invariant. Scale first to avoid overflowing products.
   s <- do.call(pmax, counts)
   s[s == 0] <- 1
@@ -69,21 +60,17 @@
   c <- counts$fn / s
   d <- counts$tn / s
   total <- a + b + c + d
-  recall <- ratio(a, a + c)
-  specificity <- ratio(d, b + d)
-  fpr <- ratio(b, b + d)
-  fnr <- ratio(c, a + c)
-  # A tiny positive margin can occur twice. Multiplying before taking
-  # square roots would turn a valid MCC denominator into zero.
-  mcc_denom <- sqrt(a + b) * sqrt(a + c) * sqrt(d + b) * sqrt(d + c)
+  recall <- metric("sensitivity")
+  specificity <- metric("specificity")
+  fpr <- .ratio(counts$fp, counts$fp + counts$tn)
+  fnr <- .ratio(counts$fn, counts$fn + counts$tp)
   data.frame(sensitivity = recall, specificity = specificity,
-             precision = ratio(a, a + b), npv = ratio(d, c + d),
-             accuracy = ratio(a + d, total), ce = ratio(b + c, total),
-             f1 = ratio(2 * a, 2 * a + b + c),
-             kappa = ratio(2 * (a * d - b * c), (a + b) * (b + d) + (a + c) * (c + d)),
+             precision = metric("precision"), npv = metric("npv"),
+             accuracy = .ratio(a + d, total), ce = metric("ce"),
+             f1 = metric("f1"), kappa = metric("kappa"),
              balanced_accuracy = (recall + specificity) / 2,
              youden_j = recall + specificity - 1, fpr = fpr, fnr = fnr,
-             jaccard = ratio(a, a + b + c), lr_plus = ratio(recall, fpr),
-             lr_minus = ratio(fnr, specificity), diagnostic_odds = ratio(a * d, b * c),
-             mcc = ratio(a * d - b * c, mcc_denom))
+             jaccard = .ratio(a, a + b + c), lr_plus = .ratio(recall, fpr),
+             lr_minus = .ratio(fnr, specificity), diagnostic_odds = .ratio(a * d, b * c),
+             mcc = metric("mcc"))
 }

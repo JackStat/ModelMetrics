@@ -12,11 +12,11 @@ Read **across** a predicted class to see what happened to its members. Read **do
 
 > **Reconstruct the decisions.** At 0.60 the starting example flags three rows. Two are events and one is a false alarm. The seven cleared rows contain five non-events and two missed events. That gives 7 correct decisions out of 10.
 
-Use `use_names = TRUE` in this development version to label both axes. The panel summarizes correct decisions, while R returns the four counts. To compare functions with different equality rules, form the decisions once, then pass those 0/1 labels with cutoff 0.5.
+Use `use_names = TRUE` to label both axes. Supply `weights` for case masses, `inclusive = TRUE` to count equality as positive, or `direction = "lower"` for scores where smaller values favor the event. The panel uses strict, higher-score decisions.
 
 ## Computation
 
-`confusionMatrix_()` sums four logical conditions in C++, one per cell. Four linear reductions return a fixed 2 × 2 result without sorting scores or making a general contingency table. If you need several rates from exactly the same decisions, compute this matrix once and reuse the counts.
+A single C++ pass validates the inputs and adds each retained row’s weight to one of four cells. All fixed-cutoff rates use the same counts. Compute the matrix once if you need several rates for the same decisions.
 
 ## History and sources
 
@@ -36,11 +36,11 @@ The fraction lies between 0 and 1. Lower is better. On representative unseen cas
 
 > **Check the label rule.** At 0.60 the starting example makes one false alarm and misses two events, so error is 3/10. Always predicting 0 would miss four events, for 4/10. The one fewer error hides a trade between misses and false alarms.
 
-`ce()` compares numeric labels literally. Create them with `as.integer(p > cutoff)` before calling it. This development version converts event probabilities to decisions with a strict 0.5 cutoff for supported binary fits. Recalculate fitted results from CRAN 1.2.2.2 and earlier development builds. Use explicit decisions on held-out rows or with a different cutoff. Empty vectors return `NA` with a warning.
+`ce()` compares labels by default. Factors are compared by label. Use `type = "probability"` or `type = "score"` to apply a cutoff to predictions. Supported binary fits use a strict 0.5 cutoff. Recalculate fitted results from CRAN 1.2.2.2 and earlier development builds. Empty inputs return `NA` with a warning.
 
 ## Computation
 
-After checking lengths, `ce_()` sends the two vectors to `label_error()`. One C++ loop checks missing labels and increments a counter when values differ. It divides once at the end. The loop takes $O(n)$ time and constant extra space, with no score sort or intermediate error vector.
+In label mode a C++ scan sums the weights of mismatches. In score and probability modes it counts false positives and false negatives. Dividing by the retained weight gives the error rate. Both calculations take linear time.
 
 ## History and sources
 
@@ -62,11 +62,11 @@ Higher precision means fewer false alarms per review. It can rise while more eve
 
 > **Count the reviews.** The starting queue has two true alerts and one false alarm. Its precision is 2/3. At the same sensitivity of 1/2 and specificity of 5/6, a population with 10% events would have just 25% precision.
 
-The rate ranges from 0 to 1 when at least one case is flagged. With no alerts the denominator is zero. This R version returns 0, while the panel marks the rate undefined. A queue with no work and one with only false alarms deserve separate labels.
+With no alerts the denominator is zero. R returns `NA` with a warning. If there are alerts and all are false alarms, precision is zero.
 
 ## Computation
 
-`ppv()` and `precision()` both call `ppv_()`. It obtains the native 2 × 2 table using a strict greater-than cutoff, then divides the two relevant counts. The fixed number of linear scans needs no ordering or model fit. Calling both aliases repeats the work.
+`ppv()` and `precision()` divide the true positive count by the total weight flagged in the shared decision scan. No sorting is required.
 
 ## History and sources
 
@@ -88,11 +88,11 @@ Higher values mean fewer missed events among the cases cleared. The complement, 
 
 > **Look inside the cleared group.** Five of seven cleared rows are true non-events, so NPV is 5/7, about 71.4%. Two of seven are missed events. By contrast, specificity uses all six actual non-events as its denominator.
 
-With at least one negative decision NPV ranges from 0 to 1. If every row is flagged, this version returns 0 for a mathematically undefined proportion. Report the empty group explicitly.
+With at least one negative decision NPV ranges from 0 to 1. When every case is flagged, R returns `NA` with a warning.
 
 ## Computation
 
-`npv_()` uses the fixed-size C++ confusion matrix, where scores at or below the cutoff count as negative. It adds two cells, checks for a zero denominator and divides. Counting takes linear time, and the arithmetic after counting is constant.
+`npv()` divides the weight of true negatives by the weight of all negative decisions. The shared scan includes equality in the negative group by default.
 
 ## History and sources
 
@@ -112,11 +112,11 @@ Recall ranges from 0 to 1 when there are events. Higher means fewer missed event
 
 > **Lower the threshold.** Initially the rule catches two of four events for 50% recall. Lower the cutoff from 0.60 to 0.42. The event scored 0.43 enters the queue, lifting recall to 75%. The non-event at 0.57 also enters.
 
-An event exactly at the cutoff is missed in this function. With no actual events the ratio is undefined and R returns `NaN`. Record the event count when comparing small groups.
+An event exactly at the cutoff is missed by default. With no actual events the ratio is undefined and R returns `NA` with a warning.
 
 ## Computation
 
-`recall()`, `sensitivity()` and `tpr()` share `recall_()`. It gets a binary table in C++ and divides the true positives by the total in the actual-positive column. It needs a fixed number of linear scans at one cutoff. It never constructs a full ROC curve.
+`recall()`, `sensitivity()` and `tpr()` divide true positives by the total weight of actual positives from the same linear scan.
 
 ## History and sources
 
@@ -134,13 +134,13 @@ Specificity estimates $P(\hat Y=0\mid Y=0)$. Restrict the denominator to actual 
 
 Higher specificity means that a smaller fraction of non-events is disturbed by an alert. The rate ranges from 0 to 1 when non-events exist. It says nothing by itself about how many true events the model catches or how trustworthy a negative decision is.
 
-> **Watch the boundary.** At 0.60 five of six non-events are cleared, for 83.3% specificity. Move to 0.57. The non-event at exactly 0.57 now counts as positive, so specificity falls to 4/6.
+> **Watch the boundary.** At 0.60 five of six non-events are cleared, for 83.3% specificity. At 0.57 the tied non-event is still cleared. Lower the cutoff to 0.56 and specificity falls to 4/6.
 
-This version uses a strict less-than comparison for negative decisions. [The confusion matrix](confusionMatrix.html) counts equality as negative instead. With no actual negatives, specificity is undefined and R returns `NaN`.
+Like [the confusion matrix](confusionMatrix.html), specificity counts equality as negative by default. Set `inclusive = TRUE` to reproduce the older inclusive positive rule. With no actual negatives R returns `NA` with a warning.
 
 ## Computation
 
-`tnr()` and `specificity()` call `tnr_()`. It counts true negatives and all actual negatives directly in two compiled reductions. Both scans are linear and only the two totals are needed for the ratio.
+`tnr()` and `specificity()` divide the weight of true negatives by the total weight of actual negatives in the shared decision scan.
 
 ## History and sources
 

@@ -11,11 +11,7 @@ check <- function(name, value, legacy, target) {
   if (status == "unexpected") stop("Review changed behavior for ", name)
 }
 
-y <- c(0, 1)
-s <- c(.5, .9)
-check("specificity at cutoff", specificity(y, s), 0, 1)
-check("MCC at cutoff", mcc(y, s, .5), NaN, 1)
-check("kappa at cutoff", kappa(y, s), 0, 1)
+# The cutoff cases now have mandatory expectations in test-decisions.R.
 check("Gini ties", gini(c(0, 0, 1, 1), rep(.5, 4)), -1, 0)
 check("Gini reversed ties", gini(c(1, 1, 0, 0), rep(.5, 4)), 1, 0)
 # Input, weight, Poisson and column-order regressions are required to pass

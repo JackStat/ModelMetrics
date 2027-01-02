@@ -64,10 +64,10 @@ For a single-vector metric, R handles the function call and [Rcpp](https://doi.o
 | Calculation | Work as the data grow | Where time or memory goes |
 |:---|:---|:---|
 | Label error | One scan | A counter and two aligned input vectors |
-| Binary counts | A fixed number of scans | Comparisons at one cutoff. F scores currently construct the counts twice. |
+| Binary counts | One scan | Validation and four weighted counts at a single cutoff, including for F scores. |
 | Regression losses | Linear in rows | MSE creates residuals. MSLE adds logarithms and another temporary vector. |
 | Multiclass AUC | One ranking per class | Each score column has its own ordering. |
-| Multiclass log loss | Rows times classes | Clipping and a dense class indicator matrix |
+| Multiclass log loss | Rows times classes | Matrix validation and clipping, then one indexed probability per row |
 
 When several rates use the same decisions, reuse one table. This example uses the strict greater-than rule for every rate and leaves empty denominators undefined.
 

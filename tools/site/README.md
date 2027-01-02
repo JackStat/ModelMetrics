@@ -76,3 +76,7 @@ The CI preview also uses Node.js to check the M3 study. Run
 `Rscript --vanilla tools/ci/preview.R` after `tools/ci/build.R` to verify the
 rendered payload. The check compares the displayed errors and winner for
 each of the 3,003 series, including small errors hidden by ordinary rounding.
+
+The same preview compares ten decision labs with the installed package on
+six examples. They cover equality at the cutoff, single-class outcomes,
+empty prediction groups and the difference between zero and undefined F scores.

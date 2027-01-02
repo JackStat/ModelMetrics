@@ -13,7 +13,6 @@
   };
   const aliases = { ppv: ["precision"], recall: ["sensitivity","tpr"], tnr: ["specificity"] };
   const names = Object.keys(titles);
-  const included = k => ["tnr","mcc","kappa"].includes(k);
   const classification = k => ["confusionMatrix","ce","ppv","npv","recall","tnr","f1Score","fScore","mcc","kappa"].includes(k);
   const logMetric = k => ["msle","rmsle"].includes(k);
   const family = k => ["mauc","mlogLoss"].includes(k) ? "multi" :
@@ -60,28 +59,25 @@
     })});
     return {wins,ties,count,value:(wins+.5*ties)/count};
   }
-  function counts(k,s) {
+  function counts(s) {
     let tp=0,fp=0,tn=0,fn=0;
     s.p.forEach((p,i)=>{
-      const z=included(k)?p>=s.cut:p>s.cut;
+      const z=p>s.cut;
       if(z){if(s.y[i])tp++;else fp++}
       else if(s.y[i])fn++;else tn++;
     });
     return {tp,fp,tn,fn};
   }
   function decision(k,s){
-    const cm=counts(k,s),{tp,fp,tn,fn}=cm,n=s.y.length,b=s.beta**2;
+    const cm=counts(s),{tp,fp,tn,fn}=cm,n=s.y.length,b=s.beta**2;
     const observed=(tp+tn)/n, expected=((tp+fp)*(tp+fn)+(tn+fn)*(tn+fp))/(n*n);
     const denom=Math.sqrt((tp+fp)*(tp+fn)*(tn+fp)*(tn+fn));
-    const f=t=>(tp+fn===0?NaN:tp===0?0:(1+t)*tp/((1+t)*tp+t*fn+fp));
+    const f=t=>(1+t)*tp/((1+t)*tp+t*fn+fp);
     const values={confusionMatrix:observed,ce:(fp+fn)/n,ppv:tp/(tp+fp),npv:tn/(tn+fn),
       recall:tp/(tp+fn),tnr:tn/(tn+fp),f1Score:f(1),fScore:f(b),mcc:(tp*tn-fp*fn)/denom,
       kappa:(observed-expected)/(1-expected)};
     const value=values[k];
-    // The package returns 0 for empty predictive-value denominators. Keep
-    // the mathematical status in the display and expose the exact R result.
-    const emptyValue=Number.isNaN(value)&&["ppv","npv"].includes(k);
-    return {value,raw:emptyValue?0:value,emptyValue,cm,observed,expected};
+    return {value,cm,observed,expected};
   }
   function calculate(k,s) {
     const {p,y}=s;
@@ -140,7 +136,7 @@
     }
     function call(key,name){
       let args="y, p";
-      if(key==="ce")args="y, as.integer(p > "+prob(s.cut)+")";
+      if(key==="ce")args+=', type = "probability", cutoff = '+prob(s.cut);
       else if(classification(key))args+=", cutoff = "+prob(s.cut)+(key==="fScore"?", beta = "+s.beta:"");
       let line="ModelMetrics::"+name+"("+args+")";
       if(key==="mauc")line="if (all(table(y) > 0)) "+line+" else NA_real_";
@@ -207,7 +203,7 @@
     if(!auc)g+=path([[X(0),Y(0)],[X(mean(s.y)),Y(1)],[X(1),Y(1)]],"var(--lab-tick)",1.5).replace('fill="none"','fill="none" stroke-dasharray="3 3"');
     g+=path(curve);
     if(auc){
-      const {tp,fn,fp,tn}=counts("auc",s);
+      const {tp,fn,fp,tn}=counts(s);
       g+=mark(fp/(fp+tn),tp/(tp+fn));
     }else{
       const rank=s.p.filter((v,i)=>v>s.p[s.row]||(v===s.p[s.row]&&i<=s.row)).length;
@@ -230,7 +226,6 @@
   function cutChart(k,s,r){
     const low=["kappa","mcc"].includes(k)?-1:0;
     let {g,X,Y,mark}=axes(1,low,"Cutoff",titles[k]);
-    // A step changes just after a tied score for >=, and at that score for >.
     const edges=[...new Set([0,...s.p,100])].sort((a,b)=>a-b);
     let prev,any=false;
     for(let i=1;i<edges.length;i++){
@@ -305,13 +300,15 @@
     if(classification(k)){
       const {tp,fp,tn,fn}=r.cm;
       const equal=s.p.filter(p=>p===s.cut).length;
-      const boundary=equal?" "+equal+(equal===1?" score equals":" scores equal")+" the cutoff and "+(equal===1?"counts":"count")+" as "+(included(k)?"positive.":"negative."):"";
-      if(r.emptyValue)return "The denominator is zero. The rate is undefined, although ModelMetrics 1.x returns 0 for this case.";
+      const boundary=equal?" "+equal+(equal===1?" score equals":" scores equal")+" the cutoff and "+(equal===1?"counts":"count")+" as negative.":"";
       if(!Number.isFinite(r.value))return ({
+        ppv:"No rows are flagged.",
+        npv:"Every row is flagged.",
+        recall:"There are no actual positives.",
         mcc:"MCC needs variation in both outcomes and decisions. A constant vector makes its denominator zero.",
         kappa:"Expected agreement is 1, leaving a zero denominator.",
         tnr:"There are no actual negatives. Specificity has a zero denominator."
-      }[k]||"There are no actual positives. This score needs at least one event.")+" R returns NaN.";
+      }[k]||"There are no actual or predicted positives.")+" R returns NA with a warning.";
       const msg={
         ppv:tp+" of "+(tp+fp)+" positive decisions are true positives.",
         npv:tn+" of "+(tn+fn)+" negative decisions are true negatives.",
@@ -387,7 +384,7 @@
       if(cls||k==="auc"){
         html+=range("cut","Cutoff",0,100,1,s.cut);
         if(k==="fScore")html+=range("beta","Beta",.25,4,.25,s.beta);
-        if(cls)html+='<div class="lab-rule">Positive if score '+(included(k)?"≥":"&gt;")+' cutoff</div>';
+        if(cls)html+='<div class="lab-rule">Positive if score &gt; cutoff</div>';
       }
       if(!cls){
         const rowOpts=s.y.map((v,j)=>option(j,"Row "+(j+1)+" · "+(num?"actual "+v:multi?"class "+letters[v]:v?"event":"non-event"),i===j)).join("");
@@ -411,7 +408,7 @@
         return cell("True positive",tp)+cell("False positive",fp)+cell("True negative",tn)+cell("False negative",fn);
       }
       if(k==="auc"){
-        const c=counts(k,s);
+        const c=counts(s);
         return cell("True positive",c.tp+" / "+(c.tp+c.fn))+cell("False positive",c.fp+" / "+(c.fp+c.tn));
       }
       if(k==="gini")return cell("ROC AUC",fmt(r.stats.value))+cell("Tied pairs",r.stats.ties);
@@ -444,14 +441,12 @@
       if(other){
         const invalidLog=logMetric(other)&&[...s.y,...s.p].some(v=>v<0);
         const next=invalidLog?{value:NaN}:calculate(other,s);
-        const warn=classification(other)&&included(k)!==included(other)&&s.p.includes(s.cut);
         comparison.innerHTML='<b>'+titles[other]+' &nbsp; '+output(next,other)+'</b> · Same '+s.y.length+' rows'+
-          (classification(other)?', score '+(included(other)?"≥":"&gt;")+' '+prob(s.cut)+(other==="fScore"?", beta "+s.beta:""):"")+
-          (invalidLog?" · Use nonnegative values for this log comparison.":"")+
-          (warn?" · Equality differs in 1.x.":"")+(next.emptyValue?" · R returns 0 for an empty denominator.":"");
+          (classification(other)?', score &gt; '+prob(s.cut)+(other==="fScore"?", beta "+s.beta:""):"")+
+          (invalidLog?" · Use nonnegative values for this log comparison.":"");
       }
       $(".lab-code code").textContent=rCode(k,s,fn,other);
-      $(".lab-return").textContent=k==="confusionMatrix"?"Predicted rows, actual columns. The count above sums the main diagonal.":r.emptyValue?"R returns 0 for this undefined rate.":Number.isFinite(r.value)?"Result for "+fn+"() ≈ "+fmt(r.value,6):"The displayed example has no defined value.";
+      $(".lab-return").textContent=k==="confusionMatrix"?"Predicted rows, actual columns. The count above sums the main diagonal.":Number.isFinite(r.value)?"Result for "+fn+"() ≈ "+fmt(r.value,6):"The displayed example has no defined value.";
       if(!rows.hidden)syncRows();
     }
     function changeRow(j){s.row=j;sliders();update()}

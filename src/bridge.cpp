@@ -1,5 +1,7 @@
 #include <Rcpp.h>
 #include <climits>
+#include "core/counts.hpp"
+#include "label_error.h"
 
 namespace {
 // Read-only views borrow storage from the .Call arguments for this call only.
@@ -27,7 +29,8 @@ public:
 
 // [[Rcpp::export(rng = false)]]
 Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
-                       int ng, std::string kind, bool na_rm) {
+                       int ng, std::string kind, bool na_rm, double cutoff = NA_REAL,
+                       bool inclusive = false, bool lower = false) {
     const R_xlen_t n = Rf_xlength(actual);
     const bool pooled = Rf_isNull(group), unit = Rf_isNull(weights);
     if (n > INT_MAX || ng < 0 || (pooled ? ng != 1 :
@@ -38,9 +41,17 @@ Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
     const bool count = kind == "poisson", positive = kind == "nonnegative";
     if (!binary && !labels && !count && !positive && kind != "regression")
         Rcpp::stop("Unknown input scale");
+    const bool decide = !R_IsNA(cutoff);
+    if (decide && (!binary || !R_FINITE(cutoff) ||
+                   (probability && (lower || cutoff < 0 || cutoff > 1))))
+        Rcpp::stop("Invalid decision cutoff or scale");
     const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
     const int* id = pooled ? nullptr : INTEGER(group);
-    Rcpp::LogicalVector keep(n);
+    // Fixed decisions and literal labels need no retained row index.
+    const bool need_mask = !decide && !labels;
+    Rcpp::LogicalVector keep(need_mask ? n : 0);
+    Rcpp::NumericMatrix cells(decide ? ng : 0, 4);
+    Rcpp::NumericVector wrong(labels ? ng : 0);
     Rcpp::IntegerVector retained(ng);
     Rcpp::NumericVector total(ng), pos(ng), neg(ng);
     for (int i = 0; i < n; ++i) {
@@ -70,11 +81,17 @@ Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
             }
             continue;
         }
-        keep[i] = true;
+        if (need_mask) keep[i] = true;
         const int g = key - 1;
         ++retained[g];
         total[g] += mass;
         if (!R_FINITE(total[g])) Rcpp::stop("Group weight sum overflow");
+        if (mass == 0) continue;
+        if (labels) wrong[g] += modelmetrics::mismatch_mass(a, b, mass);
+        if (decide) {
+            const bool yes = modelmetrics::passes(b, cutoff, inclusive, lower);
+            cells(g, modelmetrics::cell(a == 1, yes)) += mass;
+        }
         if (binary) {
             if (a == 1) pos[g] += mass;
             else neg[g] += mass;
@@ -82,5 +99,6 @@ Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
     }
     return Rcpp::List::create(Rcpp::_["keep"] = keep, Rcpp::_["n_retained"] = retained,
                               Rcpp::_["weight_sum"] = total, Rcpp::_["positive"] = pos,
-                              Rcpp::_["negative"] = neg);
+                              Rcpp::_["negative"] = neg, Rcpp::_["cells"] = cells,
+                              Rcpp::_["wrong"] = wrong);
 }

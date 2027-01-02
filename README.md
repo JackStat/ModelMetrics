@@ -63,7 +63,16 @@ confusionMatrix(renewed, p, cutoff = 0.5)
 
 The matrix has predicted classes in rows and observed classes in columns,
 with class 0 first on both axes. The two-vector form of `ce()` compares labels
-directly. Turn probabilities into decisions before passing them to `ce()`.
+directly. In the development build, `type = "probability"` applies the
+cutoff for you. A score exactly at the cutoff counts as negative by default
+across the binary decision metrics. Use `inclusive = TRUE` to count it as
+positive. An undefined rate returns `NA` with a warning.
+
+```r
+ce(renewed, p, type = "probability", cutoff = 0.8)  # 0.5
+specificity(0:1, c(.5, .9), cutoff = .5)                    # 1
+specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
+```
 
 ## Choose a metric
 
@@ -71,7 +80,7 @@ directly. Turn probabilities into decisions before passing them to `ce()`.
 | --- | --- | --- |
 | Binary ranking | `auc()`, `gini()` | Binary outcomes and scores that increase with event likelihood |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
-| Classification error | `ce()` | Comparable labels, including factors with different level orders |
+| Classification error | `ce()` | Comparable labels or probabilities with `type = "probability"` |
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
 | Balance and agreement | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
 | Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and named score columns for AUC or named probability columns for loss |
@@ -129,7 +138,7 @@ independent check.
 
 The [numerical review](tools/mm-49/README.md) records earlier 1.x behavior.
 The development build matches named multiclass columns and accepts Poisson
-means above one. Cutoff equality still varies across metrics. Tied scores
+means above one. Binary decisions use one cutoff rule. Tied scores
 can change `gini()` when rows are reordered. For a tie-neutral binary Gini,
 use `2 * auc(renewed, p) - 1`.
 

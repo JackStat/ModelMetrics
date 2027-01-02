@@ -13,7 +13,18 @@
 \usage{
 ce(...)
 
-\method{ce}{default}(actual, predicted, ..., na_rm = FALSE)
+\method{ce}{default}(
+  actual,
+  predicted,
+  ...,
+  na_rm = FALSE,
+  weights = NULL,
+  type = "label",
+  event = NULL,
+  cutoff = 0.5,
+  inclusive = FALSE,
+  direction = "higher"
+)
 
 \method{ce}{lm}(modelObject, ...)
 
@@ -32,21 +43,37 @@ ce(...)
 
 \item{actual}{Numeric, character or factor class labels.}
 
-\item{predicted}{Class decisions in the same order and encoding as \code{actual}.}
+\item{predicted}{Aligned decisions, scores or event probabilities.}
 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
 
+\item{weights}{Optional finite nonnegative case weights, one per row.}
+
+\item{type}{For vectors use "label" (default), "score" or "probability".
+Label mode rejects event, cutoff, inclusive and direction options.
+Probabilities and their cutoff must be in [0, 1] with direction "higher".}
+
+\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
+factor level. Character labels use factor order. Other numeric codes require an event.}
+
+\item{cutoff}{One finite threshold. Equality predicts the non-event by default.}
+
+\item{inclusive}{Set TRUE to count equality as a positive prediction.}
+
+\item{direction}{With "higher", predict the event above the cutoff.
+With "lower", predict it below the cutoff.}
+
 \item{modelObject}{A supported binary classification fit with retained outcomes.}
 }
 \value{
-A numeric error rate between zero and one for aligned labels.
+A numeric error rate, or NA with a warning for empty or zero-mass inputs.
 }
 \description{
-The fraction of incorrect class decisions. The two-vector
-  call compares numeric or text labels directly. Factors use displayed labels.
-  Supply equal-length vectors of decisions. No threshold is applied.
-  Two empty vectors return \code{NA_real_} with a warning.
+The fraction of incorrect decisions, optionally weighted.
+  Two vectors are compared as literal labels by default, including
+  multiclass labels. Factors use displayed labels. Supply a prediction
+  type explicitly to turn binary scores or probabilities into decisions.
 }
 \details{
 Fitted methods predict the event when its probability is strictly greater
@@ -69,7 +96,7 @@ fitting weights. These are training or out-of-bag errors.
 }
 Linear models, regression trees and multiclass fits have no supported
 binary rule here. For a different cutoff or held-out evaluation,
-convert predictions to labels explicitly.
+supply aligned vectors and specify the prediction type.
 }
 \examples{
 data(millerNicely1955)
@@ -82,4 +109,5 @@ p <- predict(fit, type = "response")
 ce(fit)                         # 0.25, wrong on rows 4 and 5
 ce(d$y, as.integer(p > 0.5))     # 0.25
 ce(d$y, as.integer(p > 0.8))     # 0.5
+ce(d$y, p, type = "probability", cutoff = 0.8)
 }
