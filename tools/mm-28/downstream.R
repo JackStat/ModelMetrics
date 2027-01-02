@@ -6,7 +6,7 @@
 arg <- commandArgs(TRUE)
 out <- "artifacts/downstream"
 dir.create(out, showWarnings = FALSE, recursive = TRUE)
-bioc <- function() sprintf("https://bioconductor.org/packages/%s/bioc", tools:::.BioC_version_associated_with_R_version())
+bioc <- "https://bioconductor.org/packages/release/bioc"
 index <- function() {
   one <- function(repo, url) {
     db <- as.data.frame(utils::available.packages(contriburl = paste0(url, "/src/contrib"), filters = "duplicates"), stringsAsFactors = FALSE)
@@ -16,11 +16,11 @@ index <- function() {
     data.frame(package = db$Package[rows], version = db$Version[rows], repo = rep(repo, length(rows)),
                relationship = apply(has[rows, , drop = FALSE], 1L, function(h) paste(kinds[h], collapse = ", ")))
   }
-  rbind(one("CRAN", "https://cran.r-project.org"), one("Bioconductor", bioc()))
+  rbind(one("CRAN", "https://cran.r-project.org"), one("Bioconductor", bioc))
 }
 source_archive <- function(pkg) {
   file <- list.files(out, paste0("^", pkg, "_.*[.]tar[.]gz$"), full.names = TRUE)
-  if (!length(file)) file <- utils::download.packages(pkg, out, type = "source", repos = c("https://cran.r-project.org", bioc()), quiet = TRUE)[, 2L]
+  if (!length(file)) file <- utils::download.packages(pkg, out, type = "source", repos = c("https://cran.r-project.org", bioc), quiet = TRUE)[, 2L]
   stopifnot(length(file) == 1L)
   normalizePath(file)
 }

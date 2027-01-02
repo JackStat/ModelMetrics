@@ -10,7 +10,7 @@ file <- tempfile(fileext = ".rds")
 saveRDS(calls, file)
 run <- function(lib) {
   out <- tempfile(fileext = ".rds")
-  status <- system2("Rscript", c("--vanilla", "tools/mm-28/run.R", shQuote(normalizePath(lib)), file, out))
+  status <- system2("Rscript", c("--vanilla", "tools/mm-28/run.R", shQuote(normalizePath(lib), if (.Platform$OS.type == "windows") "cmd" else "sh"), file, out))
   if (status != 0L) stop("A call stopped R in ", lib)
   readRDS(out)
 }

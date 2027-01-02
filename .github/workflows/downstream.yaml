@@ -25,8 +25,16 @@ jobs:
         run: Rscript --vanilla tools/mm-28/downstream.R list >> "$GITHUB_OUTPUT"
 
   baselines:
-    name: All 1.x functions
-    runs-on: ubuntu-latest
+    name: All 1.x functions / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v6
         with:
@@ -38,6 +46,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
+          extra-packages: any::caret, any::ranger
           needs: check
       - name: Install the candidate and both 1.x builds
         run: |
@@ -49,10 +58,16 @@ jobs:
         run: Rscript --vanilla tools/mm-28/compare.R artifacts/baselines/cran artifacts/library artifacts/compare cran
       - name: Compare results with GitHub 1.2.3
         run: Rscript --vanilla tools/mm-28/compare.R artifacts/baselines/github artifacts/library artifacts/compare github
+      - name: Run the code of issues 23 and 29
+        if: always()
+        run: |
+          for lib in artifacts/baselines/cran artifacts/baselines/github artifacts/library; do
+            Rscript --vanilla tools/mm-28/issues.R "$lib"
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: baselines
+          name: baselines-${{ matrix.os }}
           path: |
             artifacts/interface.tsv
             artifacts/compare/*.tsv
