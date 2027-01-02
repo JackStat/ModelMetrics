@@ -1,33 +1,36 @@
 #' @title Binomial and Poisson log loss
 #'
-#' @description Mean negative log probability of the observed outcomes,
-#'   optionally weighted by nonnegative case masses. Smaller is better.
-#' @param actual Binary labels or nonnegative integer counts for Poisson loss.
-#' @param predicted Event probabilities in [0, 1] or finite nonnegative Poisson
-#'   means. Supply one prediction per outcome in the same order.
-#' @param distribution Either "binomial" (default) or "poisson". The third
-#'   positional argument selects the distribution for vector calls.
-#' @param event Binary event label. Defaults to 1, TRUE or the second factor
-#'   level. For text labels it is the second in sorted order. Name the event if
-#'   capitals or the locale could change that order, and for other numeric codes. Supply probabilities for the selected event.
-#' @param na_rm If TRUE, omit a row when its truth, prediction or weight
-#'   is missing. Missing values raise an error by default.
-#' @param weights Optional finite nonnegative weights, one per observation.
-#'   The mean divides by retained weight. Zero-weight rows contribute no loss.
-#' @param ... Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A supported fit. Forests use out-of-bag predictions.
-#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
+#' @description The average negative log probability that the predictions gave to
+#'   what actually happened. Lower is better.
+#' @param actual Observed binary outcomes, or counts for Poisson loss.
+#' @param predicted Probabilities of the event, from 0 to 1, or predicted means for
+#'   Poisson loss, zero or above. Use the same order as \code{actual}.
+#' @param distribution Either "binomial" (the default) or "poisson". In vector calls
+#'   it can be given as the third argument without its name.
+#' @param event The label that counts as the event. Defaults to 1, TRUE or the
+#'   second factor level. For text labels it is the second in sorted order, but
+#'   you have to name the event if capitals or the locale could change that order.
+#'   Also required for other numeric codes, such as 1 and 2.
+#' @param na_rm If TRUE, drop rows with a missing outcome, prediction or weight. By
+#'   default missing values cause an error.
+#' @param weights Optional case weights, one per row. They must be finite and not
+#'   negative. The total loss is divided by the sum of the weights, and rows with
+#'   zero weight add nothing.
+#' @param ... Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first three arguments.
+#' @param modelObject A fitted model. See \code{\link{fitted_metrics}} for the
+#'   supported models and the predictions that are scored.
 #' @details
-#' Binomial loss validates probabilities before clipping to the interval
-#' from 1e-15 to 1 - 1e-15. For the clipped value p, the event contributes
-#' \code{-log(p)} and the non-event contributes \code{-log1p(-p)}.
-#' The clipping applies only to this loss.
+#' For binary outcomes, an event with probability p adds \code{-log(p)} and a
+#' non-event adds \code{-log1p(-p)}. Probabilities are clipped to between 1e-15 and
+#' 1 - 1e-15 first, so the loss is always finite. Values outside 0 to 1 are an
+#' error.
 #'
-#' Poisson loss uses \code{-dpois(actual, predicted, log = TRUE)} on the
-#' original means, including means greater than one. At mean zero, count
-#' zero contributes zero and a positive count contributes positive infinity.
-#' @return A numeric mean loss in natural log units. An empty sample or
-#'   zero retained weight returns \code{NA_real_} with a warning.
+#' Poisson loss is \code{-dpois(actual, predicted, log = TRUE)}. The means aren't
+#' clipped and can be above one. If the mean is zero, a count of zero adds nothing
+#' and any other count makes the loss infinite.
+#' @return The mean loss, in natural log units. If there are no rows or the weights
+#'   add up to zero, the result is \code{NA_real_} with a warning.
 #' @examples
 #' logLoss(0:1, c(0.1, 0.9))
 #' logLoss(5, 5, "poisson")  # about 1.740302

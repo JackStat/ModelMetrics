@@ -5,7 +5,7 @@
 \alias{mse.default}
 \alias{mse.lm}
 \alias{mse.glm}
-\title{Mean Square Error}
+\title{Mean Squared Error}
 \usage{
 mse(...)
 
@@ -16,26 +16,27 @@ mse(...)
 \method{mse}{glm}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{Numeric observations.}
+\item{actual}{Observed values.}
 
-\item{predicted}{Numeric predictions.}
+\item{predicted}{Predicted values, in the same order as \code{actual}.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row in vector calls.}
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
 
-\item{modelObject}{A supported fitted linear model or GLM.
-See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
+\item{modelObject}{A model fitted with \code{lm()} or \code{glm()}. See
+\code{\link{fitted_metrics}} for the supported families.}
+}
+\value{
+A number of at least 0, or NA with a warning if there are no rows or the
+  weights add up to zero.
 }
 \description{
-Calculates the mean square error
-}
-\details{
-Signed responses and predictions are allowed.
-  The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
+The average squared difference between observations and predictions.
 }
 \examples{
 data(testDF)
@@ -46,5 +47,5 @@ mse(testDF$y, Preds)
 
 }
 \seealso{
-\code{\link{boxCox1964}} for a published residual sum of squares.
+\code{\link{boxCox1964}} for an example that matches a published result.
 }

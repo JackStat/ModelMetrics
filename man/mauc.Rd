@@ -15,48 +15,51 @@ mauc(
 )
 }
 \arguments{
-\item{actual}{Numeric, logical, character or factor labels, one per row.
-Numeric labels are class values. Factors use their displayed labels.}
+\item{actual}{Observed classes, one per row, as numbers, text, logical values or a
+factor. Factors are matched by label.}
 
-\item{predicted}{Numeric matrix or data frame of finite scores with one
-column per class. Higher scores indicate stronger evidence for the class.}
+\item{predicted}{A matrix or data frame of scores, with one column for each class.
+A higher score means the class is more likely. The scores don't have to be
+probabilities.}
 
-\item{...}{Reserved. Supply options by name.}
+\item{...}{Not used. Options after this must be named.}
 
-\item{classes}{Complete class order, including any absent classes. Defaults
-to factor levels or sorted observed labels. For unnamed predictions,
-supply the labels in physical column order. Named columns always match
-by label, even if the order differs. Duplicate, missing, empty and
-extra names are errors. Preserve numeric names with \code{check.names = FALSE}
-when constructing data frames. Use character labels for literal codes
-such as "01" or numbers that lose precision when printed.}
+\item{classes}{All the classes, in order, including any that don't appear in
+\code{actual}. The default is the factor levels, or the observed labels in
+sorted order. Named columns are matched by name, so their order doesn't matter.
+If the columns have no names, give the classes in column order. Missing,
+repeated or unexpected column names cause an error.}
 
-\item{na_rm}{If TRUE, omit a row for all classes when its outcome, any
-score or its weight is missing. Resolve the class order before omission.}
+\item{na_rm}{If TRUE, drop rows with a missing outcome, prediction or weight. By
+default missing values cause an error.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.
-Zero-weight rows contribute to neither comparisons nor prevalence.}
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
 
-\item{average}{Use \code{"macro"} (default) for equal class weights or
-\code{"prevalence"} for shares of retained case weight by true class.}
+\item{average}{Use "macro" (the default) to count every class equally in the
+average, or "prevalence" to weight each class by its share of the cases.}
 }
 \value{
-A list with \code{mauc}, the requested average, and \code{auc},
-  a named numeric vector in class order. If a class has no positive or
-  no negative weight, its AUC and either aggregate are \code{NA}. One
-  warning identifies undefined classes. Other class AUCs remain available.
+A list with \code{auc}, the AUC for each class, named and in class order,
+  and \code{mauc}, their average. If a class doesn't appear in the data, or is the
+  only one that does, its AUC can't be calculated. Its entry and the average are
+  then NA, with a warning that names the class. The AUCs of the other classes are
+  still returned.
 }
 \description{
-Compute one-vs-rest AUC for each class and average the results.
+The AUC for each class against all the others, and the average of
+  these.
 }
 \details{
-Each class uses the binary \code{\link{auc}} calculation with
-  members of that class as events and all other rows as non-events.
-  Each pair receives the product of its case weights. Ties earn half
-  credit. The \code{average} option changes only the final mean.
-  For class areas \eqn{A_k} and class weights \eqn{W_k}, the prevalence
-  average is \eqn{\sum_k W_k A_k / \sum_k W_k}. Without case weights,
-  \eqn{W_k} is the number of observations in class \eqn{k}.
+For each class, its members are the events and everyone else is a
+  non-event, and the AUC is calculated as in \code{\link{auc}}. With case weights,
+  each pair counts as the product of its two weights. Rows with zero weight are
+  ignored, so a class that only has zero weights counts as absent.
+
+  If \eqn{A_k} is the AUC for class \eqn{k} and \eqn{W_k} is the number of cases in
+  the class, or their total weight, the prevalence average is
+  \eqn{\sum_k W_k A_k / \sum_k W_k}. Changing \code{average} doesn't change the
+  AUC of any class.
 }
 \examples{
 y <- c("a", "a", "b", "c")

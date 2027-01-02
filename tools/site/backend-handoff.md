@@ -1,5 +1,7 @@
 # ModelMetrics 2.0 backend handoff
 
+> This is a record of a review on January 1, 2027. It describes the code at `6a1e99d`. The four fixes below have since been merged into `codex/integration`, so the wrong results shown here no longer occur.
+
 **Start with the four fixes below.** They account for all six discrepancies in the [MM-49 results](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/tools/mm-49/evidence/blockers-integration.txt). Multiclass validation comes first because unchecked class indices reach native code. For performance, the strongest measured opportunity is reusing the existing grouped threshold sweep.
 
 Reviewed against [codex/integration at 6a1e99d](https://github.com/JackStat/ModelMetrics/tree/6a1e99d6d21186b212ebf6961ea1730ea34ffb07) on January 1, 2027. MM-49 recorded the results on `b39585e`. The affected public paths are unchanged at the reviewed tip. Priorities are suggestions. Expected behavior follows the [proposed MM-02 contract](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/tools/mm-02/README.md).

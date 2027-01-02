@@ -7,9 +7,9 @@
 \format{
 A data frame with 36 cells and 3 columns.
 \describe{
-  \item{spoken}{Consonant presented, a factor with levels p, t, k, b, d, g.}
-  \item{heard}{Listener response, a factor with the same levels.}
-  \item{count}{Number of responses for this combination.}
+  \item{spoken}{The consonant spoken, a factor with levels p, t, k, b, d, g.}
+  \item{heard}{The consonant the listener reported, a factor with the same levels.}
+  \item{count}{Number of responses with this combination.}
 }
 }
 \source{
@@ -22,10 +22,9 @@ G. A. Miller and P. E. Nicely (1955). An analysis of perceptual
 millerNicely1955
 }
 \description{
-Table XVIII reports 2,000 responses in a channel spanning 200 to 6,500 Hz
-at a signal-to-noise ratio of -12 dB. The articulation score is the
-fraction correctly heard. Use the same numeric encoding for both factors
-when calculating the complementary error with \code{\link{ce}()}.
+Table XVIII reports 2,000 responses to six consonants, heard over a channel from
+200 to 6,500 Hz with a signal-to-noise ratio of -12 dB. The paper's articulation
+score is the share heard correctly, which is one minus \code{\link{ce}()}.
 }
 \examples{
 data(millerNicely1955)

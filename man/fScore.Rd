@@ -19,37 +19,42 @@ fScore(
 )
 }
 \arguments{
-\item{actual}{A vector of the labels}
+\item{actual}{Observed binary outcomes.}
 
-\item{predicted}{Finite scores or event probabilities.}
+\item{predicted}{Scores or probabilities for the event, in the same order as
+\code{actual}.}
 
-\item{cutoff}{One finite threshold. Equality predicts the non-event by default.}
+\item{cutoff}{A single number. Scores above it predict the event. By default a
+score equal to the cutoff predicts the non-event.}
 
-\item{beta}{A finite positive number. Values above one give more weight to recall.}
+\item{beta}{A positive number. Values above 1 favor recall, and values below 1
+favor precision.}
 
-\item{...}{Reserved. Supply options by name.}
+\item{...}{Not used. Options after this must be named.}
 
-\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. For text labels it is the second in sorted order.
-Name the event if capitals or the locale could change that order, and for
-other numeric codes.}
+\item{event}{The label that counts as the event. Defaults to 1, TRUE or the
+second factor level. For text labels it is the second in sorted order, but
+you have to name the event if capitals or the locale could change that order.
+Also required for other numeric codes, such as 1 and 2.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.}
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
 
-\item{inclusive}{Set TRUE to count equality as a positive prediction.}
+\item{inclusive}{Set TRUE if a score equal to the cutoff should predict the event.}
 
-\item{direction}{With "higher", predict the event above the cutoff.
-With "lower", predict it below the cutoff.}
+\item{direction}{Use "higher" to predict the event above the cutoff, or "lower" to
+predict it below.}
 
-\item{type}{Use "score" for arbitrary scores or "probability" for event
-probabilities and a cutoff in [0, 1]. Probabilities require "higher".}
+\item{type}{Use "score" (the default) for any numeric scores. With "probability",
+predictions and cutoff must be between 0 and 1 and direction must be "higher".}
 }
 \value{
-A numeric rate or NA with a warning for an undefined denominator.
+One number. If the denominator is zero, the result is NA with a warning.
 }
 \description{
-Calculates the F score and allows different specifications of the beta value (F0.5)
+A weighted harmonic mean of precision and recall. \code{beta} sets the
+  balance between them. A beta of 1 gives the \code{\link{f1Score}}.
 }

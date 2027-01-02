@@ -7,27 +7,28 @@
 \format{
 A data frame with 3,003 rows and 4 columns.
 \describe{
-  \item{series}{Series identifier in the Mcomp archive.}
-  \item{actual}{First held-out observation in the series' units.}
-  \item{naive2}{First Naive2 forecast in the same units.}
-  \item{theta}{First Theta forecast in the same units.}
+  \item{series}{Series identifier in the Mcomp package.}
+  \item{actual}{First held-out observation, in the units of the series.}
+  \item{naive2}{Naive2 forecast of that observation.}
+  \item{theta}{Theta forecast of that observation.}
 }
 }
 \source{
 S. Makridakis and M. Hibon (2000). The M3-Competition.
   International Journal of Forecasting 16, 451-476, Appendix B, Table 6.
   \href{https://doi.org/10.1016/S0169-2070(00)00057-1}{10.1016/S0169-2070(00)00057-1}
-  Extracted by series identifier from M3 and M3Forecast in Mcomp 2.8,
-  R. Hyndman and contributors (GPL-3). \url{https://pkg.robjhyndman.com/Mcomp/}
+  Taken from M3 and M3Forecast in Mcomp 2.8 by R. Hyndman and contributors
+  (GPL-3), matched by series identifier. \url{https://pkg.robjhyndman.com/Mcomp/}
 }
 \usage{
 m3First2000
 }
 \description{
-Each row pairs the first held-out value with two original submissions.
-Each series has its own scale and frequency. To reproduce the first
-horizon of Table 6, divide both values by their pairwise mean before
-computing \code{\link{mae}()} and multiply by 100. All values are positive.
+The first held-out value of each series, with the Naive2 and Theta forecasts from
+the competition. The series have different units and frequencies. To reproduce the
+first column of Table 6, divide the observed value and the forecast by their
+average, calculate \code{\link{mae}()} and multiply by 100. All values are
+positive.
 }
 \examples{
 data(m3First2000)

@@ -7,9 +7,9 @@
 \format{
 A data frame with 48 rows and 3 columns.
 \describe{
-  \item{poison}{Poison group, a factor with levels I, II, III.}
-  \item{treatment}{Treatment group, a factor with levels A through D.}
-  \item{time}{Survival time in units of 10 hours, before transformation.}
+  \item{poison}{Poison, a factor with levels I, II and III.}
+  \item{treatment}{Treatment, a factor with levels A to D.}
+  \item{time}{Survival time in units of 10 hours.}
 }
 }
 \source{
@@ -21,10 +21,11 @@ G. E. P. Box and D. R. Cox (1964). An analysis of transformations.
 boxCox1964
 }
 \description{
-Four observations in each of 12 combinations of poison and treatment.
-Table 2 at power 1 gives the residual sum of squares for an additive fit
-on the original scale. Multiply \code{\link{mse}()} by the sample size
-to recover that quantity. This is an in-sample calculation.
+Survival times for four animals in each of 12 combinations of poison and
+treatment. The paper's Table 2 gives the residual sum of squares for an additive
+model at several powers. To get the value at power 1, the original scale, multiply
+\code{\link{mse}()} by the number of observations. This is the error on the data
+used to fit the model.
 }
 \examples{
 data(boxCox1964)

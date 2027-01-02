@@ -1,25 +1,26 @@
-#' @title Binary Gini and Somers' D of Score Given Outcome
+#' @title Binary Gini and Somers' D
 #'
-#' @description Compare event scores with non-event scores. Both statistics
-#'   equal twice the binary ROC area minus one.
+#' @description How well scores separate events from non-events, on a scale from -1
+#'   to 1. For binary outcomes the two functions return the same number, which is
+#'   twice the \code{\link{auc}} minus one.
 #' @inheritParams auc
-#' @param actual Binary outcomes in prediction order. Continuous responses
-#'   are unsupported.
-#' @param predicted Finite scores for the selected event.
-#' @details For a randomly selected event and non-event, the result is the
-#'   probability that the event wins minus the probability that it loses.
-#'   This is Somers' D of the score given the binary outcome. Pairs with
-#'   equal outcomes are excluded. Equal scores receive half credit in
-#'   \code{\link{auc}} and contribute zero net advantage here.
+#' @param actual Observed binary outcomes, in the same order as \code{predicted}.
+#'   Continuous outcomes aren't supported.
+#' @param predicted Scores for the event.
+#' @details Pick an event and a non-event at random. The result is the chance that
+#'   the event has the higher score minus the chance that it has the lower one. Ties
+#'   count as zero, whatever the order of the rows. In terms of Somers' D, this is
+#'   the D of the score given the outcome.
 #'
-#'   Each pair has the product of its case weights. Zero-weight rows are
-#'   ignored. Scaling all weights by a positive constant leaves the result
-#'   unchanged when the weights and total remain representable.
-#'   \code{somers_d()} accepts vectors. Supply explicit vectors to use
-#'   weights, event selection or score direction with a fitted model.
-#' @return A number between -1 and 1. Perfect ordering gives 1, constant
-#'   scores give 0 and reversed perfect ordering gives -1. Without positive
-#'   mass in both classes the result is \code{NA_real_} with a warning.
+#'   With case weights, each pair counts as the product of its two weights. Rows with
+#'   zero weight are ignored, and multiplying all the weights by a constant doesn't
+#'   change the result.
+#'
+#'   \code{somers_d()} only takes vectors. To use weights, a different event or
+#'   \code{direction} with a fitted model, get its predictions and pass vectors.
+#' @return A number from -1 to 1. A perfect ranking gives 1, constant scores give 0
+#'   and a completely reversed ranking gives -1. If either class is missing or has
+#'   zero total weight, the result is \code{NA_real_} with a warning.
 #' @examples
 #' gini(c(0, 0, 1, 1), rep(.5, 4))  # 0 in any row order
 #' somers_d(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1))  # 1/3
@@ -29,7 +30,7 @@
 #' Preds <- predict(glmModel, type = 'response')
 #'
 #' gini(testDF$y, Preds)
-#' # using s3 method for glm
+#' # the same, directly from the model
 #' gini(glmModel)
 #'
 #' @export

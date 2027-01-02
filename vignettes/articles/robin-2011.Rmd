@@ -3,13 +3,13 @@ title: "Robin et al. (2011) and the left edge of the ROC curve"
 output: rmarkdown::html_document
 ---
 
-On the public subset, WFNS has a full AUC of 0.824 and S100B has a full AUC of 0.731. Restrict the comparison to false positive rates of 10% or less and the two areas are nearly equal. Robin and colleagues used this distinction to show why it matters which part of a ROC curve a study examines.
+Two markers can have different AUCs and still perform about the same in the part of the curve you care about. In the public data used here, WFNS has an AUC of 0.824 and S100B has 0.731. If you only look at false positive rates up to 10%, the areas are almost equal. Robin and colleagues compared the two markers in that region because they wanted a test with high specificity.
 
-## Identify the population
+## The patients
 
-The [pROC paper](https://doi.org/10.1186/1471-2105-12-77) describes 141 patients after aneurysmal subarachnoid hemorrhage. The [public data](https://search.r-project.org/CRAN/refmans/pROC/html/aSAH.html) contain 113 observations. We can check the reported WFNS threshold on those records and calculate fresh areas for the subset.
+The [pROC paper](https://doi.org/10.1186/1471-2105-12-77) describes 141 patients who had an aneurysmal subarachnoid hemorrhage, a type of bleeding around the brain. The [public data](https://search.r-project.org/CRAN/refmans/pROC/html/aSAH.html) have 113 of them. We can use those to check the WFNS cutoff reported in the paper and to calculate areas for the subset.
 
-The [ModelMetrics dataset](../reference/robin2011.html) groups each marker by score. WFNS is a neurological grade and S100B is a biomarker. For each, the same 41 poor and 72 good six-month outcomes appear in separate counts. Higher scores favor the event, a poor outcome. These summaries support individual ROC curves. They cannot recover the pairing between markers needed for a paired statistical comparison.
+WFNS is a neurological grade and S100B is a biomarker measured in blood. Higher values go with a poor outcome, which is the event. Of the 113 patients, 41 had a poor outcome at six months and 72 had a good one. The [ModelMetrics dataset](../reference/robin2011.html) has separate counts for each marker, so it doesn’t show which WFNS grade goes with which S100B value. That is enough to draw each curve. A paired statistical test between the markers would need the original patient records.
 
 ```{r, message=FALSE}
 library(ModelMetrics)
@@ -28,9 +28,9 @@ round(full, 4)
 
 ## Look at the high-specificity region
 
-Switch between the whole curve and its leftmost tenth. Specificity of at least 90% means a false positive rate of at most 0.10. A perfect curve can contribute at most 0.10 of raw area in this strip. A diagonal line contributes just 0.005.
+Switch the chart between the whole curve and its first tenth. A specificity of at least 90% is the same as a false positive rate of at most 0.10. In that strip a perfect test would have an area of 0.10, and a test with no information would have 0.005.
 
-The scores in each table run from low to high. Read them in reverse to bring in the highest scores first. At each step, divide the accumulated good outcomes by 72 for the horizontal coordinate and the accumulated poor outcomes by 41 for the vertical coordinate.
+The dataset lists scores from low to high, so the code reads them in reverse to start with the highest. At each step it divides the good outcomes so far by 72 for the horizontal axis and the poor outcomes so far by 41 for the vertical axis.
 
 ```{r}
 curve_points <- function(key) {
@@ -45,11 +45,11 @@ source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), loc
 classic_view("region", wfns = curve_points("wfns"), s100b = curve_points("s100b"))
 ```
 
-The paper reports raw partial areas of **0.031 for WFNS** and **0.030 for S100B**. On the 113 public cases, straight-line interpolation at 0.10 and trapezoidal integration give approximately **0.0334** and **0.0328**. The chart calculates these areas from the subset’s score counts. The R call above computes the full [AUC](../reference/auc.html).
+The paper reports partial areas of 3.1% for WFNS and 3.0% for S100B, or **0.031** and **0.030**. The 113 public cases give about **0.0334** and **0.0328**. The [AUC](../reference/auc.html) values above are for the whole curve.
 
 ## Reproduce the partial areas in R
 
-Each segment contributes its width times the average height of its endpoints. If a segment crosses the boundary, shorten it and interpolate its new endpoint. A vertical step has zero width and contributes no area.
+Each piece of the curve adds its width times its average height. If a piece crosses 0.10, only the part before the boundary counts. Vertical steps have no width, so they add nothing.
 
 ```{r}
 raw_area <- function(points, limit) {
@@ -70,7 +70,7 @@ stopifnot(isTRUE(all.equal(vapply(curves, raw_area, numeric(1), limit = 1), full
 
 ## Recover the cutoff of 4.5
 
-WFNS has five possible grades. Try the midpoints between grades, plus a rule that accepts everyone and a rule that accepts nobody. Within the eligible region, choose the point farthest above the diagonal by maximizing sensitivity plus specificity minus one.
+WFNS has five grades. The code tries a cutoff between each pair of grades, plus one that flags everybody and one that flags nobody. It keeps the cutoffs with a specificity of at least 90% and picks the one farthest above the diagonal, which is the one with the largest sensitivity plus specificity.
 
 ```{r}
 cuts <- seq(.5, 5.5, by = 1)
@@ -87,10 +87,10 @@ round(eligible, 4)
 stopifnot(eligible$cutoff[best] == 4.5)
 ```
 
-Only grade 5 crosses 4.5. That captures 18 of the 41 poor outcomes and flags 4 of the 72 good outcomes. The historical cutoff is a result of this statistical exercise. Choosing a clinical rule requires separate validation.
+With a cutoff of 4.5, only grade 5 is flagged. That catches 18 of the 41 patients with poor outcomes and wrongly flags 4 of the 72 with good outcomes. It is the same cutoff the paper reports. A cutoff for clinical use would need its own validation.
 
 ## Source and next steps
 
-X. Robin et al. (2011). [pROC: an open-source package for R and S+ to analyze and compare ROC curves](https://link.springer.com/article/10.1186/1471-2105-12-77). *BMC Bioinformatics* 12, 77. See Figure 1 and the clinical case study, based on [Turck et al. (2010)](https://doi.org/10.1007/s00134-009-1641-y).
+X. Robin et al. (2011). [pROC: an open-source package for R and S+ to analyze and compare ROC curves](https://link.springer.com/article/10.1186/1471-2105-12-77). *BMC Bioinformatics* 12, 77. See Figure 1 and the clinical case study, which is based on [Turck et al. (2010)](https://doi.org/10.1007/s00134-009-1641-y).
 
 Step through [Fawcett’s 20 scores](fawcett-2006.html) or return to [Reproducing the Classics](classics.html).

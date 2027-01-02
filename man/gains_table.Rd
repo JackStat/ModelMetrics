@@ -15,73 +15,78 @@ gains_table(
 )
 }
 \arguments{
-\item{actual}{Observed binary labels in prediction order.}
+\item{actual}{Observed binary outcomes, in the same order as \code{predicted}.}
 
-\item{predicted}{Scores for the selected event.}
+\item{predicted}{Scores for the event. They don't have to be probabilities.}
 
-\item{...}{Reserved. Supply options by name.}
+\item{...}{Not used. Options after this must be named.}
 
-\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. For text labels it is the second in sorted order.
-Name the event if capitals or the locale could change that order, and for
-other numeric codes.}
+\item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
+TRUE or the second factor level. For text labels it is the second in sorted
+order, but you have to name the event if capitals or the locale could change that
+order. Also required for other numeric codes, such as 1 and 2.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.}
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
+\item{direction}{Use "higher" if larger scores mean the event is more likely,
+or "lower" if smaller scores do.}
 }
 \value{
-A list containing two data frames and input diagnostics.
+A list with two data frames and some information about the input.
 \describe{
-  \item{points}{One cumulative row per distinct positive-mass score.
-    \code{threshold} includes the entire score group. \code{n} and
-    \code{events} are unweighted counts of selected positive-weight rows
-    and events. \code{weight} and \code{event_weight} give their masses.
-    \code{depth}, \code{capture}, \code{event_rate} and \code{lift}
-    describe the cumulative selection.}
-  \item{deciles}{Ten rows with \code{decile}, \code{target_depth}, all
-    cumulative columns from \code{points}, and the same measures with
-    prefix \code{band_} for cases added since the previous target.
-    \code{band_depth} and \code{band_capture} are shares of the whole
-    population and all events, respectively.}
-  \item{direction, n_input, n_retained, weight_sum, reason}{Score direction,
-    original and retained row counts, retained weight and an undefined
-    result code, or \code{NA_character_} on success.}
+  \item{points}{One row for each distinct score, covering every case down to and
+    including that score (\code{threshold}). \code{n} and \code{events} are
+    counts of cases and events, and \code{weight} and \code{event_weight} are
+    their total weights. \code{depth}, \code{capture}, \code{event_rate} and
+    \code{lift} are defined below.}
+  \item{deciles}{Ten rows, one for each tenth of the population. They have
+    \code{decile}, \code{target_depth} and the columns from \code{points}.
+    Columns starting with \code{band_} cover only the cases added since the
+    previous decile. \code{band_depth} is their share of all cases and
+    \code{band_capture} is their share of all events.}
+  \item{direction, n_input, n_retained, weight_sum, reason}{The score direction,
+    the number of rows before and after dropping missing values, the total
+    weight, and a code that says why the result is undefined. \code{reason} is
+    \code{NA_character_} if all went well.}
 }
 }
 \description{
-Starting with the most event-like scores, measure how much
-  of the population is selected and what fraction of events it contains.
-  Supply vectors of outcomes and scores, including predictions from a fit.
+Work down a list of cases from the highest score to the lowest and
+  see what share of the cases, and what share of the events, you have covered at
+  each point. Pass vectors of outcomes and scores.
 }
 \details{
-With the default direction, select scores greater than or equal
-  to the threshold. Use \code{direction = "lower"} to select scores less
-  than or equal to it. Each decile includes the complete score group that
-  first reaches its target weighted population share. To allow for
-  rounding when weights are rescaled, depths within four times machine
-  epsilon relative to a target below 100% count as reaching it.
-  A tie or a heavy case can cross several targets.
-  Repeated thresholds then have zero new
-  cases and missing band rate and lift. Use the realized \code{depth}
-  to estimate workload. The last target always includes all cases.
+If the selected cases have total weight \eqn{w} out of \eqn{W}, and the
+  events among them have weight \eqn{e} out of \eqn{E}, then
+  \itemize{
+    \item depth is \eqn{w/W}, the share of cases selected.
+    \item capture is \eqn{e/E}, the share of events found, also called
+      cumulative gain.
+    \item the event rate is \eqn{e/w}.
+    \item lift is \eqn{(e/w)/(E/W)}. A lift of two means the selected cases have
+      twice the overall event rate.
+  }
+  Without weights, every case counts as one.
 
-  For selected weight \eqn{w} and selected event weight \eqn{e} out of
-  totals \eqn{W} and \eqn{E}, depth is \eqn{w/W}, cumulative gain
-  (capture) is \eqn{e/E}, and the event rate is \eqn{e/w}. Lift is
-  \eqn{(e/w)/(E/W)}. A lift of two means twice the population event rate.
-  The same formulas apply to each band using only newly selected cases.
-  The final cumulative capture and lift equal one.
+  Cases with the same score are always selected together, so a decile can hold more
+  than a tenth of the cases. Check \code{depth} or \code{n} for the number you
+  would really have to review. A large group of ties, or one case with a large
+  weight, can cover several deciles. The later ones then add no new cases, and
+  their band rate and lift are missing. The last decile always includes everyone.
+  A small tolerance, four times machine epsilon, stops rounding of the weights
+  from pushing a case into the next decile.
 
-  Missing values raise an error unless \code{na_rm = TRUE}. Retained
-  counts include zero-weight rows, which never enter the selection.
-  Both classes need positive mass. Otherwise the function warns once,
-  returns empty tables and sets \code{reason} to \code{"empty"},
+  Selection starts from the highest scores. Use \code{direction = "lower"} to
+  start from the lowest. Rows with zero weight count toward \code{n_retained} but
+  are never selected. If either class is missing or has zero weight, the function
+  warns, returns empty tables and sets \code{reason} to \code{"empty"},
   \code{"zero_weight"} or \code{"one_class"}.
-  One serial sort takes \eqn{O(n \log n)} time and \eqn{O(n)} extra space.
+
+  The scores are sorted once, which takes \eqn{O(n \log n)} time and \eqn{O(n)}
+  extra memory.
 }
 \examples{
 y <- c(0, 0, 0, 1, 1, 1, 1)
