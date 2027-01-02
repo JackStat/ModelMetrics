@@ -144,25 +144,31 @@
   list(index = index, columns = match(labels, columns), labels = labels)
 }
 
-.class_inputs <- function(actual, predicted, classes, na_rm, probability) {
+.class_inputs <- function(actual, predicted, classes, na_rm, probability, weights = NULL) {
   if (!.label_vector(actual) || any(is.infinite(actual)))
     stop("actual must contain finite class labels")
+  if (length(actual) > .Machine$integer.max) stop("Unsupported input length")
   if (is.data.frame(predicted)) {
     if (!all(vapply(predicted, .plain_numeric, logical(1))))
       stop("Expected numeric prediction columns")
-    predicted <- as.matrix(predicted)
+    if (!probability) predicted <- as.matrix(predicted)
   }
-  if (!is.matrix(predicted) || is.object(predicted) || !is.numeric(predicted) ||
+  if ((!is.data.frame(predicted) &&
+       (!is.matrix(predicted) || is.object(predicted) || !is.numeric(predicted))) ||
       nrow(predicted) != length(actual) || ncol(predicted) < 2L)
     stop("Expected a numeric matrix with one row per outcome and at least two columns")
   map <- .class_map(actual, colnames(predicted), ncol(predicted), classes)
-  if (any(is.infinite(predicted))) stop("predicted must be finite")
   if (probability) {
-    if (any(predicted < 0 | predicted > 1, na.rm = TRUE))
-      stop("Expected each probability in [0,1]")
-    if (any(abs(rowSums(predicted) - 1) > 1e-12, na.rm = TRUE))
-      stop("Each probability row must sum to one")
+    # Keep missing outcomes in the joint mask. A placeholder column allows
+    # full validation of their rows without inventing another class.
+    column <- map$columns[map$index]
+    column[is.na(column)] <- 1L
+    selected <- observed_probabilities_(column, predicted)
+    observed <- rep.int(1L, length(actual))
+    observed[is.na(map$index)] <- NA_integer_
+    return(.metric_inputs(observed, selected, "regression", weights, na_rm = na_rm))
   }
+  if (any(is.infinite(predicted))) stop("predicted must be finite")
   missing <- rowSums(is.na(predicted)) > 0
   marker <- rep.int(0L, nrow(predicted))
   marker[missing] <- NA_integer_

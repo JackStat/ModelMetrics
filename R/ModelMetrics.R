@@ -25,10 +25,13 @@ NULL
 #'   when constructing data frames. Use character labels for literal codes
 #'   such as "01" or numbers that lose precision when printed.
 #' @param na_rm If TRUE, omit rows missing the outcome or any prediction
-#'   after resolving the class order. The default raises an error.
+#'   or weight after resolving the class order. The default raises an error.
+#' @param weights Optional finite nonnegative case weights, one per row.
+#' @details All columns are validated before clipping the observed probabilities.
+#'   Case weights affect the mean. Zero-weight rows still undergo validation.
 #' @return Mean negative log probability of the observed class, clipped to
 #'   [1e-15, 1 - 1e-15] before taking its logarithm. An absent class does
-#'   not prevent scoring. Empty inputs return NA with a warning.
+#'   not prevent scoring. Empty or zero-weight inputs return NA with a warning.
 #' @examples
 #' y <- c("a", "b", "c")
 #' p <- cbind(b = c(.1, .7, .1), a = c(.8, .2, .2), c = c(.1, .1, .7))
@@ -37,15 +40,17 @@ NULL
 #' @seealso \code{\link{mauc}}
 #' @export
 
-mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE) {
+mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE, weights = NULL) {
   .check_dots(...)
-  d <- .class_inputs(actual, predicted, classes, na_rm, TRUE)
-  if (!length(d$actual)) {
-    warning("Metric undefined for empty inputs", call. = FALSE)
-    return(NA_real_)
-  }
-  eps <- 1e-15
-  mlogLoss_(d$actual, pmax(pmin(d$predicted, 1 - eps), eps))
+  d <- .class_inputs(actual, predicted, classes, na_rm, TRUE, weights)
+  if (.undefined_input(d)) return(NA_real_)
+  .observed_loss(d)
+}
+
+# The observed category is always the event. Reuse the compensated binary
+# kernel on the selected probabilities, including its endpoint clipping.
+.observed_loss <- function(d) {
+  log_loss_(d$actual, d$predicted, d$weights, d$keep, d$weight_sum, FALSE)
 }
 
 #' @title Multiclass Area Under the Curve
@@ -53,6 +58,8 @@ mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE) {
 #' @description One-vs-rest AUC for each class and the macro mean.
 #'
 #' @inheritParams mlogLoss
+#' @param na_rm If TRUE, omit rows missing the outcome or any prediction
+#'   after resolving the class order. The default raises an error.
 #' @param predicted Numeric matrix or data frame of finite scores with one
 #'   column per class. Higher scores indicate stronger evidence for the class.
 #' @return A list with \code{mauc}, the unweighted mean, and \code{auc},

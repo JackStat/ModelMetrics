@@ -148,8 +148,8 @@ test_that("multiclass validation precedes indexing and shares one omission mask"
   expect_error(mauc(c("a", "c"), p, classes = c("a", "b")), "Unknown")
   expect_error(mauc(y, p, classes = c("b", NA)), "classes")
   expect_error(mauc(c(1, Inf), p), "finite")
-  expect_error(mlogLoss_(c(1, 3), p), "index")
-  expect_error(mlogLoss_(1, p), "dimensions")
+  expect_error(observed_probabilities_(c(1, 3), p), "index")
+  expect_error(observed_probabilities_(1, p), "dimensions")
   p[1, 1] <- NA
   expect_error(mlogLoss(y, p), "predicted at row 1")
   expect_equal(mlogLoss(y, p, na_rm = TRUE), -log(.9))
