@@ -1,10 +1,13 @@
 #' @title Mean Squared Log Error
 #' @description Calculates the mean square log error
 #'
-#' @param actual A vector of the labels
+#' @param actual Numeric observations.
+#' @param weights Optional finite nonnegative case weights, one per row in vector calls.
+#' @details Both inputs must be nonnegative. Log differences use \code{log1p}.
+#'   The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.
-#' @param predicted A vector of predicted values
+#' @param predicted Numeric predictions.
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject A supported fit. Forests use out-of-bag predictions.
 #'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
@@ -17,11 +20,9 @@ msle <- function(...){
 
 #' @rdname msle
 #' @export
-msle.default <- function(actual, predicted, ..., na_rm = FALSE) {
+msle.default <- function(actual, predicted, ..., na_rm = FALSE, weights = NULL) {
   .check_dots(...)
-  d <- .scalar_inputs(actual, predicted, "nonnegative", na_rm = na_rm)
-  if (.undefined_input(d)) return(NA_real_)
-  msle_(d$actual, d$predicted)
+  .residual_metrics(actual, predicted, "msle", weights, na_rm)[[1L]]
 }
 
 #' @rdname msle

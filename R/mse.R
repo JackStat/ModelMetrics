@@ -1,10 +1,13 @@
 #' @title Mean Square Error
 #' @description Calculates the mean square error
 #'
-#' @param actual A vector of the labels
+#' @param actual Numeric observations.
+#' @param weights Optional finite nonnegative case weights, one per row in vector calls.
+#' @details Signed responses and predictions are allowed.
+#'   The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.
-#' @param predicted A vector of predicted values
+#' @param predicted Numeric predictions.
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject A supported fitted linear model or GLM.
 #'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
@@ -25,12 +28,10 @@ mse <- function(...){
 
 #' @rdname mse
 #' @export
-mse.default <- function(actual, predicted, ..., na_rm = FALSE) {
+mse.default <- function(actual, predicted, ..., na_rm = FALSE, weights = NULL) {
   if (missing(predicted)) .need_predictions("mse", actual)
   .check_dots(...)
-  d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
-  if (.undefined_input(d)) return(NA_real_)
-  mse_(d$actual, d$predicted)
+  .residual_metrics(actual, predicted, "mse", weights, na_rm)[[1L]]
 }
 
 #' @rdname mse
@@ -48,10 +49,13 @@ mse.glm <- function(modelObject, ...) {
 #' @title Root-Mean Square Error
 #' @description Calculates the root mean square error
 #'
-#' @param actual A vector of the labels
+#' @param actual Numeric observations.
+#' @param weights Optional finite nonnegative case weights, one per row in vector calls.
+#' @details Signed responses and predictions are allowed.
+#'   The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.
-#' @param predicted A vector of predicted values
+#' @param predicted Numeric predictions.
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject A supported fitted linear model or GLM.
 #'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
@@ -71,12 +75,10 @@ rmse <- function(...){
 
 #' @rdname rmse
 #' @export
-rmse.default <- function(actual, predicted, ..., na_rm = FALSE) {
+rmse.default <- function(actual, predicted, ..., na_rm = FALSE, weights = NULL) {
   if (missing(predicted)) .need_predictions("rmse", actual)
   .check_dots(...)
-  d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
-  if (.undefined_input(d)) return(NA_real_)
-  rmse_(d$actual, d$predicted)
+  .residual_metrics(actual, predicted, "rmse", weights, na_rm)[[1L]]
 }
 
 #' @rdname rmse

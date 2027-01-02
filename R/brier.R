@@ -32,11 +32,7 @@ brier <- function(...){
 brier.default <- function(actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE) {
   if (missing(predicted)) .need_predictions("brier", actual)
   .check_dots(...)
-  d <- .scalar_inputs(actual, predicted, "probability", event = event,
-                      weights = weights, na_rm = na_rm)
-  if (.undefined_input(d)) return(NA_real_)
-  if (is.null(weights)) return(brier_(d$actual, d$predicted))
-  stats::weighted.mean((d$actual - d$predicted)^2, d$weights)
+  .residual_metrics(actual, predicted, "brier", weights, na_rm, event)[[1L]]
 }
 
 #' @rdname brier

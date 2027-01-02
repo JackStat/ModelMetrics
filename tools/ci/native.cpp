@@ -3,6 +3,7 @@
 #include "label_error.h"
 #include "core/counts.hpp"
 #include "core/loss.hpp"
+#include "core/residuals.hpp"
 #include <limits>
 
 static double label_error(const double* truth, const double* decisions, std::size_t n) {
@@ -74,4 +75,16 @@ TEST_CASE("mean loss retains subnormal means and rescales mixed magnitudes") {
     mixed.add(1, 1);
     mixed.add(8, 1);
     CHECK(mixed.value() == 3);
+}
+
+TEST_CASE("weighted residuals retain the exponent until the final root") {
+    modelmetrics::ResidualSum squared, tiny, weighted;
+    squared.add(1e200, 1, true);
+    tiny.add(1e-200, 1, true);
+    weighted.add(1e200, 1e-200, true);
+    weighted.add(0, 1, true);
+    CHECK(std::isinf(squared.mean(1)));
+    CHECK(squared.mean(1, true) / 1e200 == Approx(1));
+    CHECK(tiny.mean(1, true) / 1e-200 == Approx(1));
+    CHECK(weighted.mean(1) / 1e200 == Approx(1));
 }

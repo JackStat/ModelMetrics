@@ -13,7 +13,7 @@
 \usage{
 msle(...)
 
-\method{msle}{default}(actual, predicted, ..., na_rm = FALSE)
+\method{msle}{default}(actual, predicted, ..., na_rm = FALSE, weights = NULL)
 
 \method{msle}{lm}(modelObject, ...)
 
@@ -30,16 +30,22 @@ msle(...)
 \arguments{
 \item{\dots}{Arguments for method dispatch. Supply vector options by name.}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Numeric observations.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Numeric predictions.}
 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
+
+\item{weights}{Optional finite nonnegative case weights, one per row in vector calls.}
 
 \item{modelObject}{A supported fit. Forests use out-of-bag predictions.
 See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \description{
 Calculates the mean square log error
+}
+\details{
+Both inputs must be nonnegative. Log differences use \code{log1p}.
+  The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
 }
