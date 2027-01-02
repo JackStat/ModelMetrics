@@ -12,7 +12,15 @@
 \usage{
 auc(...)
 
-\method{auc}{default}(actual, predicted, ...)
+\method{auc}{default}(
+  actual,
+  predicted,
+  ...,
+  event = NULL,
+  weights = NULL,
+  na_rm = FALSE,
+  direction = "higher"
+)
 
 \method{auc}{glm}(modelObject, ...)
 
@@ -25,11 +33,21 @@ auc(...)
 \method{auc}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{Additional arguments passed to the S3 methods.}
+\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
 
-\item{actual}{Observed binary labels. Use 1 for the event and 0 for the non-event.}
+\item{actual}{Observed binary labels in prediction order.}
 
-\item{predicted}{Scores in observation order. Higher scores favor the event.}
+\item{predicted}{Scores for the selected event.}
+
+\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
+factor level. Character labels use factor order. Other numeric codes require an event.}
+
+\item{weights}{Optional finite nonnegative case weights, one per row.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
+
+\item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
 
 \item{modelObject}{A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.}
 }

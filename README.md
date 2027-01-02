@@ -71,10 +71,10 @@ directly. Turn probabilities into decisions before passing them to `ce()`.
 | --- | --- | --- |
 | Binary ranking | `auc()`, `gini()` | Binary outcomes and scores that increase with event likelihood |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
-| Classification error | `ce()` | Observed and predicted labels with matching numeric codes |
+| Classification error | `ce()` | Comparable labels, including factors with different level orders |
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
 | Balance and agreement | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
-| Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and a probability matrix with one column per class in factor-level order |
+| Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and named score columns for AUC or named probability columns for loss |
 | Regression error | `mae()`, `mse()`, `rmse()`, `msle()`, `rmsle()` | Observed and predicted values. Use nonnegative values for log-scale errors. |
 
 For example, a demand forecast misses by zero, one and two units. Its mean
@@ -86,6 +86,30 @@ forecast <- c(10, 11, 16)
 
 mae(sales, forecast)                # 1
 round(rmse(sales, forecast), 3)     # 1.291
+```
+
+## Working with development inputs
+
+Keep outcomes, predictions and any weights in the same row order. Missing
+values raise an error by default. Use `na_rm = TRUE` to drop incomplete rows
+together. For binary factors the second level is the default event. Use
+`event` to select another label and supply scores for that event.
+
+```r
+outcome <- factor(c("yes", "no", "yes"), levels = c("yes", "no"))
+auc(outcome, c(.9, .2, NA), event = "yes", na_rm = TRUE)  # 1
+brier(outcome, c(.9, .2, .7), event = "yes", weights = c(1, 2, 1))  # 0.045
+```
+
+For multiclass predictions, name every column or pass `classes` for an
+unnamed matrix. Both functions match named columns to labels. Each
+probability row for `mlogLoss()` must sum to one within `1e-12`.
+
+```r
+truth <- factor(c("a", "b"))
+scores <- cbind(b = c(.2, .9), a = c(.8, .1))
+mauc(truth, scores)$mauc             # 1
+round(mlogLoss(truth, scores), 3)   # 0.164
 ```
 
 ## Fitted models and version differences
@@ -103,10 +127,11 @@ These are training or out-of-bag estimates. See the [release notes](NEWS.md)
 for details and the [worked example](vignettes/articles/pharma.Rmd) for an
 independent check.
 
-The [numerical review](tools/mm-49/README.md) documents remaining differences
-at exact cutoffs, tied Gini scores, Poisson means above one and reordered
-multiclass columns. Align probability columns explicitly before scoring.
-The package currently uses column position even when names are present.
+The [numerical review](tools/mm-49/README.md) records earlier 1.x behavior.
+The development build matches named multiclass columns and accepts Poisson
+means above one. Cutoff equality still varies across metrics. Tied scores
+can change `gini()` when rows are reordered. For a tie-neutral binary Gini,
+use `2 * auc(renewed, p) - 1`.
 
 ## Examples and performance
 

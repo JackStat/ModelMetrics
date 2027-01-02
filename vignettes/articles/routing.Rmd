@@ -20,7 +20,7 @@ colnames(p) <- classes
 incoming <- p[, c("Delivery", "Billing", "Returns")]
 ```
 
-The 1.x multiclass functions read columns by position. A valid probability matrix can still be mapped to the wrong outcomes. Column names make it possible to check and repair that mapping before scoring.
+Older releases read columns by position. The development build matches names to labels, so changing the order alone should leave the score unchanged. Compare both approaches below.
 
 ## Validate the model output
 
@@ -31,16 +31,22 @@ align <- function(y, x) {
             !is.null(colnames(x)), !anyDuplicated(colnames(x)),
             setequal(colnames(x), levels(y)),
             all(is.finite(x)), all(x >= 0 & x <= 1),
-            all(abs(rowSums(x) - 1) < 1e-8))
+            all(abs(rowSums(x) - 1) < 1e-12))
   x[, levels(y), drop = FALSE]
 }
 safe <- align(y, incoming)
 stopifnot(identical(safe, p))
-c(misaligned = ModelMetrics::mlogLoss(y, incoming),
-  aligned = ModelMetrics::mlogLoss(y, safe))
+# Reproduce the earlier positional calculation explicitly.
+positional <- -mean(log(incoming[cbind(seq_along(y), as.integer(y))]))
+received <- ModelMetrics::mlogLoss(y, incoming)
+aligned <- ModelMetrics::mlogLoss(y, safe)
+stopifnot(isTRUE(all.equal(received, aligned)),
+          isTRUE(all.equal(ModelMetrics::mauc(y, incoming),
+                           ModelMetrics::mauc(y, safe))))
+c(legacy_position = positional, by_name = received, reordered = aligned)
 ```
 
-Reordering alone reduces the reported log loss from 1.113 to 0.676. The underlying model did not change. The first ticket is a billing case and the correct probability is 0.70. The swapped matrix gives it 0.20. That single contribution moves from about 0.357 to 1.609.
+Matching by name gives 0.676 in either column order. The older positional calculation gives 1.113 because it reads Delivery’s 0.20 for the first billing ticket. Selecting Billing’s 0.70 reduces that ticket’s contribution from about 1.609 to 0.357.
 
 <div class="demo" data-demo="routing"></div>
 

@@ -1,0 +1,86 @@
+#include <Rcpp.h>
+#include <climits>
+
+namespace {
+// Read-only views borrow storage from the .Call arguments for this call only.
+// Materialize ALTREP on the R thread and preserve integer/logical missingness.
+class Input {
+    const double* real = nullptr;
+    const int* integer = nullptr;
+public:
+    explicit Input(SEXP x, R_xlen_t n) {
+        if (Rf_xlength(x) != n || Rf_isObject(x) || !Rf_isNull(Rf_getAttrib(x, R_DimSymbol)))
+            Rcpp::stop("Expected aligned plain vectors of the same length");
+        switch (TYPEOF(x)) {
+        case REALSXP: real = REAL(x); break;
+        case INTSXP: integer = INTEGER(x); break;
+        case LGLSXP: integer = LOGICAL(x); break;
+        default: Rcpp::stop("Expected a numeric or logical vector");
+        }
+    }
+    double operator[](R_xlen_t i) const {
+        if (real) return real[i];
+        return integer[i] == NA_INTEGER ? NA_REAL : static_cast<double>(integer[i]);
+    }
+};
+}
+
+// [[Rcpp::export(rng = false)]]
+Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
+                       int ng, std::string kind, bool na_rm) {
+    const R_xlen_t n = Rf_xlength(actual);
+    const bool pooled = Rf_isNull(group), unit = Rf_isNull(weights);
+    if (n > INT_MAX || ng < 0 || (pooled ? ng != 1 :
+        (ng > n || TYPEOF(group) != INTSXP || Rf_xlength(group) != n)))
+        Rcpp::stop("Invalid group dimensions");
+    const bool binary = kind == "score" || kind == "probability";
+    const bool probability = kind == "probability", labels = kind == "labels";
+    const bool count = kind == "poisson", positive = kind == "nonnegative";
+    if (!binary && !labels && !count && !positive && kind != "regression")
+        Rcpp::stop("Unknown input scale");
+    const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
+    const int* id = pooled ? nullptr : INTEGER(group);
+    Rcpp::LogicalVector keep(n);
+    Rcpp::IntegerVector retained(ng);
+    Rcpp::NumericVector total(ng), pos(ng), neg(ng);
+    for (int i = 0; i < n; ++i) {
+        if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
+        const int key = pooled ? 1 : id[i];
+        if (key != NA_INTEGER && (key < 1 || key > ng)) Rcpp::stop("Invalid group index");
+        const double a = y[i], b = x[i], mass = unit ? 1 : w[i];
+        if (!ISNAN(a) && !R_FINITE(a)) Rcpp::stop("actual must be finite at row %d", i + 1);
+        if (!ISNAN(b) && !R_FINITE(b)) Rcpp::stop("predicted must be finite at row %d", i + 1);
+        if (!ISNAN(mass) && (!R_FINITE(mass) || mass < 0))
+            Rcpp::stop("weights must be finite and nonnegative at row %d", i + 1);
+        if (binary && !ISNAN(a) && a != 0 && a != 1)
+            Rcpp::stop("Expected binary truth to be 0 or 1 or supply an explicit event at row %d", i + 1);
+        if (probability && (b < 0 || b > 1))
+            Rcpp::stop("Expected probability in [0,1] at row %d", i + 1);
+        if ((count || positive) && (a < 0 || b < 0))
+            Rcpp::stop("Expected nonnegative values at row %d", i + 1);
+        if (count && !ISNAN(a) && a != std::floor(a))
+            Rcpp::stop("Expected an integer count at row %d", i + 1);
+        if (ISNAN(a) || ISNAN(b) || ISNAN(mass) || key == NA_INTEGER) {
+            if (!na_rm) {
+                const char* field = ISNAN(a) ? "actual" : ISNAN(b) ?
+                    (binary ? "predicted score" : "predicted") : ISNAN(mass) ? "weights" : "group";
+                if (labels && (ISNAN(a) || ISNAN(b)))
+                    Rcpp::stop("missing labels in %s at row %d", field, i + 1);
+                Rcpp::stop("Missing %s at row %d", field, i + 1);
+            }
+            continue;
+        }
+        keep[i] = true;
+        const int g = key - 1;
+        ++retained[g];
+        total[g] += mass;
+        if (!R_FINITE(total[g])) Rcpp::stop("Group weight sum overflow");
+        if (binary) {
+            if (a == 1) pos[g] += mass;
+            else neg[g] += mass;
+        }
+    }
+    return Rcpp::List::create(Rcpp::_["keep"] = keep, Rcpp::_["n_retained"] = retained,
+                              Rcpp::_["weight_sum"] = total, Rcpp::_["positive"] = pos,
+                              Rcpp::_["negative"] = neg);
+}

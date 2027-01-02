@@ -5,10 +5,11 @@ test_that("mlogLoss character/factor actual", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
 
   m1 <- mlogLoss(y, xm)
   m2 <- mlogLoss(as.character(y), xm)
@@ -24,10 +25,11 @@ test_that("mlogLoss different classes", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
 
   # no warnings
   expect_silent(res1 <- mlogLoss(y, xm))
@@ -81,10 +83,11 @@ test_that("mauc", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
   # no warnings
   expect_silent(res1 <- mauc(y, xm))
   # estimated

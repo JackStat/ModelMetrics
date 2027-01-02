@@ -4,7 +4,15 @@
 \alias{confusionMatrix}
 \title{Confusion Matrix}
 \usage{
-confusionMatrix(actual, predicted, cutoff = 0.5, use_names = FALSE)
+confusionMatrix(
+  actual,
+  predicted,
+  cutoff = 0.5,
+  use_names = FALSE,
+  ...,
+  event = NULL,
+  na_rm = FALSE
+)
 }
 \arguments{
 \item{actual}{A vector of the labels}
@@ -15,6 +23,14 @@ confusionMatrix(actual, predicted, cutoff = 0.5, use_names = FALSE)
 
 \item{use_names}{If \code{TRUE}, the dimnames of the output matrix will be labelled to indicate
 which axes show the actual and predicted classes.}
+
+\item{...}{Reserved. Supply options by name.}
+
+\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
+factor level. Character labels use factor order. Other numeric codes require an event.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 }
 \description{
 Create a confusion matrix given a specific cutoff.

@@ -2,8 +2,10 @@
 #' @description Calculates the mean square error
 #'
 #' @param actual A vector of the labels
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
-#' @param \dots additional parameters to be passed the the s3 methods
+#' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject the model object. Currently supported \code{lm}
 #'
 #' @seealso \code{\link{boxCox1964}} for a published residual sum of squares.
@@ -22,8 +24,11 @@ mse <- function(...){
 
 #' @rdname mse
 #' @export
-mse.default <- function(actual, predicted, ...){
-  mse_(actual, predicted)
+mse.default <- function(actual, predicted, ..., na_rm = FALSE) {
+  .check_dots(...)
+  d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
+  if (.undefined_input(d)) return(NA_real_)
+  mse_(d$actual, d$predicted)
 }
 
 #' @rdname mse
@@ -56,8 +61,10 @@ mse.glm <- function(modelObject, ...){
 #' @description Calculates the root mean square error
 #'
 #' @param actual A vector of the labels
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
-#' @param \dots additional parameters to be passed the the s3 methods
+#' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject the model object. Currently supported \code{lm}
 #'
 #' @examples
@@ -76,8 +83,11 @@ rmse <- function(...){
 
 #' @rdname rmse
 #' @export
-rmse.default <- function(actual, predicted, ...){
-  rmse_(actual, predicted)
+rmse.default <- function(actual, predicted, ..., na_rm = FALSE) {
+  .check_dots(...)
+  d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
+  if (.undefined_input(d)) return(NA_real_)
+  rmse_(d$actual, d$predicted)
 }
 
 #' @rdname rmse

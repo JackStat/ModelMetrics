@@ -17,6 +17,10 @@ auc3_ <- function(actual, predicted, ranks) {
     .Call('_ModelMetrics_auc3_', PACKAGE = 'ModelMetrics', actual, predicted, ranks)
 }
 
+input_rows_ <- function(actual, predicted, weights, group, ng, kind, na_rm) {
+    .Call('_ModelMetrics_input_rows_', PACKAGE = 'ModelMetrics', actual, predicted, weights, group, ng, kind, na_rm)
+}
+
 confusionMatrix_ <- function(actual, predicted, cutoff, use_names = FALSE) {
     .Call('_ModelMetrics_confusionMatrix_', PACKAGE = 'ModelMetrics', actual, predicted, cutoff, use_names)
 }

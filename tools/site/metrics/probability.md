@@ -20,7 +20,7 @@ The score reflects both calibration and the ability to separate groups with diff
 
 ## Computation
 
-`brier_()` evaluates squared differences and their mean in compiled Rcpp code. Work grows linearly with the row count. There is no sort, cutoff search or grouping into probability bins. Check that the predictions lie in $[0,1]$ before calling the function.
+`brier_()` evaluates squared differences and their mean in compiled Rcpp code. Work grows linearly with the row count. There is no sort, cutoff search or grouping into probability bins. Predictions must be in $[0,1]$. With `weights`, R takes the weighted mean of the squared errors.
 
 ## History and sources
 
@@ -46,7 +46,7 @@ The geometric mean probability assigned to the observed outcomes is $e^{-L}$. Th
 
 ### Poisson counts
 
-For a count $y$ and mean $\lambda$, the theoretical loss per row is $\lambda-y\ln\lambda+\ln(y!)$. A mean of zero puts all mass on zero. This checkout applies the binary clipping bounds even with `distribution = "poisson"` and uses `log(gamma(y + 1))`, which can overflow. For general count means use `-mean(dpois(y, lambda, log = TRUE))` in R. The interactive example covers binary data.
+For a count $y$ and mean $\lambda$, the theoretical loss per row is $\lambda-y\ln\lambda+\ln(y!)$. A mean of zero puts all mass on zero. `logLoss(y, lambda, distribution = "poisson")` uses the original nonnegative means, including values above one. Check it against `-mean(dpois(y, lambda, log = TRUE))`. A positive count at zero mean has infinite loss. The lab shows the binary case.
 
 ## Computation
 
@@ -70,11 +70,11 @@ The lower the loss, the more probability the model assigns to the outcomes that 
 
 > **Follow the selected cells.** The starting rows select 0.80, 0.30, 0.70 and 0.60. Their negative logs average 0.574 nats, compared with 1.099 for a uniform three-class forecast. Row 2 costs 1.204 nats even though only the probability of B enters its loss.
 
-Use a factor with explicit levels and reorder the columns with `p[, levels(y), drop = FALSE]`. Check for complete labels, unique matching columns and probabilities in $[0,1]$ summing to one per row. Numeric indices must run from 1 through $K$. This implementation clips entries at the binary log-loss bounds and does not normalize the rows.
+Name each column for its class or pass `classes` in column order for an unnamed matrix. Each row must contain probabilities in $[0,1]$ summing to one within `1e-12`. The function clips entries at the binary log-loss bounds after validation.
 
 ## Computation
 
-R converts labels to indices and clips the matrix. `mlogLoss_()` builds an $n$ by $K$ indicator matrix in C++ and sums its product with the log probabilities. This avoids an R function call per row but uses $O(nK)$ time and extra space. A direct lookup of the observed cells would need less scratch memory. The browser example uses those lookups.
+R matches class labels and clips the matrix in $O(nK)$ time. The native routine checks the indices and reads one observed probability per row. It needs no indicator matrix.
 
 ## History and sources
 

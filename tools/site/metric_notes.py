@@ -8,8 +8,8 @@ from pathlib import Path
 from lxml import html
 
 HERE = Path(__file__).parent
-# This revision contains the audited 1.2.3 implementations and MM-50 timings.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/"
+# Link to the implementation behind the current metric chapters.
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/4e9461782ecb249afea1b0bd27a196e9d0ffe393/"
 FILES = {
     "auc": ("R/auc.R", "src/auc_.cpp"),
     "gini": ("R/gini.R", "src/gini_.cpp"),
@@ -50,43 +50,6 @@ def counts():
     <tbody><tr><th scope="row">Negative</th><td>5 true negatives (TN)</td><td>2 false negatives (FN)</td></tr>
     <tr><th scope="row">Positive</th><td>1 false positive (FP)</td><td>2 true positives (TP)</td></tr></tbody>
     </table></details>"""
-
-
-def describe_arguments(node, metric, group):
-    """Retain pkgdown's argument list and clarify the vector input conventions."""
-    descriptions = {
-        "...": "Additional arguments supplied to the selected S3 method.",
-        "modelObject": "A fitted model of a class shown in Usage. For held-out evaluation, pass aligned outcomes and predictions explicitly.",
-        "actual": "Observed outcomes in row order, with 1 for the event and 0 for a non-event.",
-        "predicted": "One finite score per row. Higher values indicate stronger evidence for the event.",
-        "beta": "Positive weight parameter. Values above 1 favor recall and values below 1 favor precision.",
-        "distribution": "Use binomial for binary outcomes. See the Poisson limitations above before scoring counts.",
-    }
-    inclusive = metric in {"mcc", "tnr", "kappa"}
-    descriptions["cutoff"] = ("Scores at or above this value predict 1." if inclusive
-                              else "Only scores strictly above this value predict 1.")
-    if group == "Regression":
-        scale = "finite nonnegative" if metric in {"msle", "rmsle"} else "finite"
-        descriptions["actual"] = f"Observed {scale} numeric values."
-        descriptions["predicted"] = f"One {scale} forecast per row in the same units and order as the observations."
-    elif group == "Multiclass":
-        descriptions["actual"] = "Use a factor with explicit class levels. Include every class in the evaluation data."
-        values = "scores" if metric == "mauc" else "probabilities with each row summing to one"
-        descriptions["predicted"] = f"A matrix or data frame of {values}. Match columns to factor levels in order."
-    elif group == "Probability scores":
-        descriptions["predicted"] = "One event probability per row, between 0 and 1 inclusive."
-        if metric == "logLoss":
-            descriptions["actual"] += " For Poisson, use nonnegative integer counts."
-            descriptions["predicted"] += " For Poisson, the intended input is the expected count."
-    elif metric == "ce":
-        return  # This topic already documents the fitted-model caveat.
-    for term in node.xpath(".//dt"):
-        name = term.text_content().strip()
-        if name in descriptions:
-            definition = term.getnext()
-            if definition is not None and definition.tag == "dd":
-                definition.clear()
-                definition.text = descriptions[name]
 
 
 def compile_notes(groups):

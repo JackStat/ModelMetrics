@@ -4,13 +4,21 @@
 \alias{mlogLoss}
 \title{Multiclass Log Loss}
 \usage{
-mlogLoss(actual, predicted)
+mlogLoss(actual, predicted, ..., classes = NULL, na_rm = FALSE)
 }
 \arguments{
 \item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
 
-\item{predicted}{matrix of predicted values. Can be \code{matrix, data.frame}}
+\item{predicted}{Numeric probability matrix or data frame with rows summing to one within 1e-12.}
+
+\item{...}{Reserved. Supply options by name.}
+
+\item{classes}{Class order. Required for unnamed matrices. Named columns match by label.
+Defaults to factor levels or sorted observed labels.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 }
 \description{
-Calculated the multi-class log loss
+Mean negative log probability of the observed class.
 }

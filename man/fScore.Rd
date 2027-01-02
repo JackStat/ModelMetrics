@@ -4,7 +4,15 @@
 \alias{fScore}
 \title{F Score}
 \usage{
-fScore(actual, predicted, cutoff = 0.5, beta = 1)
+fScore(
+  actual,
+  predicted,
+  cutoff = 0.5,
+  beta = 1,
+  ...,
+  event = NULL,
+  na_rm = FALSE
+)
 }
 \arguments{
 \item{actual}{A vector of the labels}
@@ -14,6 +22,14 @@ fScore(actual, predicted, cutoff = 0.5, beta = 1)
 \item{cutoff}{A cutoff for the predicted values}
 
 \item{beta}{the desired beta value (lower increases weight of precision over recall). Defaults to 1}
+
+\item{...}{Reserved. Supply options by name.}
+
+\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
+factor level. Character labels use factor order. Other numeric codes require an event.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 }
 \description{
 Calculates the F score and allows different specifications of the beta value (F0.5)

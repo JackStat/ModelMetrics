@@ -4,7 +4,7 @@ Run from the package root after tools/site/build.R. Requires Python 3.12+ and lx
 import base64, html, json, re, posixpath, shutil
 from pathlib import Path
 from lxml import html as H
-from metric_notes import compile_notes, describe_arguments, native_page, themed_notes
+from metric_notes import compile_notes, native_page, themed_notes
 esc=html.escape
 here=Path(__file__).parent
 assets=here/'assets'
@@ -36,7 +36,7 @@ meta={
 'credit':('Credit risk','Default probabilities','Two scorecards put every account in the same order. Their probability estimates tell a different story.','auc gini brier logLoss'),
 'fraud':('Payments','Fraud review capacity','Compare three queues of alerts and work out when the next investigation is worthwhile.','ppv recall f1Score fScore mcc'),
 'retail':('Retail','Demand forecasting','A promotion changes which forecast wins. Compare errors in units, squared loss and shortage costs.','mae mse rmse msle rmsle'),
-'routing':('Customer support','Ticket routing','Find a column-order bug in a multiclass monitoring report before retraining the model.','mauc mlogLoss')}
+'routing':('Customer support','Ticket routing','Check how matching class names keeps log loss stable when columns move.','mauc mlogLoss')}
 classics = ['classics'] + [key for key, entry in meta.items() if entry[0]=='Reproducing the Classics']
 industry = [key for key in meta if key not in classics + ['start','performance']]
 datasets = groups['Example data']
@@ -190,10 +190,13 @@ for group,listing in groups.items():
    if 'ref-description' in e.get('class',''):continue
    if not e.xpath('.//h2'):continue
    head=e.xpath('.//h2')[0];key=head.get('id')
-   if key=='arguments':describe_arguments(e,k,group)
    if key=='ref-usage' and 'S3 method' in e.text_content():
     u=e.xpath('.//code')[0].text_content()
-    default=next(line for line in u.splitlines() if 'actual' in line)
+    default=u[u.index('actual'):] if 'actual' in u else ''
+    if default:
+     signature=u[:u.index('actual')].splitlines()[-1]
+     default=signature+default.split(')',1)[0]+')'
+    else:default=u.splitlines()[0]
     parts[key]=f'<h2 id="ref-usage">Usage</h2><pre class="sourceCode"><code>{esc(default)}</code></pre><details><summary>All fitted-model methods</summary>'+ser(e.xpath('.//pre')[0])+'</details>'
    else:parts[key]=ser(e)
   if k in chapters:

@@ -3,8 +3,12 @@
 #' @description Calculates the GINI coefficient for a binary classifcation model
 #'
 #' @param actual A vector of the labels. Can be \code{numeric, character, or factor}
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
-#' @param \dots additional parameters to be passed the the s3 methods
+#' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
 #'
 #' @examples
@@ -25,14 +29,11 @@ gini <- function(...){
 #' @rdname gini
 #' @importFrom data.table fsort
 #' @export
-gini.default <- function(actual, predicted, ...){
-
-  df1 <- data.frame(actual = actual, predicted = predicted)
-  df2 <- data.frame(actual = actual, predicted = actual)
-  df1 <- df1[order(-df1$predicted),]
-  df2 <- df2[order(-df2$actual),]
-  gini <- gini_(df1$actual)/gini_(df2$actual)
-  return(gini)
+gini.default <- function(actual, predicted, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .scalar_inputs(actual, predicted, "score", event = event, na_rm = na_rm)
+  if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
+  gini_(d$actual[order(-d$predicted)]) / gini_(d$actual[order(-d$actual)])
 }
 
 #' @rdname gini
