@@ -103,12 +103,14 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
   .check_average(average)
   d <- .class_inputs(actual, predicted, classes, na_rm, FALSE, weights)
   areas <- .class_areas(d)
-  if (anyNA(areas$auc)) {
+  auc <- areas$auc[1L, ]
+  names(auc) <- d$classes
+  if (anyNA(auc)) {
     reason <- if (!d$n_retained) "empty inputs" else if (!d$weight_sum) "zero_weight" else
-      paste("one_class in", paste(d$classes[is.na(areas$auc)], collapse = ", "))
+      paste("one_class in", paste(d$classes[is.na(auc)], collapse = ", "))
     warning("Metric undefined for ", reason, call. = FALSE)
   }
-  list(mauc = .mean_area(areas, average), auc = areas$auc)
+  list(mauc = .mean_areas(areas, average), auc = auc)
 }
 
 .check_average <- function(average) {
@@ -116,44 +118,22 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
     stop('average must be "macro" or "prevalence"')
 }
 
-# One-vs-rest areas and class masses in class order. AUC consumes one score
-# column at a time. Keep the physical order and a shared row index instead of
-# copying a second score matrix.
-.class_areas <- function(d, rows = .group_rows(d)[[1L]]) {
-  w <- .take(d$weights, rows)
-  if (!is.null(w)) {
-    if (any(w == 0)) {
-      rows <- if (is.null(rows)) which(w > 0) else rows[w > 0]
-      w <- w[w > 0]
-    }
-    # Equal positive weights cancel from all pairs and class shares.
-    if (all(w == w[1L])) w <- NULL
-  }
-  actual <- .take(d$index, rows)
-  mass <- tabulate(actual, nbins = length(d$classes))
-  values <- rep.int(NA_real_, length(mass))
-  names(values) <- d$classes
-  for (j in which(mass > 0 & mass < length(actual))) {
-    member <- actual == j
-    column <- d$columns[j]
-    score <- if (is.data.frame(d$scores)) .take(d$scores[[column]], rows) else
-      if (is.null(rows)) d$scores[, column] else d$scores[rows, column]
-    if (is.null(w)) {
-      values[j] <- auc_(member, score)
-    } else {
-      values[j] <- weighted_auc_(member, score, w)
-      mass[j] <- sum(w[member])
-    }
-  }
-  list(auc = values, mass = mass)
+# One-vs-rest areas, rows and weight, with a row per group and a column per
+# class. Scores stay where they are. Only class codes and weights move.
+.class_areas <- function(d, threads = 1L) {
+  d <- .arrange(d, c("index", "weights"), index = TRUE)
+  class_areas_(d$index, d$scores, d$columns, d$weights, d$ends, d$rows, threads)
 }
 
-.mean_area <- function(areas, average) {
-  if (anyNA(areas$auc)) return(NA_real_)
-  if (average == "macro") return(mean(areas$auc))
-  # Scale first so even subnormal class weights can contribute to the mean.
-  shares <- areas$mass / max(areas$mass)
-  sum(shares * areas$auc) / sum(shares)
+.mean_areas <- function(areas, average) {
+  vapply(seq_len(nrow(areas$auc)), function(g) {
+    auc <- areas$auc[g, ]
+    if (anyNA(auc)) return(NA_real_)
+    if (average == "macro") return(mean(auc))
+    # Scale first so even subnormal class weights can contribute to the mean.
+    shares <- areas$weight[g, ] / max(areas$weight[g, ])
+    sum(shares * auc) / sum(shares)
+  }, numeric(1))
 }
 
 #' @title Confusion Matrix

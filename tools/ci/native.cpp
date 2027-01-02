@@ -9,9 +9,12 @@
 #include "core/loss.hpp"
 #include "core/ordering.hpp"
 #include "core/residuals.hpp"
+#include "core/areas.hpp"
 #include "core/auc.hpp"
 #include "core/scan.hpp"
 #include "core/weighted_auc.hpp"
+#include "core/workers.hpp"
+#include <atomic>
 #include <limits>
 #include <numeric>
 #include <random>
@@ -549,4 +552,142 @@ TEST_CASE("counting unit rows settles to the weighted calibration sums") {
             CHECK(counted[b].observed.value() == weighed[b].observed.value());
         }
     }
+}
+
+TEST_CASE("an area is the same through every route and with the classes swapped") {
+    using namespace modelmetrics;
+    std::mt19937_64 random(24);
+    for (int trial = 0; trial < 300; ++trial) {
+        const int n = 2 + static_cast<int>(random() % (trial % 3 ? 40 : 3000));
+        std::vector<double> x(n), negated(n), equal(n), w(n), whole;
+        std::vector<int> y(n);
+        for (int i = 0; i < n; ++i) {
+            x[i] = static_cast<double>(random() % 50) / 7;
+            negated[i] = -x[i];
+            y[i] = i < 2 ? i : random() % 3 == 0;
+            w[i] = i < 2 ? 1 : static_cast<double>(random() % 4);
+            equal[i] = w[i] > 0 ? 3 : 0;
+        }
+        const Others<const int*> swapped = {y.data()};
+        const double plain = pair_area(y.data(), x.data(), nullptr, n);
+        CHECK(pair_area(swapped, x.data(), nullptr, n) == pair_area(y.data(), negated.data(), nullptr, n));
+        CHECK(pair_area(swapped, x.data(), nullptr, n) == Approx(1 - plain).epsilon(1e-14));
+        CHECK(pair_area(swapped, x.data(), w.data(), n) ==
+              Approx(pair_area(y.data(), negated.data(), w.data(), n)).epsilon(1e-14));
+        // Repeat each row by its weight, and drop the rows without any.
+        std::vector<double> repeated, kept;
+        std::vector<int> repeated_y, kept_y;
+        for (int i = 0; i < n; ++i) for (int j = 0; j < w[i]; ++j) {
+            repeated.push_back(x[i]);
+            repeated_y.push_back(y[i]);
+            if (j) continue;
+            kept.push_back(x[i]);
+            kept_y.push_back(y[i]);
+        }
+        CHECK(pair_area(y.data(), x.data(), w.data(), n) ==
+              Approx(pair_area(repeated_y.data(), repeated.data(), nullptr, static_cast<int>(repeated.size()))).epsilon(1e-14));
+        CHECK(pair_area(y.data(), x.data(), equal.data(), n) ==
+              pair_area(kept_y.data(), kept.data(), nullptr, static_cast<int>(kept.size())));
+    }
+    const int y[] = {0, 1, 1};
+    const double x[] = {1, std::numeric_limits<double>::quiet_NaN(), 2};
+    CHECK_THROWS_AS(pair_area(y, x, nullptr, 3), std::invalid_argument);
+    const int code[] = {2, 1, 2, 3};
+    const Members second = {code, 2};
+    CHECK((second[0] && !second[1] && second[2] && !second[3]));
+}
+
+TEST_CASE("every task runs once on any number of workers", "[workers]") {
+    using namespace modelmetrics;
+    for (int workers : {0, 1, 2, 4, 8, 30}) for (int n : {0, 1, 2, 7, 1000}) {
+        std::vector<int> count(n);
+        std::vector<char> home(n);
+        const auto here = std::this_thread::get_id();
+        std::atomic<int> astray(0);
+        run_tasks(n, workers, [&](int i, bool main) {
+            ++count[i];
+            if (main != (std::this_thread::get_id() == here)) ++astray;
+        });
+        CHECK(std::count(count.begin(), count.end(), 1) == n);
+        CHECK(astray == 0);
+    }
+}
+
+TEST_CASE("the first exception reaches the caller after every worker ends", "[workers]") {
+    using namespace modelmetrics;
+    for (int workers : {1, 2, 8}) for (int bad : {0, 500, 999}) {
+        std::atomic<int> running(0), done(0);
+        auto task = [&](int i, bool) {
+            ++running;
+            const struct Leave { std::atomic<int>& running; ~Leave() { --running; } } leave = {running};
+            if (i == bad) throw std::invalid_argument("bad group");
+            ++done;
+        };
+        CHECK_THROWS_WITH(run_tasks(1000, workers, task), "bad group");
+        CHECK(running == 0);
+        CHECK(done < 1000);
+    }
+}
+
+namespace {
+// Starts two threads, then reports that the system has none left.
+struct Scarce {
+    static int left;
+    std::thread thread;
+    template<class... Args> explicit Scarce(Args&&... args) {
+        if (!left--) throw std::system_error(std::make_error_code(std::errc::resource_unavailable_try_again));
+        thread = std::thread(std::forward<Args>(args)...);
+    }
+    void join() { thread.join(); }
+};
+int Scarce::left = 0;
+}
+
+TEST_CASE("the work is finished if the system refuses a thread", "[workers]") {
+    for (int left : {0, 1, 2}) {
+        Scarce::left = left;
+        std::vector<int> count(5000);
+        modelmetrics::run_tasks<Scarce>(5000, 8, [&](int i, bool) { ++count[i]; });
+        CHECK(std::count(count.begin(), count.end(), 1) == 5000);
+    }
+}
+
+TEST_CASE("workers score groups with the same bits as one thread", "[workers]") {
+    using namespace modelmetrics;
+    std::mt19937_64 random(8);
+    std::uniform_real_distribution<double> u;
+    const int n = 60000, groups = 37;
+    std::vector<double> x(n), w(n), y(n);
+    for (int i = 0; i < n; ++i) {
+        x[i] = u(random);
+        y[i] = u(random) < x[i];
+        w[i] = u(random) + .1;
+    }
+    auto run = [&](int workers) {
+        std::vector<double> out(3 * groups);
+        run_tasks(groups, workers, [&](int g, bool) {
+            const int first = n / groups * g, size = n / groups;
+            Residuals gaps(false, true, false);
+            for (int s = 0; s < size; s += block_rows)
+                gaps.add(&y[first + s], &x[first + s], &w[first + s], std::min(block_rows, size - s));
+            out[3 * g] = pair_area(&y[first], &x[first], nullptr, size);
+            out[3 * g + 1] = pair_area(&y[first], &x[first], &w[first], size);
+            out[3 * g + 2] = gaps.square.mean(1);
+        });
+        return out;
+    };
+    const std::vector<double> one = run(1);
+    for (int workers : {2, 4, 8}) for (int again = 0; again < 5; ++again) CHECK(run(workers) == one);
+}
+
+TEST_CASE("small work stays on one thread", "[workers]") {
+    using namespace modelmetrics;
+    CHECK(worker_count(1, 100, 1e9) == 1);
+    CHECK(worker_count(8, 1, 1e9) == 1);
+    CHECK(worker_count(8, 3, 1e9) == 3);
+    CHECK(worker_count(8, 100, 1e9) == 8);
+    CHECK(worker_count(8, 100, 2 * rows_per_worker - 1) == 1);
+    CHECK(worker_count(8, 100, 2 * rows_per_worker) == 2);
+    CHECK(worker_count(8, 100, 5.5 * rows_per_worker) == 5);
+    CHECK(worker_count(8, 0, 0) == 1);
 }

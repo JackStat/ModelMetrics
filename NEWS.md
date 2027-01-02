@@ -123,6 +123,9 @@
   processors handle quickly. Curves, gains and cutoff tables no longer copy the
   data first, and reports with many cutoffs don't sort it. The last digit of a
   result can change.
+* `modelMetrics()` and `binaryMetrics()` have a `threads` argument for reports
+  with `group_by` or class columns. It defaults to 1, and the result is the same
+  for any number of threads.
 * The package no longer imports data.table.
 
 # ModelMetrics 1.2.0

@@ -40,3 +40,5 @@ Rscript --vanilla tools/mm-22/verify.R > artifacts/review/calibration.txt
 cat artifacts/review/calibration.txt
 Rscript --vanilla tools/mm-23/verify.R > artifacts/review/block-kernels.txt
 cat artifacts/review/block-kernels.txt
+Rscript --vanilla tools/mm-24/verify.R > artifacts/review/threads.txt
+cat artifacts/review/threads.txt

@@ -17,7 +17,7 @@
   if (stream) {
     raw <- list(counts = d$cells, sorts = integer(ng), blocks = list())
   } else {
-    raw <- .order_scores(d, lower, cutoff, inclusive, keep_blocks, keep_counts)
+    raw <- .order_scores(.arrange(d), lower, cutoff, inclusive, keep_blocks, keep_counts)
   }
   counts <- raw$counts
   colnames(counts) <- c("tp", "fp", "fn", "tn")

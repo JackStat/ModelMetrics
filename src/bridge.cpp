@@ -1,7 +1,6 @@
 #include <Rcpp.h>
 #include <climits>
 #include <vector>
-#include "core/calibration.hpp"
 #include "core/counts.hpp"
 #include "core/loss.hpp"
 #include "core/residuals.hpp"
@@ -141,7 +140,7 @@ double log_loss_(SEXP actual, SEXP predicted, SEXP weights, SEXP keep,
     const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
     modelmetrics::MeanLoss mean(total);
     double infinite = 0;
-    modelmetrics::each_block(y, x, unit ? nullptr : &w, kept, n,
+    modelmetrics::each_block(y, x, unit ? nullptr : &w, kept, 0, n, Rcpp::checkUserInterrupt,
         [&](const double* a, const double* b, const double* mass, int m) {
             double loss[modelmetrics::block_rows];
             if (poisson) for (int i = 0; i < m; ++i) loss[i] = -R::dpois(a[i], b[i], true);
@@ -165,7 +164,7 @@ Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights, S
     const bool unit = Rf_isNull(weights);
     const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
     modelmetrics::Residuals sums(absolute, squared, logarithmic);
-    modelmetrics::each_block(y, x, unit ? nullptr : &w, kept, n,
+    modelmetrics::each_block(y, x, unit ? nullptr : &w, kept, 0, n, Rcpp::checkUserInterrupt,
         [&](const double* a, const double* b, const double* mass, int m) {
             sums.add(a, b, mass, m);
         });
@@ -175,53 +174,4 @@ Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights, S
         Rcpp::_["rmse"] = sums.square.mean(total, true), Rcpp::_["brier"] = mse,
         Rcpp::_["msle"] = sums.logarithm.mean(total),
         Rcpp::_["rmsle"] = sums.logarithm.mean(total, true));
-}
-
-// Each index list selects one group's retained rows, and NULL selects every
-// row. The shared scan has already checked the domains. Keep the bin table
-// only on request.
-// [[Rcpp::export(rng = false)]]
-Rcpp::List calibration_bins_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::List groups,
-                             Rcpp::NumericVector edges, bool keep_bins) {
-    const R_xlen_t n = Rf_xlength(actual), k = edges.size() - 1;
-    if (k < 1 || k > INT_MAX || groups.size() > INT_MAX / (keep_bins ? k : 1) ||
-        edges[0] != 0 || edges[k] != 1)
-        Rcpp::stop("Invalid calibration dimensions");
-    const bool unit = Rf_isNull(weights);
-    const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
-    const int ng = groups.size();
-    Rcpp::NumericMatrix bins(keep_bins ? ng * k : 0, 6);
-    Rcpp::NumericVector ece(ng, NA_REAL), oe(ng, NA_REAL);
-    for (int g = 0; g < ng; ++g) {
-        const bool every = Rf_isNull(groups[g]);
-        Rcpp::IntegerVector rows;
-        if (!every) rows = groups[g];
-        modelmetrics::Calibration table(edges.begin(), k);
-        for (R_xlen_t i = 0, size = every ? n : rows.size(); i < size; ++i) {
-            if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
-            if (!every && (rows[i] == NA_INTEGER || rows[i] < 1 || rows[i] > n))
-                Rcpp::stop("Invalid group index");
-            const R_xlen_t j = every ? i : rows[i] - 1;
-            if (unit) table.count(y[j] == 1, x[j]);
-            else if (w[j] > 0) table.add(y[j] == 1, x[j], w[j]);
-        }
-        if (unit) table.settle();
-        const bool scored = table.total().rows > 0;
-        if (scored) {
-            ece[g] = table.ece();
-            const double ratio = table.oe();
-            if (!ISNAN(ratio)) oe[g] = ratio;
-        }
-        for (int b = 0; keep_bins && b < k; ++b) {
-            const modelmetrics::CalibrationBin& bin = table[b];
-            const R_xlen_t row = g * k + b;
-            bins(row, 0) = bin.rows;
-            bins(row, 1) = bin.events;
-            bins(row, 2) = bin.weight.value();
-            bins(row, 3) = scored ? bin.weight.over(table.total().weight) : NA_REAL;
-            bins(row, 4) = bin.rows ? bin.mean_predicted() : NA_REAL;
-            bins(row, 5) = bin.rows ? bin.event_rate() : NA_REAL;
-        }
-    }
-    return Rcpp::List::create(Rcpp::_["bins"] = bins, Rcpp::_["ece"] = ece, Rcpp::_["oe"] = oe);
 }

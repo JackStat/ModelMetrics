@@ -17,20 +17,44 @@ residual_means_ <- function(actual, predicted, weights, keep, total, absolute, s
     .Call('_ModelMetrics_residual_means_', PACKAGE = 'ModelMetrics', actual, predicted, weights, keep, total, absolute, squared, logarithmic)
 }
 
-calibration_bins_ <- function(actual, predicted, weights, groups, edges, keep_bins) {
-    .Call('_ModelMetrics_calibration_bins_', PACKAGE = 'ModelMetrics', actual, predicted, weights, groups, edges, keep_bins)
-}
-
 observed_probabilities_ <- function(column, predicted) {
     .Call('_ModelMetrics_observed_probabilities_', PACKAGE = 'ModelMetrics', column, predicted)
 }
 
-threshold_counts_ <- function(actual, predicted, weights, groups, cutoff, inclusive, keep_blocks, keep_counts = FALSE, lower = FALSE) {
-    .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', actual, predicted, weights, groups, cutoff, inclusive, keep_blocks, keep_counts, lower)
+complete_rows_ <- function(predicted) {
+    .Call('_ModelMetrics_complete_rows_', PACKAGE = 'ModelMetrics', predicted)
 }
 
-curve_points_ <- function(blocks, left, right, points = TRUE) {
-    .Call('_ModelMetrics_curve_points_', PACKAGE = 'ModelMetrics', blocks, left, right, points)
+first_rows_ <- function(id) {
+    .Call('_ModelMetrics_first_rows_', PACKAGE = 'ModelMetrics', id)
+}
+
+number_keys_ <- function(keys) {
+    .Call('_ModelMetrics_number_keys_', PACKAGE = 'ModelMetrics', keys)
+}
+
+arrange_rows_ <- function(columns, group, ng, keep, n, index) {
+    .Call('_ModelMetrics_arrange_rows_', PACKAGE = 'ModelMetrics', columns, group, ng, keep, n, index)
+}
+
+group_metrics_ <- function(actual, predicted, weights, ends, total, ranked, lower, brier, log_loss, threads) {
+    .Call('_ModelMetrics_group_metrics_', PACKAGE = 'ModelMetrics', actual, predicted, weights, ends, total, ranked, lower, brier, log_loss, threads)
+}
+
+class_areas_ <- function(code, scores, columns, weights, ends, rows, threads) {
+    .Call('_ModelMetrics_class_areas_', PACKAGE = 'ModelMetrics', code, scores, columns, weights, ends, rows, threads)
+}
+
+calibration_bins_ <- function(actual, predicted, weights, ends, edges, keep_bins, threads = 1L) {
+    .Call('_ModelMetrics_calibration_bins_', PACKAGE = 'ModelMetrics', actual, predicted, weights, ends, edges, keep_bins, threads)
+}
+
+threshold_counts_ <- function(actual, predicted, weights, ends, cutoff, inclusive, keep_blocks, keep_counts = FALSE, lower = FALSE, range = NULL, threads = 1L) {
+    .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', actual, predicted, weights, ends, cutoff, inclusive, keep_blocks, keep_counts, lower, range, threads)
+}
+
+curve_points_ <- function(blocks, left, right) {
+    .Call('_ModelMetrics_curve_points_', PACKAGE = 'ModelMetrics', blocks, left, right)
 }
 
 gains_points_ <- function(blocks) {

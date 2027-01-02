@@ -25,14 +25,17 @@
     # Match stored codes and numbers, never the printed labels.
     if (is.factor(x)) x <- as.integer(x)
     else if (inherits(x, c("Date", "POSIXct", "difftime"))) x <- unclass(x)
-    values <- unique(x)
-    if (any(is.infinite(values))) stop("Nonfinite group key ", names(group)[j])
-    code <- match(x, values[!is.na(values)])
+    code <- if (is.integer(x) && !is.object(x)) number_keys_(x)
+    if (is.null(code)) {
+      values <- unique(x)
+      if (any(is.infinite(values))) stop("Nonfinite group key ", names(group)[j])
+      code <- match(x, values[!is.na(values)])
+    }
     if (!na_rm && anyNA(code))
       stop("Missing ", names(group)[j], " at row ", which(is.na(code))[1L])
     id <- if (is.null(id)) code else .pair_codes(id, code)
   }
-  list(id = id, keys = group[match(seq_len(max(id, 0L, na.rm = TRUE)), id), , drop = FALSE])
+  list(id = id, keys = group[first_rows_(id), , drop = FALSE])
 }
 
 # Number the pairs of two codes in order of first use. A missing part leaves
@@ -46,17 +49,23 @@
   match(pair, values[!is.na(values)])
 }
 
-# One index of retained rows per group, in original row order. The mask is NULL
-# if the scan kept every row. Without groups, NULL then also stands for the index.
-.group_rows <- function(d) {
-  keep <- if (!is.null(d$keep)) which(d$keep)
-  if (is.null(d$id)) return(list(keep))
-  id <- .take(d$id, keep)
-  groups <- structure(id, levels = as.character(seq_len(nrow(d$keys))), class = "factor")
-  unname(split(if (is.null(keep)) seq_along(id) else keep, groups))
+# Put the retained rows of each group next to each other, in their original
+# order. `ends` holds the last row of each group, so native code can score a
+# group in place. Inputs without groups or dropped rows are already in order.
+# `rows` has the original row numbers if `index` asks for them, or NULL if
+# nothing moved.
+.arrange <- function(d, columns = c("actual", "predicted", "weights"), index = FALSE) {
+  if (!is.null(d$weights)) d$weights <- as.numeric(d$weights)
+  if (is.null(d$id) && is.null(d$keep)) {
+    d$ends <- length(d$actual)
+    return(d)
+  }
+  z <- arrange_rows_(d[columns], d$id, nrow(d$keys), d$keep, length(d$actual), index)
+  d[columns] <- z$columns
+  d$ends <- z$ends
+  d$rows <- z$rows
+  d
 }
-
-.take <- function(x, rows) if (is.null(rows)) x else x[rows]
 
 # data.frame() checks and converts each column, which costs more than the
 # calculation on small inputs. Use this for aligned plain columns.
@@ -64,15 +73,13 @@
   structure(columns, row.names = .set_row_names(length(columns[[1L]])), class = "data.frame")
 }
 
-# Copy each group's rows once for the scalar kernels. An ungrouped request
-# uses the inputs and mask in place.
-.group_parts <- function(d, rows) {
-  if (is.null(d$id)) return(list(d))
-  lapply(seq_along(rows), function(g) {
-    i <- rows[[g]]
-    list(actual = d$actual[i], predicted = d$predicted[i], weights = d$weights[i],
-         keep = NULL, n_retained = length(i), weight_sum = d$weight_sum[g])
-  })
+# CRAN allows a package two cores while it is checked.
+.check_threads <- function(threads) {
+  if (!.plain_numeric(threads) || length(threads) != 1L || !is.finite(threads) ||
+      threads < 1 || threads != floor(threads))
+    stop("threads must be a whole number of at least 1")
+  limited <- !tolower(Sys.getenv("_R_CHECK_LIMIT_CORES_")) %in% c("", "false")
+  as.integer(min(threads, if (limited) 2L else 1024L))
 }
 
 .metric_inputs <- function(actual, predicted, kind, weights = NULL, group = NULL,
@@ -168,6 +175,8 @@
       keys[!is.finite(keys) | as.character(keys) != labels] <- NA_real_
     }
     index <- match(actual, keys)
+  } else if (is.factor(actual)) {
+    index <- match(levels(actual), labels)[as.integer(actual)]
   } else {
     index <- match(as.character(actual), labels)
   }
@@ -202,9 +211,7 @@
     observed <- rep.int(1L, length(actual))
     observed[is.na(map$index)] <- NA_integer_
   } else {
-    if (any(is.infinite(predicted))) stop("predicted must be finite")
-    selected <- rep.int(0L, nrow(predicted))
-    selected[rowSums(is.na(predicted)) > 0] <- NA_integer_
+    selected <- complete_rows_(predicted)
     observed <- map$index
   }
   d <- .metric_inputs(observed, selected, "regression", weights, group, na_rm = na_rm)

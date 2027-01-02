@@ -73,10 +73,10 @@ public:
 
 // Finite binary inputs with positive mass in each class. The bridge checks
 // lengths and determines the class maxima before any score comparisons.
-inline double weighted_auc(const double* y, const double* x, const double* w, int n,
-                           double max_event, double max_other) {
+template<class Y, class X>
+double weighted_auc(Y y, const X* x, const double* w, int n, double max_event, double max_other) {
     const weighted::Scale event(weighted::shift(max_event)), other(weighted::shift(max_other));
-    auto read = [&](int i) { return Case{x[i], y[i] == 1 ? event(w[i]) : -other(w[i])}; };
+    auto read = [&](int i) { return Case{static_cast<double>(x[i]), y[i] == 1 ? event(w[i]) : -other(w[i])}; };
     bool up = true, down = true;
     for (int i = 1; i < n && (up || down); ++i) {
         up &= x[i - 1] <= x[i];

@@ -73,6 +73,10 @@ The [MM-23 performance review](../mm-23/README.md) compares both paths of
 every block kernel with direct sums and average ranks. Its results are in
 `block-kernels.txt`. The native job also times three kernels on the hosted
 processor and lists the loops the compiler vectorized, in `kernels-x86`.
+The [MM-24 thread review](../mm-24/README.md) checks grouped and multiclass
+values on 1, 2, 4 and 8 threads against direct calculations. Its results are in
+`threads.txt`. The native job runs the worker tests with the thread sanitizer
+and times the scheduler next to OpenMP, also in `kernels-x86`.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

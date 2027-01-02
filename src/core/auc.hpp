@@ -34,10 +34,11 @@ struct PairCredit {
     }
 };
 
+// `y` is anything indexed by row that equals 1 for an event.
 // Inputs have finite scores, binary labels and both classes. Traverse rows in
 // ascending score order, either directly or through a sorted index.
 template<class Y, class X, class Row>
-double scan_auc(const Y* y, const X* x, int n, Row row) {
+double scan_auc(Y y, const X* x, int n, Row row) {
     PairCredit credit;
     for (int i = 0; i < n; ) {
         const X score = x[row(i)];
@@ -98,7 +99,7 @@ inline double pair_share(std::int64_t twice, std::int64_t events, std::int64_t o
 
 // The fallback for every input: copy the scores of each class and sort them.
 template<class Y, class X>
-double sorted_auc(const Y* y, const X* x, int n) {
+double sorted_auc(Y y, const X* x, int n) {
     int events = 0;
     for (int i = 0; i < n; ++i) events += y[i] == 1;
     std::vector<X> scores(n);
@@ -115,7 +116,7 @@ inline double histogram_auc(const std::vector<AucCounts>& bins, int n) {
 }
 
 template<class Y, class X>
-bool grid_auc(const Y* y, const X* x, int n, double& result) {
+bool grid_auc(Y y, const X* x, int n, double& result) {
     std::vector<AucCounts> bins(10001);
     std::vector<double> seen(bins.size());
     for (int i = 0; i < n; ++i) {
@@ -133,7 +134,7 @@ bool grid_auc(const Y* y, const X* x, int n, double& result) {
 }
 
 template<class Y, class X>
-bool sparse_auc(const Y* y, const X* x, int n, double& result) {
+bool sparse_auc(Y y, const X* x, int n, double& result) {
     std::unordered_map<X, AucCounts> bins;
     std::vector<X> keys;
     for (int i = 0; i < n; ++i) {
@@ -154,7 +155,7 @@ bool sparse_auc(const Y* y, const X* x, int n, double& result) {
 // Copy the scores of each class into buckets, so that a bucket is read from
 // one short stretch of memory. Ties always share a bucket.
 template<class Y, class X>
-bool partition_auc(const Y* y, const X* x, int n, double& result) {
+bool partition_auc(Y y, const X* x, int n, double& result) {
     const auto range = std::minmax_element(x, x + n);
     Buckets bucket;
     if (!bucket.set(*range.first, *range.second, std::min(65536, n / 32 + 1))) return false;
@@ -188,7 +189,7 @@ bool partition_auc(const Y* y, const X* x, int n, double& result) {
 }
 
 template<class Y, class X>
-AucResult fast_auc(const Y* y, const X* x, int n) {
+AucResult fast_auc(Y y, const X* x, int n) {
     bool up = true, down = true;
     for (int i = 1; i < n && (up || down); ++i) {
         up &= x[i - 1] <= x[i];

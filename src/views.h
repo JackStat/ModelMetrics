@@ -15,16 +15,17 @@ public:
     Input(SEXP x, R_xlen_t n) {
         if (Rf_xlength(x) != n || Rf_isObject(x) || !Rf_isNull(Rf_getAttrib(x, R_DimSymbol)))
             Rcpp::stop("Expected aligned plain vectors of the same length");
-        switch (TYPEOF(x)) {
-        case REALSXP: real = REAL(x); break;
-        case INTSXP: integer = INTEGER(x); break;
-        case LGLSXP: integer = LOGICAL(x); break;
-        default: Rcpp::stop("Expected a numeric or logical vector");
-        }
+        open(x, 0);
     }
+    // One column of a matrix with n rows. The caller has checked its shape.
+    Input(SEXP matrix, R_xlen_t n, int column) { open(matrix, n * column); }
     double operator[](R_xlen_t i) const {
         if (real) return real[i];
         return integer[i] == NA_INTEGER ? NA_REAL : static_cast<double>(integer[i]);
+    }
+    // Call f with a typed pointer to row `start`.
+    template<class F> auto at(R_xlen_t start, F f) const -> decltype(f(real)) {
+        return real ? f(real + start) : f(integer + start);
     }
     // Rows [start, start + n). Double storage is read in place, and other
     // types are converted into the caller's buffer.
@@ -34,20 +35,31 @@ public:
         for (int i = 0; i < n; ++i) buffer[i] = x[i] == NA_INTEGER ? NA_REAL : x[i];
         return buffer;
     }
+private:
+    void open(SEXP x, R_xlen_t start) {
+        switch (TYPEOF(x)) {
+        case REALSXP: real = REAL(x) + start; break;
+        case INTSXP: integer = INTEGER(x) + start; break;
+        case LGLSXP: integer = LOGICAL(x) + start; break;
+        default: Rcpp::stop("Expected a numeric or logical vector");
+        }
+    }
 };
 
-// Visit the kept rows of positive weight in order, in full blocks apart from
-// the last. Blocks follow the surviving rows, so dropped rows cannot change
-// the rounding of a sum. `f` gets NULL weights for unit mass.
-template<class F>
+// Visit the kept rows of positive weight among `n` rows from `first`, in order
+// and in full blocks apart from the last. Blocks follow the surviving rows, so
+// dropped rows cannot change the rounding of a sum. `f` gets NULL weights for
+// unit mass. `poll` runs now and then, and may stop the loop with an exception.
+template<class Poll, class F>
 void each_block(const Input& y, const Input& x, const Input* w, const int* keep,
-                R_xlen_t n, F f) {
+                R_xlen_t first, R_xlen_t n, Poll poll, F f) {
     double a[block_rows], b[block_rows], c[block_rows];
     double ys[block_rows], xs[block_rows], ws[block_rows];
     int held = 0;
-    for (R_xlen_t start = 0; start < n; start += block_rows) {
-        if ((start & 65535) == 0) Rcpp::checkUserInterrupt();
-        const int m = static_cast<int>(std::min<R_xlen_t>(block_rows, n - start));
+    for (R_xlen_t done = 0; done < n; done += block_rows) {
+        if ((done & 65535) == 0) poll();
+        const R_xlen_t start = first + done;
+        const int m = static_cast<int>(std::min<R_xlen_t>(block_rows, n - done));
         const double* yb = y.block(start, m, a);
         const double* xb = x.block(start, m, b);
         const double* wb = w ? w->block(start, m, c) : nullptr;

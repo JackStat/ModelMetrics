@@ -116,12 +116,11 @@ test_that("invalid inputs fail before counting, even on omitted and zero weight 
   expect_error(.threshold_sweep(0:1, 0:1, .5, rep(1e308, 2)), "overflow")
 })
 
-test_that("native counting rejects malformed indices, vectors and nonfinite cutoffs", {
+test_that("native counting rejects malformed groups, vectors and nonfinite cutoffs", {
   call_counts <- function(y = 0L, x = .1, rows = 1L, cut = .5) {
-    threshold_counts_(y, x, 1, list(rows), cut, FALSE, FALSE)
+    threshold_counts_(y, x, 1, rows, cut, FALSE, FALSE)
   }
-  expect_error(call_counts(rows = 0L), "index")
-  expect_error(call_counts(rows = 2L), "index")
+  for (rows in list(0L, 2L, 1, NA_integer_, integer(), c(2L, 1L))) expect_error(call_counts(rows = rows), "stretches")
   expect_error(call_counts(y = 2L), "row")
   expect_error(call_counts(x = Inf), "row")
   expect_error(call_counts(x = numeric()), "aligned")

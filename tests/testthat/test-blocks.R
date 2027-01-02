@@ -125,19 +125,20 @@ test_that("a forecast on an edge opens its bin in short and long lists", {
 })
 
 test_that("only a request for curves builds their points", {
-  built <- logical()
+  built <- 0
   real <- curve_points_
-  local_mocked_bindings(curve_points_ = function(blocks, left, right, points) {
-    built <<- c(built, points)
-    real(blocks, left, right, points)
+  local_mocked_bindings(curve_points_ = function(...) {
+    built <<- built + 1
+    real(...)
   }, .package = "ModelMetrics")
   y <- c(0, 1, 0, 1)
   p <- c(.1, .5, .5, .9)
   modelMetrics(y, p, c("ks", "pauc"))
   modelMetrics(y, p, "ks", details = "gains")
+  expect_identical(built, 0)
   modelMetrics(y, p, "ks", details = "curves")
   ranking_curves(y, p)
-  expect_identical(built, c(FALSE, FALSE, TRUE, TRUE))
+  expect_identical(built, 2)
 })
 
 test_that("the partition and the full sort agree on uneven scores", {
@@ -151,10 +152,8 @@ test_that("the partition and the full sort agree on uneven scores", {
       curve <- ranking_curves(d$y, x, weights = w)
       expect_equal(curve$auc, auc(d$y, x, weights = w), tolerance = 1e-12)
       expect_false(is.unsorted(-curve$points$threshold))
-      numbers <- .curve_summary(cbind(curve$points$threshold, c(0, diff(curve$points$fp)),
-                                      c(0, diff(curve$points$tp)))[-1, ], "higher", c(0, 1), FALSE)
-      expect_null(numbers$points)
-      expect_equal(numbers[-1], curve[names(numbers)[-1]], tolerance = 1e-12)
+      numbers <- modelMetrics(d$y, x, names(curve)[2:8], weights = w)$summary[-(1:3)]
+      expect_equal(as.list(numbers), curve[names(numbers)], tolerance = 1e-12)
     }
   }
 })
