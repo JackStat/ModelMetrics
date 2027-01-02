@@ -219,6 +219,7 @@ test_that("probability rows allow single-precision rounding and nothing coarser"
   expect_gt(max(abs(rowSums(q) - 1)), 1e-9)
   expect_equal(mlogLoss(y, q), -mean(log(c(.7, .7, 17/30))), tolerance = 1e-7)
   expect_equal(mlogLoss(y, as.data.frame(q)), mlogLoss(y, q))
+  expect_equal(modelMetrics(y, q, "mlogLoss", type = "probability")$summary$mlogLoss, mlogLoss(y, q))
   shift <- function(by) replace(p, 1, .7 + by)
   for (by in c(-9e-7, 9e-7)) expect_equal(mlogLoss(y, shift(by)), mlogLoss(y, p), tolerance = 1e-6)
   for (by in c(-2e-6, 2e-6, 1e-4)) expect_error(mlogLoss(y, shift(by)), "sum to one within 1e-6")

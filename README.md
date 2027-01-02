@@ -85,7 +85,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
 | Balance and agreement | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
 | Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and named score columns for AUC or named probability columns for loss |
-| Several binary metrics at once | `modelMetrics()`, `binaryMetrics()` | Binary outcomes, one score or probability column and the metric names |
+| Several metrics at once | `modelMetrics()`, `binaryMetrics()` | Binary outcomes with one score vector, or class labels with one named column per class for `modelMetrics()` |
 | Regression error | `mae()`, `mse()`, `rmse()`, `msle()`, `rmsle()` | Observed and predicted values. Use nonnegative values for log-scale errors. |
 
 For example, a demand forecast misses by zero, one and two units. Its mean
@@ -114,7 +114,19 @@ report$details$thresholds  # recall rises to 1 at the 0.2 cutoff
 ```
 
 An undefined metric is `NA`, and `report$diagnostics$undefined` gives the
-reason. The function currently accepts binary outcomes with one score column.
+reason.
+
+For more than two classes, supply one named column per class. Ask for
+`"by_class"` to see each class beside the average.
+
+```r
+queue <- c("a", "a", "b", "c")
+chance <- cbind(a = c(.7, .3, .2, .4), b = c(.2, .5, .6, .2), c = c(.1, .2, .2, .4))
+report <- modelMetrics(queue, chance, c("mauc", "mlogLoss"),
+                       type = "probability", details = "by_class")
+report$summary           # mauc 0.917, mlogLoss 0.747
+report$details$by_class  # AUC 0.75 for a, 1 for b and c
+```
 
 ## Working with development inputs
 

@@ -1,14 +1,18 @@
-#' Evaluate several binary metrics in one call
+#' Evaluate several metrics in one call
 #'
 #' @description Validate the rows once, then return the requested scalars,
 #'   detail tables and the reason for each undefined result. Each value
 #'   matches the separate function of the same name on the same inputs.
-#' @param actual Binary outcomes, one per row.
+#' @param actual Outcomes, one per row. Binary for \code{binaryMetrics}.
+#'   \code{modelMetrics} also accepts class labels with class columns.
 #' @param predicted A numeric vector with one score or event probability per row.
+#'   For \code{modelMetrics}, a matrix or data frame with one column per class
+#'   requests a multiclass report.
 #' @param metrics Distinct names of the scalars to return, in column order.
 #'   See Details for the choices.
-#' @param ... For \code{modelMetrics}, the remaining arguments of
-#'   \code{binaryMetrics}. Otherwise reserved. Supply options by name.
+#' @param ... For \code{modelMetrics}, \code{metrics} and the options of
+#'   \code{binaryMetrics} or of a multiclass report. Otherwise reserved.
+#'   Supply options by name.
 #' @param cutoff One cutoff for the decision metrics and confusion matrix.
 #' @param thresholds Optional cutoffs for \code{details$thresholds}. The
 #'   table keeps their order and duplicates.
@@ -28,12 +32,11 @@
 #'   finite values.
 #' @param beta Positive weight on recall for \code{fScore}.
 #' @param fpr_range Increasing false positive rates in [0, 1] for \code{pauc}.
-#' @details \code{modelMetrics} is the general entry point. It currently
-#'   accepts binary outcomes with one score column and passes them to
-#'   \code{binaryMetrics}. Use \code{\link{mauc}} or \code{\link{mlogLoss}}
-#'   for class columns, and the individual functions for fitted models.
+#' @details \code{modelMetrics} chooses the report from \code{predicted}. It
+#'   passes a vector to \code{binaryMetrics} and returns a multiclass report
+#'   for class columns. Use the individual functions for fitted models.
 #'
-#'   Choose from these metrics.
+#'   Choose from these metrics for a binary outcome.
 #'   \describe{
 #'     \item{Ranking}{\code{auc}, \code{gini}, \code{somers_d}, and the
 #'       \code{\link{ranking_curves}} scalars \code{pauc}, \code{ks},
@@ -53,6 +56,25 @@
 #'
 #'   Scores are not sorted for decisions at one cutoff or for probability
 #'   losses. Curves, gains and \code{thresholds} share one ordering.
+#' @section Multiclass reports:
+#'   With class columns, \code{modelMetrics} accepts \code{metrics},
+#'   \code{details}, \code{weights}, \code{na_rm} and \code{type} as above,
+#'   and two more options.
+#'   \describe{
+#'     \item{\code{classes}}{The complete class order, as in \code{\link{mauc}}.
+#'       Named columns always match by label. Unnamed columns require it.}
+#'     \item{\code{average}}{How \code{mauc} combines the class areas, either
+#'       \code{"macro"} (default) or \code{"prevalence"}.}
+#'   }
+#'   The metrics are \code{mauc}, the average one-vs-rest AUC, and
+#'   \code{mlogLoss}. The log loss requires \code{type = "probability"}, which
+#'   checks that every row sums to one. The one detail table is
+#'   \code{"by_class"}, with the label, retained rows, retained weight and AUC
+#'   of each class. Options for binary decisions and curves are errors.
+#'
+#'   If a class is absent or is the only one present, its AUC and \code{mauc}
+#'   are \code{NA} with the reason \code{one_class}. Request \code{"by_class"}
+#'   to see which class. The log loss is still returned.
 #' @return A list with three elements.
 #'   \describe{
 #'     \item{summary}{A one-row data frame with \code{n_input},
@@ -62,7 +84,8 @@
 #'       the points from \code{\link{ranking_curves}}, and \code{gains} and
 #'       \code{deciles} the tables from \code{\link{gains_table}}.
 #'       \code{thresholds} has the weighted counts and each requested
-#'       decision metric at every cutoff.}
+#'       decision metric at every cutoff. A multiclass report can hold
+#'       \code{by_class}.}
 #'     \item{diagnostics}{\code{rows} gives the input, retained and dropped
 #'       row counts and the retained weight. \code{undefined} names the table,
 #'       row, metric and reason for each \code{NA}. The reasons are
@@ -81,12 +104,21 @@
 #'
 #' # Precision has no denominator when no score clears the cutoff.
 #' modelMetrics(y, p, c("precision", "recall"), cutoff = .95)$diagnostics$undefined
+#'
+#' # Supply one named column per class for a multiclass report.
+#' y <- c("a", "a", "b", "c")
+#' p <- cbind(a = c(.7, .3, .2, .4), b = c(.2, .5, .6, .2), c = c(.1, .2, .2, .4))
+#' z <- modelMetrics(y, p, c("mauc", "mlogLoss"), type = "probability",
+#'                   details = "by_class")
+#' z$summary           # macro AUC 11/12, log loss 0.747
+#' z$details$by_class  # AUC 0.75 for a, then 1 for b and c
 #' @seealso \code{\link{threshold_diagnostics}}, \code{\link{ranking_curves}},
-#'   \code{\link{gains_table}}
+#'   \code{\link{gains_table}}, \code{\link{mauc}}, \code{\link{mlogLoss}}
 #' @export
 modelMetrics <- function(actual, predicted, ...) {
   if (missing(predicted)) .need_predictions("modelMetrics", actual)
-  binaryMetrics(actual, predicted, ...)
+  if (is.null(dim(predicted))) binaryMetrics(actual, predicted, ...) else
+    .class_report(actual, predicted, ...)
 }
 
 #' @rdname modelMetrics
@@ -97,22 +129,24 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
                           direction = "higher", type = "score", beta = 1,
                           fpr_range = c(0, 1)) {
   if (missing(predicted)) .need_predictions("binaryMetrics", actual)
+  if (!is.null(dim(predicted)))
+    stop("binaryMetrics() needs one score vector. Use modelMetrics() for class columns.")
+  supplied <- names(match.call())
+  .check_family(.class_report, binaryMetrics, supplied, "one score vector")
   .check_dots(...)
-  if (is.data.frame(predicted) || !is.null(dim(predicted)))
-    stop("Combined reports need one score vector for a binary outcome. Use mauc() or mlogLoss() for class columns.")
   .check_decision(cutoff, inclusive, direction, type)
   if (length(cutoff) != 1L) stop("Supply one cutoff. Use thresholds to compare several")
   if (!is.null(thresholds)) .check_decision(thresholds, inclusive, direction, type)
   .check_beta(beta)
   .check_fpr_range(fpr_range)
-  plan <- .report_plan(metrics, details, !is.null(thresholds), type, names(match.call()))
+  plan <- .report_plan(metrics, details, !is.null(thresholds), type, supplied)
 
   lower <- direction == "lower"
   d <- .metric_inputs(actual, predicted, type, weights, event = event, na_rm = na_rm,
                       cutoff = if (plan$single) cutoff else NA_real_,
                       inclusive = inclusive, lower = lower, mask = plan$rows)
   # A reason that applies to every metric, then one for class comparisons.
-  reason <- if (!d$n_retained) "empty" else if (!d$weight_sum) "zero_weight" else NA_character_
+  reason <- .row_reason(d)
   ranking <- if (is.na(reason) && (!d$positive || !d$negative)) "one_class" else reason
   ordered <- NULL
   blocks <- plan$blocks && is.na(ranking)
@@ -158,12 +192,64 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 
   # A missing class explains a gap before an individual denominator does.
   explain <- if (is.na(ranking)) "zero_denominator" else ranking
-  undefined <- rbind(.undefined_cells("summary", scalars, explain),
-                     .undefined_cells("thresholds", tables$thresholds[decisions], explain))
-  rows <- data.frame(n_input = length(actual), n_retained = d$n_retained,
-                     n_dropped = length(actual) - d$n_retained, weight_sum = d$weight_sum)
+  .report(length(actual), d, scalars, tables,
+          rbind(.undefined_cells("summary", scalars, explain),
+                .undefined_cells("thresholds", tables$thresholds[decisions], explain)))
+}
+
+# Class columns share one scan and one row mask. Each class then orders its
+# own score column, as in mauc().
+.class_report <- function(actual, predicted, metrics = character(), ..., classes = NULL,
+                          average = "macro", details = character(), weights = NULL,
+                          na_rm = FALSE, type = "score") {
+  if (!isTRUE(ncol(predicted) > 1L))
+    stop("Supply a vector for one score column, or a matrix with one column per class")
+  supplied <- names(match.call())
+  .check_family(binaryMetrics, .class_report, supplied, "class columns")
+  .check_dots(...)
+  .check_type(type)
+  .check_average(average)
+  .check_request(metrics, details, c("mauc", "mlogLoss"), "by_class", " for class columns")
+  if ("average" %in% supplied && !"mauc" %in% metrics)
+    stop("average does not apply to the requested results")
+  if ("mlogLoss" %in% metrics && type != "probability")
+    stop('mlogLoss requires type = "probability"')
+
+  d <- .class_inputs(actual, predicted, classes, na_rm, type == "probability", weights)
+  reason <- .row_reason(d)
+  by_class <- "by_class" %in% details
+  areas <- if (by_class || "mauc" %in% metrics) .class_areas(d)
+  scalars <- lapply(metrics, function(name) {
+    if (name == "mauc") .mean_area(areas, average) else
+      if (is.na(reason)) .observed_loss(d) else NA_real_
+  })
+  names(scalars) <- metrics
+  tables <- list()
+  names(tables) <- character()
+  if (by_class) {
+    class <- factor(d$classes[d$index[d$keep]], levels = d$classes)
+    n <- tabulate(class, length(d$classes))
+    mass <- if (is.null(weights)) n else
+      vapply(split(weights[d$keep], class), sum, numeric(1))
+    tables$by_class <- data.frame(class = d$classes, n_retained = n, weight_sum = as.numeric(mass),
+                                  auc = unname(areas$auc), stringsAsFactors = FALSE)
+  }
+  # With positive weight present, only an absent or sole class leaves a gap.
+  explain <- if (is.na(reason)) "one_class" else reason
+  .report(length(actual), d, scalars, tables,
+          rbind(.undefined_cells("summary", scalars, explain),
+                .undefined_cells("by_class", tables$by_class["auc"], explain)))
+}
+
+.report <- function(n, d, scalars, tables, undefined) {
+  rows <- data.frame(n_input = n, n_retained = d$n_retained, n_dropped = n - d$n_retained,
+                     weight_sum = d$weight_sum)
   list(summary = data.frame(c(rows[c("n_input", "n_retained", "weight_sum")], scalars)),
        details = tables, diagnostics = list(rows = rows, undefined = undefined))
+}
+
+.row_reason <- function(d) {
+  if (!d$n_retained) "empty" else if (!d$weight_sum) "zero_weight" else NA_character_
 }
 
 # Public decision names and the shared cell formula behind each one.
@@ -179,20 +265,33 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
 .loss_names <- c("brier", "logLoss")
 .detail_names <- c("confusion", "curves", "gains", "deciles")
 
-# Decide which intermediate results the request needs before reading a row.
-.report_plan <- function(metrics, details, sweep, type, supplied) {
-  check <- function(x, label, choices) {
+# Name an option that belongs to the other kind of report.
+.check_family <- function(other, own, supplied, input) {
+  wrong <- intersect(setdiff(names(formals(other)), names(formals(own))), supplied)
+  if (length(wrong)) stop(wrong[1L], " does not apply to ", input)
+}
+
+.check_request <- function(metrics, details, choices, tables, input = "", sweep = FALSE) {
+  check <- function(x, label, allowed) {
     if (!is.character(x) || anyNA(x) || anyDuplicated(x))
       stop(label, " must be a character vector of distinct names")
-    unknown <- setdiff(x, choices)
+    unknown <- setdiff(x, allowed)
     if (length(unknown))
-      stop("Unknown ", label, ": ", paste(unknown, collapse = ", "), ". Choose from ",
-           paste(choices, collapse = ", "))
+      stop("Unknown ", label, input, ": ", paste(unknown, collapse = ", "), ". Choose from ",
+           paste(allowed, collapse = ", "))
   }
-  check(metrics, "metrics", c(.pair_names, .curve_names, .loss_names, names(.decision_names)))
-  check(details, "details", .detail_names)
+  check(metrics, "metrics", choices)
+  check(details, "details", tables)
   if (!length(metrics) && !length(details) && !sweep)
-    stop("Request at least one metric, detail table or threshold")
+    stop("Request at least one result. Metrics: ", paste(choices, collapse = ", "),
+         ". Details: ", paste(tables, collapse = ", "))
+}
+
+# Decide which intermediate results the request needs before reading a row.
+.report_plan <- function(metrics, details, sweep, type, supplied) {
+  .check_request(metrics, details,
+                 c(.pair_names, .curve_names, .loss_names, names(.decision_names)),
+                 .detail_names, sweep = sweep)
   losses <- any(metrics %in% .loss_names)
   if (losses && type != "probability") stop('brier and logLoss require type = "probability"')
   single <- any(metrics %in% names(.decision_names)) || "confusion" %in% details
