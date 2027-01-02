@@ -150,3 +150,30 @@
   .mm-lab .lab-plot svg .lab-axis{font-size:16px}
 }
 @media(max-width:370px){.mm-lab .lab-heading h2 svg{display:none}.mm-lab .lab-scenarios select{max-width:114px}.mm-lab .lab-settings{grid-template-columns:1fr}.mm-lab .lab-score{display:flex;align-items:center;justify-content:space-between}.mm-lab .lab-score strong{margin:0}.mm-lab .lab-plot svg text{font-size:16px}}
+
+/* Paired AUC timings in pkgdown, the themed site and the offline preview. */
+.mm-bench {border:1px solid var(--rule,#dce6e8);border-radius:14px;margin:1.4rem 0;
+  padding:clamp(14px,3vw,26px);font-size:15px;font-variant-numeric:tabular-nums;line-height:1.45}
+.mm-bench [hidden] {display:none!important}
+.mm-filters {display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px}
+.mm-filters label {display:grid;gap:5px;flex:1 1 130px;font-weight:700;font-size:14px}
+.mm-filters label:last-child {flex-basis:192px}
+.mm-filters select {background:var(--bg,#fff);color:var(--ink,#132f3b);font:inherit;font-weight:400;
+  width:100%;min-width:0;padding:7px 8px;border:1px solid var(--line,#b7c9cc);border-radius:6px}
+.mm-run,.mm-scale,.mm-iqr {font-size:13px;color:var(--dim,#526977)}
+.mm-run {margin-bottom:5px}
+.mm-pair {padding:13px 0;border-bottom:1px solid var(--rule,#dce6e8)}
+.mm-pair>div:first-child {display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:16px}
+.mm-pair>div:first-child b {color:var(--accent,#00756b)}
+.mm-time {display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.6em 7.2em;align-items:center;gap:10px;margin-top:5px}
+.mm-time i {display:block;background:var(--dim,#526977);height:10px;border-radius:0 3px 3px 0}
+.mm-time:last-child i {background:var(--highlight,#00a492)}
+.mm-time b,.mm-iqr {text-align:right;white-space:nowrap}
+.mm-scale {margin-top:14px}
+@media(max-width:650px) {
+  .mm-time {grid-template-columns:5em minmax(0,1fr) 5.5em;font-size:14px;gap:2px 7px}
+  .mm-iqr {grid-column:2/-1;font-size:12px}
+  .mm-filters label {flex-basis:115px}
+  .mm-filters label:last-child {flex-basis:100%}
+}
+@media print {.mm-filters {display:none} .mm-pair {break-inside:avoid}}

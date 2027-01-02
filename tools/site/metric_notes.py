@@ -131,7 +131,10 @@ def compile_notes(groups):
             files = FILES.get(metric, ("R/ModelMetrics.R", "src/confusionMatrix_.cpp"))
             links = " · ".join(f'<a href="{SOURCE}{path}">{path}</a>' for path in files)
             sections["computation"] += f'<p class="mm-source">R package source · {links}</p>'
-            sections["computation"] += '<p><a href="../articles/performance.html">Where ModelMetrics saves time</a> compares the cost of one cutoff with 99.</p>'
+            if metric == "auc":
+                sections["computation"] += '<p><a href="../articles/performance.html#auc-benchmarks">Compare 1.x and prototype AUC timings</a> for three sample sizes and four score distributions.</p>'
+            else:
+                sections["computation"] += '<p><a href="../articles/performance.html">Where ModelMetrics saves time</a> compares the cost of one cutoff with 99.</p>'
             for key in sections:
                 sections[key] = '<section class="mm-notes">' + sections[key] + '</section>'
     return notes

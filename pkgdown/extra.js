@@ -547,11 +547,26 @@
     }
     refresh();
   }
+  function benchmark(el){
+    if(el.dataset.ready)return;
+    const filters=el.querySelector(".mm-filters");
+    const selects=Array.from(filters.querySelectorAll("select"));
+    function update(){
+      const key=selects.map(field=>field.value).join("-");
+      el.querySelectorAll("[data-run]").forEach(run=>{run.hidden=run.dataset.run!==key});
+    }
+    filters.addEventListener("change",update);
+    update();
+    filters.hidden=false;
+    el.dataset.ready="true";
+  }
   function start(scope){
+    scope.querySelectorAll(".mm-bench").forEach(benchmark);
     scope.querySelectorAll(".mm-lab[data-metric]").forEach(el=>mount(el,el.dataset.metric));
   }
   host.MMLab={start};
   function native(){
+    document.querySelectorAll("main#main .mm-bench").forEach(benchmark);
     const description=document.querySelector("main#main .ref-description");
     const k=location.pathname.split("/").pop().replace(/\.html$/,"");
     if(!description||!names.includes(k)||document.querySelector(".mm-lab"))return;

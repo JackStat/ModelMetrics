@@ -3,9 +3,48 @@ title: "Where ModelMetrics saves time"
 output: rmarkdown::html_document
 ---
 
-On 100,000 rows split evenly between two classes, the definition of AUC describes 2.5 billion comparisons. ModelMetrics can compute the same answer with 100,000 ranks and a sum. This is the biggest kind of saving a metric can offer, removing work from the calculation.
+On one million continuous scores, the median time for a single AUC call fell from **84.32 ms** with ModelMetrics 1.2.2.2 to **7.35 ms** with an experimental function. Both returned the same AUC. This January 1, 2027 benchmark sets a 1.x baseline for the work toward 2.0. The prototype is still separate from the public `auc()` function.
+
+## AUC benchmarks {#auc-benchmarks}
+
+Choose a 1.x build and a row count to see which scores benefited most. Each comparison uses identical outcomes and scores. The two builds ran in separate R sessions, each with its own prototype timings.
+
+```{r auc-benchmarks, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "auc_benchmarks.R"), local = TRUE)
+```
+
+The ratio divides the installed package median by the prototype median. For example, at one million rows the CRAN call took **11.47×** as long for continuous scores and **35.82×** as long for whole numbers. With just 1,001 possible whole-number scores, the prototype can count events and non-events at each value. Every event beats the non-events in lower bins and earns half credit for those in the same bin. This avoids ranking each row separately.
+
+The continuous and skewed cases illustrate a different point. Raising the original scores to the fourth power preserves their order, so AUC stays the same even when timing changes. Rounding can introduce ties and change the answer slightly. Each timing comparison uses the reference AUC for that specific input.
+
+## Accuracy and repeatability
+
+The prototype and both installed builds matched the independent average-rank calculation exactly across **48 comparisons**. The study combined three sample sizes, four score distributions, two builds and two thread settings. For the million-row continuous case, all methods gave an AUC of approximately 0.774304.
+
+A separate check repeated the example from [issue #29](https://github.com/JackStat/ModelMetrics/issues/29). All 400 installed-package calls returned `0.50307777185083868`. The original report used an Intel Mac and R-devel. The cause of that reported variation remains open.
+
+## Memory at five million rows
+
+| Measurement across runs | Installed 1.x | Prototype |
+|:---|---:|---:|
+| Peak resident memory of the R process | 321–385 MB | 174–221 MB |
+| R allocations during a warmed call | 167–207 MB | 0 MB |
+
+Peak resident memory includes the R runtime, inputs, libraries and warm-up. The second row counts bytes recorded by `Rprofmem`, which cannot see the prototype’s native C++ buffers. A zero there still leaves real memory costs. [Memory measurements](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/memory.tsv) use decimal MB here.
+
+## How to read the baseline
+
+Each case used one warm-up and nine timed pairs, alternating which function ran first. At 100,000 rows each timing averaged three calls. Larger cases timed one call at a time. The clock included R dispatch and work inside each function. Input generation, compilation and answer checks ran outside the timed interval. Nine pairs give a useful median and interquartile range (IQR), with limited information about unusually slow calls.
+
+The machine was an Apple M1 Max with 64 GiB of RAM, running R 4.6.2 on arm64 macOS 26.5.2. Both settings used one thread because this build of `data.table` 1.18.2.1 lacked OpenMP. The two settings are repeat runs under the same effective thread count.
+
+**What remains for 2.0?** These runs used finite, unweighted double vectors with both binary classes present, 1 as the event and higher scores for events. The next comparison should time the integrated public function with its input checks on multiple platforms. Weights, missing values, fitted models, one-class inputs and parallel execution need separate checks.
+
+See the [benchmark report](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/README.md), [all medians and IQRs](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/summary.tsv) and [reproduction instructions](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/reproduce.md). The recorded prototype requires the team archive. The installed development baseline was [GitHub 1.2.3 at 3da8b84](https://github.com/JackStat/ModelMetrics/commit/3da8b8452deef2b0775348318b6f035ebf71765a).
 
 ## From pairs to ranks
+
+The installed 1.x function already avoids a great deal of work. With 100,000 rows split evenly between classes, the definition of AUC describes 2.5 billion comparisons. The same answer takes 100,000 ranks and a sum.
 
 Imagine four distinct scores with the events in ascending positions 2 and 4. The first event beats one non-event. The second beats two. Subtracting the event positions in an all-events-first list from their observed ranks gives the same count, (2 − 1) + (4 − 2) = 3. Divide by the four possible pairs to get 0.75.
 
