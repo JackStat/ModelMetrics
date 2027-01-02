@@ -31,7 +31,7 @@ test_that("ties and adjacent doubles stay distinct across the former route bound
     expect_identical(auc(y, rep(.5, n)), .5)
     expect_identical(gini(y, x), 1)
     expect_identical(gini(y, -x), -1)
-    expect_identical(mauc(y, cbind("0" = -x, "1" = x))$auc, c(1, 1))
+    expect_identical(mauc(y, cbind("0" = -x, "1" = x))$auc, c("0" = 1, "1" = 1))
   }
 })
 

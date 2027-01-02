@@ -54,23 +54,42 @@ Matching by name gives 0.676 in either column order. The older positional calcul
 
 ```{r}
 result <- ModelMetrics::mauc(y, safe)
-c(macro = result$mauc, setNames(result$auc, levels(y)))
+c(macro = result$mauc, result$auc)
 chosen <- colnames(safe)[max.col(safe, ties.method = "first")]
 table(observed = y, routed = factor(chosen, levels = classes))
 ```
 
 Macro AUC is 0.9375. Delivery has the lowest one-vs-rest AUC at 0.8125. Two tickets are routed incorrectly and both go to Delivery. A strong average ranking can coexist with workload concentrated in one queue.
 
+## Give busy queues more weight
+
+Suppose the two Delivery tickets each represent two cases. Count each
+other ticket once. Delivery now represents half of the weighted sample.
+The three class areas stay the same in this example. Giving Delivery
+half the weight in the final mean lowers it from 0.9375 to 0.90625.
+
+```{r}
+w <- ifelse(y == "Delivery", 2, 1)
+equal <- ModelMetrics::mauc(y, incoming, weights = w)
+busy <- ModelMetrics::mauc(y, incoming, weights = w, average = "prevalence")
+c(macro = equal$mauc, prevalence = busy$mauc)
+stopifnot(identical(busy$auc, equal$auc), equal$mauc == .9375,
+          busy$mauc == .90625)
+```
+
+Case weights can change individual areas by changing which pairs carry
+more weight. Switching only `average` leaves each class area unchanged.
+
 ## What if no tickets go to Returns?
 
 Keep all three columns and factor levels. Removing the two Returns tickets
-leaves no positive examples for that class. Its AUC and the macro average
+leaves no positive examples for that class. Its AUC and both averages
 are undefined. The other two areas and log loss remain available.
 
 ```{r}
 keep <- y != "Returns"
 partial <- ModelMetrics::mauc(y[keep], incoming[keep, , drop = FALSE])
-setNames(partial$auc, classes)
+partial$auc
 stopifnot(is.na(partial$mauc), is.na(partial$auc[3]),
           all(is.finite(partial$auc[1:2])))
 ModelMetrics::mlogLoss(y[keep], incoming[keep, , drop = FALSE])

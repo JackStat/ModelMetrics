@@ -18,7 +18,7 @@ for (i in 1:3) {
   for (perm in list(c(i, rest), c(i, rev(rest)))) {
     x <- p[, perm]
     for (input in list(x, as.data.frame(x))) {
-      same(mauc(y, input), list(mauc = fixture$expected$mauc, auc = rep(1, 3)))
+      same(mauc(y, input), list(mauc = fixture$expected$mauc, auc = c(a = 1, b = 1, c = 1)))
       same(mlogLoss(y, input), fixture$expected$mlogLoss)
     }
   }
@@ -68,6 +68,7 @@ for (trial in seq_len(120)) {
     stopifnot(length(warnings) == 1L, grepl("one_class", warnings))
     missing_class <- missing_class + 1L
   } else stopifnot(!length(warnings))
+  names(ref) <- as.character(labels[order])
   same(result, list(mauc = mean(ref), auc = ref))
   same(mlogLoss(y, x, classes = classes), loss)
 }

@@ -1,5 +1,9 @@
 # ModelMetrics (development version)
 
+* `mauc()` now names each one-vs-rest AUC by its class. The default
+  remains the macro mean. Use `average = "prevalence"` to weight each
+  area by its class share and `weights` to give cases different weights.
+  Use `unname(result$auc)` for comparisons with unnamed vectors.
 * `gains_table()` reports weighted depth, capture, event rates and lift
   at every score and by decile. Every tied group stays together, so the
   table shows both target and realized workload.

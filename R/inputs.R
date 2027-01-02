@@ -172,7 +172,12 @@
   missing <- rowSums(is.na(predicted)) > 0
   marker <- rep.int(0L, nrow(predicted))
   marker[missing] <- NA_integer_
-  d <- .metric_inputs(map$index, marker, "regression", na_rm = na_rm)
-  list(actual = map$index[d$keep], classes = map$labels,
-       predicted = predicted[d$keep, map$columns, drop = FALSE])
+  d <- .metric_inputs(map$index, marker, "regression", weights = weights, na_rm = na_rm)
+  # AUC consumes one score column at a time. Keep the original physical
+  # order and a shared row mask instead of copying a second score matrix.
+  rows <- d$keep
+  if (!is.null(weights)) rows <- rows & weights > 0
+  list(actual = map$index[rows], classes = map$labels, predicted = predicted,
+       rows = rows, columns = map$columns, weights = weights[rows],
+       n_retained = d$n_retained)
 }

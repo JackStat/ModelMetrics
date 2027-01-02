@@ -57,6 +57,9 @@ full and partial ROC area, and signed KS against direct threshold counts.
 The job saves `ranking-curves.txt` in the review artifact.
 The [MM-15 gains review](../mm-15/README.md) compares weighted selections
 with direct row filters and curve points. Its results are in `gains.txt`.
+The [MM-16 multiclass review](../mm-16/README.md) compares both means
+and named class areas with direct weighted pair counts. The review
+artifact includes `multiclass-auc.txt`.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

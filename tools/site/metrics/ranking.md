@@ -62,7 +62,9 @@ Lorenz plotted cumulative shares of wealth in 1905. Gini studied inequality usin
 
 $$A_k=\mathrm{AUC}(\mathbf{1}\{y=k\},s_k) \qquad \mathrm{mAUC}=\frac{1}{K}\sum_{k=1}^{K} A_k$$
 
-For each of $K$ classes, mark its members as events, pool the other classes and rank by that class’s score column $s_k$. Each comparison earns one for a win and half for a tie. Average the $K$ areas equally. The returned list contains `auc` for individual classes and `mauc` for their mean.
+For each of $K$ classes, mark its members as events, pool the other classes and rank by that class’s score column $s_k$. Each comparison earns one for a win and half for a tie. By default, average the $K$ areas equally. The returned list contains `auc` for the named class areas and `mauc` for their mean.
+
+Use `average = "prevalence"` to weight areas by each class’s share of the observed outcomes. For example, if A, B and C have 2, 1 and 1 cases and areas 1, 0.5 and 0, their macro mean is 0.5. Their prevalence average is (2 × 1 + 1 × 0.5 + 1 × 0) / 4 = 0.625. Case `weights` affect the pairs within each area and the shares used for prevalence averaging.
 
 ## Interpretation
 
@@ -70,7 +72,7 @@ Imagine choosing a class uniformly, then drawing a member and a nonmember. The s
 
 > **Ranking and routing can disagree.** In the initial data, row 2 belongs to B. Its B score of 0.30 beats both non-B scores of 0.10, yet A has the largest score on that row at 0.40. All three AUCs are 1 even though a highest-score rule misroutes that ticket.
 
-Give every class a named column, including unused factor levels. For an unnamed matrix pass `classes` in column order. An absent class leaves its area and the macro average undefined. The warning identifies each undefined class. The `auc` vector keeps all entries in class order, including the defined areas. Try the **Class C absent** example. Inspect the per-class values alongside [multiclass log loss](mlogLoss.html).
+Give every class a named column, including unused factor levels. For an unnamed matrix pass `classes` in column order. A class with no positive or no negative weight leaves its area and either average undefined. The warning identifies each undefined class. The `auc` vector keeps all entries in class order, including the defined areas. Try the **Class C absent** example. Inspect the per-class values alongside [multiclass log loss](mlogLoss.html).
 
 ## Computation
 
@@ -78,4 +80,4 @@ Give every class a named column, including unused factor levels. For an unnamed 
 
 ## History and sources
 
-Several extensions of binary ROC area coexist. Fawcett discusses treating each class as positive in turn. Hand and Till’s influential 2001 construction instead averages comparisons between pairs of classes. Report this implementation as **macro one-vs-rest AUC** so readers can reproduce the averaging rule.
+Several extensions of binary ROC area coexist. Fawcett discusses treating each class as positive in turn. Hand and Till’s influential 2001 construction instead averages comparisons between pairs of classes. Report **one-vs-rest AUC** and specify macro or prevalence averaging so readers can reproduce the result.
