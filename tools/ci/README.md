@@ -87,6 +87,9 @@ equations on every page. Download it as `themed-site`.
 The [MM-27 guide review](../mm-27/README.md) runs the code of the five guides,
 checks the table of metrics against the functions, and compares the probability
 demo with R on 1,002 cases. Its results are in `guides.txt`.
+The [MM-28 workflow](../../.github/workflows/downstream.yaml) builds one archive and
+compares it with both 1.x builds and in the packages that use ModelMetrics. It takes
+about 40 minutes and runs when its scripts change, or by hand from the Actions tab.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

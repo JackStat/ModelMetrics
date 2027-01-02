@@ -1,0 +1,18 @@
+reason	calls	functions	example	why
+cutoff	106	kappa mcc specificity tnr	score at the cutoff, tnr: 0 -> 0.1818182	A score equal to the cutoff predicts the non-event in every metric. 1.x counted it as the event in specificity, tnr, mcc and kappa only.
+undefined	46	auc mauc npv ppv precision	nothing flagged, ppv: 0 -> NA	A metric without a denominator, or without one of the classes, is NA with a warning. 1.x returned 0, NaN or an infinite value, or left the class out.
+counts	10	f1Score fScore	one class, f1Score: NaN -> 0	F scores come from the counts, so false alarms without an event give 0. 1.x divided zero by zero.
+labels	97	brier ce confusionMatrix f1Score fScore gini kappa logLoss mcc npv ppv precision recall sensitivity specificity tnr tpr	factor, confusionMatrix: 0 0 3 -> 3 2 2	Classes are matched by name. 1.x used the position of a factor level as its value, so that no row had the value 0.
+codes	85	auc brier confusionMatrix f1Score fScore gini kappa logLoss mcc npv ppv precision recall sensitivity specificity tnr tpr	classes 1 and 2, confusionMatrix: 0 0 1 -> error	Numbers other than 0 and 1 need the event argument. 1.x treated them as non-events.
+ties	62	gini	score at the cutoff, gini: 0.1919192 -> 0.1717172	An event and a non-event with the same score count half. 1.x used the order of the rows.
+missing	175	auc brier ce confusionMatrix f1Score fScore gini kappa logLoss mae mcc mse msle npv ppv precision recall rmse rmsle sensitivity specificity tnr tpr	missing, confusionMatrix: 2 2 3 -> error	A missing value is an error, or is left out with na_rm = TRUE. 1.x returned NA or scored the other rows.
+domain	78	brier fScore gini logLoss msle rmsle	scores outside 0 to 1, brier: 283876.5 -> error	Values outside the domain of the metric are an error.
+clipping	20	logLoss	means above 1, logLoss: 4.701063 -> 2.693587	Poisson means are used as given. 1.x limited them to just below 1.
+columns	80	mauc mlogLoss	columns in another order, mauc: 0.6111111 0.6111111 0.6111111 -> 0.3888889 0.3888889 0.3888889	Class columns are matched by name, and unnamed columns need the classes argument. 1.x used their position.
+rows	20	mlogLoss	rows that don’t sum to 1, mlogLoss: 1.400278 -> error	Class probabilities have to sum to 1 in each row.
+options	13	auc brier gini logLoss mae mse msle rmse rmsle	weights, auc: 0.5 -> 0.6666667	Weights, direction and na_rm are used, and an unknown argument is an error. 1.x ignored them.
+fitted	39	brier ce gini logLoss mae mse msle rmse rmsle	glm, binomial, ce: 1 -> 0.28125	Fitted models are scored on event probabilities or predicted values for the same rows, and ce() applies a cutoff of 0.5. Models without a yes or no outcome are an error.
+names	1	confusionMatrix	axis names, confusionMatrix: error -> 1 0 1	use_names labels the matrix. CRAN 1.2.2.2 doesn’t have the argument.
+matrix	12	auc gini	matrix with two rows, auc: error -> 0.3431953	A matrix with several columns counts column by column. 1.x returned a wrong AUC.
+stored	21	auc f1Score mae mse msle rmse rmsle	dates, mae: 0.3333333 -> error	Dates, times and integer64 are an error. 1.x used the number that R stores for them.
+unstable	0			1.x gave a different AUC in each call. The ranks are now calculated on one thread.

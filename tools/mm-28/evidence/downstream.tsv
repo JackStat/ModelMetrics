@@ -1,0 +1,10 @@
+package	version	repository	relationship	uses	cran_1.2.2.2	candidate	note
+Dyn4cast	11.11.28-3	CRAN	Imports	20 functions in MLMetrics() and DynamicForecast()	0/0/0	2/0/0	0/0/0 with patches/Dyn4cast.patch, also with 1.2.2.2
+RaSEn	3.0.0	CRAN	Imports	auc	0/0/0	0/0/0	
+TSPred	5.1.1	CRAN	Imports	rmse	0/0/0	0/0/0	
+interflex	1.4.1	CRAN	Imports	logLoss	0/0/0	0/0/0	mlr3extralearners not installed
+preciseTAD	1.24.0	Bioconductor	Imports	mcc	0/0/2	0/0/2	
+NHSRdatasets	1.0.0	CRAN	Suggests	auc of a glm, in a vignette	0/0/0	0/0/0	
+bigstatsr	1.6.2	CRAN	Suggests	auc, in a test	0/0/1	0/0/1	
+sGMRFmix	0.3.0	CRAN	Suggests	auc and f1Score, in a vignette	0/0/0	0/0/0	vignette failed before the fix in this PR
+swag	0.1.0	CRAN	Suggests	none	0/0/0	0/0/0	

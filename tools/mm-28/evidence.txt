@@ -1,0 +1,33 @@
+MM-28 review on 2 January 2027 (America/Boise)
+Before is MM-27 at 065ed25 (PR #82).
+
+Candidate
+ModelMetrics_1.99.0.tar.gz from 6ef17cf8ed0d78f1b2ff3cee19b422f45c2f8e70
+SHA-256 efd8f50a6e255107afa542b8771e0accaccd2c7cfcf64137a1f048aaaf4e1f2b
+131 files match the commit (tools/mm-51/verify.py, --trial). Later commits change
+only files outside the package.
+Every hosted job printed this digest before it installed the archive.
+
+Hosted, workflow run 53289595851, R 4.6.2
+Comparison with both 1.x builds on Ubuntu, Windows and macOS Intel: 4539 calls,
+865 changed from 1.2.2.2 and 864 from 1.2.3, each for a known reason. 0 wrong.
+Issue 29: 200 calls gave 1 answer in every build. Issue 23: 11 calls from
+caret::train() in every build, and R still runs.
+Downstream packages on Ubuntu 24.04: evidence/downstream.tsv, as errors/warnings/
+notes of R CMD check --no-manual. Suggested packages were installed, tests that
+skip on CRAN ran, and vignettes were built.
+Without a patch the printed output of Dyn4cast differs, because its example
+stops. For the other packages, and for Dyn4cast with the patch, the output of
+examples and tests is the same.
+An earlier run (53283352884) found the input form bug in Dyn4cast and sGMRFmix.
+
+Local, f790ad6 in a fresh clone, R 4.6.2 on arm64 macOS
+All 36 CI steps passed. Package code is the same in 6ef17cf.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 8711 ]
+All 22 changed lines of R ran in the tests.
+2800 random calls returned the same errors, warnings and bits as the MM-26 build.
+Comparison with 1.x: 4539 calls, 865 and 864 changed for a known reason, 0 wrong.
+The same script reports 810 of them for the candidate before the fix.
+11 planted mistakes were all reported.
