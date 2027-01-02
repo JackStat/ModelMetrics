@@ -1,0 +1,94 @@
+---
+title: "Keeping class probabilities aligned in support routing"
+output: rmarkdown::html_document
+---
+
+After a service upgrade, a support model starts sending its probability columns in a different order. The tickets are still routed to the same queues, but the monitoring report shows a jump in log loss. The model hasn’t changed, so check the column order before you think about retraining.
+
+## Reproduce the problem
+
+Each of these six made-up tickets belongs to one queue. The model gives a probability for Billing, Delivery and Returns, and the service now sends Delivery first.
+
+```{r}
+classes <- c("Billing", "Delivery", "Returns")
+y <- factor(c("Billing", "Returns", "Delivery",
+              "Delivery", "Billing", "Returns"), levels = classes)
+p <- rbind(c(.70, .20, .10), c(.10, .55, .35),
+           c(.20, .70, .10), c(.40, .50, .10),
+           c(.45, .50, .05), c(.25, .30, .45))
+colnames(p) <- classes
+incoming <- p[, c("Delivery", "Billing", "Returns")]
+```
+
+Older versions of ModelMetrics read the columns by position. The development version matches column names to labels, so the order of the columns shouldn’t matter. The next section checks both.
+
+## Check the model output
+
+```{r}
+align <- function(y, x) {
+  stopifnot(is.factor(y), !anyNA(y), all(table(y) > 0),
+            is.matrix(x), is.numeric(x), nrow(x) == length(y),
+            !is.null(colnames(x)), !anyDuplicated(colnames(x)),
+            setequal(colnames(x), levels(y)),
+            all(is.finite(x)), all(x >= 0 & x <= 1),
+            all(abs(rowSums(x) - 1) < 1e-6))
+  x[, levels(y), drop = FALSE]
+}
+safe <- align(y, incoming)
+stopifnot(identical(safe, p))
+# Reproduce the earlier positional calculation explicitly.
+positional <- -mean(log(incoming[cbind(seq_along(y), as.integer(y))]))
+received <- ModelMetrics::mlogLoss(y, incoming)
+aligned <- ModelMetrics::mlogLoss(y, safe)
+stopifnot(isTRUE(all.equal(received, aligned)),
+          isTRUE(all.equal(ModelMetrics::mauc(y, incoming),
+                           ModelMetrics::mauc(y, safe))))
+c(legacy_position = positional, by_name = received, reordered = aligned)
+```
+
+Matching by name gives 0.676 for either column order. Reading by position gives 1.113, because every Billing and Delivery ticket picks up the other queue’s probability. The first ticket is a Billing ticket with a Billing probability of 0.70. Read by position, it gets Delivery’s 0.20 instead, and its loss goes from 0.357 to about 1.609.
+
+<div class="demo" data-demo="routing"></div>
+
+## Find the weak queue
+
+```{r}
+result <- ModelMetrics::mauc(y, safe)
+c(macro = result$mauc, result$auc)
+chosen <- colnames(safe)[max.col(safe, ties.method = "first")]
+table(observed = y, routed = factor(chosen, levels = classes))
+```
+
+The average AUC is 0.9375, which looks good. Delivery is the weakest queue, with an AUC of 0.8125. Two tickets are misrouted, and both go to Delivery, so that team gets all the extra work.
+
+## Give busy queues more weight
+
+By default every queue counts equally in the average. Use `average = "prevalence"` to weight each queue by its share of the tickets. Suppose each of the two Delivery tickets stands for two cases, and every other ticket for one. Delivery then has half of the total weight.
+
+```{r}
+w <- ifelse(y == "Delivery", 2, 1)
+equal <- ModelMetrics::mauc(y, incoming, weights = w)
+busy <- ModelMetrics::mauc(y, incoming, weights = w, average = "prevalence")
+c(macro = equal$mauc, prevalence = busy$mauc)
+stopifnot(identical(busy$auc, equal$auc), equal$mauc == .9375,
+          busy$mauc == .90625)
+```
+
+The average falls from 0.9375 to 0.90625, because the weakest queue now counts for half of it. The AUC of each queue is the same in both results. Case weights can change those too, since they decide how much each pair of tickets counts, but in this example they don't.
+
+## A period with no Returns tickets
+
+Sometimes a reporting period has no tickets for one of the queues. Keep all three columns and all three factor levels anyway. Without any Returns tickets, the AUC for Returns is undefined, and so is the average, whichever kind you choose. The other two AUCs and the log loss are still available.
+
+```{r}
+keep <- y != "Returns"
+partial <- ModelMetrics::mauc(y[keep], incoming[keep, , drop = FALSE])
+partial$auc
+stopifnot(is.na(partial$mauc), is.na(partial$auc[3]),
+          all(is.finite(partial$auc[1:2])))
+ModelMetrics::mlogLoss(y[keep], incoming[keep, , drop = FALSE])
+```
+
+## Add a check to the export
+
+Save the list of class names with the model, and rerun the column-order check on each export. Match rows by ticket ID before adding the outcomes. Reject duplicate names and classes you don’t recognize. When a period has no examples of a class, report its AUC as undefined and say how you handled the average. Dropping the class from the list would make that period hard to compare with the others.

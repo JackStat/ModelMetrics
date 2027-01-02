@@ -1,0 +1,31 @@
+# From the worktree root, run Rscript tools/ci/build.R first.
+library(ModelMetrics, lib.loc = "artifacts/library", warn.conflicts = FALSE)
+stopifnot(capabilities("profmem"))
+measure <- function(label, f) {
+  invisible(f())
+  file <- tempfile()
+  on.exit(unlink(file))
+  Rprofmem(file)
+  tryCatch(invisible(f()), finally = Rprofmem(NULL))
+  bytes <- suppressWarnings(as.numeric(sub(" .*", "", readLines(file))))
+  elapsed <- replicate(5, system.time(for (j in 1:5) invisible(f()))[["elapsed"]] / 5)
+  cat(label, "median ms", median(elapsed) * 1000, "allocated bytes", sum(bytes, na.rm = TRUE),
+      "largest allocation", max(0, bytes, na.rm = TRUE), "\n")
+}
+cat(R.version.string, R.version$platform, "\n")
+set.seed(18)
+n <- 100000L
+y <- runif(n)
+x <- runif(n)
+w <- runif(n)
+metrics <- c("mae", "mse", "rmse", "msle", "rmsle")
+combined <- function() ModelMetrics:::.residual_metrics(y, x, metrics, w)
+separate <- function() vapply(metrics, function(m) get(m)(y, x, weights = w), numeric(1))
+stopifnot(identical(combined(), separate()))
+d <- ModelMetrics:::.metric_inputs(y, x, "nonnegative", w)
+kernel <- function() ModelMetrics:::residual_means_(y, x, w, d$keep, d$weight_sum, TRUE, TRUE, TRUE)
+stopifnot(identical(kernel()[metrics], combined()))
+cat(n, "weighted rows, one double vector", n * 8, "bytes\n")
+measure("combined including validation", combined)
+measure("five standalone calls", separate)
+measure("combined scoring only", kernel)

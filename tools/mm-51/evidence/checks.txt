@@ -1,0 +1,97 @@
+Run https://github.com/JackStat/ModelMetrics/actions/runs/53218653233
+Commit c975d025cda65541aa8d63d0f5b9b44505d8c07a
+Coverage and pkgdown preview success https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842004
+ubuntu-latest / R devel success https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842373
+macos-latest / R release success https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842380
+windows-latest / R release success https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842389
+ubuntu-latest / R oldrel-1 success https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842457
+native success https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842469
+ubuntu-latest / R release success https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842544
+
+check-macos-latest-release
+Source SHA-256 418d648d2dd4259f42edb23f064dc37a205ff2dd6a08da3e35e5e84ae84b7cbd
+Other UTF-8 files with CRLF-only differences: 0
+* using R version 4.6.2 (2026-10-29)
+* using platform: aarch64-apple-darwin23
+* running under: macOS Tahoe 26.7.3
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘Apple clang version 21.0.0 (clang-2100.1.1.101)’
+* used SDK: ‘MacOSX26.5.sdk’
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-ubuntu-latest-devel
+Source SHA-256 0ce2c888fae89f5edd36def53a59e4128d2b37a7492690f06a7c0573b91d5852
+Other UTF-8 files with CRLF-only differences: 0
+* using R Under development (unstable) (2026-12-30 r91200)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking native routine registration ... NOTE
+Please ensure forceSymbols = TRUE in 'ModelMetrics.so'.
+* checking examples ... OK
+Status: 2 NOTEs
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-ubuntu-latest-oldrel-1
+Source SHA-256 bc6a1dd1d2a06a41a9fc997a7c74f2f8bad64af672502d20ec6b3670cf1eaf5c
+Other UTF-8 files with CRLF-only differences: 0
+* using R version 4.5.3 (2026-03-11)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-ubuntu-latest-release
+Source SHA-256 d3d9bfb44e5ae24aa3e9056be7c6188b9021bb4dfd494c782ba4eba460710e0c
+Other UTF-8 files with CRLF-only differences: 0
+* using R version 4.6.2 (2026-10-29)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-windows-latest-release
+Source SHA-256 27822d84a0bdf8db8ba8ea4b75e1297aefbfc0cccf3e76231f41a4466817ff8c
+Other UTF-8 files with CRLF-only differences: 47
+* using R version 4.6.2 (2026-10-29 ucrt)
+* using platform: x86_64-w64-mingw32
+* running under: Windows Server 2022 x64 (build 26100)
+* using options '--no-manual --as-cran'
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: 'G__~1.EXE (GCC) 14.3.0'
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+replay
+Source SHA-256 d3d9bfb44e5ae24aa3e9056be7c6188b9021bb4dfd494c782ba4eba460710e0c
+Other UTF-8 files with CRLF-only differences: 0
+* using R version 4.6.2 (2026-10-29)
+* using platform: aarch64-apple-darwin23
+* running under: macOS Tahoe 26.5.2
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘Apple clang version 17.0.0 (clang-1700.0.13.5)’
+* used SDK: ‘MacOSX15.5.sdk’
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]

@@ -3,16 +3,37 @@
 \name{gini}
 \alias{gini}
 \alias{gini.default}
+\alias{somers_d}
 \alias{gini.glm}
 \alias{gini.randomForest}
 \alias{gini.glmerMod}
 \alias{gini.gbm}
 \alias{gini.rpart}
-\title{GINI Coefficient}
+\title{Binary Gini and Somers' D}
 \usage{
 gini(...)
 
-\method{gini}{default}(actual, predicted, ...)
+\method{gini}{default}(
+  actual,
+  predicted,
+  ...,
+  event = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  direction = "higher",
+  sorted = FALSE
+)
+
+somers_d(
+  actual,
+  predicted,
+  ...,
+  event = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  direction = "higher",
+  sorted = FALSE
+)
 
 \method{gini}{glm}(modelObject, ...)
 
@@ -25,24 +46,67 @@ gini(...)
 \method{gini}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{...}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Observed binary outcomes, in the same order as \code{predicted}.
+Continuous outcomes aren't supported.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Scores for the event.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
+TRUE or the second factor level. For text labels it is the second in sorted
+order, but you have to name the event if capitals or the locale could change that
+order. Also required for other numeric codes, such as 1 and 2.}
+
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
+
+\item{direction}{Use "higher" if larger scores mean the event is more likely,
+or "lower" if smaller scores do.}
+
+\item{sorted}{For vectors, set TRUE to get an error if the scores aren't in
+ascending or descending order. Ties are allowed. Missing and zero-weight rows
+are removed before the check. This has no effect on \code{direction}.}
+
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
+}
+\value{
+A number from -1 to 1. A perfect ranking gives 1, constant scores give 0
+  and a completely reversed ranking gives -1. If either class is missing or has
+  zero total weight, the result is \code{NA_real_} with a warning.
 }
 \description{
-Calculates the GINI coefficient for a binary classifcation model
+How well scores separate events from non-events, on a scale from -1
+  to 1. For binary outcomes the two functions return the same number, which is
+  twice the \code{\link{auc}} minus one.
+}
+\details{
+Pick an event and a non-event at random. The result is the chance that
+  the event has the higher score minus the chance that it has the lower one. Ties
+  count as zero, whatever the order of the rows. In terms of Somers' D, this is
+  the D of the score given the outcome.
+
+  With case weights, each pair counts as the product of its two weights. Rows with
+  zero weight are ignored, and multiplying all the weights by a constant doesn't
+  change the result.
+
+  \code{somers_d()} only takes vectors. To use weights, a different event or
+  \code{direction} with a fitted model, get its predictions and pass vectors.
 }
 \examples{
+gini(c(0, 0, 1, 1), rep(.5, 4))  # 0 in any row order
+somers_d(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1))  # 1/3
+
 data(testDF)
 glmModel <- glm(y ~ ., data = testDF, family="binomial")
 Preds <- predict(glmModel, type = 'response')
 
 gini(testDF$y, Preds)
-# using s3 method for glm
+# the same, directly from the model
 gini(glmModel)
 
 }

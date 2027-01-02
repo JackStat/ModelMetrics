@@ -1,0 +1,1 @@
+Version: 1.2.2.2 Check: native routine registration Result: NOTE Please ensure forceSymbols = TRUE in 'ModelMetrics.so'. See section 'Registering native routines' in the 'Writing R Extensions' manual. Flavors: r-devel-linux-x86_64-fedora-clang, r-devel-linux-x86_64-fedora-gcc

@@ -1,19 +1,36 @@
-#' @title GINI Coefficient
+#' @title Binary Gini and Somers' D
 #'
-#' @description Calculates the GINI coefficient for a binary classifcation model
+#' @description How well scores separate events from non-events, on a scale from -1
+#'   to 1. For binary outcomes the two functions return the same number, which is
+#'   twice the \code{\link{auc}} minus one.
+#' @inheritParams auc
+#' @param actual Observed binary outcomes, in the same order as \code{predicted}.
+#'   Continuous outcomes aren't supported.
+#' @param predicted Scores for the event.
+#' @details Pick an event and a non-event at random. The result is the chance that
+#'   the event has the higher score minus the chance that it has the lower one. Ties
+#'   count as zero, whatever the order of the rows. In terms of Somers' D, this is
+#'   the D of the score given the outcome.
 #'
-#' @param actual A vector of the labels. Can be \code{numeric, character, or factor}
-#' @param predicted A vector of predicted values
-#' @param \dots additional parameters to be passed the the s3 methods
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#'   With case weights, each pair counts as the product of its two weights. Rows with
+#'   zero weight are ignored, and multiplying all the weights by a constant doesn't
+#'   change the result.
 #'
+#'   \code{somers_d()} only takes vectors. To use weights, a different event or
+#'   \code{direction} with a fitted model, get its predictions and pass vectors.
+#' @return A number from -1 to 1. A perfect ranking gives 1, constant scores give 0
+#'   and a completely reversed ranking gives -1. If either class is missing or has
+#'   zero total weight, the result is \code{NA_real_} with a warning.
 #' @examples
+#' gini(c(0, 0, 1, 1), rep(.5, 4))  # 0 in any row order
+#' somers_d(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1))  # 1/3
+#'
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
 #' Preds <- predict(glmModel, type = 'response')
 #'
 #' gini(testDF$y, Preds)
-#' # using s3 method for glm
+#' # the same, directly from the model
 #' gini(glmModel)
 #'
 #' @export
@@ -23,70 +40,49 @@ gini <- function(...){
 }
 
 #' @rdname gini
-#' @importFrom data.table fsort
 #' @export
-gini.default <- function(actual, predicted, ...){
-
-  df1 <- data.frame(actual = actual, predicted = predicted)
-  df2 <- data.frame(actual = actual, predicted = actual)
-  df1 <- df1[order(-df1$predicted),]
-  df2 <- df2[order(-df2$actual),]
-  gini <- gini_(df1$actual)/gini_(df2$actual)
-  return(gini)
+gini.default <- function(actual, predicted, ..., event = NULL, na_rm = FALSE,
+                         weights = NULL, direction = "higher", sorted = FALSE) {
+  if (missing(predicted)) .need_predictions("gini", actual)
+  2 * auc.default(actual, predicted, ..., event = event, na_rm = na_rm,
+                  weights = weights, direction = direction, sorted = sorted) - 1
 }
 
 #' @rdname gini
 #' @export
-gini.glm <- function(modelObject, ...){
+somers_d <- function(actual, predicted, ..., event = NULL, na_rm = FALSE,
+                     weights = NULL, direction = "higher", sorted = FALSE) {
+  gini.default(actual, predicted, ..., event = event, na_rm = na_rm,
+               weights = weights, direction = direction, sorted = sorted)
+}
 
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  gini.default(actual, predicted)
+#' @rdname gini
+#' @export
+gini.glm <- function(modelObject, ...) {
+  .fit_score("gini", .linear_rows(modelObject), ...)
 }
 
 #' @importFrom stats predict
 #' @rdname gini
 #' @export
-gini.randomForest <- function(modelObject, ...){
-
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  gini.default(actual, predicted)
+gini.randomForest <- function(modelObject, ...) {
+  .fit_score("gini", .forest_rows(modelObject), ...)
 }
 
 #' @rdname gini
 #' @export
-gini.glmerMod <- function(modelObject, ...){
-
-  actual <- modelObject@resp$y
-  predicted <- modelObject@resp$mu
-
-  gini.default(actual, predicted)
+gini.glmerMod <- function(modelObject, ...) {
+  .fit_score("gini", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname gini
 #' @export
-gini.gbm <- function(modelObject, ...){
-
-  actual <- modelObject$data$y
-  predicted <- modelObject$fit
-
-  gini.default(actual, predicted)
+gini.gbm <- function(modelObject, ...) {
+  .fit_score("gini", .boost_rows(modelObject), ...)
 }
 
 #' @rdname gini
 #' @export
-gini.rpart <- function(modelObject, ...){
-
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  gini.default(actual, predicted)
+gini.rpart <- function(modelObject, ...) {
+  .fit_score("gini", .tree_rows(modelObject), ...)
 }

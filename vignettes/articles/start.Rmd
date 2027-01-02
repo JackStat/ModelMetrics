@@ -1,0 +1,70 @@
+---
+title: "Choosing a metric for your predictions"
+output: rmarkdown::html_document
+---
+
+The right metric depends on how you will use the predictions. You might rank cases for review, report a probability, or turn a score into a yes or no decision. This guide fits one small model and looks at it in all three ways.
+
+## Score rows the model hasn’t seen
+
+Install the package with `install.packages("ModelMetrics")` if you don’t have it. The code below fits a logistic regression to 80 rows of the included `testDF` data and keeps every fifth row for testing. With real data, if rows are related (several visits by the same person, for example), split by person, site or time so that related rows stay together.
+
+```{r}
+data(testDF, package = "ModelMetrics")
+train <- seq_len(nrow(testDF)) %% 5 != 0
+fit <- glm(y ~ x1 + x2, data = testDF[train, ], family = binomial())
+test <- testDF[!train, ]
+y <- test$y
+p <- predict(fit, newdata = test, type = "response")
+stopifnot(length(y) == length(p), !anyNA(y), all(is.finite(p)),
+          all(y %in% 0:1), all(p >= 0 & p <= 1))
+```
+
+Here 1 is the event. If your outcome is a factor, convert it explicitly, for example with `as.integer(outcome == "yes")`. If your model returns a matrix of probabilities, take the column for the same event. Make sure the outcomes and predictions are in the same row order before you drop any ID columns.
+
+## Ranking, probabilities and decisions
+
+```{r}
+z <- as.integer(p > .5)
+c(auc = ModelMetrics::auc(y, p),
+  brier = ModelMetrics::brier(y, p),
+  error = ModelMetrics::ce(y, z))
+ModelMetrics::confusionMatrix(y, z)
+```
+
+The test set has 12 events and 8 non-events, which makes 96 pairs. The model puts the event first in 93 of them, so the AUC is about 0.969. The Brier score is about 0.0563. With a cutoff of 0.5, the model makes one false positive and misses no events. Twenty rows are enough to show the calculations but far too few to decide whether to use a model.
+
+## Perfect ranking, no events found
+
+```{r}
+y <- c(0, 0, 1, 1)
+a <- c(.10, .20, .30, .40)
+b <- c(.10, .20, .80, .90)
+evaluate <- function(p) {
+  c(AUC = ModelMetrics::auc(y, p),
+    Brier = ModelMetrics::brier(y, p),
+    Recall = ModelMetrics::recall(y, p, .5))
+}
+rbind(A = evaluate(a), B = evaluate(b))
+```
+
+Both models score every event above every non-event, so both have an AUC of 1. Model A never gives a probability above 0.50, though, so it finds no events at that cutoff. Model B finds both, and its probabilities are closer to the outcomes. This is why it helps to look at more than one metric.
+
+## What to pass to each function
+
+| Question | Input | Functions |
+|:---|:---|:---|
+| Are events ranked above non-events? | Scores | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` |
+| Are the probabilities accurate? | Probabilities from 0 to 1 | `brier()`, `logLoss()` |
+| How many decisions were wrong? | 0/1 decisions | `ce()`, `confusionMatrix()` |
+| How good are the alerts at a cutoff? | Scores and a cutoff | `ppv()`, `recall()` |
+| How well are several classes separated? | One named probability column per class | `mauc()`, `mlogLoss()` |
+| How far off are numeric forecasts? | Numeric forecasts | `mae()`, `rmse()` |
+
+`somers_d()`, `ranking_curves()` and `gains_table()` are new in the development version and aren’t in the CRAN release yet.
+
+## What to record
+
+Write down which rows you evaluated, which class is the event, when the predictions were made, how you handled missing data and which package version you used. Choose a cutoff on validation data and keep the test data for the final comparison. If a group contains no events, report that count and leave its AUC undefined.
+
+In the development version, a score equal to the cutoff counts as negative. Set `inclusive = TRUE` to count it as positive. To pass scores to `ce()`, set `type = "score"`. [Metrics for fitted models](../reference/fitted_metrics.html) lists the models you can pass directly and the predictions each one uses.

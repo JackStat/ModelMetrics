@@ -1,0 +1,69 @@
+MM-16 local review on 1 January 2027 (America/Boise)
+Base MM-15 54bd28e2196ca45387131dc657c4d56b1bcb776d plus local MM-16 changes
+Base Actions https://github.com/JackStat/ModelMetrics/actions/runs/53250903692
+ModelMetrics_1.2.3.tar.gz SHA-256 bc0d714906b496797340e26cc92f66ce6d69cf5356a14c721de9e3034f536818
+106 archive files. The 104 source files matched the checkout. R generated
+the packaged DESCRIPTION and build/partial.rdb help metadata.
+R 4.6.2 on arm64 macOS 26.5.2
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE for the existing package Date field.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1862 ]
+
+Installed mauc() results
+Example                 Named class areas                   Macro    Prevalence
+named_classes           a = 1, b = 1, c = 1                 1        1
+Unequal class sizes     a = 1, b = 0.5, c = 0               0.5      0.625
+Weighted routing        Billing 1, Delivery 0.8125, Returns 1
+                                                            0.9375   0.90625
+Zero mass in c          a = 1, b = 1, c = NA                NA       NA
+The zero-mass result retained the two defined classes and warned once.
+
+Both averages passed all six permutations of named_classes in matrix
+and data frame form. The MM-08 review passed 120 shuffled inputs, 40
+with an absent class. Seed 1609 passed 240 weighted comparisons with
+direct pair counting, including 60 samples with undefined classes.
+Maximum absolute error 3.330669e-16. Also checked row permutations,
+common weight scaling, replication and warnings identifying the classes.
+Seed 1608 matched the MM-15 installed defaults across 150 samples,
+including warnings and class order, after removing the new vector names.
+
+Seed 1616, 100,003 rows, 8 classes, shuffled columns, both weight modes
+Serial mauc() and individual binary auc() calls run serially or on two
+PSOCK workers returned exactly identical named areas.
+                     Macro             Prevalence
+Unweighted           0.499894877776    0.500162402114
+Weighted             0.502036927398    0.500721309628
+
+covr 4.1.0 against MM-15
+R overall 619/625 (99.0%), changed 29/29 (100%)
+Native overall 567/572 (99.1%), no native source changes
+Native and LLVM 23 ASan/UBSan each passed 100 assertions in 15 cases.
+OpenMP diagnostics matched 3,500 serial results on each of 1, 2 and 4
+measured workers. All six MM-49 checks and 9,118 rows by 21 columns of
+MM-50 comparisons passed. Positional arguments and defaults were retained
+for 25 original exports and 57 existing S3 methods.
+Both reference builds rendered 0.625 and the weighted ticket routing
+article showed 0.90625. All 55 themed pages passed local link checks.
+The offline preview included both examples. As on MM-15, pkgdown
+flagged the unset site URL.
+
+Integration review on 1 January 2027 (America/Boise)
+MM-16 2951c85 merged onto d95deb4 and tested at 7b83e6a
+Package archive matched the commit across 111 files.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 2017 ]
+Changed R lines covered 28/28. No native source changes.
+Seed 1608 matched the d95deb4 installed defaults across 150 samples.
+Seeds 1609 and 1616 repeated the results above.
+
+MM-51 covered 37 exports, 57 methods and 37 extra cases, with 118 matches,
+13 expected rejections and no differences. The comparator had ignored
+vector names, so swapped class labels matched. It now checks names and
+dimnames. Two deliberate faults in a temporary copy, reversed class names
+and ignored case weights, each failed the audit.
+The 37 interface changes still need independent review.
+
+Native and UBSan each passed 104 assertions in 16 cases. AddressSanitizer
+was not run locally. Apple clang 17.0.0 hangs on startup on this Mac, even
+for an empty program. The hosted native job covers it.

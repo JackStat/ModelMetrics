@@ -1,0 +1,11 @@
+ModelMetrics 1.2.2.2 on R version 4.6.2 (2026-10-29)
+logLoss(5, 5, "poisson") -> 5.7874917427820503
+logLoss(0, 0, "poisson") -> 1.0000000000000001e-15
+logLoss(2, 0, "poisson") -> 69.770699970381315
+logLoss(1000, 1000, "poisson") -> Inf
+logLoss(0, 0) -> 9.9920072216264148e-16
+logLoss(0, 1e-12) -> 9.9997787828037852e-13
+logLoss(1, 0) -> 34.538776394910684
+logLoss(0, 1) -> 34.539575992340879
+logLoss(0, -0.1) -> 9.9920072216264148e-16
+logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1)) -> 37.779095856581684

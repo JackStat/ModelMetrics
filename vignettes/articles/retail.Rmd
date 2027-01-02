@@ -1,0 +1,49 @@
+---
+title: "Forecasting demand through a promotion"
+output: rmarkdown::html_document
+---
+
+A stock planning team has two forecasts for one product. The first is very close in seven ordinary weeks and far too low in a promotion week. The second is off by five units every week. Which one is better depends on how you measure the error.
+
+## The forecasts
+
+Each made-up forecast was produced one week ahead. Week eight is a promotion that was already planned when the forecasts were made. Nothing sold out, so the figures are actual demand.
+
+```{r}
+units <- c(30, 40, 28, 35, 42, 31, 38, 96)
+steady <- c(31, 39, 29, 34, 43, 30, 39, 72)
+promo  <- c(35, 35, 33, 30, 47, 26, 43, 91)
+compare <- function(p) {
+  c(MAE = ModelMetrics::mae(units, p),
+    RMSE = ModelMetrics::rmse(units, p),
+    RMSLE = ModelMetrics::rmsle(units, p),
+    bias = mean(p - units))
+}
+round(rbind(steady = compare(steady), promo = compare(promo)), 3)
+```
+
+By MAE the steady forecast is better, at 3.875 units against 5. By RMSE the promotion forecast is better, at 5 units against about 8.54. The difference comes from week eight, where the steady forecast is 24 units short. Once squared, that one miss accounts for 576 of its 583 total squared units.
+
+<div class="demo" data-demo="retail"></div>
+
+## When shortages cost more
+
+MAE treats one unit too many the same as one unit too few. Suppose an unsold unit costs 1 point and a unit you couldn’t supply costs 4. You can put that straight into the calculation.
+
+```{r}
+cost <- function(p) {
+  extra <- sum(pmax(p - units, 0))
+  short <- sum(pmax(units - p, 0))
+  c(extra = extra, short = short, total = extra + 4 * short)
+}
+rbind(steady = cost(steady), promo = cost(promo))
+stopifnot(cost(steady)["total"] == 112, cost(promo)["total"] == 100)
+```
+
+The promotion forecast has 20 units too many and 20 too few. The steady forecast has only 4 too many but 27 too few. With these costs, the promotion forecast comes out 12 points cheaper.
+
+## With real data
+
+RMSLE looks at ratios, which is useful when you compare products that sell in very different volumes. It can also make a large shortfall look small, so report units and costs alongside it.
+
+One promotion isn’t much evidence. Test both forecasts over several, using only what was known when each forecast was made. Check whether stockouts held down the recorded sales. If you combine stores and every store-week should count equally, pool the squared errors first and take the square root at the end.

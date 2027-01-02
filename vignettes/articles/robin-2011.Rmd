@@ -1,0 +1,96 @@
+---
+title: "Robin et al. (2011) and the left edge of the ROC curve"
+output: rmarkdown::html_document
+---
+
+Two markers can have different AUCs and still perform about the same in the part of the curve you care about. In the public data used here, WFNS has an AUC of 0.824 and S100B has 0.731. If you only look at false positive rates up to 10%, the areas are almost equal. Robin and colleagues compared the two markers in that region because they wanted a test with high specificity.
+
+## The patients
+
+The [pROC paper](https://doi.org/10.1186/1471-2105-12-77) describes 141 patients who had an aneurysmal subarachnoid hemorrhage, a type of bleeding around the brain. The [public data](https://search.r-project.org/CRAN/refmans/pROC/html/aSAH.html) have 113 of them. We can use those to check the WFNS cutoff reported in the paper and to calculate areas for the subset.
+
+WFNS is a neurological grade and S100B is a biomarker measured in blood. Higher values go with a poor outcome, which is the event. Of the 113 patients, 41 had a poor outcome at six months and 72 had a good one. The [ModelMetrics dataset](../reference/robin2011.html) has separate counts for each marker, so it doesn’t show which WFNS grade goes with which S100B value. That is enough to draw each curve. A paired statistical test between the markers would need the original patient records.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(robin2011)
+expand_marker <- function(key) {
+  d <- robin2011[robin2011$marker == key, ]
+  data.frame(outcome = rep(0:1, c(sum(d$good), sum(d$poor))),
+             score = c(rep(d$score, d$good), rep(d$score, d$poor)))
+}
+wfns <- expand_marker("wfns")
+s100b <- expand_marker("s100b")
+full <- c(WFNS = auc(wfns$outcome, wfns$score),
+          S100B = auc(s100b$outcome, s100b$score))
+round(full, 4)
+```
+
+## Look at the high-specificity region
+
+Switch the chart between the whole curve and its first tenth. A specificity of at least 90% is the same as a false positive rate of at most 0.10. In that strip a perfect test would have an area of 0.10, and a test with no information would have 0.005.
+
+The dataset lists scores from low to high, so the code reads them in reverse to start with the highest. At each step it divides the good outcomes so far by 72 for the horizontal axis and the poor outcomes so far by 41 for the vertical axis.
+
+```{r}
+curve_points <- function(key) {
+  d <- robin2011[robin2011$marker == key, ]
+  cbind(c(0, cumsum(rev(d$good)) / sum(d$good)),
+        c(0, cumsum(rev(d$poor)) / sum(d$poor)))
+}
+```
+
+```{r, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
+classic_view("region", wfns = curve_points("wfns"), s100b = curve_points("s100b"))
+```
+
+The paper reports partial areas of 3.1% for WFNS and 3.0% for S100B, or **0.031** and **0.030**. The 113 public cases give about **0.0334** and **0.0328**. The [AUC](../reference/auc.html) values above are for the whole curve.
+
+## Reproduce the partial areas in R
+
+Each piece of the curve adds its width times its average height. If a piece crosses 0.10, only the part before the boundary counts. Vertical steps have no width, so they add nothing.
+
+```{r}
+raw_area <- function(points, limit) {
+  x <- points[, 1]
+  y <- points[, 2]
+  width <- diff(x)
+  keep <- which(width > 0 & head(x, -1) < limit)
+  used <- pmin(width[keep], limit - x[keep])
+  rise <- diff(y)[keep] * used / width[keep]
+  sum(used * (y[keep] + rise / 2))
+}
+curves <- list(WFNS = curve_points("wfns"), S100B = curve_points("s100b"))
+partial <- vapply(curves, raw_area, numeric(1), limit = .10)
+round(partial, 4)
+stopifnot(isTRUE(all.equal(vapply(curves, raw_area, numeric(1), limit = 1), full)),
+          all(round(partial, 4) == c(.0334, .0328)))
+```
+
+## Recover the cutoff of 4.5
+
+WFNS has five grades. The code tries a cutoff between each pair of grades, plus one that flags everybody and one that flags nobody. It keeps the cutoffs with a specificity of at least 90% and picks the one farthest above the diagonal, which is the one with the largest sensitivity plus specificity.
+
+```{r}
+cuts <- seq(.5, 5.5, by = 1)
+rates <- data.frame(
+  cutoff = cuts,
+  sensitivity = vapply(cuts, function(k)
+    sensitivity(wfns$outcome, wfns$score, k), numeric(1)),
+  specificity = vapply(cuts, function(k)
+    specificity(wfns$outcome, wfns$score, k), numeric(1))
+)
+eligible <- subset(rates, specificity >= .90)
+best <- with(eligible, which.max(sensitivity + specificity - 1))
+round(eligible, 4)
+stopifnot(eligible$cutoff[best] == 4.5)
+```
+
+With a cutoff of 4.5, only grade 5 is flagged. That catches 18 of the 41 patients with poor outcomes and wrongly flags 4 of the 72 with good outcomes. It is the same cutoff the paper reports. A cutoff for clinical use would need its own validation.
+
+## Source and next steps
+
+X. Robin et al. (2011). [pROC: an open-source package for R and S+ to analyze and compare ROC curves](https://link.springer.com/article/10.1186/1471-2105-12-77). *BMC Bioinformatics* 12, 77. See Figure 1 and the clinical case study, which is based on [Turck et al. (2010)](https://doi.org/10.1007/s00134-009-1641-y).
+
+Step through [Fawcett’s 20 scores](fawcett-2006.html) or return to [Reproducing the Classics](classics.html).

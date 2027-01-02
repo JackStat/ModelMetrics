@@ -4,27 +4,73 @@
 \alias{confusionMatrix}
 \title{Confusion Matrix}
 \usage{
-confusionMatrix(actual, predicted, cutoff = 0.5, use_names = FALSE)
+confusionMatrix(
+  actual,
+  predicted,
+  cutoff = 0.5,
+  use_names = FALSE,
+  ...,
+  event = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  inclusive = FALSE,
+  direction = "higher",
+  type = "score"
+)
 }
 \arguments{
-\item{actual}{A vector of the labels}
+\item{actual}{Observed binary outcomes.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Scores or probabilities for the event, in the same order as
+\code{actual}.}
 
-\item{cutoff}{A cutoff for the predicted values}
+\item{cutoff}{A single number. Scores above it predict the event. By default a
+score equal to the cutoff predicts the non-event.}
 
-\item{use_names}{If \code{TRUE}, the dimnames of the output matrix will be labelled to indicate
-which axes show the actual and predicted classes.}
+\item{use_names}{If \code{TRUE}, label the rows and columns of the matrix.}
+
+\item{...}{Not used. Options after this must be named.}
+
+\item{event}{The label that counts as the event. Defaults to 1, TRUE or the
+second factor level. For text labels it is the second in sorted order, but
+you have to name the event if capitals or the locale could change that order.
+Also required for other numeric codes, such as 1 and 2.}
+
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
+
+\item{inclusive}{Set TRUE if a score equal to the cutoff should predict the event.}
+
+\item{direction}{Use "higher" to predict the event above the cutoff, or "lower" to
+predict it below.}
+
+\item{type}{Use "score" (the default) for any numeric scores. With "probability",
+predictions and cutoff must be between 0 and 1 and direction must be "higher".}
+}
+\value{
+A 2 by 2 matrix with predictions in rows and observed outcomes in columns.
+  Non-events come first in both. The first row holds the true negatives and false
+  negatives, and the second the false positives and true positives. With no data,
+  all four cells are zero.
 }
 \description{
-Create a confusion matrix given a specific cutoff.
+Count the correct and incorrect predictions of each kind at a cutoff.
+  With case weights, the cells hold the total weight instead.
 }
 \examples{
+data(altmanBland1994)
+with(altmanBland1994, confusionMatrix(actual, predicted, use_names = TRUE))
+
 actual <- c(0, 0, 1)
 predicted <- c(1, 0, 1)
 
 confusionMatrix(actual, predicted)
 
 confusionMatrix(actual, predicted, use_names = TRUE)
+confusionMatrix(0:1, c(.5, .9))
+confusionMatrix(0:1, c(.5, .9), inclusive = TRUE)
 
 }

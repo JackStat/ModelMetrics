@@ -3,3 +3,17 @@
 ^cran-comments\.md$
 ^\.travis\.yml$
 ^appveyor\.yml$
+^tools/(ci|mm-[0-9]+)$
+^\.github$
+^_pkgdown\.yml$
+^pkgdown$
+^docs$
+^artifacts$
+^(benchmarks?|prototype|scripts)$
+^ModelMetrics-2\.0-Team.*$
+^\.git$
+^tools/site$
+^vignettes/articles$
+^site-output$
+^ModelMetrics-Preview\.html$
+^data-raw$

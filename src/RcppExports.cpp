@@ -5,330 +5,163 @@
 
 using namespace Rcpp;
 
-// avg_rank
-NumericVector avg_rank(Rcpp::NumericVector x);
-RcppExport SEXP _ModelMetrics_avg_rank(SEXP xSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type x(xSEXP);
-    rcpp_result_gen = Rcpp::wrap(avg_rank(x));
-    return rcpp_result_gen;
-END_RCPP
-}
+#ifdef RCPP_USE_GLOBAL_ROSTREAM
+Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
+Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
+#endif
+
 // auc_
-double auc_(NumericVector actual, NumericVector predicted);
+double auc_(SEXP actual, SEXP predicted);
 RcppExport SEXP _ModelMetrics_auc_(SEXP actualSEXP, SEXP predictedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
     rcpp_result_gen = Rcpp::wrap(auc_(actual, predicted));
     return rcpp_result_gen;
 END_RCPP
 }
-// auc2_
-double auc2_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_auc2_(SEXP actualSEXP, SEXP predictedSEXP) {
+// input_rows_
+Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group, int ng, std::string kind, bool na_rm, double cutoff, bool inclusive, bool lower, bool mask);
+RcppExport SEXP _ModelMetrics_input_rows_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP groupSEXP, SEXP ngSEXP, SEXP kindSEXP, SEXP na_rmSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP lowerSEXP, SEXP maskSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(auc2_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// auc3_
-double auc3_(NumericVector actual, NumericVector predicted, NumericVector ranks);
-RcppExport SEXP _ModelMetrics_auc3_(SEXP actualSEXP, SEXP predictedSEXP, SEXP ranksSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type ranks(ranksSEXP);
-    rcpp_result_gen = Rcpp::wrap(auc3_(actual, predicted, ranks));
-    return rcpp_result_gen;
-END_RCPP
-}
-// confusionMatrix_
-NumericMatrix confusionMatrix_(NumericVector actual, NumericVector predicted, double cutoff, bool use_names);
-RcppExport SEXP _ModelMetrics_confusionMatrix_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP, SEXP use_namesSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type group(groupSEXP);
+    Rcpp::traits::input_parameter< int >::type ng(ngSEXP);
+    Rcpp::traits::input_parameter< std::string >::type kind(kindSEXP);
+    Rcpp::traits::input_parameter< bool >::type na_rm(na_rmSEXP);
     Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    Rcpp::traits::input_parameter< bool >::type use_names(use_namesSEXP);
-    rcpp_result_gen = Rcpp::wrap(confusionMatrix_(actual, predicted, cutoff, use_names));
+    Rcpp::traits::input_parameter< bool >::type inclusive(inclusiveSEXP);
+    Rcpp::traits::input_parameter< bool >::type lower(lowerSEXP);
+    Rcpp::traits::input_parameter< bool >::type mask(maskSEXP);
+    rcpp_result_gen = Rcpp::wrap(input_rows_(actual, predicted, weights, group, ng, kind, na_rm, cutoff, inclusive, lower, mask));
     return rcpp_result_gen;
 END_RCPP
 }
-// ppv_
-double ppv_(NumericVector actual, NumericVector predicted, double cutoff);
-RcppExport SEXP _ModelMetrics_ppv_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP) {
+// log_loss_
+double log_loss_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector keep, double total, bool poisson);
+RcppExport SEXP _ModelMetrics_log_loss_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP keepSEXP, SEXP totalSEXP, SEXP poissonSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    rcpp_result_gen = Rcpp::wrap(ppv_(actual, predicted, cutoff));
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< double >::type total(totalSEXP);
+    Rcpp::traits::input_parameter< bool >::type poisson(poissonSEXP);
+    rcpp_result_gen = Rcpp::wrap(log_loss_(actual, predicted, weights, keep, total, poisson));
     return rcpp_result_gen;
 END_RCPP
 }
-// npv_
-double npv_(NumericVector actual, NumericVector predicted, double cutoff);
-RcppExport SEXP _ModelMetrics_npv_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP) {
+// residual_means_
+Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector keep, double total, bool absolute, bool squared, bool logarithmic);
+RcppExport SEXP _ModelMetrics_residual_means_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP keepSEXP, SEXP totalSEXP, SEXP absoluteSEXP, SEXP squaredSEXP, SEXP logarithmicSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    rcpp_result_gen = Rcpp::wrap(npv_(actual, predicted, cutoff));
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< double >::type total(totalSEXP);
+    Rcpp::traits::input_parameter< bool >::type absolute(absoluteSEXP);
+    Rcpp::traits::input_parameter< bool >::type squared(squaredSEXP);
+    Rcpp::traits::input_parameter< bool >::type logarithmic(logarithmicSEXP);
+    rcpp_result_gen = Rcpp::wrap(residual_means_(actual, predicted, weights, keep, total, absolute, squared, logarithmic));
     return rcpp_result_gen;
 END_RCPP
 }
-// tnr_
-double tnr_(NumericVector actual, NumericVector predicted, double cutoff);
-RcppExport SEXP _ModelMetrics_tnr_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP) {
+// calibration_bins_
+Rcpp::List calibration_bins_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::List groups, Rcpp::NumericVector edges, bool keep_bins);
+RcppExport SEXP _ModelMetrics_calibration_bins_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP groupsSEXP, SEXP edgesSEXP, SEXP keep_binsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    rcpp_result_gen = Rcpp::wrap(tnr_(actual, predicted, cutoff));
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type groups(groupsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type edges(edgesSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep_bins(keep_binsSEXP);
+    rcpp_result_gen = Rcpp::wrap(calibration_bins_(actual, predicted, weights, groups, edges, keep_bins));
     return rcpp_result_gen;
 END_RCPP
 }
-// recall_
-double recall_(NumericVector actual, NumericVector predicted, double cutoff);
-RcppExport SEXP _ModelMetrics_recall_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP) {
+// observed_probabilities_
+Rcpp::NumericVector observed_probabilities_(Rcpp::NumericVector column, SEXP predicted);
+RcppExport SEXP _ModelMetrics_observed_probabilities_(SEXP columnSEXP, SEXP predictedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    rcpp_result_gen = Rcpp::wrap(recall_(actual, predicted, cutoff));
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type column(columnSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    rcpp_result_gen = Rcpp::wrap(observed_probabilities_(column, predicted));
     return rcpp_result_gen;
 END_RCPP
 }
-// fScore_
-double fScore_(NumericVector actual, NumericVector predicted, double cutoff, double beta);
-RcppExport SEXP _ModelMetrics_fScore_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP, SEXP betaSEXP) {
+// threshold_counts_
+Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector score, Rcpp::NumericVector weight, Rcpp::List groups, Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks, bool keep_counts);
+RcppExport SEXP _ModelMetrics_threshold_counts_(SEXP truthSEXP, SEXP scoreSEXP, SEXP weightSEXP, SEXP groupsSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP keep_blocksSEXP, SEXP keep_countsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    Rcpp::traits::input_parameter< double >::type beta(betaSEXP);
-    rcpp_result_gen = Rcpp::wrap(fScore_(actual, predicted, cutoff, beta));
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type truth(truthSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type score(scoreSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type weight(weightSEXP);
+    Rcpp::traits::input_parameter< Rcpp::List >::type groups(groupsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type cutoff(cutoffSEXP);
+    Rcpp::traits::input_parameter< bool >::type inclusive(inclusiveSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep_blocks(keep_blocksSEXP);
+    Rcpp::traits::input_parameter< bool >::type keep_counts(keep_countsSEXP);
+    rcpp_result_gen = Rcpp::wrap(threshold_counts_(truth, score, weight, groups, cutoff, inclusive, keep_blocks, keep_counts));
     return rcpp_result_gen;
 END_RCPP
 }
-// f1Score_
-double f1Score_(NumericVector actual, NumericVector predicted, double cutoff);
-RcppExport SEXP _ModelMetrics_f1Score_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP) {
+// curve_points_
+Rcpp::List curve_points_(Rcpp::NumericMatrix blocks, double left, double right);
+RcppExport SEXP _ModelMetrics_curve_points_(SEXP blocksSEXP, SEXP leftSEXP, SEXP rightSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    rcpp_result_gen = Rcpp::wrap(f1Score_(actual, predicted, cutoff));
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type blocks(blocksSEXP);
+    Rcpp::traits::input_parameter< double >::type left(leftSEXP);
+    Rcpp::traits::input_parameter< double >::type right(rightSEXP);
+    rcpp_result_gen = Rcpp::wrap(curve_points_(blocks, left, right));
     return rcpp_result_gen;
 END_RCPP
 }
-// brier_
-double brier_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_brier_(SEXP actualSEXP, SEXP predictedSEXP) {
+// gains_points_
+Rcpp::List gains_points_(Rcpp::NumericMatrix blocks);
+RcppExport SEXP _ModelMetrics_gains_points_(SEXP blocksSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(brier_(actual, predicted));
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type blocks(blocksSEXP);
+    rcpp_result_gen = Rcpp::wrap(gains_points_(blocks));
     return rcpp_result_gen;
 END_RCPP
 }
-// mcc_
-double mcc_(NumericVector actual, NumericVector predicted, double cutoff);
-RcppExport SEXP _ModelMetrics_mcc_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP) {
+// weighted_auc_
+double weighted_auc_(SEXP actual, SEXP predicted, SEXP weights);
+RcppExport SEXP _ModelMetrics_weighted_auc_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    rcpp_result_gen = Rcpp::wrap(mcc_(actual, predicted, cutoff));
-    return rcpp_result_gen;
-END_RCPP
-}
-// kappa_
-double kappa_(NumericVector actual, NumericVector predicted, double cutoff);
-RcppExport SEXP _ModelMetrics_kappa_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
-    rcpp_result_gen = Rcpp::wrap(kappa_(actual, predicted, cutoff));
-    return rcpp_result_gen;
-END_RCPP
-}
-// mae_
-double mae_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_mae_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(mae_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// ce_
-double ce_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_ce_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(ce_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// mse_
-double mse_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_mse_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(mse_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// msle_
-double msle_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_msle_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(msle_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// rmsle_
-double rmsle_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_rmsle_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(rmsle_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// rmse_
-double rmse_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_rmse_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(rmse_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// gini_
-double gini_(NumericVector actual);
-RcppExport SEXP _ModelMetrics_gini_(SEXP actualSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    rcpp_result_gen = Rcpp::wrap(gini_(actual));
-    return rcpp_result_gen;
-END_RCPP
-}
-// logLoss_
-double logLoss_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_logLoss_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(logLoss_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// mlogLoss_
-double mlogLoss_(NumericVector actual, NumericMatrix predicted);
-RcppExport SEXP _ModelMetrics_mlogLoss_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(mlogLoss_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// plogLoss_
-double plogLoss_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_plogLoss_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(plogLoss_(actual, predicted));
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    rcpp_result_gen = Rcpp::wrap(weighted_auc_(actual, predicted, weights));
     return rcpp_result_gen;
 END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_ModelMetrics_avg_rank", (DL_FUNC) &_ModelMetrics_avg_rank, 1},
     {"_ModelMetrics_auc_", (DL_FUNC) &_ModelMetrics_auc_, 2},
-    {"_ModelMetrics_auc2_", (DL_FUNC) &_ModelMetrics_auc2_, 2},
-    {"_ModelMetrics_auc3_", (DL_FUNC) &_ModelMetrics_auc3_, 3},
-    {"_ModelMetrics_confusionMatrix_", (DL_FUNC) &_ModelMetrics_confusionMatrix_, 4},
-    {"_ModelMetrics_ppv_", (DL_FUNC) &_ModelMetrics_ppv_, 3},
-    {"_ModelMetrics_npv_", (DL_FUNC) &_ModelMetrics_npv_, 3},
-    {"_ModelMetrics_tnr_", (DL_FUNC) &_ModelMetrics_tnr_, 3},
-    {"_ModelMetrics_recall_", (DL_FUNC) &_ModelMetrics_recall_, 3},
-    {"_ModelMetrics_fScore_", (DL_FUNC) &_ModelMetrics_fScore_, 4},
-    {"_ModelMetrics_f1Score_", (DL_FUNC) &_ModelMetrics_f1Score_, 3},
-    {"_ModelMetrics_brier_", (DL_FUNC) &_ModelMetrics_brier_, 2},
-    {"_ModelMetrics_mcc_", (DL_FUNC) &_ModelMetrics_mcc_, 3},
-    {"_ModelMetrics_kappa_", (DL_FUNC) &_ModelMetrics_kappa_, 3},
-    {"_ModelMetrics_mae_", (DL_FUNC) &_ModelMetrics_mae_, 2},
-    {"_ModelMetrics_ce_", (DL_FUNC) &_ModelMetrics_ce_, 2},
-    {"_ModelMetrics_mse_", (DL_FUNC) &_ModelMetrics_mse_, 2},
-    {"_ModelMetrics_msle_", (DL_FUNC) &_ModelMetrics_msle_, 2},
-    {"_ModelMetrics_rmsle_", (DL_FUNC) &_ModelMetrics_rmsle_, 2},
-    {"_ModelMetrics_rmse_", (DL_FUNC) &_ModelMetrics_rmse_, 2},
-    {"_ModelMetrics_gini_", (DL_FUNC) &_ModelMetrics_gini_, 1},
-    {"_ModelMetrics_logLoss_", (DL_FUNC) &_ModelMetrics_logLoss_, 2},
-    {"_ModelMetrics_mlogLoss_", (DL_FUNC) &_ModelMetrics_mlogLoss_, 2},
-    {"_ModelMetrics_plogLoss_", (DL_FUNC) &_ModelMetrics_plogLoss_, 2},
+    {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 11},
+    {"_ModelMetrics_log_loss_", (DL_FUNC) &_ModelMetrics_log_loss_, 6},
+    {"_ModelMetrics_residual_means_", (DL_FUNC) &_ModelMetrics_residual_means_, 8},
+    {"_ModelMetrics_calibration_bins_", (DL_FUNC) &_ModelMetrics_calibration_bins_, 6},
+    {"_ModelMetrics_observed_probabilities_", (DL_FUNC) &_ModelMetrics_observed_probabilities_, 2},
+    {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 8},
+    {"_ModelMetrics_curve_points_", (DL_FUNC) &_ModelMetrics_curve_points_, 3},
+    {"_ModelMetrics_gains_points_", (DL_FUNC) &_ModelMetrics_gains_points_, 1},
+    {"_ModelMetrics_weighted_auc_", (DL_FUNC) &_ModelMetrics_weighted_auc_, 3},
     {NULL, NULL, 0}
 };
 

@@ -4,13 +4,57 @@
 \alias{mlogLoss}
 \title{Multiclass Log Loss}
 \usage{
-mlogLoss(actual, predicted)
+mlogLoss(actual, predicted, ..., classes = NULL, na_rm = FALSE, weights = NULL)
 }
 \arguments{
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Observed classes, one per row, as numbers, text, logical values or a
+factor. Factors are matched by label.}
 
-\item{predicted}{matrix of predicted values. Can be \code{matrix, data.frame}}
+\item{predicted}{A matrix or data frame of probabilities, with one column for
+each class. Name the columns after the classes. Each row must add up to one,
+within 1e-6.}
+
+\item{...}{Not used. Options after this must be named.}
+
+\item{classes}{All the classes, in order, including any that don't appear in
+\code{actual}. The default is the factor levels, or the observed labels in
+sorted order. Named columns are matched by name, so their order doesn't matter.
+If the columns have no names, give the classes in column order. Missing,
+repeated or unexpected column names cause an error.}
+
+\item{na_rm}{If TRUE, drop rows with a missing outcome, prediction or weight. By
+default missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
+}
+\value{
+The mean loss, in natural log units. It can be calculated even if some
+  classes don't appear in \code{actual}. If there are no rows or the weights add
+  up to zero, the result is NA with a warning.
 }
 \description{
-Calculated the multi-class log loss
+The average negative log of the probability given to the class that
+  was observed. Lower is better.
+}
+\details{
+Single-precision predictions are usually within the row-sum limit. With
+  many hundreds of classes, divide each row by its sum first.
+
+  Probabilities are clipped to between 1e-15 and 1 - 1e-15 before taking
+  the log, so a class that was given zero probability adds a large but finite
+  loss. Every column is checked first, including in rows with zero weight.
+
+  \code{data.frame()} changes column names such as \code{1} to \code{X1}. Use
+  \code{check.names = FALSE} to keep them. If your class codes have leading zeros,
+  such as "01", store them as text.
+}
+\examples{
+y <- c("a", "b", "c")
+p <- cbind(b = c(.1, .7, .1), a = c(.8, .2, .2), c = c(.1, .1, .7))
+mlogLoss(y, p)
+mlogLoss(y, unname(p), classes = c("b", "a", "c"))
+}
+\seealso{
+\code{\link{mauc}}
 }

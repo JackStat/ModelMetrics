@@ -12,7 +12,16 @@
 \usage{
 auc(...)
 
-\method{auc}{default}(actual, predicted, ...)
+\method{auc}{default}(
+  actual,
+  predicted,
+  ...,
+  event = NULL,
+  weights = NULL,
+  na_rm = FALSE,
+  direction = "higher",
+  sorted = FALSE
+)
 
 \method{auc}{glm}(modelObject, ...)
 
@@ -25,24 +34,66 @@ auc(...)
 \method{auc}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Observed binary outcomes, in the same order as \code{predicted}.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Scores for the event. They don't have to be probabilities.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
+TRUE or the second factor level. For text labels it is the second in sorted
+order, but you have to name the event if capitals or the locale could change that
+order. Also required for other numeric codes, such as 1 and 2.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
+
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{direction}{Use "higher" if larger scores mean the event is more likely,
+or "lower" if smaller scores do.}
+
+\item{sorted}{For vectors, set TRUE to get an error if the scores aren't in
+ascending or descending order. Ties are allowed. Missing and zero-weight rows
+are removed before the check. This has no effect on \code{direction}.}
+
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
+}
+\value{
+A number from 0 to 1. If either class is missing or has zero total
+  weight, the result is \code{NA_real_} with a warning.
 }
 \description{
-Calculates the area under the curve for a binary classifcation model
+The share of event and non-event pairs in which the event has the
+  higher score. Ties count as half.
+}
+\details{
+Scores tie only if they are exactly equal. If you want scores that are
+  nearly equal to tie, round them first. With case weights, each pair counts as
+  the product of its two weights, and rows with zero weight are ignored.
+
+  Scores that are already in order are read straight through. For other inputs the
+  function counts repeated values, sorts smaller ranges or does a full sort,
+  depending on the data. The choice affects the speed and not the result.
+
+  See \code{\link{hanleyMcNeil1982}} for an example with many ties,
+  \code{\link{robin2011}} for two markers from a published study, and
+  \code{\link{gini}} for the same information on a scale from -1 to 1.
 }
 \examples{
+data(hanleyMcNeil1982)
+with(hanleyMcNeil1982, auc(abnormal, rating))  # 0.8931711
+data(fawcett2006)
+with(fawcett2006, auc(actual, score))          # 0.68
+
 data(testDF)
 glmModel <- glm(y ~ ., data = testDF, family="binomial")
 Preds <- predict(glmModel, type = 'response')
 
 auc(testDF$y, Preds)
-# using s3 method for glm
+# the same, directly from the model
 auc(glmModel)
 
 

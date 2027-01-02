@@ -5,10 +5,11 @@ test_that("mlogLoss character/factor actual", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
 
   m1 <- mlogLoss(y, xm)
   m2 <- mlogLoss(as.character(y), xm)
@@ -24,10 +25,11 @@ test_that("mlogLoss different classes", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
 
   # no warnings
   expect_silent(res1 <- mlogLoss(y, xm))
@@ -81,10 +83,11 @@ test_that("mauc", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
   # no warnings
   expect_silent(res1 <- mauc(y, xm))
   # estimated
@@ -106,14 +109,9 @@ test_that("mauc", {
 
 
 
-test_that("logLoss estimates with 0s and 1s as values", {
-
-  data(testDF)
-  glmModel <- glm(y ~ ., data=testDF, family="binomial")
-  Preds <- predict(glmModel, type = 'response')
-
-  Preds[1] = 0
-  Preds[2] = 1
-  logLoss(testDF$y, Preds)
-
+test_that("binary log loss clips both probability endpoints", {
+  eps <- 1e-15
+  loss <- logLoss(c(0, 1, 1, 0), c(0, 1, 0, 1))
+  expected <- -mean(log(c(1 - eps, 1 - eps, eps, 1 - (1 - eps))))
+  expect_equal(loss, expected, tolerance = 1e-12)
 })

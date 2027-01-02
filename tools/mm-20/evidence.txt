@@ -1,0 +1,57 @@
+MM-20 local review on 1 January 2027 (America/Boise)
+Tested commit c67e140, based on MM-16 da1f002 (PR #71)
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 3585 ]
+Changed lines covered: R 126/126, native 1/1.
+
+Independent review (verify.R, seed 2001)
+16 binary fixtures matched on 76 expected values
+joint omission kept one mask for the loss and the ranking
+200 mixed requests matched 5500 independent scalars and 800 threshold rows
+1033 undefined values each had one correct reason
+
+MM-51 covered 39 exports, 57 methods and 39 extra cases, with 121 matches,
+14 expected rejections and no differences. The 39 interface changes,
+including two new exports, still need independent review.
+25 original exports and 57 S3 methods kept their positional arguments and defaults.
+
+Five deliberate faults in a temporary copy each failed the package tests:
+a second ordering for AUC beside curves, an ignored inclusive rule in the
+cutoff table, an ignored beta, a lost one_class reason and an ignored
+direction in the fast AUC path.
+
+Native and UBSan each passed 104 assertions in 16 cases. AddressSanitizer
+hangs at startup with Apple clang 17.0.0 on this Mac and was not run here.
+No timings were taken.
+
+Multiclass reports, local review on 1 January 2027 (America/Boise)
+Tested commit 9256856, based on the binary report at 459fcb2 (PR #72)
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 4090 ]
+Changed R lines covered: 94/94. No native source changed.
+
+Independent review (verify.R, seeds 2001 and 2003)
+The binary results above were unchanged.
+named_classes matched both metrics in six column orders
+200 multiclass requests matched 808 direct pair areas and 400 summary values
+194 undefined multiclass values each had one correct reason
+
+800 random mauc() and mlogLoss() calls returned identical values, warnings
+and errors before and after the shared helpers were extracted.
+
+MM-51 covered 39 exports, 57 methods and 41 extra cases, with 122 matches,
+15 expected rejections and no differences. No export was added. The 39
+interface changes still need independent review.
+
+Seven deliberate faults in the multiclass code each failed the package
+tests: a second row scan for the loss, an ignored average, a wrong reason
+for an absent class, sorted class labels, row counts in place of weights,
+scores read by position and ignored binary options. The five binary faults
+still failed too.
+
+Native and UBSan each passed 104 assertions in 16 cases. AddressSanitizer
+was not run here, for the reason above. No timings were taken.

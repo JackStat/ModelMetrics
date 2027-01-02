@@ -13,7 +13,7 @@
 \usage{
 msle(...)
 
-\method{msle}{default}(actual, predicted, ...)
+\method{msle}{default}(actual, predicted, ..., na_rm = FALSE, weights = NULL)
 
 \method{msle}{lm}(modelObject, ...)
 
@@ -28,14 +28,30 @@ msle(...)
 \method{msle}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Observed values, zero or above.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Predicted values, zero or above, in the same order as \code{actual}.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
+
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
+}
+\value{
+A number of at least 0, or NA with a warning if there are no rows or the
+  weights add up to zero.
 }
 \description{
-Calculates the mean square log error
+The average squared difference between \code{log(1 + actual)} and
+  \code{log(1 + predicted)}.
+}
+\details{
+A negative outcome or prediction causes an error. The logs are
+  calculated in a way that stays accurate for very small values.
 }

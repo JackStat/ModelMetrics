@@ -5,27 +5,38 @@
 \alias{mse.default}
 \alias{mse.lm}
 \alias{mse.glm}
-\title{Mean Square Error}
+\title{Mean Squared Error}
 \usage{
 mse(...)
 
-\method{mse}{default}(actual, predicted, ...)
+\method{mse}{default}(actual, predicted, ..., na_rm = FALSE, weights = NULL)
 
 \method{mse}{lm}(modelObject, ...)
 
 \method{mse}{glm}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Observed values.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Predicted values, in the same order as \code{actual}.}
 
-\item{modelObject}{the model object. Currently supported \code{lm}}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
+
+\item{modelObject}{A model fitted with \code{lm()} or \code{glm()}. See
+\code{\link{fitted_metrics}} for the supported families.}
+}
+\value{
+A number of at least 0, or NA with a warning if there are no rows or the
+  weights add up to zero.
 }
 \description{
-Calculates the mean square error
+The average squared difference between observations and predictions.
 }
 \examples{
 data(testDF)
@@ -34,4 +45,7 @@ Preds <- predict(glmModel, type = 'response')
 
 mse(testDF$y, Preds)
 
+}
+\seealso{
+\code{\link{boxCox1964}} for an example that matches a published result.
 }

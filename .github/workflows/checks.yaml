@@ -1,0 +1,124 @@
+name: Package checks
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.os }} / R ${{ matrix.r }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, r: release}
+          - {os: ubuntu-latest, r: oldrel-1}
+          - {os: ubuntu-latest, r: devel, agent: release}
+          - {os: windows-latest, r: release}
+          - {os: macos-latest, r: release}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          http-user-agent: ${{ matrix.agent }}
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+      - name: Build, inspect and install the source archive
+        run: Rscript --vanilla tools/ci/build.R
+      - name: Demonstrate failure and recovery
+        if: matrix.os == 'ubuntu-latest' && matrix.r == 'release'
+        run: sh tools/ci/failure-proof.sh
+      - name: Check the same archive
+        run: Rscript --vanilla tools/ci/check.R
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: check-${{ matrix.os }}-${{ matrix.r }}
+          path: |
+            artifacts/*.tar.gz
+            artifacts/*.txt
+            artifacts/*.log
+            artifacts/check/**/*.log
+            artifacts/check/**/*.Rout*
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: make -f tools/ci/Makefile native
+      - name: Run native tests with address and undefined behavior sanitizers
+        run: make -f tools/ci/Makefile sanitize CXX=clang++
+
+  review:
+    name: Coverage and pkgdown preview
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::covr
+            any::pkgdown
+            any::xml2
+            any::jsonlite
+            any::gbm
+            any::randomForest
+            any::lme4
+            any::rpart
+          needs: check
+      - run: Rscript --vanilla tools/ci/build.R
+      - name: Verify source archive against the checked-out commit
+        run: |
+          archive="artifacts/$(cat artifacts/archive.txt)"
+          digest=$(sha256sum "$archive" | cut -d ' ' -f 1)
+          python3 tools/mm-51/verify.py "$archive" "$digest" "$(git rev-parse HEAD)" --trial
+      - name: Compare known discrepancies with independent expectations
+        run: sh tools/ci/review.sh
+      - name: Verify serial results in an OpenMP-enabled diagnostic build
+        run: |
+          sh tools/mm-10/openmp.sh
+          cp artifacts/mm-10/openmp-*.txt artifacts/review/
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: metric-review
+          path: artifacts/review/
+      - name: Capture R and native coverage
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          base="${PR_BASE:-$BEFORE}"
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            base=$(git merge-base HEAD origin/master)
+          fi
+          export COVERAGE_BASE="$base"
+          Rscript --vanilla tools/ci/coverage.R
+          cat artifacts/coverage/summary.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: coverage
+          path: artifacts/coverage/
+          if-no-files-found: error
+      - name: Render the reference and check the worked example
+        run: Rscript --vanilla tools/ci/preview.R
+      - name: Verify installed and rendered reporting routes
+        run: Rscript --vanilla tools/mm-47/verify.R
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pkgdown-preview
+          path: docs/
+          if-no-files-found: error

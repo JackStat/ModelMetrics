@@ -1,0 +1,209 @@
+{
+  "Combined reports": {
+    "modelMetrics": {
+      "alias": ["binaryMetrics"],
+      "reference_only": true,
+      "title": "Several metrics in one call",
+      "desc": "Name the metrics you want and get them from one check of the data, with optional tables and the reason for any undefined result."
+    }
+  },
+  "Ranking": {
+    "auc": {
+      "alias": [],
+      "title": "Area under the ROC curve",
+      "desc": "How often an event gets a higher score than a non-event, over every possible pair. Ties count as half."
+    },
+    "ranking_curves": {
+      "alias": [],
+      "reference_only": true,
+      "title": "ROC and precision-recall curves",
+      "desc": "ROC and precision-recall points at every threshold, with the KS statistic, partial ROC area, average precision and trapezoidal precision-recall area."
+    },
+    "gains_table": {
+      "alias": [],
+      "reference_only": true,
+      "title": "Gains, capture and lift",
+      "desc": "How many events you would find by reviewing the highest-scoring cases first, at every score and by decile. Tied scores stay together, so the table shows the real queue size."
+    },
+    "gini": {
+      "alias": ["somers_d"],
+      "title": "Binary Gini and Somers’ D",
+      "desc": "Twice the ROC AUC minus one, so a random ranking scores 0 and a perfect one scores 1. For binary outcomes it is the same as Somers’ D."
+    }
+  },
+  "Probability scores": {
+    "brier": {
+      "alias": [],
+      "title": "Brier score",
+      "desc": "The average squared difference between each predicted probability and the 0/1 outcome."
+    },
+    "logLoss": {
+      "alias": [],
+      "title": "Log loss",
+      "desc": "A score based on the probability given to what actually happened. Confident mistakes cost far more than uncertain ones."
+    },
+    "calibration_table": {
+      "alias": [],
+      "reference_only": true,
+      "title": "Calibration by probability bin",
+      "desc": "Predicted probabilities next to the event rate in fixed bins, with the expected calibration error and the observed-to-expected ratio."
+    }
+  },
+  "Classification": {
+    "confusionMatrix": {
+      "alias": [],
+      "title": "Confusion matrix",
+      "desc": "The number of correct and incorrect decisions at one cutoff, split by predicted and actual class."
+    },
+    "threshold_diagnostics": {
+      "alias": ["accuracy", "balancedAccuracy", "fpr", "fnr", "youdenJ", "jaccard", "lrPlus", "lrMinus", "diagnosticOdds"],
+      "reference_only": true,
+      "topic_only": true,
+      "title": "Accuracy and other threshold diagnostics",
+      "desc": "Accuracy, balanced accuracy, false positive and false negative rates, Youden’s J, Jaccard index, likelihood ratios and diagnostic odds at one cutoff."
+    },
+    "ce": {
+      "alias": [],
+      "title": "Classification error",
+      "desc": "The share of predicted labels that are wrong. Compare labels directly, or give a cutoff to turn scores into decisions first."
+    },
+    "ppv": {
+      "alias": [
+        "precision"
+      ],
+      "title": "Precision",
+      "desc": "Of the cases flagged as positive, the share that really are events. Also called positive predictive value."
+    },
+    "recall": {
+      "alias": [
+        "sensitivity",
+        "tpr"
+      ],
+      "title": "Recall",
+      "desc": "Of all the actual events, the share the model flagged. Also called sensitivity or the true positive rate."
+    },
+    "tnr": {
+      "alias": [
+        "specificity"
+      ],
+      "title": "Specificity",
+      "desc": "Of all the actual non-events, the share the model left unflagged. Also called the true negative rate."
+    },
+    "npv": {
+      "alias": [],
+      "title": "Negative predictive value",
+      "desc": "Of the cases the model cleared, the share that really are non-events."
+    },
+    "f1Score": {
+      "alias": [],
+      "title": "F1 score",
+      "desc": "The harmonic mean of precision and recall. It is low if either one is low."
+    },
+    "fScore": {
+      "alias": [],
+      "title": "F-beta score",
+      "desc": "A combination of precision and recall that lets you give more weight to one of them."
+    },
+    "mcc": {
+      "alias": [],
+      "title": "Matthews correlation coefficient",
+      "desc": "The correlation between predicted and actual classes, calculated from all four counts."
+    },
+    "kappa": {
+      "alias": [],
+      "title": "Cohen’s kappa",
+      "desc": "How much better the predictions agree with the outcomes than you would expect from the class frequencies alone."
+    }
+  },
+  "Multiclass": {
+    "mauc": {
+      "alias": [],
+      "title": "Multiclass ROC AUC",
+      "desc": "One ROC AUC for each class against all the others, and their average. Classes can count equally or by how common they are."
+    },
+    "mlogLoss": {
+      "alias": [],
+      "title": "Multiclass log loss",
+      "desc": "Log loss for more than two classes, based on the probability given to the class that occurred."
+    }
+  },
+  "Regression": {
+    "mae": {
+      "alias": [],
+      "title": "Mean absolute error",
+      "desc": "The average size of the errors, in the units of the outcome."
+    },
+    "mse": {
+      "alias": [],
+      "title": "Mean squared error",
+      "desc": "The average squared error. Doubling a miss makes it count four times as much."
+    },
+    "rmse": {
+      "alias": [],
+      "title": "Root mean squared error",
+      "desc": "The square root of mean squared error, in the units of the outcome. Large misses count for more than they do in mean absolute error."
+    },
+    "msle": {
+      "alias": [],
+      "title": "Mean squared logarithmic error",
+      "desc": "Squared error on a log scale, for values of zero or more. Missing by one unit matters more at low volumes than at high ones."
+    },
+    "rmsle": {
+      "alias": [],
+      "title": "Root mean squared logarithmic error",
+      "desc": "The square root of mean squared log error."
+    }
+  },
+  "Example data": {
+    "testDF": {
+      "alias": [],
+      "title": "Example binary outcomes",
+      "desc": "A small data frame for checking metric calls and fitting a logistic regression."
+    },
+    "brier1950": {
+      "alias": [],
+      "title": "Rain forecasts (1950)",
+      "desc": "Ten probabilities of rain and the observed outcomes from Brier’s Table 1."
+    },
+    "millerNicely1955": {
+      "alias": [],
+      "title": "Consonant confusions (1955)",
+      "desc": "Miller and Nicely’s six spoken consonants and 2,000 listener responses."
+    },
+    "boxCox1964": {
+      "alias": [],
+      "title": "Survival times (1964)",
+      "desc": "The 48 observations used to fit Box and Cox’s additive model."
+    },
+    "hanleyMcNeil1982": {
+      "alias": [],
+      "title": "CT image ratings (1982)",
+      "desc": "Hanley and McNeil’s five rating categories for 109 images."
+    },
+    "altmanBland1994": {
+      "alias": [],
+      "title": "Liver scans (1994)",
+      "desc": "Altman and Bland’s table of 344 scans and pathology results."
+    },
+    "m3First2000": {
+      "alias": [],
+      "title": "M3 forecasts (2000)",
+      "desc": "First-horizon Naive2 and Theta forecasts for all 3,003 series."
+    },
+    "fawcett2006": {
+      "alias": [],
+      "title": "ROC example (2006)",
+      "desc": "Fawcett’s 20 scored cases in descending order."
+    },
+    "robin2011": {
+      "alias": [],
+      "title": "Stroke outcome scores (2011)",
+      "desc": "WFNS and S100B counts for the 113 public observations used in the pROC example."
+    },
+    "chiccoJurman2020": {
+      "alias": [],
+      "title": "Classification scenarios (2020)",
+      "desc": "Six confusion matrices from Chicco and Jurman, expanded into binary decisions."
+    }
+  }
+}

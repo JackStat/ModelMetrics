@@ -8,11 +8,19 @@
 \alias{logLoss.glmerMod}
 \alias{logLoss.gbm}
 \alias{logLoss.rpart}
-\title{Log Loss}
+\title{Binomial and Poisson log loss}
 \usage{
 logLoss(...)
 
-\method{logLoss}{default}(actual, predicted, distribution = "binomial", ...)
+\method{logLoss}{default}(
+  actual,
+  predicted,
+  distribution = "binomial",
+  ...,
+  event = NULL,
+  na_rm = FALSE,
+  weights = NULL
+)
 
 \method{logLoss}{glm}(modelObject, ...)
 
@@ -25,26 +33,56 @@ logLoss(...)
 \method{logLoss}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{...}{Passed to the method for vectors or for a fitted model. Name any
+options after the first three arguments.}
 
-\item{actual}{a binary vector of the labels}
+\item{actual}{Observed binary outcomes, or counts for Poisson loss.}
 
-\item{predicted}{a vector of predicted values}
+\item{predicted}{Probabilities of the event, from 0 to 1, or predicted means for
+Poisson loss, zero or above. Use the same order as \code{actual}.}
 
-\item{distribution}{the distribution of the loss function needed \code{binomial, poisson}}
+\item{distribution}{Either "binomial" (the default) or "poisson". In vector calls
+it can be given as the third argument without its name.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{event}{The label that counts as the event. Defaults to 1, TRUE or the
+second factor level. For text labels it is the second in sorted order, but
+you have to name the event if capitals or the locale could change that order.
+Also required for other numeric codes, such as 1 and 2.}
+
+\item{na_rm}{If TRUE, drop rows with a missing outcome, prediction or weight. By
+default missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative. The total loss is divided by the sum of the weights, and rows with
+zero weight add nothing.}
+
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
+}
+\value{
+The mean loss, in natural log units. If there are no rows or the weights
+  add up to zero, the result is \code{NA_real_} with a warning.
 }
 \description{
-Calculates the log loss or entropy loss for a binary outcome
+The average negative log probability that the predictions gave to
+  what actually happened. Lower is better.
+}
+\details{
+For binary outcomes, an event with probability p adds \code{-log(p)} and a
+non-event adds \code{-log1p(-p)}. Probabilities are clipped to between 1e-15 and
+1 - 1e-15 first, so the loss is always finite. Values outside 0 to 1 are an
+error.
+
+Poisson loss is \code{-dpois(actual, predicted, log = TRUE)}. The means aren't
+clipped and can be above one. If the mean is zero, a count of zero adds nothing
+and any other count makes the loss infinite.
 }
 \examples{
+logLoss(0:1, c(0.1, 0.9))
+logLoss(5, 5, "poisson")  # about 1.740302
+logLoss(2, 0, "poisson")  # Inf
+logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1))
 data(testDF)
-glmModel <- glm(y ~ ., data = testDF, family="binomial")
-Preds <- predict(glmModel, type = 'response')
-
-logLoss(testDF$y, Preds)
-# using s3 method for glm
+glmModel <- glm(y ~ ., data = testDF, family = "binomial")
 logLoss(glmModel)
-
 }

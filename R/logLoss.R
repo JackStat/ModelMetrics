@@ -1,101 +1,92 @@
-#' @title Log Loss
+#' @title Binomial and Poisson log loss
 #'
-#' @description Calculates the log loss or entropy loss for a binary outcome
+#' @description The average negative log probability that the predictions gave to
+#'   what actually happened. Lower is better.
+#' @param actual Observed binary outcomes, or counts for Poisson loss.
+#' @param predicted Probabilities of the event, from 0 to 1, or predicted means for
+#'   Poisson loss, zero or above. Use the same order as \code{actual}.
+#' @param distribution Either "binomial" (the default) or "poisson". In vector calls
+#'   it can be given as the third argument without its name.
+#' @param event The label that counts as the event. Defaults to 1, TRUE or the
+#'   second factor level. For text labels it is the second in sorted order, but
+#'   you have to name the event if capitals or the locale could change that order.
+#'   Also required for other numeric codes, such as 1 and 2.
+#' @param na_rm If TRUE, drop rows with a missing outcome, prediction or weight. By
+#'   default missing values cause an error.
+#' @param weights Optional case weights, one per row. They must be finite and not
+#'   negative. The total loss is divided by the sum of the weights, and rows with
+#'   zero weight add nothing.
+#' @param ... Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first three arguments.
+#' @param modelObject A fitted model. See \code{\link{fitted_metrics}} for the
+#'   supported models and the predictions that are scored.
+#' @details
+#' For binary outcomes, an event with probability p adds \code{-log(p)} and a
+#' non-event adds \code{-log1p(-p)}. Probabilities are clipped to between 1e-15 and
+#' 1 - 1e-15 first, so the loss is always finite. Values outside 0 to 1 are an
+#' error.
 #'
-#' @param actual a binary vector of the labels
-#' @param predicted a vector of predicted values
-#' @param distribution the distribution of the loss function needed \code{binomial, poisson}
-#' @param \dots additional parameters to be passed the the s3 methods
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
-#'
+#' Poisson loss is \code{-dpois(actual, predicted, log = TRUE)}. The means aren't
+#' clipped and can be above one. If the mean is zero, a count of zero adds nothing
+#' and any other count makes the loss infinite.
+#' @return The mean loss, in natural log units. If there are no rows or the weights
+#'   add up to zero, the result is \code{NA_real_} with a warning.
 #' @examples
+#' logLoss(0:1, c(0.1, 0.9))
+#' logLoss(5, 5, "poisson")  # about 1.740302
+#' logLoss(2, 0, "poisson")  # Inf
+#' logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1))
 #' data(testDF)
-#' glmModel <- glm(y ~ ., data = testDF, family="binomial")
-#' Preds <- predict(glmModel, type = 'response')
-#'
-#' logLoss(testDF$y, Preds)
-#' # using s3 method for glm
+#' glmModel <- glm(y ~ ., data = testDF, family = "binomial")
 #' logLoss(glmModel)
-#'
 #' @export
-
-logLoss <- function(...){
+logLoss <- function(...) {
   UseMethod("logLoss")
 }
 
 #' @rdname logLoss
 #' @export
-logLoss.default <- function(actual, predicted, distribution = "binomial", ...){
-
-  eps <- 1e-15
-  predicted = pmax(pmin(predicted, 1 - eps), eps)
-
-  if(distribution == "binomial"){
-
-    return(logLoss_(actual, predicted))
-
-  } else if(distribution == 'poisson'){
-
-    return(plogLoss_(actual, predicted))
-
-  } else {
+logLoss.default <- function(actual, predicted, distribution = "binomial", ...,
+                            event = NULL, na_rm = FALSE, weights = NULL) {
+  if (missing(predicted)) .need_predictions("logLoss", actual)
+  .check_dots(...)
+  if (!identical(distribution, "binomial") && !identical(distribution, "poisson"))
     stop(paste(distribution, "is not defined. Please use binomial or poisson"))
-  }
-
+  poisson <- distribution == "poisson"
+  if (poisson && !is.null(event)) stop("event only applies to binary probabilities")
+  kind <- if (poisson) "poisson" else "probability"
+  d <- .metric_inputs(actual, predicted, kind, weights, event = event, na_rm = na_rm)
+  if (.undefined_input(d)) return(NA_real_)
+  log_loss_(d$actual, d$predicted, d$weights, d$keep, d$weight_sum, poisson)
 }
 
 #' @rdname logLoss
 #' @export
-logLoss.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  logLoss.default(actual, predicted, distribution = family)
+logLoss.glm <- function(modelObject, ...) {
+  .fit_score("logLoss", .linear_rows(modelObject), ...)
 }
 
 #' @importFrom stats predict
 #' @rdname logLoss
 #' @export
-logLoss.randomForest <- function(modelObject, ...){
-
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  logLoss.default(actual, predicted)
+logLoss.randomForest <- function(modelObject, ...) {
+  .fit_score("logLoss", .forest_rows(modelObject), ...)
 }
 
 #' @rdname logLoss
 #' @export
-logLoss.glmerMod <- function(modelObject, ...){
-
-  actual <- modelObject@resp$y
-  predicted <- modelObject@resp$mu
-
-  logLoss.default(actual, predicted)
+logLoss.glmerMod <- function(modelObject, ...) {
+  .fit_score("logLoss", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname logLoss
 #' @export
-logLoss.gbm <- function(modelObject, ...){
-
-  actual <- modelObject$data$y
-  predicted <- modelObject$fit
-
-  logLoss.default(actual, predicted)
+logLoss.gbm <- function(modelObject, ...) {
+  .fit_score("logLoss", .boost_rows(modelObject), ...)
 }
 
 #' @rdname logLoss
 #' @export
-logLoss.rpart <- function(modelObject, ...){
-
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  logLoss.default(actual, predicted)
+logLoss.rpart <- function(modelObject, ...) {
+  .fit_score("logLoss", .tree_rows(modelObject), ...)
 }

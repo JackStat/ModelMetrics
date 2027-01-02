@@ -12,7 +12,7 @@
 \usage{
 brier(...)
 
-\method{brier}{default}(actual, predicted, ...)
+\method{brier}{default}(actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE)
 
 \method{brier}{glm}(modelObject, ...)
 
@@ -25,14 +25,40 @@ brier(...)
 \method{brier}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Observed binary outcomes, in the same order as \code{predicted}.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Probabilities of the event, from 0 to 1.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
+TRUE or the second factor level. For text labels it is the second in sorted
+order, but you have to name the event if capitals or the locale could change that
+order. Also required for other numeric codes, such as 1 and 2.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
+
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
+}
+\value{
+A number from 0 to 1, or NA with a warning if there is nothing to score.
 }
 \description{
-Calculates the Brier score
+The average squared difference between predicted probabilities and
+  0/1 outcomes. Lower is better.
+}
+\details{
+Brier's 1950 paper added the squared errors for both outcomes, event and
+  non-event, which gives exactly twice this value. See \code{\link{brier1950}}.
+}
+\examples{
+data(brier1950)
+with(brier1950, brier(rain, probability))  # 0.095
+with(brier1950, 2 * brier(rain, probability))  # 0.19 in the paper
+
 }

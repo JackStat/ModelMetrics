@@ -1,0 +1,49 @@
+---
+title: "Choosing a fraud review queue"
+output: rmarkdown::html_document
+---
+
+A payments team can investigate 20 transactions per shift. A longer queue would catch more fraud, but each extra review takes time and most of the extra cases turn out to be legitimate. This article works out which queue length costs least.
+
+## One shift of transactions
+
+The made-up shift has 1,000 transactions, ten of them confirmed as fraud. Enough time has passed for the outcomes to be known. The score only ranks transactions, so a score of 0.90 doesn’t mean a 90% chance of fraud.
+
+```{r}
+y <- integer(1000)
+y[c(1, 2, 4, 9, 14, 18, 31, 70, 126, 705)] <- 1L
+score <- rev(seq_along(y)) / 1001
+c(accuracy_if_no_alerts = mean(y == 0), frauds = sum(y))
+```
+
+Clearing every transaction would be 99% accurate and catch no fraud at all. Accuracy isn’t much help here, so we look at how many frauds are caught and how many reviews that takes.
+
+## What does a longer queue cost?
+
+Say each review costs 3 units and each missed fraud costs 60, and that reviewing a fraudulent transaction always catches it. The costs are invented, and the last assumption is optimistic.
+
+```{r}
+queue <- function(k) {
+  selected <- order(score, decreasing = TRUE)[seq_len(k)]
+  z <- as.integer(seq_along(y) %in% selected)
+  tp <- sum(z == 1 & y == 1)
+  fn <- sum(z == 0 & y == 1)
+  c(reviews = k, caught = tp, false_alerts = k - tp,
+    precision = ModelMetrics::precision(y, z),
+    recall = ModelMetrics::recall(y, z),
+    cost = 3 * k + 60 * fn)
+}
+q <- t(vapply(c(10, 20, 50), queue, numeric(6)))
+stopifnot(all(q[, "cost"] == c(390, 300, 330)))
+q
+```
+
+Going from 10 to 20 reviews costs 30 more units and catches two more frauds, which saves 120. Going from 20 to 50 costs another 90 and catches only one more, which saves 60. Of these three options, 20 reviews costs the least, and it is also what the team can handle.
+
+<div class="demo" data-demo="fraud"></div>
+
+## What the example leaves out
+
+Every missed fraud costs the same here. With real amounts at risk, ranking by expected loss could give a different queue from ranking by the chance of fraud. You would also want to include the cost of delaying legitimate payments and how often a review really does catch fraud, then repeat the calculation over many shifts. Decide how to break ties before you start.
+
+Be careful with the labels as well. If only investigated transactions get a reliable outcome, you don’t know how much fraud was missed, and neither recall nor the cost above can be trusted. You need some way of measuring misses, and then a test of the chosen policy on later shifts.

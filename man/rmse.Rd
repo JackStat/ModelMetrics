@@ -5,27 +5,38 @@
 \alias{rmse.default}
 \alias{rmse.lm}
 \alias{rmse.glm}
-\title{Root-Mean Square Error}
+\title{Root Mean Squared Error}
 \usage{
 rmse(...)
 
-\method{rmse}{default}(actual, predicted, ...)
+\method{rmse}{default}(actual, predicted, ..., na_rm = FALSE, weights = NULL)
 
 \method{rmse}{lm}(modelObject, ...)
 
 \method{rmse}{glm}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{additional parameters to be passed the the s3 methods}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Observed values.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Predicted values, in the same order as \code{actual}.}
 
-\item{modelObject}{the model object. Currently supported \code{lm}}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
+
+\item{modelObject}{A model fitted with \code{lm()} or \code{glm()}. See
+\code{\link{fitted_metrics}} for the supported families.}
+}
+\value{
+A number of at least 0, or NA with a warning if there are no rows or the
+  weights add up to zero.
 }
 \description{
-Calculates the root mean square error
+The square root of \code{\link{mse}}, in the units of the outcome.
 }
 \examples{
 data(testDF)

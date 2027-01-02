@@ -4,31 +4,70 @@
 \alias{mauc}
 \title{Multiclass Area Under the Curve}
 \usage{
-mauc(actual, predicted)
+mauc(
+  actual,
+  predicted,
+  ...,
+  classes = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  average = "macro"
+)
 }
 \arguments{
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Observed classes, one per row, as numbers, text, logical values or a
+factor. Factors are matched by label.}
 
-\item{predicted}{A data.frame of predicted values. Can be \code{matrix, data.frame}}
+\item{predicted}{A matrix or data frame of scores, with one column for each class.
+A higher score means the class is more likely. The scores don't have to be
+probabilities.}
+
+\item{...}{Not used. Options after this must be named.}
+
+\item{classes}{All the classes, in order, including any that don't appear in
+\code{actual}. The default is the factor levels, or the observed labels in
+sorted order. Named columns are matched by name, so their order doesn't matter.
+If the columns have no names, give the classes in column order. Missing,
+repeated or unexpected column names cause an error.}
+
+\item{na_rm}{If TRUE, drop rows with a missing outcome, prediction or weight. By
+default missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
+
+\item{average}{Use "macro" (the default) to count every class equally in the
+average, or "prevalence" to weight each class by its share of the cases.}
+}
+\value{
+A list with \code{auc}, the AUC for each class, named and in class order,
+  and \code{mauc}, their average. If a class doesn't appear in the data, or is the
+  only one that does, its AUC can't be calculated. Its entry and the average are
+  then NA, with a warning that names the class. The AUCs of the other classes are
+  still returned.
 }
 \description{
-Calculates the area under the curve for a binary classifcation model
+The AUC for each class against all the others, and the average of
+  these.
+}
+\details{
+For each class, its members are the events and everyone else is a
+  non-event, and the AUC is calculated as in \code{\link{auc}}. With case weights,
+  each pair counts as the product of its two weights. Rows with zero weight are
+  ignored, so a class that only has zero weights counts as absent.
+
+  If \eqn{A_k} is the AUC for class \eqn{k} and \eqn{W_k} is the number of cases in
+  the class, or their total weight, the prevalence average is
+  \eqn{\sum_k W_k A_k / \sum_k W_k}. Changing \code{average} doesn't change the
+  AUC of any class.
 }
 \examples{
-setosa <- glm(I(Species == 'setosa') ~ Sepal.Length, data = iris, family = 'binomial')
-versicolor <- glm(I(Species == 'versicolor') ~ Sepal.Length, data = iris, family = 'binomial')
-virginica <- glm(I(Species == 'virginica') ~ Sepal.Length, data = iris, family = 'binomial')
-
-Pred <-
-  data.frame(
-    setosa = predict(setosa, type = 'response')
-    ,versicolor = predict(versicolor, type = 'response')
-    ,virginica = predict(virginica, type = 'response')
-  )
-
-Predicted = Pred/rowSums(Pred)
-Actual = iris$Species
-
-mauc(Actual, Predicted)
-
+y <- c("a", "a", "b", "c")
+p <- data.frame(c = 3:0, b = rep(1, 4), a = 3:0)
+mauc(y, p)$auc  # a = 1, b = 0.5, c = 0
+mauc(y, p[, c("a", "b", "c")])$mauc  # 0.5
+mauc(y, p, average = "prevalence")$mauc  # (2 + 0.5 + 0) / 4 = 0.625
+}
+\seealso{
+\code{\link{mlogLoss}}
 }

@@ -3,26 +3,64 @@
 \name{tnr}
 \alias{tnr}
 \alias{specificity}
-\title{Specificity, True negative rate}
+\title{Specificity, True Negative Rate}
 \usage{
-tnr(actual, predicted, cutoff = 0.5)
+tnr(
+  actual,
+  predicted,
+  cutoff = 0.5,
+  ...,
+  event = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  inclusive = FALSE,
+  direction = "higher",
+  type = "score"
+)
 }
 \arguments{
-\item{actual}{A vector of the labels}
+\item{actual}{Observed binary outcomes.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Scores or probabilities for the event, in the same order as
+\code{actual}.}
 
-\item{cutoff}{A cutoff for the predicted values}
+\item{cutoff}{A single number. Scores above it predict the event. By default a
+score equal to the cutoff predicts the non-event.}
+
+\item{...}{Not used. Options after this must be named.}
+
+\item{event}{The label that counts as the event. Defaults to 1, TRUE or the
+second factor level. For text labels it is the second in sorted order, but
+you have to name the event if capitals or the locale could change that order.
+Also required for other numeric codes, such as 1 and 2.}
+
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
+
+\item{weights}{Optional case weights, one per row. They must be finite and not
+negative.}
+
+\item{inclusive}{Set TRUE if a score equal to the cutoff should predict the event.}
+
+\item{direction}{Use "higher" to predict the event above the cutoff, or "lower" to
+predict it below.}
+
+\item{type}{Use "score" (the default) for any numeric scores. With "probability",
+predictions and cutoff must be between 0 and 1 and direction must be "higher".}
+}
+\value{
+One number. If the denominator is zero, the result is NA with a warning.
 }
 \description{
-True Negatives / (True Negatives + False Positives)
+Of the non-events, the share that were predicted to be non-events. The
+  two names are the same function. TN / (TN + FP).
 }
 \examples{
 data(testDF)
 glmModel <- glm(y ~ ., data = testDF, family="binomial")
 Preds <- predict(glmModel, type = 'response')
 
-tnr(testDF$y, Preds, cutoff = 0)
-specificity(testDF$y, Preds, cutoff = 0)
+tnr(testDF$y, Preds, cutoff = 0.5)
+specificity(testDF$y, Preds, cutoff = 0.5)
 
 }

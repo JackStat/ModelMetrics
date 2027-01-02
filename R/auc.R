@@ -1,19 +1,52 @@
 #' @title Area Under the Curve
 #'
-#' @description Calculates the area under the curve for a binary classifcation model
+#' @description The share of event and non-event pairs in which the event has the
+#'   higher score. Ties count as half.
 #'
-#' @param actual A vector of the labels. Can be \code{numeric, character, or factor}
-#' @param predicted A vector of predicted values
-#' @param \dots additional parameters to be passed the the s3 methods
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#' @param actual Observed binary outcomes, in the same order as \code{predicted}.
+#' @param predicted Scores for the event. They don't have to be probabilities.
+#' @param event The label that counts as the event, for vector inputs. Defaults to 1,
+#'   TRUE or the second factor level. For text labels it is the second in sorted
+#'   order, but you have to name the event if capitals or the locale could change that
+#'   order. Also required for other numeric codes, such as 1 and 2.
+#' @param weights Optional case weights, one per row. They must be finite and not negative.
+#' @param sorted For vectors, set TRUE to get an error if the scores aren't in
+#'   ascending or descending order. Ties are allowed. Missing and zero-weight rows
+#'   are removed before the check. This has no effect on \code{direction}.
+#' @param direction Use "higher" if larger scores mean the event is more likely,
+#'   or "lower" if smaller scores do.
+#' @param na_rm If TRUE, drop rows with a missing value in any input. By default
+#'   missing values cause an error.
+#' @param \dots Passed to the method for vectors or for a fitted model. Name any
+#'   options after the first two arguments.
+#' @param modelObject A fitted model. See \code{\link{fitted_metrics}} for the
+#'   supported models and the predictions that are scored.
 #'
+#' @details Scores tie only if they are exactly equal. If you want scores that are
+#'   nearly equal to tie, round them first. With case weights, each pair counts as
+#'   the product of its two weights, and rows with zero weight are ignored.
+#'
+#'   Scores that are already in order are read straight through. For other inputs the
+#'   function counts repeated values, sorts smaller ranges or does a full sort,
+#'   depending on the data. The choice affects the speed and not the result.
+#'
+#'   See \code{\link{hanleyMcNeil1982}} for an example with many ties,
+#'   \code{\link{robin2011}} for two markers from a published study, and
+#'   \code{\link{gini}} for the same information on a scale from -1 to 1.
+#' @return A number from 0 to 1. If either class is missing or has zero total
+#'   weight, the result is \code{NA_real_} with a warning.
 #' @examples
+#' data(hanleyMcNeil1982)
+#' with(hanleyMcNeil1982, auc(abnormal, rating))  # 0.8931711
+#' data(fawcett2006)
+#' with(fawcett2006, auc(actual, score))          # 0.68
+#'
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
 #' Preds <- predict(glmModel, type = 'response')
 #'
 #' auc(testDF$y, Preds)
-#' # using s3 method for glm
+#' # the same, directly from the model
 #' auc(glmModel)
 #'
 #'
@@ -23,80 +56,60 @@ auc <- function(...){
   UseMethod("auc")
 }
 
-#' @importFrom data.table frankv
 #' @rdname auc
 #' @export
-auc.default <- function(actual, predicted, ...){
+auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
+                        na_rm = FALSE, direction = "higher", sorted = FALSE) {
+  if (missing(predicted)) .need_predictions("auc", actual)
+  .check_dots(...)
+  if (!.flag(sorted)) stop("sorted must be a single logical value")
+  if (!identical(direction, "higher") && !identical(direction, "lower"))
+    stop("direction must be higher or lower")
+  if (is.matrix(predicted))
+    stop("auc only works for binary outcomes at this time. Supply a score vector or use mauc().")
+  d <- .scalar_inputs(actual, predicted, "score", event = event,
+                      weights = weights, na_rm = na_rm)
+  x <- if (direction == "lower") -d$predicted else d$predicted
+  descending <- sorted && is.unsorted(x)
+  if (descending && is.unsorted(-x)) stop("sorted = TRUE requires monotone scores")
+  if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
+  .pair_auc(d$actual, x, d$weights)
+}
 
-  binaryChecks(actual, 'auc')
-
-  if (inherits(actual, 'factor')) {
-    actual <- as.integer(actual) - 1L
-  } else if (inherits(actual, 'character')) {
-    actual <- as.integer(as.factor(actual)) - 1L
-  }
-
-  if(length(actual > 10000)){
-    ranks = frankv(predicted)
-    AUC <- auc3_(actual, predicted, ranks)
-  } else {
-    AUC <- auc_(actual, predicted)
-  }
-  return(AUC)
+# Expects positive-weight rows with both classes and higher scores for events.
+.pair_auc <- function(actual, score, weights) {
+  # Equal retained weights cancel from both sides of every pair.
+  if (!is.null(weights) && !all(weights == weights[1L]))
+    return(weighted_auc_(actual, score, weights))
+  auc_(actual, score)
 }
 
 #' @rdname auc
 #' @export
-auc.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  auc.default(actual, predicted)
+auc.glm <- function(modelObject, ...) {
+  .fit_score("auc", .linear_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.randomForest <- function(modelObject, ...){
-
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  auc.default(actual, predicted)
+auc.randomForest <- function(modelObject, ...) {
+  .fit_score("auc", .forest_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.glmerMod <- function(modelObject, ...){
-
-  actual <- modelObject@resp$y
-  predicted <- modelObject@resp$mu
-
-  auc.default(actual, predicted)
+auc.glmerMod <- function(modelObject, ...) {
+  .fit_score("auc", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.gbm <- function(modelObject, ...){
-
-  actual <- modelObject$data$y
-  predicted <- modelObject$fit
-
-  auc.default(actual, predicted)
+auc.gbm <- function(modelObject, ...) {
+  .fit_score("auc", .boost_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.rpart <- function(modelObject, ...){
-
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  auc.default(actual, predicted)
+auc.rpart <- function(modelObject, ...) {
+  .fit_score("auc", .tree_rows(modelObject), ...)
 }
-

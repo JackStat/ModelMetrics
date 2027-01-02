@@ -1,0 +1,118 @@
+---
+title: "Where ModelMetrics saves time"
+output: rmarkdown::html_document
+---
+
+On one million continuous scores, the median time for one AUC call was **84.32 ms** with ModelMetrics 1.2.2.2 and **7.35 ms** with an experimental C++ function. Both gave the same answer. The benchmark was run on January 1, 2027 to set a 1.x baseline for version 2.0.
+
+The experimental function, called the prototype below, skips the input checks that the public `auc()` has to make. The development version of `auc()` now uses similar shortcuts, but it is still slower than the prototype. Its own timings are [further down this page](#public-auc).
+
+## AUC benchmarks {#auc-benchmarks}
+
+Choose a 1.x build and a number of rows to compare the two. Each comparison used the same outcomes and scores. The two installed builds were tested in separate R sessions, and each has its own set of prototype timings.
+
+```{r auc-benchmarks, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "auc_benchmarks.R"), local = TRUE)
+```
+
+The ratio is the installed package’s median time divided by the prototype’s. At one million rows, the CRAN version took **11.47×** as long on continuous scores and **35.82×** as long on whole numbers. Whole numbers from 0 to 1,000 have only 1,001 possible values, so the prototype counts events and non-events at each value and never has to sort the rows.
+
+The skewed scores are the continuous scores raised to the fourth power. That keeps their order, so the AUC is the same even though the timing can differ. Rounding can create ties and change the AUC slightly, so each case was checked against a reference value for its own scores.
+
+## Accuracy and repeatability
+
+The prototype and both installed builds matched an independent average-rank calculation exactly in all **48 comparisons**, which covered three sample sizes, four kinds of scores, two builds and two thread settings. For the million-row continuous case, every method gave an AUC of about 0.774304.
+
+We also repeated the example from [issue #29](https://github.com/JackStat/ModelMetrics/issues/29), where `auc()` gave a different answer on each call. All 400 calls to the installed packages returned `0.50307777185083868`. The original report came from an Intel Mac running R-devel, and we haven’t been able to explain it.
+
+## Memory at five million rows
+
+| Measurement across runs | Installed 1.x | Prototype |
+|:---|---:|---:|
+| Peak resident memory of the R process | 321–385 MB | 174–221 MB |
+| R allocations during a warmed call | 167–207 MB | 0 MB |
+
+Peak resident memory covers everything in the process, including R itself, the input data and the warm-up. The second row comes from `Rprofmem`, which only sees memory allocated by R. The prototype does use memory in C++, but it doesn’t show up there. [These measurements](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/memory.tsv) are in decimal megabytes.
+
+## How the benchmark was run
+
+Each case had one warm-up and nine timed pairs, and the two functions took turns going first. At 100,000 rows each timing is the average of three calls. The larger cases time single calls. The clock covers R dispatch and the work inside the function. Creating the data, compiling the code and checking the answers were not timed. Nine pairs are enough for a median and an interquartile range (IQR), but they say little about rare slow calls.
+
+The machine was an Apple M1 Max with 64 GiB of RAM, running R 4.6.2 on arm64 macOS 26.5.2. This build of `data.table` 1.18.2.1 had no OpenMP support, so everything ran on one thread and the two thread settings amount to repeat runs.
+
+All inputs were finite, unweighted doubles with both classes present, 1 as the event and higher scores for events. These results don’t tell you about other platforms, weighted data, missing values, fitted models or parallel runs.
+
+The [benchmark report](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/README.md), [all medians and IQRs](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/summary.tsv) and [instructions for reproducing it](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/reproduce.md) are on GitHub. Rerunning the prototype also needs a project archive that isn’t in the repository. The 1.2.3 build is [commit 3da8b84](https://github.com/JackStat/ModelMetrics/commit/3da8b8452deef2b0775348318b6f035ebf71765a).
+
+## Timings for the public function {#public-auc}
+
+When the shortcuts were added to `auc()`, the public function was timed on the same machine against the development build just before the change. These are medians for one million rows, with input checks included.
+
+| Scores | Before | After |
+|:---|---:|---:|
+| Uniform random values | 107 ms | 50 ms |
+| Four-decimal probabilities | 92 ms | 22 ms |
+| Whole numbers from 0 to 1,000 | 76 ms | 21 ms |
+| Already in ascending order | 22 ms | 22 ms |
+
+Some inputs saw no gain. If even one score falls just off the four-decimal grid, that shortcut is abandoned and everything is sorted. That case took about 85 ms both before and after. The [full results](https://github.com/JackStat/ModelMetrics/blob/d95deb49fbce08705562bff4b934b2eb2ff49b7a/tools/mm-12/evidence/timings.tsv) cover more kinds of scores and sizes up to five million rows.
+
+## How 1.x and the development version work
+
+Comparing every event with every non-event gets expensive quickly. With 100,000 rows split evenly between the classes, there are 2.5 billion pairs. Version 1.x avoids this by ranking the scores and adding up the ranks of the events.
+
+Take four different scores where the events are in positions 2 and 4. The first event beats one non-event and the second beats two. You get the same total by subtracting the lowest positions the events could have had from their actual positions, (2 − 1) + (4 − 2) = 3. There are four pairs, so the AUC is 0.75.
+
+```r
+y <- c(0, 1, 0, 1)
+s <- c(.1, .3, .4, .9)
+ModelMetrics::auc(y, s)
+#> [1] 0.75
+```
+
+Tied scores get their average rank, which gives each tied pair half credit. In the benchmarked 1.2.3 build, [the R method](https://github.com/JackStat/ModelMetrics/blob/3da8b8452deef2b0775348318b6f035ebf71765a/R/auc.R) calls [data.table’s ranking function](https://rdatatable.gitlab.io/data.table/reference/frank.html) and [the C++ code](https://github.com/JackStat/ModelMetrics/blob/3da8b8452deef2b0775348318b6f035ebf71765a/src/auc_.cpp) adds up the event ranks. Most of the time goes into ranking.
+
+The development version doesn’t use ranks or `data.table`. It reads the scores in order and counts wins as it goes. Where it can, it avoids a full sort by counting repeated values or sorting smaller ranges. The [AUC page](../reference/auc.html) has the details. The demonstrations on this site are small enough to compare every pair directly.
+
+## Where the time goes in other metrics
+
+R handles the function call, and [Rcpp](https://doi.org/10.18637/jss.v040.i08) passes the data to compiled C++. That is much faster than calling an R function on every row. It isn’t always faster than vectorized base R, which also runs compiled code. The number of passes over the data, memory allocation, type conversion and sorting all matter.
+
+| Calculation | Work | What takes the time |
+|:---|:---|:---|
+| Classification error on labels | One pass | Comparing two vectors |
+| Any metric at a single cutoff | One pass | Checking inputs and adding up four weighted counts |
+| Regression errors | One pass | Checking inputs and adding up errors, with one logarithm per row for MSLE and RMSLE |
+| Multiclass AUC | One AUC per class | Putting each score column in order |
+| Multiclass log loss | One pass over the whole matrix | Checking that every row is a valid set of probabilities |
+
+Each call makes its own pass. If you need several rates at the same cutoff, get the confusion matrix once and work from that.
+
+```r
+m <- ModelMetrics::confusionMatrix(y, s, cutoff = .5)
+tp <- m[2, 2]
+ratio <- function(a, b) if (b > 0) a / b else NA_real_
+c(precision = ratio(tp, sum(m[2, ])),
+  recall = ratio(tp, sum(m[, 2])),
+  error = (m[1, 2] + m[2, 1]) / sum(m))
+```
+
+## Many cutoffs at once
+
+The project also timed an **internal routine** that reports results at many cutoffs. It sorts the scores once in each fold and then adds up the counts for every cutoff in order. With a single cutoff it just counts. In the development version, `ranking_curves()` and `gains_table()` also sort once and reuse the result. Functions such as `precision()` and `recall()` go through the data again on every call.
+
+The test used 100,000 rows in ten folds, and every method produced the same eight summary measures. Times are medians of five runs after a warm-up, and they don’t include fitting the model. The single cutoff was 0.50, and the 99 cutoffs ran from 0.01 to 0.99.
+
+| Reporting method | One cutoff | 99 cutoffs |
+|:---|---:|---:|
+| Direct counts in base R | 7 ms | 292 ms |
+| Repeated ModelMetrics confusion matrices | 11 ms | 577 ms |
+| Internal grouped calculation | 10 ms | 16 ms |
+
+Base R was fastest for one cutoff. For 99 cutoffs, sorting once saved hundreds of milliseconds. These timings are for this reporting job only and don’t describe individual AUC, regression or loss calls.
+
+The test ran on R 4.6.2 on Apple silicon, with Apple clang 17 and default thread settings. See the [design and instructions](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/README.md), [raw timings](https://github.com/JackStat/ModelMetrics/blob/ebab0f3a95d7591e6f27fc0c025d5ad275e4e7b2/tools/mm-50/evidence/measurements.tsv) and [C++ code](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/thresholds.cpp).
+
+## Running your own comparison
+
+Before timing two packages, make sure they agree on the answer. Differences in which class is the event, how ties are handled or how missing values are treated can all change the result. Time the metric separately from model fitting and prediction, and include any preparation a method needs. Report the number of rows, classes and cutoffs, the software versions and the spread across repeated runs. Timings taken on different machines or package versions aren’t comparable.

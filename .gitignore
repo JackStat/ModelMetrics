@@ -7,3 +7,9 @@ src/*.so
 src/*.dll
 .Rbuildignore
 cran-comments.md
+/tools/ci/.local/
+/artifacts/
+/docs/
+/site-output/
+/ModelMetrics-Preview.html
+/tools/site/__pycache__/

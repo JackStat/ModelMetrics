@@ -1,0 +1,26 @@
+specificity at cutoff     known       observed 0   target 1
+MCC at cutoff             known       observed NaN   target 1
+kappa at cutoff           known       observed 0   target 1
+factor specificity        known       observed NaN   target 1
+reversed factor codes     known       observed 1   target 0
+lower score               known       observed 0   target 1
+weighted AUC              known       observed 0.5   target 0.666666666667
+Gini ties                 known       observed -1   target 0
+Gini reversed ties        known       observed 1   target 0
+pairwise omission         known       observed NA   target 0.5
+Poisson mean above 1      known       observed 5.78749174278   target 1.74030218061
+Poisson impossible        known       observed 34.5387763949   target Inf
+named multiclass AUC      known       observed 0   target 1
+named multiclass loss     known       observed 1.95601150271   target 0.164252033486
+glm                       known       observed 1   target 0.25
+randomForest              known       observed 0.989583333333   target 0.4375
+glmerMod                  known       observed 1   target 0.1875
+gbm                       known       observed 1   target 0.4375
+rpart                     known       observed 0.286311047403   target 0.4375
+lm                        known       observed 1   expected rejection
+rpart_anova               known       observed 0.12160577834   expected rejection
+glm_reversed              known       observed 1   target 0.25
+glm_omitted               known       observed 1   target 0.25
+glm_tied                  known       observed 1   target 0.333333333333
+Poisson glm               known       observed 1   expected rejection
+Gaussian glm              matches     rejected unsupported model

@@ -1,0 +1,82 @@
+{
+  "cran_index": "https://cran.r-project.org/src/contrib/PACKAGES.gz",
+  "cran_retrieved_utc": "2027-01-01 22:26:43 UTC",
+  "cran_index_md5": "4b087a1df2fc2d627f36fb0ddee93ce0",
+  "bioc_index": "https://bioconductor.org/packages/release/bioc/src/contrib/PACKAGES.gz",
+  "bioc_retrieved_utc": "2027-01-01 22:29:15 UTC",
+  "bioc_index_md5": "fd089ca72151a5d5dda9ac13ced201dd",
+  "cran_release": {
+    "Version": "1.2.2.2",
+    "MD5sum": "3f3d10e443dab1a0e8e399bcd6be6d1b",
+    "Published": "2020-03-17 07:45:31 UTC"
+  },
+  "reverse_dependencies": [
+    {
+      "package": "Dyn4cast",
+      "version": "11.11.28-3",
+      "repo": "CRAN",
+      "relationship": "Imports"
+    },
+    {
+      "package": "RaSEn",
+      "version": "3.0.0",
+      "repo": "CRAN",
+      "relationship": "Imports"
+    },
+    {
+      "package": "TSPred",
+      "version": "5.1.1",
+      "repo": "CRAN",
+      "relationship": "Imports"
+    },
+    {
+      "package": "interflex",
+      "version": "1.4.1",
+      "repo": "CRAN",
+      "relationship": "Imports"
+    },
+    {
+      "package": "preciseTAD",
+      "version": "1.24.0",
+      "repo": "Bioconductor",
+      "relationship": "Imports"
+    },
+    {
+      "package": "NHSRdatasets",
+      "version": "1.0.0",
+      "repo": "CRAN",
+      "relationship": "Suggests"
+    },
+    {
+      "package": "bigstatsr",
+      "version": "1.6.2",
+      "repo": "CRAN",
+      "relationship": "Suggests"
+    },
+    {
+      "package": "sGMRFmix",
+      "version": "0.3.0",
+      "repo": "CRAN",
+      "relationship": "Suggests"
+    },
+    {
+      "package": "swag",
+      "version": "0.1.0",
+      "repo": "CRAN",
+      "relationship": "Suggests"
+    }
+  ],
+  "github_query": "https://api.github.com/repos/JackStat/ModelMetrics/pulls?state=open&per_page=100",
+  "github_retrieved_utc": "2027-01-01 22:28:21 UTC",
+  "open_pulls": [
+    {
+      "base": "master",
+      "draft": false,
+      "head_sha": "8230b81c6cb31e129772f6e54e663e93f8c621c9",
+      "html_url": "https://github.com/JackStat/ModelMetrics/pull/33",
+      "number": 33,
+      "title": "tnr_ using same cutoff as confusionMatrix_",
+      "updated_at": "2021-02-11T11:45:46Z"
+    }
+  ]
+}

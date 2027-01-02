@@ -1,118 +1,42 @@
 #include <Rcpp.h>
-#include <omp.h>
-using namespace Rcpp;
+#include <climits>
+#include "core/auc.hpp"
 
-class Comparator {
-private:
-    const Rcpp::NumericVector& ref;
+namespace {
+bool valid_score(double x) { return R_FINITE(x); }
+bool valid_score(int x) { return x != NA_INTEGER; }
 
-    bool is_na(double x) const
-    {
-        return Rcpp::traits::is_na<REALSXP>(x);
+template<class Y, class X>
+double checked_auc(const Y* y, const X* x, int n) {
+    // Also protect the sort comparator and table indices on direct calls.
+    for (int i = 0; i < n; ++i) {
+        if (!valid_score(x[i])) Rcpp::stop("Expected finite AUC scores");
+        if (y[i] != 0 && y[i] != 1) Rcpp::stop("Expected binary AUC outcomes");
     }
-
-public:
-    Comparator(const Rcpp::NumericVector& ref_)
-        : ref(ref_)
-    {}
-
-    bool operator()(const int ilhs, const int irhs) const
-    {
-        double lhs = ref[ilhs], rhs = ref[irhs];
-        if (is_na(lhs)) return false;
-        if (is_na(rhs)) return true;
-        return lhs < rhs;
-    }
-};
-
-// [[Rcpp::export]]
-NumericVector avg_rank(Rcpp::NumericVector x)
-{
-    R_xlen_t sz = x.size();
-    Rcpp::IntegerVector w = Rcpp::seq(0, sz - 1);
-    std::sort(w.begin(), w.end(), Comparator(x));
-
-    Rcpp::NumericVector r = Rcpp::no_init_vector(sz);
-    R_xlen_t n;
-    #pragma omp parallel for
-    for (int i = 0; i < sz; i += n) {
-        n = 1;
-        while (i + n < sz && x[w[i]] == x[w[i + n]]) ++n;
-        #pragma omp parallel for
-        for (R_xlen_t k = 0; k < n; k++) {
-            r[w[i + k]] = i + (n + 1) / 2.;
-        }
-    }
-
-    return r;
+    return modelmetrics::fast_auc(y, x, n).value;
 }
 
-// [[Rcpp::export]]
-double auc_(NumericVector actual, NumericVector predicted) {
-
-  double n = actual.size();
-
-  NumericVector Ranks = avg_rank(predicted);
-  double NPos = sum(actual == 1);
-  double NNeg = (n - NPos);
-
-  double sumranks = 0;
-
-  #pragma omp parallel for
-  for(int i = 0; i < (int) n; ++i) {
-    if (actual[i] == 1){
-      sumranks = sumranks + Ranks[i];
+template<class Y>
+double score_auc(const Y* y, SEXP x, int n) {
+    switch (TYPEOF(x)) {
+    case REALSXP: return checked_auc(y, REAL(x), n);
+    case INTSXP: return checked_auc(y, INTEGER(x), n);
+    case LGLSXP: return checked_auc(y, LOGICAL(x), n);
+    default: Rcpp::stop("Expected numeric AUC scores");
     }
-  }
-
-  double p1 = (sumranks - NPos*( NPos + 1 ) / 2);
-  double p2 = NPos*NNeg;
-
-  double auc =  p1 / p2;
-  return auc ;
-
+}
 }
 
-// [[Rcpp::export]]
-double auc2_(NumericVector actual, NumericVector predicted) {
-
-  NumericVector Ranks = avg_rank(predicted);
-  double NPos = sum(actual == 1);
-  double NNeg = (actual.size() - NPos);
-  NumericVector xRanks = Ranks[actual == 1];
-
-  double sumranks = sum(xRanks);
-
-  double p1 = (sumranks - NPos*( NPos + 1 ) / 2);
-  double p2 = NPos*NNeg;
-
-  double auc =  p1 / p2;
-  return auc ;
-
-}
-
-
-// [[Rcpp::export]]
-double auc3_(NumericVector actual, NumericVector predicted, NumericVector ranks) {
-
-  double n = actual.size();
-
-  double NPos = sum(actual == 1);
-  double NNeg = (n - NPos);
-
-  double sumranks = 0;
-
-  #pragma omp parallel for
-  for(int i = 0; i < (int) n; ++i) {
-    if (actual[i] == 1){
-      sumranks = sumranks + ranks[i];
+// [[Rcpp::export(rng = false)]]
+double auc_(SEXP actual, SEXP predicted) {
+    const R_xlen_t size = XLENGTH(actual);
+    if (size != XLENGTH(predicted) || size > INT_MAX || size < 2)
+        Rcpp::stop("Expected aligned AUC inputs of length 2 to INT_MAX");
+    const int n = static_cast<int>(size);
+    switch (TYPEOF(actual)) {
+    case REALSXP: return score_auc(REAL(actual), predicted, n);
+    case INTSXP: return score_auc(INTEGER(actual), predicted, n);
+    case LGLSXP: return score_auc(LOGICAL(actual), predicted, n);
+    default: Rcpp::stop("Expected binary AUC outcomes");
     }
-  }
-
-  double p1 = (sumranks - NPos*( NPos + 1 ) / 2);
-  double p2 = NPos*NNeg;
-
-  double auc =  p1 / p2;
-  return auc;
-
 }

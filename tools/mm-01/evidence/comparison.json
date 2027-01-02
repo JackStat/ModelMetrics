@@ -1,0 +1,90 @@
+{
+  "builds": [
+    "cran-1.2.2.2",
+    "github-1.2.3"
+  ],
+  "sections": {
+    "exports": {
+      "identical": 24,
+      "changes": {
+        "confusionMatrix": {
+          "cran": {
+            "type": "closure",
+            "formals": "function (actual, predicted, cutoff = 0.5)"
+          },
+          "github": {
+            "type": "closure",
+            "formals": "function (actual, predicted, cutoff = 0.5, use_names = FALSE)"
+          }
+        }
+      }
+    },
+    "s3": {
+      "identical": 57,
+      "changes": {}
+    },
+    "observations": {
+      "identical": 78,
+      "changes": {
+        "named_matrix": {
+          "cran": {
+            "error": "unused argument (use_names = TRUE)",
+            "warnings": [],
+            "messages": []
+          },
+          "github": {
+            "type": "double",
+            "class": [
+              "matrix",
+              "array"
+            ],
+            "length": 4,
+            "names": null,
+            "dim": [
+              2,
+              2
+            ],
+            "dimnames": [
+              [
+                "predicted_0",
+                "predicted_1"
+              ],
+              [
+                "actual_0",
+                "actual_1"
+              ]
+            ],
+            "value": [
+              2,
+              2,
+              1,
+              3
+            ],
+            "warnings": [],
+            "messages": []
+          }
+        }
+      }
+    }
+  },
+  "runs": {
+    "cran-1.2.2.2": {
+      "exit_codes": {
+        "install": 0,
+        "api": 0,
+        "caret": 0,
+        "direct": 0
+      },
+      "direct_auc_calls": 11
+    },
+    "github-1.2.3": {
+      "exit_codes": {
+        "install": 0,
+        "api": 0,
+        "caret": 0,
+        "direct": 0
+      },
+      "direct_auc_calls": 11
+    }
+  }
+}

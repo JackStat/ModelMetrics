@@ -1,0 +1,103 @@
+template:
+  bootstrap: 5
+  bslib:
+    primary: "#006e67"
+    bg: "#ffffff"
+    fg: "#183344"
+development:
+  mode: release
+news:
+  cran_dates: false
+navbar:
+  structure:
+    left: [start, reference, articles, news]
+    right: [search, github]
+  components:
+    start:
+      text: Get started
+      href: articles/start.html
+    github:
+      icon: fa-github
+      href: https://github.com/JackStat/ModelMetrics
+      aria-label: GitHub
+articles:
+  - title: Foundations
+    contents:
+      - articles/start
+      - articles/performance
+  - title: Reproducing the Classics
+    contents:
+      - articles/classics
+      - articles/brier-1950
+      - articles/miller-nicely-1955
+      - articles/box-cox-1964
+      - articles/hanley-mcneil-1982
+      - articles/altman-bland-1994
+      - articles/m3-2000
+      - articles/fawcett-2006
+      - articles/robin-2011
+      - articles/chicco-jurman-2020
+  - title: Industry examples
+    contents:
+      - articles/pharma
+      - articles/credit
+      - articles/fraud
+      - articles/retail
+      - articles/routing
+home:
+  sidebar:
+    html: pkgdown/sidebar.html
+reference:
+  - title: Combined reports
+    contents:
+      - modelMetrics
+  - title: Fitted models
+    contents:
+      - fitted_metrics
+  - title: Ranking
+    contents:
+      - auc
+      - gini
+      - ranking_curves
+      - gains_table
+  - title: Probability scores
+    contents:
+      - brier
+      - logLoss
+      - calibration_table
+  - title: Classification
+    contents:
+      - confusionMatrix
+      - threshold_diagnostics
+      - ce
+      - ppv
+      - recall
+      - tnr
+      - npv
+      - f1Score
+      - fScore
+      - mcc
+      - kappa
+  - title: Multiclass
+    contents:
+      - mauc
+      - mlogLoss
+  - title: Regression
+    contents:
+      - mae
+      - mse
+      - rmse
+      - msle
+      - rmsle
+  - title: Example data
+    contents:
+      - testDF
+      - brier1950
+      - millerNicely1955
+      - boxCox1964
+      - hanleyMcNeil1982
+      - altmanBland1994
+      - m3First2000
+      - fawcett2006
+      - robin2011
+      - chiccoJurman2020

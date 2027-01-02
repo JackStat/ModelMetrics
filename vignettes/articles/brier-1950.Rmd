@@ -1,0 +1,58 @@
+---
+title: "Brier (1950) and the chance of rain"
+output: rmarkdown::html_document
+---
+
+Glenn Brier’s 1950 paper scores ten rain forecasts. Two of them went badly. The first gave a 70% chance of rain and it stayed dry. The fourth gave only 40% and it rained. Those two account for **0.85 of the 0.95** total squared error.
+
+## Score the original forecasts
+
+The forecasts are in [Table 1](https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml) of the paper. In the [package dataset](../reference/brier1950.html), rain is 1 and dry weather is 0.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(brier1950)
+binary <- with(brier1950, brier(rain, probability))
+binary
+```
+
+## Change a forecast
+
+Lower the first forecast to 30% and its squared error falls from 0.49 to 0.09. With ten forecasts, that lowers the average by 0.04. You can also switch to a constant forecast, which uses the overall frequency of rain every time.
+
+```{r rain-view, echo=FALSE, results='asis'}
+cat(sprintf('<div class="classic-lab" data-classic="rain" data-outcomes="%s" data-prob="%s"></div>',
+            paste(brier1950$rain, collapse = ","),
+            paste(round(100 * brier1950$probability), collapse = ",")))
+```
+
+## Why the paper reports 0.19
+
+ModelMetrics averages the squared error of the rain probability. Brier’s formula also includes the probability of dry weather. On the first occasion the rain forecast was 0.70 and the dry forecast was 0.30, so each is off by 0.70 and contributes 0.49. With two outcomes the two errors are always the same size, and the total is exactly double.
+
+```{r}
+dry <- with(brier1950, brier(1 - rain, 1 - probability))
+c(rain = binary, dry = dry, original = binary + dry)
+stopifnot(isTRUE(all.equal(binary + dry, 0.19)))
+```
+
+This only works for two outcomes. With three or more, you need the probability of every category to calculate Brier’s original score.
+
+## Compare with a constant forecast
+
+It rained on three of the ten occasions. If you had to give the same forecast every time, 30% would have scored best, though you could only know that afterward.
+
+```{r}
+y <- brier1950$rain
+baseline <- brier(y, rep(mean(y), length(y)))
+c(binary = baseline, original = 2 * baseline,
+  relative_reduction = 1 - binary / baseline)
+```
+
+On the original scale the constant forecast scores 0.42. The recorded forecasts cut that by about 55%, whichever scale you use. Ten forecasts are enough to check the arithmetic but not enough to judge a forecaster.
+
+## Source and next steps
+
+G. W. Brier (1950). [Verification of Forecasts Expressed in Terms of Probability](https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml). *Monthly Weather Review* 78, 1–3. See Table 1.
+
+Read the [Brier score formula](../reference/brier.html), try [Hanley & McNeil’s CT ratings](hanley-mcneil-1982.html) or return to [Reproducing the Classics](classics.html).

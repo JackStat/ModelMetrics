@@ -1,0 +1,57 @@
+---
+title: "When two credit scores rank accounts identically"
+output: rmarkdown::html_document
+---
+
+A new scorecard gives every account a higher probability of default than the old one, yet its AUC is exactly the same. Neither model is broken. This article uses ten made-up loans to show how that happens and what it means for a review queue.
+
+## The data
+
+All ten loans come from the same origination period and have a full 12 months of performance. The event is reaching 90 days past due within that time, and a higher score means more risk. The second set of probabilities is the square root of the first. That keeps the accounts in the same order but changes the probabilities.
+
+```{r}
+y <- c(0, 0, 0, 1, 0, 0, 1, 0, 1, 1)
+a <- c(.01, .02, .04, .06, .08, .12, .18, .25, .35, .55)
+b <- sqrt(a)
+stopifnot(identical(order(a), order(b)))
+```
+
+These are all accounts that were approved, so the data can’t tell you how declined applicants would have performed. When you compare two real scorecards, use the same period and the same inclusion rules for both.
+
+## Ranking and probability
+
+```{r}
+score <- function(p) {
+  c(AUC = ModelMetrics::auc(y, p),
+    Gini = ModelMetrics::gini(y, p),
+    Brier = ModelMetrics::brier(y, p),
+    LogLoss = ModelMetrics::logLoss(y, p))
+}
+results <- rbind(original = score(a), challenger = score(b))
+round(results, 4)
+```
+
+Both versions rank the defaulted account higher in 20 of the 24 possible pairs, so both have an AUC of 0.8333 and a Gini of 0.6667. Their probabilities are not equally good. The challenger lowers the Brier score from 0.2266 to 0.1655 and log loss from 0.6746 to 0.5020. It gives higher probabilities to the four defaults, and that gain outweighs the cost of also giving higher probabilities to the six accounts that didn’t default.
+
+<div class="demo" data-demo="credit"></div>
+
+## A fixed queue and a fixed limit
+
+Suppose reviewers have time for three accounts. Both versions pick the same three, and two of them defaulted. That is a default rate of two thirds, compared with 40% overall, for a lift of 1.67. The code uses `gains_table()`, which is new in the development version.
+
+```{r}
+top <- ModelMetrics::gains_table(y, a)$deciles[3, ]
+c(depth = top$depth, capture = top$capture, lift = top$lift,
+  original_over_20 = sum(a > .20),
+  challenger_over_20 = sum(b > .20))
+stopifnot(top$n == 3, top$capture == .5, isTRUE(all.equal(top$lift, 5/3)))
+stopifnot(sum(a > .20) == 3, sum(b > .20) == 7)
+```
+
+Now suppose the policy is to review every account with a probability above 20%. The original scorecard sends three accounts and the challenger sends seven. AUC can’t warn you about that, because it ignores the size of the probabilities.
+
+With rounded scores, several accounts can share the same value. `gains_table()` keeps tied accounts together, so a queue may be larger than you asked for, and the next band can even be empty. Check `n` and `depth` before you commit to a queue size. Ties also affect Gini, where each tied pair counts as zero whatever the row order.
+
+## Before you switch scorecards
+
+Ten rows can’t show that the new probabilities are well calibrated. For each month of originations with a full performance window, compare the number of accounts, the observed defaults, the average predicted probability and the losses. Compare observed and predicted default rates within fixed score bands too. If you recalibrate, fit the adjustment on one sample and test it on a later one. The square root used here was picked to make a point and isn’t a recalibration method.

@@ -1,0 +1,39 @@
+R version 4.6.2 (2026-10-29)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.5.2
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: America/Boise
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.2       tools_4.6.2          Rcpp_1.1.1-1.1
+[4] data.table_1.18.2.1  ModelMetrics_1.2.2.2
+[1] "Mersenne-Twister" "Inversion"        "Rejection"
+digest 0.6.39
+This installation of data.table has not been compiled with OpenMP support.
+  omp_get_num_procs()            1
+  R_DATATABLE_NUM_PROCS_PERCENT  unset (default 50)
+  R_DATATABLE_NUM_THREADS        unset
+  R_DATATABLE_THROTTLE           unset (default 1024)
+  omp_get_thread_limit()         1
+  omp_get_max_threads()          1
+  OMP_THREAD_LIMIT               unset
+  OMP_NUM_THREADS                unset
+  RestoreAfterFork               true
+  data.table is using 1 threads with throttle==1024. See ?setDTthreads.
+[1] 1
+Numeric rounding 0
+Prototype C++17 flags -falign-functions=64 -Wall -g -O2
+Package C++ flags -falign-functions=64 -Wall -g -O2
+        OMP_NUM_THREADS        OMP_THREAD_LIMIT R_DATATABLE_NUM_THREADS
+                     ""                      ""                      ""
