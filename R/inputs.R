@@ -148,6 +148,8 @@
   list(index = index, columns = match(labels, columns), labels = labels)
 }
 
+# Return the joint row scan with the class map. Probability rows also carry
+# the observed-class probability in `predicted` for the log loss.
 .class_inputs <- function(actual, predicted, classes, na_rm, probability, weights = NULL) {
   if (!.label_vector(actual) || any(is.infinite(actual)))
     stop("actual must contain finite class labels")
@@ -170,18 +172,13 @@
     selected <- observed_probabilities_(column, predicted)
     observed <- rep.int(1L, length(actual))
     observed[is.na(map$index)] <- NA_integer_
-    return(.metric_inputs(observed, selected, "regression", weights, na_rm = na_rm))
+  } else {
+    if (any(is.infinite(predicted))) stop("predicted must be finite")
+    selected <- rep.int(0L, nrow(predicted))
+    selected[rowSums(is.na(predicted)) > 0] <- NA_integer_
+    observed <- map$index
   }
-  if (any(is.infinite(predicted))) stop("predicted must be finite")
-  missing <- rowSums(is.na(predicted)) > 0
-  marker <- rep.int(0L, nrow(predicted))
-  marker[missing] <- NA_integer_
-  d <- .metric_inputs(map$index, marker, "regression", weights = weights, na_rm = na_rm)
-  # AUC consumes one score column at a time. Keep the original physical
-  # order and a shared row mask instead of copying a second score matrix.
-  rows <- d$keep
-  if (!is.null(weights)) rows <- rows & weights > 0
-  list(actual = map$index[rows], classes = map$labels, predicted = predicted,
-       rows = rows, columns = map$columns, weights = weights[rows],
-       n_retained = d$n_retained)
+  d <- .metric_inputs(observed, selected, "regression", weights, na_rm = na_rm)
+  c(d, list(index = map$index, classes = map$labels, columns = map$columns,
+            scores = predicted))
 }

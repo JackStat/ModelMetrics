@@ -87,18 +87,42 @@ mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE, weig
 mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
                  weights = NULL, average = "macro") {
   .check_dots(...)
+  .check_average(average)
+  d <- .class_inputs(actual, predicted, classes, na_rm, FALSE, weights)
+  areas <- .class_areas(d)
+  if (anyNA(areas$auc)) {
+    reason <- if (!d$n_retained) "empty inputs" else if (!d$weight_sum) "zero_weight" else
+      paste("one_class in", paste(d$classes[is.na(areas$auc)], collapse = ", "))
+    warning("Metric undefined for ", reason, call. = FALSE)
+  }
+  list(mauc = .mean_area(areas, average), auc = areas$auc)
+}
+
+.check_average <- function(average) {
   if (!identical(average, "macro") && !identical(average, "prevalence"))
     stop('average must be "macro" or "prevalence"')
-  d <- .class_inputs(actual, predicted, classes, na_rm, FALSE, weights)
+}
+
+# One-vs-rest areas and class masses in class order. AUC consumes one score
+# column at a time. Keep the physical order and a shared row mask instead of
+# copying a second score matrix.
+.class_areas <- function(d) {
+  rows <- d$keep
   w <- d$weights
-  # Equal positive weights cancel from all pairs and class shares.
-  if (!is.null(w) && all(w == w[1L])) w <- NULL
-  mass <- tabulate(d$actual, nbins = length(d$classes))
+  if (!is.null(w)) {
+    rows <- rows & w > 0
+    w <- w[rows]
+    # Equal positive weights cancel from all pairs and class shares.
+    if (all(w == w[1L])) w <- NULL
+  }
+  actual <- d$index[rows]
+  mass <- tabulate(actual, nbins = length(d$classes))
   values <- rep.int(NA_real_, length(mass))
   names(values) <- d$classes
-  for (j in which(mass > 0 & mass < length(d$actual))) {
-    member <- d$actual == j
-    score <- d$predicted[d$rows, d$columns[j]]
+  for (j in which(mass > 0 & mass < length(actual))) {
+    member <- actual == j
+    column <- d$columns[j]
+    score <- if (is.data.frame(d$scores)) d$scores[[column]][rows] else d$scores[rows, column]
     if (is.null(w)) {
       values[j] <- auc_(member, score)
     } else {
@@ -106,19 +130,15 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
       mass[j] <- sum(w[member])
     }
   }
-  if (anyNA(values)) {
-    reason <- if (!d$n_retained) "empty inputs" else if (!length(d$actual)) "zero_weight" else
-      paste("one_class in", paste(d$classes[is.na(values)], collapse = ", "))
-    warning("Metric undefined for ", reason, call. = FALSE)
-    result <- NA_real_
-  } else if (average == "macro") {
-    result <- mean(values)
-  } else {
-    # Scale first so even subnormal class weights can contribute to the mean.
-    shares <- mass / max(mass)
-    result <- sum(shares * values) / sum(shares)
-  }
-  list(mauc = result, auc = values)
+  list(auc = values, mass = mass)
+}
+
+.mean_area <- function(areas, average) {
+  if (anyNA(areas$auc)) return(NA_real_)
+  if (average == "macro") return(mean(areas$auc))
+  # Scale first so even subnormal class weights can contribute to the mean.
+  shares <- areas$mass / max(areas$mass)
+  sum(shares * areas$auc) / sum(shares)
 }
 
 #' @title Confusion Matrix

@@ -89,7 +89,13 @@ F1 is 2/3. Compare the curve and both row counts.
 
 `edge-modelMetrics.undefined` keeps a defined specificity beside an
 undefined AUC without a warning. `edge-modelMetrics.scale` rejects a
-Brier score on ranking scores. The audit now has 39 exports and 135 cases.
+Brier score on ranking scores.
+
+`edge-modelMetrics.classes` sends the weighted queue scores above through
+a multiclass report. Expect the prevalence average, the class table with
+masses 3, 1 and 4, and no undefined values. `edge-modelMetrics.family`
+rejects a binary cutoff for class columns. The audit now has 39 exports
+and 137 cases.
 
 ## Historical inputs and decision rules
 

@@ -40,7 +40,7 @@ regression trees are rejected. MM-19 adds [nine threshold diagnostics](inputs.md
 to the 116-case rehearsal. The [ranking fixtures](inputs.md#ranking-fixtures)
 bring the audit to 128 cases. MM-16 adds [three multiclass checks](inputs.md#multiclass-fixtures-after-mm-16)
 and compares class names. MM-20 adds [combined reports](inputs.md#combined-reports-after-mm-20),
-for a current total of 135. Follow the
+for a current total of 137. Follow the
 [reproduction instructions](reproduce.md) to repeat either earlier
 112-case rehearsal with its original fixtures.
 
