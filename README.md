@@ -80,6 +80,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 | --- | --- | --- |
 | Binary ranking | `auc()`, `gini()` | Binary outcomes and scores that increase with event likelihood |
 | Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
+| Count forecasts | `logLoss(..., distribution = "poisson")` | Nonnegative integer counts and predicted means |
 | Classification error | `ce()` | Comparable labels or probabilities with `type = "probability"` |
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
 | Balance and agreement | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
@@ -108,6 +109,16 @@ together. For binary factors the second level is the default event. Use
 outcome <- factor(c("yes", "no", "yes"), levels = c("yes", "no"))
 auc(outcome, c(.9, .2, NA), event = "yes", na_rm = TRUE)  # 1
 brier(outcome, c(.9, .2, .7), event = "yes", weights = c(1, 2, 1))  # 0.045
+```
+
+For count forecasts, choose Poisson loss explicitly. A mean can exceed one.
+A positive count at a zero mean has infinite loss unless its weight is zero.
+For either distribution, `weights` sets the contribution of each row to the
+mean loss.
+
+```r
+round(logLoss(5, 5, distribution = "poisson"), 6)  # 1.740302
+logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1))  # 1.740302
 ```
 
 For multiclass predictions, name every column or pass `classes` for an

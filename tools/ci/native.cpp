@@ -2,6 +2,8 @@
 #include "catch.hpp"
 #include "label_error.h"
 #include "core/counts.hpp"
+#include "core/loss.hpp"
+#include <limits>
 
 static double label_error(const double* truth, const double* decisions, std::size_t n) {
     double wrong = 0;
@@ -38,4 +40,38 @@ TEST_CASE("one cell per row and exact comparison at a tie") {
         CHECK(passes(.4, .5, true, lower) == lower);
     }
     CHECK(mismatch_mass(2, 1, 1.5) == 1.5);
+}
+
+TEST_CASE("binomial loss clips only at the declared bounds") {
+    using modelmetrics::binomial_loss;
+    const double eps = 1e-15;
+    CHECK(binomial_loss(false, 0) == -std::log1p(-eps));
+    CHECK(binomial_loss(true, 0) == -std::log(eps));
+    CHECK(binomial_loss(false, 1) == -std::log1p(-(1 - eps)));
+    CHECK(binomial_loss(true, 1) == -std::log(1 - eps));
+    CHECK(binomial_loss(false, 1e-12) == -std::log1p(-1e-12));
+    CHECK(binomial_loss(true, .25) == -std::log(.25));
+}
+
+TEST_CASE("weighted mean loss preserves finite contributions at extreme scales") {
+    modelmetrics::MeanLoss large(1e308);
+    large.add(10, 5e307);
+    large.add(12, 5e307);
+    CHECK(large.value() == 11);
+    modelmetrics::MeanLoss small(1e200);
+    small.add(1e300, 1e-200);
+    CHECK(small.value() / 1e-100 == Approx(1.0));
+}
+
+TEST_CASE("mean loss retains subnormal means and rescales mixed magnitudes") {
+    const double tiny = std::numeric_limits<double>::denorm_min();
+    modelmetrics::MeanLoss mean(2);
+    mean.add(tiny, 1);
+    mean.add(tiny, 1);
+    CHECK(mean.value() == tiny);
+    modelmetrics::MeanLoss mixed(3);
+    mixed.add(0, 1);
+    mixed.add(1, 1);
+    mixed.add(8, 1);
+    CHECK(mixed.value() == 3);
 }

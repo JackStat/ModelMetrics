@@ -42,15 +42,15 @@ Lower is better. The ideal loss is zero. Assigning zero probability to an observ
 
 > **Measure the cost of confidence.** For an event, lowering the forecast from 0.50 to 0.05 raises the loss from 0.693 to 2.996 nats. Every tenfold drop in probability adds $\ln 10$. Across the ten starting rows, mean loss is 0.547.
 
-The geometric mean probability assigned to the observed outcomes is $e^{-L}$. The binary example therefore assigns about 0.579 on that scale. Check probabilities first. The R wrapper clips them to $[10^{-15},1-10^{-15}]$, making endpoint losses finite.
+The geometric mean probability assigned to the observed outcomes is $e^{-L}$. The binary example therefore assigns about 0.579 on that scale. Check probabilities first. The binary loss clips valid probabilities to $[10^{-15},1-10^{-15}]$, making endpoint losses finite.
 
 ### Poisson counts
 
-For a count $y$ and mean $\lambda$, the theoretical loss per row is $\lambda-y\ln\lambda+\ln(y!)$. A mean of zero puts all mass on zero. `logLoss(y, lambda, distribution = "poisson")` uses the original nonnegative means, including values above one. Check it against `-mean(dpois(y, lambda, log = TRUE))`. A positive count at zero mean has infinite loss. The lab shows the binary case.
+For a count $y$ and mean $\lambda$, the theoretical loss per row is $\lambda-y\ln\lambda+\ln(y!)$. A mean of zero puts all mass on zero. `logLoss(y, lambda, distribution = "poisson")` uses the original nonnegative means, including values above one. Check it against `-mean(dpois(y, lambda, log = TRUE))`. A positive count at zero mean has infinite loss. For example, `logLoss(5, 5, "poisson")` gives 1.740302. Zero-weight observations contribute no loss. The lab shows the binary case.
 
 ## Computation
 
-R bounds the prediction vector once per call. The binary C++ routine evaluates the two log terms element by element and averages a loss vector. This takes linear time and linear temporary storage. Logarithms and the clipping passes make this more work per row than [Brier score](brier.html).
+After input validation, a C++ loop computes the loss of each retained row. For binary outcomes it uses `-log(p)` for an event and `-log1p(-p)` otherwise. For counts it evaluates the Poisson log probability directly. The loop accumulates a weighted sum without allocating a vector of losses. It skips zero-weight rows and divides by the sum of retained weights.
 
 ## History and sources
 

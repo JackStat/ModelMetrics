@@ -77,6 +77,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// log_loss_
+double log_loss_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector keep, double total, bool poisson);
+RcppExport SEXP _ModelMetrics_log_loss_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP keepSEXP, SEXP totalSEXP, SEXP poissonSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< double >::type total(totalSEXP);
+    Rcpp::traits::input_parameter< bool >::type poisson(poissonSEXP);
+    rcpp_result_gen = Rcpp::wrap(log_loss_(actual, predicted, weights, keep, total, poisson));
+    return rcpp_result_gen;
+END_RCPP
+}
 // mae_
 double mae_(NumericVector actual, NumericVector predicted);
 RcppExport SEXP _ModelMetrics_mae_(SEXP actualSEXP, SEXP predictedSEXP) {
@@ -160,18 +175,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// logLoss_
-double logLoss_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_logLoss_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(logLoss_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
 // mlogLoss_
 double mlogLoss_(NumericVector actual, NumericMatrix predicted);
 RcppExport SEXP _ModelMetrics_mlogLoss_(SEXP actualSEXP, SEXP predictedSEXP) {
@@ -181,18 +184,6 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
     Rcpp::traits::input_parameter< NumericMatrix >::type predicted(predictedSEXP);
     rcpp_result_gen = Rcpp::wrap(mlogLoss_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// plogLoss_
-double plogLoss_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_plogLoss_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(plogLoss_(actual, predicted));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -219,6 +210,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_auc2_", (DL_FUNC) &_ModelMetrics_auc2_, 2},
     {"_ModelMetrics_auc3_", (DL_FUNC) &_ModelMetrics_auc3_, 3},
     {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 10},
+    {"_ModelMetrics_log_loss_", (DL_FUNC) &_ModelMetrics_log_loss_, 6},
     {"_ModelMetrics_mae_", (DL_FUNC) &_ModelMetrics_mae_, 2},
     {"_ModelMetrics_brier_", (DL_FUNC) &_ModelMetrics_brier_, 2},
     {"_ModelMetrics_mse_", (DL_FUNC) &_ModelMetrics_mse_, 2},
@@ -226,9 +218,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_rmsle_", (DL_FUNC) &_ModelMetrics_rmsle_, 2},
     {"_ModelMetrics_rmse_", (DL_FUNC) &_ModelMetrics_rmse_, 2},
     {"_ModelMetrics_gini_", (DL_FUNC) &_ModelMetrics_gini_, 1},
-    {"_ModelMetrics_logLoss_", (DL_FUNC) &_ModelMetrics_logLoss_, 2},
     {"_ModelMetrics_mlogLoss_", (DL_FUNC) &_ModelMetrics_mlogLoss_, 2},
-    {"_ModelMetrics_plogLoss_", (DL_FUNC) &_ModelMetrics_plogLoss_, 2},
     {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 7},
     {NULL, NULL, 0}
 };

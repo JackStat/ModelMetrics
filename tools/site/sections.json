@@ -91,7 +91,7 @@
     "mlogLoss": {
       "alias": [],
       "title": "Multiclass log loss",
-      "desc": "How much probability did the forecast assign to the correct class for each row? Score the full probability distribution before taking its largest entry."
+      "desc": "How much probability did the forecast assign to the correct class for each row? Log loss uses the probability assigned to the observed class."
     }
   },
   "Regression": {

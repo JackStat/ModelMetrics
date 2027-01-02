@@ -2,16 +2,6 @@
 using namespace Rcpp;
 
 // [[Rcpp::export]]
-double logLoss_(NumericVector actual, NumericVector predicted) {
-
-  NumericVector ll = -1*(actual*log(predicted) + (1-actual)*log(1-predicted));
-  double logloss = mean(ll);
-  return logloss ;
-
-}
-
-
-// [[Rcpp::export]]
 double mlogLoss_(NumericVector actual, NumericMatrix predicted) {
 
   const int n = predicted.nrow(), k = predicted.ncol();
@@ -24,14 +14,4 @@ double mlogLoss_(NumericVector actual, NumericMatrix predicted) {
     loss -= std::log(predicted(i, static_cast<int>(label) - 1));
   }
   return loss / n;
-}
-
-
-// [[Rcpp::export]]
-double plogLoss_(NumericVector actual, NumericVector predicted) {
-
-  NumericVector pl = log(gamma(actual + 1)) + predicted - log(predicted) * actual;
-  double plogloss = mean(pl);
-  return plogloss ;
-
 }
