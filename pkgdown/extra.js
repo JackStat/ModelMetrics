@@ -547,6 +547,75 @@
     }
     refresh();
   }
+  // The article embeds observations and counts from the installed R datasets.
+  function classic(el){
+    if(el.dataset.ready)return;
+    const numbers=key=>el.dataset[key].split(",").map(Number);
+    const sum=a=>a.reduce((x,y)=>x+y,0);
+    if(el.dataset.classic==="rain"){
+      const rain=numbers("outcomes"), original=numbers("prob");
+      el.innerHTML=`<div class="classic-actions"><strong>Ten forecasts</strong>
+        <button type="button">Use 30% throughout</button><button type="button">Reset</button></div>
+        <div class="rain-row rain-key"><span>Result</span><span>Chance of rain</span><span>Error²</span></div>
+        ${rain.map((y,i)=>`<label class="rain-row">
+          <span>${i+1} · ${y?"Rain":"Dry"}</span>
+          <input aria-label="Rain probability for forecast ${i+1}" type="range" min="0" max="100" step="5" value="${original[i]}">
+          <b></b><span class="rain-error"></span></label>`).join("")}
+        <div class="classic-summary" aria-live="polite"></div>`;
+      const inputs=Array.from(el.querySelectorAll("input"));
+      function score(){
+        const loss=sum(inputs.map((input,i)=>{
+          const error=(+input.value/100-rain[i])**2;
+          input.setAttribute("aria-valuetext",input.value+"%");
+          input.nextElementSibling.textContent=input.value+"%";
+          input.parentNode.querySelector(".rain-error").textContent=error.toFixed(4);
+          return error;
+        }))/inputs.length;
+        el.querySelector(".classic-summary").innerHTML=
+          `<span>Binary score <b>${+loss.toFixed(6)}</b></span><span>Original score <b>${+(2*loss).toFixed(6)}</b></span>`;
+      }
+      el.addEventListener("input",score);
+      const [constant,reset]=el.querySelectorAll("button");
+      constant.onclick=()=>{inputs.forEach(x=>{x.value=30});score()};
+      reset.onclick=()=>{inputs.forEach((x,i)=>{x.value=original[i]});score()};
+      score();
+    }else{
+      const normal=numbers("normal"),abnormal=numbers("abnormal");
+      const n=sum(normal),p=sum(abnormal);
+      const points=Array.from({length:6},(_,i)=>{
+        const fp=sum(normal.slice(i)),tp=sum(abnormal.slice(i));
+        return {fp,tp,x:48+260*fp/n,y:234-212*tp/p};
+      });
+      const area=sum(abnormal.map((count,i)=>count*(sum(normal.slice(0,i))+normal[i]/2)))/(n*p);
+      const line=points.map(pt=>pt.x+","+pt.y).join(" ");
+      el.innerHTML=`<div class="ct-grid">
+        <svg viewBox="0 0 332 282" role="img" aria-label="ROC curve for the five ratings with a moving point for the selected decision rule">
+        <path d="M48 22V234H308" fill="none" stroke="currentColor"/>
+        <path d="M48 234L308 22" stroke="currentColor" opacity=".5" stroke-dasharray="4 4"/>
+        <polygon points="${line} 308,234" fill="var(--accent,#00756b)" opacity=".09"/>
+        <polyline points="${line}" fill="none" stroke="var(--accent,#00756b)" stroke-width="3"/>
+        ${points.map(pt=>`<circle cx="${pt.x}" cy="${pt.y}" r="3.5" fill="var(--accent,#00756b)"/>`).join("")}
+        <circle class="ct-point" r="7" fill="var(--dot,#df7227)" stroke="var(--bg,#fff)" stroke-width="2"/>
+        <g fill="currentColor" text-anchor="middle" font-size="12">
+        ${[0,.5,1].map(v=>`<text x="${48+260*v}" y="251">${v}</text><text x="32" y="${238-212*v}">${v}</text>`).join("")}
+        <text x="178" y="273">False positive rate</text>
+        <text transform="translate(12 128) rotate(-90)">True positive rate</text></g></svg>
+        <div><label>Flag as abnormal<select>
+        ${points.map((pt,i)=>`<option value="${i}" ${i===3?"selected":""}>${i===5?"No ratings":i===4?"Rating 5 only":"Rating "+(i+1)+" or above"}</option>`).join("")}
+        </select></label><div aria-live="polite" class="ct-results"></div></div></div>`;
+      const rule=el.querySelector("select"),dot=el.querySelector(".ct-point");
+      rule.onchange=()=>{
+        const {x,y,tp,fp}=points[+rule.value];
+        dot.setAttribute("cx",x);dot.setAttribute("cy",y);
+        el.querySelector(".ct-results").innerHTML=
+          `<span>True positives <b>${tp} of ${p}</b></span><span>False positives <b>${fp} of ${n}</b></span>
+           <span>Sensitivity <b>${(100*tp/p).toFixed(1)}%</b></span><span>Specificity <b>${(100*(1-fp/n)).toFixed(1)}%</b></span>
+           <span>ROC AUC <b>${area.toFixed(4)}</b></span>`;
+      };
+      rule.onchange();
+    }
+    el.dataset.ready="true";
+  }
   function benchmark(el){
     if(el.dataset.ready)return;
     const filters=el.querySelector(".mm-filters");
@@ -561,11 +630,13 @@
     el.dataset.ready="true";
   }
   function start(scope){
+    scope.querySelectorAll(".classic-lab").forEach(classic);
     scope.querySelectorAll(".mm-bench").forEach(benchmark);
     scope.querySelectorAll(".mm-lab[data-metric]").forEach(el=>mount(el,el.dataset.metric));
   }
   host.MMLab={start};
   function native(){
+    document.querySelectorAll("main#main .classic-lab").forEach(classic);
     document.querySelectorAll("main#main .mm-bench").forEach(benchmark);
     const description=document.querySelector("main#main .ref-description");
     const k=location.pathname.split("/").pop().replace(/\.html$/,"");

@@ -126,6 +126,51 @@
       "alias": [],
       "title": "Example binary outcomes",
       "desc": "A small data frame for checking metric calls and fitting a logistic regression."
+    },
+    "brier1950": {
+      "alias": [],
+      "title": "Rain forecasts (1950)",
+      "desc": "Ten probabilities of rain and the observed outcomes from Brier’s Table 1."
+    },
+    "millerNicely1955": {
+      "alias": [],
+      "title": "Consonant confusions (1955)",
+      "desc": "Miller and Nicely’s six spoken consonants and 2,000 listener responses."
+    },
+    "boxCox1964": {
+      "alias": [],
+      "title": "Survival times (1964)",
+      "desc": "The 48 observations used to fit Box and Cox’s additive model."
+    },
+    "hanleyMcNeil1982": {
+      "alias": [],
+      "title": "CT image ratings (1982)",
+      "desc": "Hanley and McNeil’s five rating categories for 109 images."
+    },
+    "altmanBland1994": {
+      "alias": [],
+      "title": "Liver scans (1994)",
+      "desc": "Altman and Bland’s table of 344 scans and pathology results."
+    },
+    "m3First2000": {
+      "alias": [],
+      "title": "M3 forecasts (2000)",
+      "desc": "First-horizon Naive2 and Theta forecasts for all 3,003 series."
+    },
+    "fawcett2006": {
+      "alias": [],
+      "title": "ROC example (2006)",
+      "desc": "Fawcett’s 20 scored cases in descending order."
+    },
+    "robin2011": {
+      "alias": [],
+      "title": "Stroke outcome scores (2011)",
+      "desc": "WFNS and S100B counts for the 113 public observations used in the pROC example."
+    },
+    "chiccoJurman2020": {
+      "alias": [],
+      "title": "Classification scenarios (2020)",
+      "desc": "Six confusion matrices from Chicco and Jurman, expanded into binary decisions."
     }
   }
 }

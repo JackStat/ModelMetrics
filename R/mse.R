@@ -6,6 +6,7 @@
 #' @param \dots additional parameters to be passed the the s3 methods
 #' @param modelObject the model object. Currently supported \code{lm}
 #'
+#' @seealso \code{\link{boxCox1964}} for a published residual sum of squares.
 #' @examples
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")

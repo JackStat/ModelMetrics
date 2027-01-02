@@ -15,3 +15,5 @@
 ^vignettes/articles$
 ^site-output$
 ^ModelMetrics-Preview\.html$
+^data-raw$
+^\.git$

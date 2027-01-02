@@ -27,16 +27,29 @@ auc(...)
 \arguments{
 \item{\dots}{additional parameters to be passed the the s3 methods}
 
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Observed binary labels. Use 1 for the event and 0 for the non-event.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Scores in observation order. Higher scores favor the event.}
 
 \item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
 }
+\value{
+The fraction of event and non-event pairs ranked correctly, including half credit for ties.
+}
 \description{
-Calculates the area under the curve for a binary classifcation model
+Measures how often an event outranks a non-event.
+}
+\details{
+The empirical AUC counts a tie as half a win. See
+  \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
+  \code{\link{robin2011}} for two published score distributions.
 }
 \examples{
+data(hanleyMcNeil1982)
+with(hanleyMcNeil1982, auc(abnormal, rating))  # 0.8931711
+data(fawcett2006)
+with(fawcett2006, auc(actual, score))          # 0.68
+
 data(testDF)
 glmModel <- glm(y ~ ., data = testDF, family="binomial")
 Preds <- predict(glmModel, type = 'response')

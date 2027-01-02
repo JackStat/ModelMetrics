@@ -24,6 +24,8 @@ The score reflects both calibration and the ability to separate groups with diff
 
 ## History and sources
 
+[Score the ten rain forecasts](../articles/brier-1950.html) with the [1950 dataset](brier1950.html).
+
 Brier introduced the score for weather forecasts in 1950. His original convention sums squared errors over all outcomes. For two outcomes the two errors have equal magnitude, so that sum is twice the single-event score reported here. Murphy later separated the score into reliability, resolution and uncertainty.
 
 # logLoss good proper

@@ -47,6 +47,10 @@ The two vectors must have equal lengths and contain no missing labels.
 Two empty vectors return \code{NA_real_} with a warning.
 }
 \examples{
+data(millerNicely1955)
+with(millerNicely1955, ce(rep(as.integer(spoken), count),
+                          rep(as.integer(heard), count)))
+
 truth <- c(0, 0, 0, 1, 0, 1, 1, 1)
 probability <- rep(c(0.25, 0.75), each = 4)
 decision <- as.integer(probability > 0.5)

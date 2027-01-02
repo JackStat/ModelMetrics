@@ -1,3 +1,9 @@
+# ModelMetrics (development version)
+
+* Added nine historical datasets with help pages and paper-based checks.
+  Use `data(brier1950)` and `data(hanleyMcNeil1982)` to reproduce the
+  first two articles in Reproducing the Classics.
+
 # ModelMetrics 1.2.0
 
 * added kappa statistic

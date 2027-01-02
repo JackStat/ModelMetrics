@@ -53,3 +53,19 @@ and evidence revision, verify agreement with the reference, and identify
 whether the timing includes public input checks. Report the hardware, actual
 thread count and memory measurement method with each run. Keep results for
 a released function separate from measurements of the prototype.
+
+## Reproducing the Classics
+
+The dataset help in `R/classics.R` describes the source tables and derived
+subsets. The release archive includes the nine compressed R data frames.
+Only maintainers rebuilding them with `Rscript --vanilla data-raw/classics.R`
+need Mcomp 2.8 and pROC 1.19.0.1. Set `MCOMP_SOURCE` to the unpacked Mcomp
+2.8 source directory to use the original .rda files without installing Mcomp.
+
+Run the package tests against an install of this checkout. The historical
+checks live in `tests/testthat/test-classics.R`. The two article demonstrations
+read the same installed data during knitting. Never substitute the system
+package solely on a version match, since older builds can share the version.
+Add future datasets to the Example data lists in `_pkgdown.yml` and
+`sections.json`. Link the paper and distinguish reported values from fresh
+calculations on a subset.

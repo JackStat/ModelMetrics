@@ -25,6 +25,11 @@ articles:
     contents:
       - articles/start
       - articles/performance
+  - title: Reproducing the Classics
+    contents:
+      - articles/classics
+      - articles/brier-1950
+      - articles/hanley-mcneil-1982
   - title: Industry examples
     contents:
       - articles/pharma
@@ -70,3 +75,12 @@ reference:
   - title: Example data
     contents:
       - testDF
+      - brier1950
+      - millerNicely1955
+      - boxCox1964
+      - hanleyMcNeil1982
+      - altmanBland1994
+      - m3First2000
+      - fawcett2006
+      - robin2011
+      - chiccoJurman2020
