@@ -1,5 +1,16 @@
 # ModelMetrics (development version)
 
+* `logLoss()` uses the observed class and a stable logarithm for small
+  probabilities. Only binomial probabilities are clipped to
+  [1e-15, 1 - 1e-15]. Poisson loss uses the original means, including zero
+  and values above one. At a zero mean, a zero count contributes zero
+  and a positive count contributes infinity. Recompute older reports that
+  used clipped count means.
+* Poisson mixed models use their conditional means for log loss. Bernoulli
+  and Poisson boosting models use predictions on the response scale.
+* Vector log loss accepts named `weights` and ignores zero-weight rows
+  after validation. Fitted log-loss methods reject unused arguments.
+  Pass aligned vectors for custom evaluation weights.
 * Binary counts and rates now use the same strict cutoff as
   `confusionMatrix()`. A tie predicts the non-event. Use `inclusive = TRUE`
   to reproduce the earlier specificity, MCC and kappa decision rule.

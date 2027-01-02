@@ -9,3 +9,4 @@ Rscript --vanilla tools/ci/review.R > artifacts/review/summary.txt || {
 }
 cat artifacts/review/summary.txt
 Rscript --vanilla tools/mm-06/verify.R
+Rscript --vanilla tools/mm-07/verify.R

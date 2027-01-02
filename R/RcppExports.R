@@ -21,6 +21,10 @@ input_rows_ <- function(actual, predicted, weights, group, ng, kind, na_rm, cuto
     .Call('_ModelMetrics_input_rows_', PACKAGE = 'ModelMetrics', actual, predicted, weights, group, ng, kind, na_rm, cutoff, inclusive, lower)
 }
 
+log_loss_ <- function(actual, predicted, weights, keep, total, poisson) {
+    .Call('_ModelMetrics_log_loss_', PACKAGE = 'ModelMetrics', actual, predicted, weights, keep, total, poisson)
+}
+
 mae_ <- function(actual, predicted) {
     .Call('_ModelMetrics_mae_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
@@ -49,16 +53,8 @@ gini_ <- function(actual) {
     .Call('_ModelMetrics_gini_', PACKAGE = 'ModelMetrics', actual)
 }
 
-logLoss_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_logLoss_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
 mlogLoss_ <- function(actual, predicted) {
     .Call('_ModelMetrics_mlogLoss_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
-plogLoss_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_plogLoss_', PACKAGE = 'ModelMetrics', actual, predicted)
 }
 
 threshold_counts_ <- function(truth, score, weight, groups, cutoff, inclusive, keep_blocks) {
