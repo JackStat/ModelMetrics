@@ -1,0 +1,13 @@
+R version 4.6.2 (2026-10-29)
+aarch64-apple-darwin23
+macOS Tahoe 26.5.2
+25 exports and 57 registered methods
+0 added, removed or changed signatures against MM-01 development
+30 additional contract cases
+0 missing help aliases
+
+                difference                      error                      match
+                        31                          2                         71
+                  rejected rejection missing or wrong
+                         3                          5
+38 cases require review. Independent sign-off pending.

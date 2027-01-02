@@ -1,0 +1,31 @@
+id	interface	topic	input	expected	observed	status	warnings	reviewer
+edge-ce.hand	ce.hand	ce.Rd	eight-row GLM decisions, two errors	0.25	0.25	match		pending
+edge-ce.higher	ce.higher	ce.Rd	eight-row GLM decisions, cutoff .8	0.5	0.5	match		pending
+edge-ce.logical	ce.logical	ce.Rd	literal logical labels	0.5	0.5	match		pending
+edge-ce.character	ce.character	ce.Rd	literal text labels	0.333333333333333	ERROR Not compatible with requested type: [type=character; target=double].	error		pending
+edge-ce.probabilities	ce.probabilities	ce.Rd	explicit probability mode	0	1	difference		pending
+edge-ce.missing	ce.missing	ce.Rd	failed prediction	error matching missing|NA|finite	ERROR actual and predicted must not contain missing labels	rejected		pending
+edge-auc.event	auc.event	auc.Rd	first level as event	1	0	difference		pending
+edge-auc.adjacent	auc.adjacent	auc.Rd	adjacent doubles	1	1	match		pending
+edge-confusionMatrix.inclusive	confusionMatrix.inclusive	confusionMatrix.Rd	inclusive equality	structure(c(0, 1, 0, 1), dim = c(2L, 2L))	ERROR unused argument (inclusive = TRUE)	error		pending
+edge-specificity.boundary	specificity.boundary	tnr.Rd	negative tied at .5	1	0	difference		pending
+edge-mcc.boundary	mcc.boundary	mcc.Rd	negative tied at .5	1	NaN	difference		pending
+edge-kappa.boundary	kappa.boundary	kappa.Rd	negative tied at .5	1	0	difference		pending
+edge-specificity.factor	specificity.factor	tnr.Rd	two-level truth	1	NaN	difference		pending
+edge-ce.reordered	ce.reordered	ce.Rd	same labels, reversed levels	0	1	difference		pending
+edge-ce.short	ce.short	ce.Rd	unequal label lengths	error matching length	ERROR actual and predicted must have the same length	rejected		pending
+edge-ce.tree	ce.tree	ce.Rd	regression tree	error matching binary|classification tree	ERROR ce.rpart() requires a binary classification tree.	rejected		pending
+edge-ce.poisson	ce.poisson	ce.Rd	Poisson GLM	error matching binomial|poisson	ERROR ce.glm() requires a binomial model.	rejected		pending
+edge-ce.gaussian	ce.gaussian	ce.Rd	Gaussian GLM	error matching binomial|gaussian	ERROR ce.glm() requires a binomial model.	rejected		pending
+edge-auc.lower	auc.lower	auc.Rd	lower scores	1	0	difference		pending
+edge-auc.weights	auc.weights	auc.Rd	positive beats mass 2 of 3	0.666666666666667	0.5	difference		pending
+edge-auc.character	auc.character	auc.Rd	character labels	1	1	match		pending
+edge-gini.tied	gini.tied	gini.Rd	all scores tied	0	-1	difference		pending
+edge-gini.reversed	gini.reversed	gini.Rd	all scores tied, reversed	0	1	difference		pending
+edge-mse.omit	mse.omit	mse.Rd	joint omission	0.5	NA_real_	difference		pending
+edge-logLoss.poisson	logLoss.poisson	logLoss.Rd	count and mean 5	1.74030218061154	5.78749174278205	difference		pending
+edge-logLoss.impossible	logLoss.impossible	logLoss.Rd	positive count at mean zero	Inf	34.5387763949107	difference		pending
+edge-mauc.named	mauc.named	mauc.Rd	reordered matrix	list(mauc = 1, auc = c(1, 1))	list(mauc = 0, auc = c(0, 0))	difference		pending
+edge-mlogLoss.named	mlogLoss.named	mlogLoss.Rd	reordered data frame	0.164252033486018	1.95601150271407	difference		pending
+edge-brier.invalid	brier.invalid	brier.Rd	out-of-range probabilities	error matching probabil|range|between	0.01	rejection missing or wrong		pending
+edge-msle.invalid	msle.invalid	msle.Rd	negative input	error matching negative|nonnegative|positive	0.480453013918201	rejection missing or wrong		pending
