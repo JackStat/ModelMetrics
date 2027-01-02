@@ -58,7 +58,7 @@ Both models give every event a higher score than every non-event. Only B puts ev
 | Are the probabilities useful? | Probabilities from 0 to 1 | `brier()`, `logLoss()` |
 | Which decisions failed? | Final 0/1 labels | `ce()`, `confusionMatrix()` |
 | How reliable are alerts? | Scores and cutoff | `ppv()`, `recall()` |
-| Which of several classes? | Ordered probability columns | `mauc()`, `mlogLoss()` |
+| Which of several classes? | Named class probabilities | `mauc()`, `mlogLoss()` |
 | How far off is a forecast? | Numeric forecasts | `mae()`, `rmse()` |
 
 ## Make the comparison reproducible

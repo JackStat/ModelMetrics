@@ -2,10 +2,14 @@
 #'
 #' @description Calculates the log loss or entropy loss for a binary outcome
 #'
-#' @param actual a binary vector of the labels
-#' @param predicted a vector of predicted values
+#' @param actual Binary labels or nonnegative integer counts for Poisson loss.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
+#' @param predicted Event probabilities or nonnegative Poisson means.
 #' @param distribution the distribution of the loss function needed \code{binomial, poisson}
-#' @param \dots additional parameters to be passed the the s3 methods
+#' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
 #'
 #' @examples
@@ -25,23 +29,17 @@ logLoss <- function(...){
 
 #' @rdname logLoss
 #' @export
-logLoss.default <- function(actual, predicted, distribution = "binomial", ...){
-
-  eps <- 1e-15
-  predicted = pmax(pmin(predicted, 1 - eps), eps)
-
-  if(distribution == "binomial"){
-
-    return(logLoss_(actual, predicted))
-
-  } else if(distribution == 'poisson'){
-
-    return(plogLoss_(actual, predicted))
-
-  } else {
+logLoss.default <- function(actual, predicted, distribution = "binomial", ...,
+                            event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  if (!identical(distribution, "binomial") && !identical(distribution, "poisson"))
     stop(paste(distribution, "is not defined. Please use binomial or poisson"))
-  }
-
+  kind <- if (distribution == "binomial") "probability" else "poisson"
+  d <- .scalar_inputs(actual, predicted, kind, event = event, na_rm = na_rm)
+  if (.undefined_input(d)) return(NA_real_)
+  if (kind == "poisson") return(-mean(stats::dpois(d$actual, d$predicted, log = TRUE)))
+  eps <- 1e-15
+  logLoss_(d$actual, pmax(pmin(d$predicted, 1 - eps), eps))
 }
 
 #' @rdname logLoss

@@ -11,35 +11,41 @@ NULL
 
 #' @title Multiclass Log Loss
 #'
-#' @description Calculated the multi-class log loss
+#' @description Mean negative log probability of the observed class.
 #'
 #' @param actual A vector of the labels. Can be \code{numeric, character, or factor}
-#' @param predicted matrix of predicted values. Can be \code{matrix, data.frame}
+#' @param ... Reserved. Supply options by name.
+#' @param classes Class order. Required for unnamed matrices. Named columns match by label.
+#'   Defaults to factor levels or sorted observed labels.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
+#' @param predicted Numeric probability matrix or data frame with rows summing to one within 1e-12.
 #'
 #' @export
 
-mlogLoss <- function(actual, predicted){
-
-  if(any(class(actual) %in% c('factor', 'character'))){
-    actual = as.numeric(as.factor(actual))
+mlogLoss <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .class_inputs(actual, predicted, classes, na_rm, TRUE)
+  if (!length(d$actual)) {
+    warning("Metric undefined for empty inputs", call. = FALSE)
+    return(NA_real_)
   }
-  if(any(class(predicted) %in% c('data.frame'))){
-    predicted = as.matrix(predicted)
-  }
-
   eps <- 1e-15
-  predicted = pmax(pmin(predicted, 1 - eps), eps)
-
-  mlogLoss_(actual, predicted)
+  mlogLoss_(d$actual, pmax(pmin(d$predicted, 1 - eps), eps))
 }
 
 
 #' @title Multiclass Area Under the Curve
 #'
-#' @description Calculates the area under the curve for a binary classifcation model
+#' @description One-vs-rest AUC for each class and the macro mean.
 #'
 #' @param actual A vector of the labels. Can be \code{numeric, character, or factor}
-#' @param predicted A data.frame of predicted values. Can be \code{matrix, data.frame}
+#' @param ... Reserved. Supply options by name.
+#' @param classes Class order. Required for unnamed matrices. Named columns match by label.
+#'   Defaults to factor levels or sorted observed labels.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
+#' @param predicted Numeric matrix or data frame of finite class scores.
 #'
 #'
 #' @examples
@@ -61,24 +67,19 @@ mlogLoss <- function(actual, predicted){
 #'
 #' @export
 
-mauc <- function(actual, predicted){
-
-  actual <- factor(actual)
-  Data <- data.frame(predicted, actual)
-  Outcomes <- length(unique(actual))
-
-  simpleAUC <- function(x){
-    # One-vs-all
-    y1 = levels(Data$actual)[x]
-    y  <- as.numeric(Data[, "actual"] == y1)
-    prob <- Data[,x]
-    AUCs <- auc(y, prob)
-    return(AUCs)
-  }
-
-  AUCs <- sapply(1:Outcomes, simpleAUC)
-  list(mauc = mean(AUCs), auc = AUCs)
-
+mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .class_inputs(actual, predicted, classes, na_rm, FALSE)
+  values <- vapply(seq_len(ncol(d$predicted)), function(j) {
+    y <- d$actual == j
+    if (!any(y) || all(y)) return(NA_real_)
+    x <- d$predicted[, j]
+    auc3_(y, x, frankv(unname(x)))
+  }, numeric(1))
+  if (anyNA(values))
+    warning("Metric undefined for ", if (length(d$actual)) "one_class" else "empty inputs",
+            call. = FALSE)
+  list(mauc = mean(values), auc = values)
 }
 
 
@@ -86,6 +87,11 @@ mauc <- function(actual, predicted){
 #' @description Create a confusion matrix given a specific cutoff.
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #' @param use_names If \code{TRUE}, the dimnames of the output matrix will be labelled to indicate
@@ -104,8 +110,11 @@ mauc <- function(actual, predicted){
 #'
 #' @export
 
-confusionMatrix <- function(actual, predicted, cutoff = .5, use_names = FALSE){
-  confusionMatrix_(actual, predicted, cutoff, use_names)
+confusionMatrix <- function(actual, predicted, cutoff = .5, use_names = FALSE, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  if (!.flag(use_names)) stop("use_names must be logical")
+  confusionMatrix_(d$actual, d$predicted, cutoff, use_names)
 }
 
 
@@ -117,6 +126,11 @@ confusionMatrix <- function(actual, predicted, cutoff = .5, use_names = FALSE){
 #' @aliases precision
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #'
@@ -130,14 +144,18 @@ confusionMatrix <- function(actual, predicted, cutoff = .5, use_names = FALSE){
 #'
 #' @export
 
-ppv <- function(actual, predicted, cutoff = .5){
-  ppv_(actual, predicted, cutoff)
+ppv <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  ppv_(d$actual, d$predicted, cutoff)
 }
 
 #' @export
 
-precision <- function(actual, predicted, cutoff = .5){
-  ppv_(actual, predicted, cutoff)
+precision <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  ppv_(d$actual, d$predicted, cutoff)
 }
 
 
@@ -148,6 +166,11 @@ precision <- function(actual, predicted, cutoff = .5){
 #' @description True Negatives / (True Negatives + False Negatives)
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #'
@@ -160,8 +183,10 @@ precision <- function(actual, predicted, cutoff = .5){
 #'
 #' @export
 
-npv <- function(actual, predicted, cutoff = .5){
-  npv_(actual, predicted, cutoff)
+npv <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  npv_(d$actual, d$predicted, cutoff)
 }
 
 
@@ -173,6 +198,11 @@ npv <- function(actual, predicted, cutoff = .5){
 #' @description True Positives / (True Positives + False Negatives)
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #'
@@ -187,18 +217,24 @@ npv <- function(actual, predicted, cutoff = .5){
 #'
 #' @export
 
-recall <- function(actual, predicted, cutoff = .5){
-  recall_(actual, predicted, cutoff)
+recall <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  recall_(d$actual, d$predicted, cutoff)
 }
 
 #' @export
-sensitivity <- function(actual, predicted, cutoff = .5){
-  recall_(actual, predicted, cutoff)
+sensitivity <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  recall_(d$actual, d$predicted, cutoff)
 }
 
 #' @export
-tpr <- function(actual, predicted, cutoff = .5){
-  recall_(actual, predicted, cutoff)
+tpr <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  recall_(d$actual, d$predicted, cutoff)
 }
 
 
@@ -209,6 +245,11 @@ tpr <- function(actual, predicted, cutoff = .5){
 #' @description True Negatives / (True Negatives + False Positives)
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #'
@@ -222,13 +263,17 @@ tpr <- function(actual, predicted, cutoff = .5){
 #'
 #' @export
 
-tnr <- function(actual, predicted, cutoff = .5){
-  tnr_(actual, predicted, cutoff)
+tnr <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  tnr_(d$actual, d$predicted, cutoff)
 }
 
 #' @export
-specificity <- function(actual, predicted, cutoff = .5){
-  tnr_(actual, predicted, cutoff)
+specificity <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  tnr_(d$actual, d$predicted, cutoff)
 }
 
 
@@ -236,14 +281,21 @@ specificity <- function(actual, predicted, cutoff = .5){
 #' @description Calculates the f1 score
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #'
 #' @export
 
-f1Score <- function(actual, predicted, cutoff = .5){
+f1Score <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
 
-  f1Score_(actual, predicted, cutoff)
+  f1Score_(d$actual, d$predicted, cutoff)
 
 }
 
@@ -251,15 +303,24 @@ f1Score <- function(actual, predicted, cutoff = .5){
 #' @description Calculates the F score and allows different specifications of the beta value (F0.5)
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #' @param beta the desired beta value (lower increases weight of precision over recall). Defaults to 1
 #'
 #' @export
 
-fScore <- function(actual, predicted, cutoff = .5, beta = 1){
+fScore <- function(actual, predicted, cutoff = .5, beta = 1, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
 
-  fScore_(actual, predicted, cutoff, beta)
+  if (!.plain_numeric(beta) || length(beta) != 1L || !is.finite(beta) || beta <= 0)
+    stop("beta must be one finite positive number")
+  fScore_(d$actual, d$predicted, cutoff, beta)
 
 }
 
@@ -268,6 +329,11 @@ fScore <- function(actual, predicted, cutoff = .5, beta = 1){
 #' @description Calculates the Matthews Correlation Coefficient
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #'
@@ -277,8 +343,10 @@ fScore <- function(actual, predicted, cutoff = .5, beta = 1){
 #'
 #' @export
 
-mcc <- function(actual, predicted, cutoff){
-  mcc_(actual, predicted, cutoff)
+mcc <- function(actual, predicted, cutoff, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  mcc_(d$actual, d$predicted, cutoff)
 }
 
 
@@ -289,12 +357,19 @@ mcc <- function(actual, predicted, cutoff){
 #' @description Calculates kappa statistic. Currently build to handle binary values in \code{actual} vector.
 #'
 #' @param actual A vector of the labels
+#' @param ... Reserved. Supply options by name.
+#' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
+#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
+#'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
 #'
 #' @export
 
-kappa <- function(actual, predicted, cutoff = .5){
-  kappa_(actual, predicted, cutoff)
+kappa <- function(actual, predicted, cutoff = .5, ..., event = NULL, na_rm = FALSE) {
+  .check_dots(...)
+  d <- .decision_inputs(actual, predicted, cutoff, event, na_rm)
+  kappa_(d$actual, d$predicted, cutoff)
 }
 

@@ -151,14 +151,14 @@ if(single){window.addEventListener('hashchange',renderHash);renderHash()}else mo
 function routing(e){
  const cls=['Billing','Delivery','Returns'],labels=[0,2,1,1,0,2];
  const x=[[.70,.20,.10],[.10,.55,.35],[.20,.70,.10],[.40,.50,.10],[.45,.50,.05],[.25,.30,.45]];
- e.innerHTML='<div class="exercise"><div class="slab"><h3>Check the class mapping</h3><label>Columns <select><option value="0">As received</option><option value="1">Aligned</option></select></label></div><p class="mapping"></p><div class="bars"></div><p class="logscore" aria-live="polite"></p></div>';
+ e.innerHTML='<div class="exercise"><div class="slab"><h3>Check the class mapping</h3><label>Match by <select><option value="1">Name (development)</option><option value="0">Position (legacy)</option></select></label></div><p class="mapping"></p><div class="bars"></div><p class="logscore" aria-live="polite"></p></div>';
  const selector=$('select',e);
  selector.onchange=()=>{
   const order=+selector.value?[0,1,2]:[1,0,2];
   const probs=x.map((row,i)=>row[order[labels[i]]]);
-  $('.mapping',e).textContent='Column order · '+order.map(i=>cls[i]).join(', ');
+  $('.mapping',e).textContent='Incoming columns · Delivery, Billing, Returns';
   $('.bars',e).innerHTML=probs.map((p,i)=>'<span>Ticket '+(i+1)+'</span><div class="bar '+(order[labels[i]]===labels[i]?'':'alt')+'" style="width:'+100*p+'%"></div><b>'+p.toFixed(2)+'</b>').join('');
   const loss=-probs.reduce((s,p)=>s+Math.log(p),0)/x.length;
-  $('.logscore',e).textContent='Mean log loss is '+loss.toFixed(3)+'. '+(+selector.value?'Each bar now shows the probability of the observed class.':'Four rows use a probability from the wrong column.');
+  $('.logscore',e).textContent='Mean log loss is '+loss.toFixed(3)+'. '+(+selector.value?'Each bar shows the probability of the observed class.':'Four rows use a probability from the wrong column.');
  };selector.onchange();
 }

@@ -8,7 +8,7 @@ Draw one event and one non-event independently from the evaluation data. Of the 
 
 ## Interpretation
 
-An AUC of 0.75 gives the event a 75% chance of winning that comparison if a coin breaks ties. A value of 1 means perfect ordering, 0.5 means no net advantage and 0 means completely reversed ordering. Both classes must be present. Encode the event as 1 and use higher scores for greater risk.
+An AUC of 0.75 gives the event a 75% chance of winning that comparison if a coin breaks ties. A value of 1 means perfect ordering, 0.5 means no net advantage and 0 means completely reversed ordering. Both classes must be present. By default 1 is the event for 0/1 outcomes. Set `event` for another label and use `direction = "lower"` if smaller scores favor that event.
 
 > **Count the pairs.** In the starting data, the four events outrank 2, 4, 6 and 6 non-events. That gives 18 wins out of 24 pairs. Move the score of row 6 from 0.43 to 0.90. It passes two more non-events and AUC rises to 20/24, or 0.833.
 
@@ -22,7 +22,7 @@ $$W+\tfrac12 T=R_+-\frac{n_+(n_++1)}{2}$$
 
 [Reproduce the 1982 CT example](../articles/hanley-mcneil-1982.html) with [the 109 ratings](hanleyMcNeil1982.html) and see where the half-credit rule matters.
 
-For nonempty vectors, `auc.default()` calls [data.table::frankv](https://rdatatable.gitlab.io/data.table/reference/frank.html) and passes its ranks to `auc3_()` in C++. Ranking dominates the work. The final scan is linear and the rank vector takes linear space. With 50,000 rows per class, this avoids enumerating 2.5 billion pairs.
+With case weights, AUC compares the mass of each class at each distinct score and gives half credit for ties. For unweighted inputs, `auc.default()` calls [data.table::frankv](https://rdatatable.gitlab.io/data.table/reference/frank.html) and passes its ranks to `auc3_()` in C++. Ranking dominates the work. The final scan is linear and the rank vector takes linear space. With 50,000 rows per class, this avoids enumerating 2.5 billion pairs.
 
 ## History and sources
 
@@ -46,7 +46,7 @@ In this version, equal scores retain their input order. Swapping two tied rows o
 
 ## Computation
 
-`gini.default()` orders two data frames in R, one by score and one by outcome. For each ordering, `gini_()` accumulates the gaps in C++ and averages them. Two sorts and linear working vectors replace explicit pair comparisons. The extra ordering and copies can cost more than deriving Gini from AUC when their tie conventions agree.
+`gini.default()` orders two vectors in R, one by score and one by outcome. For each ordering, `gini_()` accumulates the gaps in C++ and averages them. Two sorts and linear working vectors replace explicit pair comparisons. The extra ordering and copies can cost more than deriving Gini from AUC when their tie conventions agree.
 
 ## History and sources
 
@@ -66,11 +66,11 @@ Imagine choosing a class uniformly, then drawing a member and a nonmember. The s
 
 > **Ranking and routing can disagree.** In the initial data, row 2 belongs to B. Its B score of 0.30 beats both non-B scores of 0.10, yet A has the largest score on that row at 0.40. All three AUCs are 1 even though a highest-score rule misroutes that ticket.
 
-Supply a factor with every class observed, and order columns to match its levels. The R function selects by position. A missing class leaves its area undefined and can shift column alignment. Inspect the per-class values alongside [multiclass log loss](mlogLoss.html).
+Give every class a named column, including unused factor levels. For an unnamed matrix pass `classes` in column order. An absent class leaves its area and the macro average undefined. Other defined areas remain available. Inspect the per-class values alongside [multiclass log loss](mlogLoss.html).
 
 ## Computation
 
-`mauc()` builds a data frame in R and calls the binary rank algorithm once per class. For $n$ rows this takes $K$ rankings of length $n$ and $K$ linear scans. Each ranking avoids a table of member–nonmember pairs. Wide score matrices still cost memory and each column generally needs its own ordering.
+`mauc()` matches column names to labels and calls the binary rank algorithm once per class. For $n$ rows this takes $K$ rankings of length $n$ and $K$ linear scans. Each ranking avoids a table of member–nonmember pairs. Wide score matrices still cost memory and each column generally needs its own ordering.
 
 ## History and sources
 

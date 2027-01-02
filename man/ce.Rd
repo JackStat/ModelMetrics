@@ -13,7 +13,7 @@
 \usage{
 ce(...)
 
-\method{ce}{default}(actual, predicted, ...)
+\method{ce}{default}(actual, predicted, ..., na_rm = FALSE)
 
 \method{ce}{lm}(modelObject, ...)
 
@@ -30,9 +30,12 @@ ce(...)
 \arguments{
 \item{...}{Arguments for method dispatch. Fitted methods take only the model.}
 
-\item{actual}{Numeric class labels.}
+\item{actual}{Numeric, character or factor class labels.}
 
 \item{predicted}{Class decisions in the same order and encoding as \code{actual}.}
+
+\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
+The default raises an error on missing values.}
 
 \item{modelObject}{A supported binary classification fit with retained outcomes.}
 }
@@ -41,8 +44,8 @@ A numeric error rate between zero and one for aligned labels.
 }
 \description{
 The fraction of incorrect class decisions. The two-vector
-  call compares numeric labels directly. It never thresholds its inputs.
-  Both vectors must have equal lengths and contain no missing labels.
+  call compares numeric or text labels directly. Factors use displayed labels.
+  Supply equal-length vectors of decisions. No threshold is applied.
   Two empty vectors return \code{NA_real_} with a warning.
 }
 \details{

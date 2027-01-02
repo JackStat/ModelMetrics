@@ -15,10 +15,11 @@ test_that("auc binary error", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
 
   expect_error(auc(y, xm)
     , "auc only works for binary outcomes at this time")
@@ -30,10 +31,11 @@ test_that("mauc", {
 
   Levs = 8
   Size = 100
-  y = sample(1:Levs, Size, replace = TRUE)
+  y = c(seq_len(Levs), sample(1:Levs, Size - Levs, replace = TRUE))
 
   xm = matrix(runif(Levs*Size), ncol = Levs)
   xm = xm/rowSums(xm)
+  colnames(xm) <- as.character(seq_len(Levs))
   # no warnings
   expect_silent(res1 <- mauc(y, xm))
   # estimated

@@ -1,0 +1,57 @@
+MM-05 local development build, 1 January 2027 (America/Boise)
+Integration base 6a1e99d6d21186b212ebf6961ea1730ea34ffb07 plus local MM-05 edits
+Source archive SHA-256 1db3c542b613f6c9febca1f102bf7536fff4b04ddecb228406ab157f66fc2de2
+
+* using R version 4.6.2 (2026-10-29)
+* using platform: aarch64-apple-darwin23
+* using options ‘--no-manual --as-cran’
+The Date field is over a month old.
+* checking examples ... OK
+* DONE
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 605 ]
+All tests passed (4 assertions in 2 test cases)
+Negative control exited 1
+Corrected expectation passed.
+25 exports and 57 existing S3 methods retained their positional arguments and defaults.
+569 groups matched independent omission, mass and cell counts in 100 trials.
+Randomized weighted comparisons passed 9118 rows x 21 columns
+Rendered reference/ce.html with classification error 0.25
+
+covr 4.1.0 against 6a1e99d6d21186b212ebf6961ea1730ea34ffb07
+R overall 454/563 (80.6%) changed 270/271 (99.6%)
+native overall 271/325 (83.4%) changed 71/74 (95.9%)
+Uncovered changed lines
+R/inputs.R 54
+src/bridge.cpp 54
+src/bridge.cpp 58
+src/bridge.cpp 60
+
+Metric review
+specificity at cutoff     known       observed 0   target 1
+MCC at cutoff             known       observed NaN   target 1
+kappa at cutoff           known       observed 0   target 1
+Gini ties                 known       observed -1   target 0
+Gini reversed ties        known       observed 1   target 0
+glm                       matches     fitted 0.25   reference 0.25
+randomForest              matches     fitted 0.4375   reference 0.4375
+glmerMod                  matches     fitted 0.1875   reference 0.1875
+gbm                       matches     fitted 0.4375   reference 0.4375
+rpart                     matches     fitted 0.4375   reference 0.4375
+lm                        matches     rejected unsupported model
+rpart_anova               matches     rejected unsupported model
+glm_reversed              matches     fitted 0.25   reference 0.25
+glm_omitted               matches     fitted 0.25   reference 0.25
+glm_tied                  matches     fitted 0.333333333333   reference 0.333333333333
+Poisson glm               matches     rejected unsupported model
+Gaussian glm              matches     rejected unsupported model
+
+Release gate (expected exit 1)
+ModelMetrics 1.2.3 on R version 4.6.2 (2026-10-29)
+                      observed       expected  pass
+specificity     0.000000000000 1.000000000000 FALSE
+tied_gini      -1.000000000000 0.000000000000 FALSE
+reversed_gini   1.000000000000 0.000000000000 FALSE
+poisson_loss    1.740302180612 1.740302180612  TRUE
+named_mauc      1.000000000000 1.000000000000  TRUE
+named_mlogLoss  0.164252033486 0.164252033486  TRUE

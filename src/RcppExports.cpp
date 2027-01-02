@@ -58,6 +58,22 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// input_rows_
+Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group, int ng, std::string kind, bool na_rm);
+RcppExport SEXP _ModelMetrics_input_rows_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP groupSEXP, SEXP ngSEXP, SEXP kindSEXP, SEXP na_rmSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type group(groupSEXP);
+    Rcpp::traits::input_parameter< int >::type ng(ngSEXP);
+    Rcpp::traits::input_parameter< std::string >::type kind(kindSEXP);
+    Rcpp::traits::input_parameter< bool >::type na_rm(na_rmSEXP);
+    rcpp_result_gen = Rcpp::wrap(input_rows_(actual, predicted, weights, group, ng, kind, na_rm));
+    return rcpp_result_gen;
+END_RCPP
+}
 // confusionMatrix_
 NumericMatrix confusionMatrix_(NumericVector actual, NumericVector predicted, double cutoff, bool use_names);
 RcppExport SEXP _ModelMetrics_confusionMatrix_(SEXP actualSEXP, SEXP predictedSEXP, SEXP cutoffSEXP, SEXP use_namesSEXP) {
@@ -330,6 +346,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_auc_", (DL_FUNC) &_ModelMetrics_auc_, 2},
     {"_ModelMetrics_auc2_", (DL_FUNC) &_ModelMetrics_auc2_, 2},
     {"_ModelMetrics_auc3_", (DL_FUNC) &_ModelMetrics_auc3_, 3},
+    {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 7},
     {"_ModelMetrics_confusionMatrix_", (DL_FUNC) &_ModelMetrics_confusionMatrix_, 4},
     {"_ModelMetrics_ppv_", (DL_FUNC) &_ModelMetrics_ppv_, 3},
     {"_ModelMetrics_npv_", (DL_FUNC) &_ModelMetrics_npv_, 3},
