@@ -1,5 +1,8 @@
 # ModelMetrics (development version)
 
+* Fitted classification forests now accept named outcomes with an unnamed
+  predictor matrix. When both sides have row names, their order must agree.
+
 * Fitted metrics now share the retained outcomes and response-scale predictions
   described in `?fitted_metrics`. Recompute reports that used boosted log odds,
   unnamed class positions, misaligned rows or classification trees. Forests use

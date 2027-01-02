@@ -115,6 +115,25 @@ test_that("forest metrics share event-specific out-of-bag rows", {
   expect_error(mae(reg), "aligned")
 })
 
+test_that("forests retain training order when only the response has names", {
+  skip_if_not_installed("randomForest")
+  d <- adapter_data()
+  x <- matrix(d$x, ncol = 1L)
+  y <- setNames(d$label, rownames(d))
+  set.seed(123)
+  for (normalized in c(TRUE, FALSE)) {
+    fit <- randomForest::randomForest(x = x, y = y, ntree = 200, norm.votes = normalized)
+    expect_identical(names(fit$y), names(y))
+    expect_null(rownames(fit$votes))
+    p <- predict(fit, type = "prob")[, "no"]
+    compare_fit(fit, 1 - d$y, p, "binomial", c(prob_metrics, err_metrics))
+
+    # Identifiers on both sides must still agree, even with valid vote totals.
+    rownames(fit$votes) <- rev(names(y))
+    expect_error(ce(fit), "aligned")
+  }
+})
+
 test_that("boosting uses final-tree means instead of link scores", {
   skip_if_not_installed("gbm")
   d <- adapter_data()

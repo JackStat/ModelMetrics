@@ -6,14 +6,27 @@ Use the IDs in [interfaces.tsv](evidence/interfaces.tsv) and
 [boundaries.tsv](evidence/boundaries.tsv) to reproduce an observation.
 The [runner](audit.R) calls each export, invokes each registered default
 directly and dispatches each fitted method through its generic. The
-[examples and independent formulas](cases.R) provide the inputs for every
+[original examples and independent formulas](https://github.com/JackStat/ModelMetrics/blob/9f21afb899c49002eabcba40feffd03d0705909f/tools/mm-51/cases.R) provide the inputs for every
 row. The topic field names a file under [man](../../man). All rows refer to
 the same [archive](evidence/identity.txt) and [Linux release check](https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842544).
 That job ran package tests. The [review job](https://github.com/JackStat/ModelMetrics/actions/runs/53218653233/job/164803842004)
 also ran a subset of related checks. The full local audit has no hosted
 job yet. Record a dedicated job for the actual 2.0 candidate.
 
-## Inputs and decision rules
+## Tree fixtures after MM-09
+
+The current [audit inputs](cases.R) use the named class `1` probability
+from the classification tree for AUC, Brier, CE, Gini and log loss. The
+Gini reference still awards half credit for ties. MAE, MSLE and RMSLE
+use the regression tree's numeric predictions.
+
+The `edge-*.tree` checks require all five binary calls to reject the
+regression tree even though its training outcomes are zero and one.
+Four new checks join the original `edge-ce.tree` case. This brings the
+development audit to 116 cases with the current 25 exports and 57 methods.
+The earlier rehearsals below used 112 cases and their original tree rules.
+
+## Historical inputs and decision rules
 
 | Row IDs | Executable inputs and independent expectations |
 | --- | --- |

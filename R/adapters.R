@@ -173,11 +173,12 @@ NULL
       !setequal(colnames(votes), levels(y)) || nrow(votes) != length(y) ||
       any(!is.finite(votes) | votes < 0))
     stop("Expected named out-of-bag votes for every row.")
-  # A formula fit names the outcomes. The x/y interface may only name
-  # the stored OOB predictions and votes.
+  # Vote row names come from x, independently of names on y. An unnamed
+  # predictor matrix leaves votes in training order even when y has names.
   ids <- names(y)
   if (is.null(ids)) ids <- names(fit[["predicted"]])
-  if (!is.null(ids) && !identical(ids, rownames(votes)))
+  vote_ids <- rownames(votes)
+  if (!is.null(ids) && !is.null(vote_ids) && !identical(ids, vote_ids))
     stop("Expected out-of-bag votes aligned with the retained rows.")
   total <- rowSums(votes)
   if (!all(abs(total - 1) < 1e-8) && !(all(total == n) && all(votes == floor(votes))))

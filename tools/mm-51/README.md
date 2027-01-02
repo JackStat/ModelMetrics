@@ -32,6 +32,14 @@ for the other known input and result changes.
 | OV-07 Change control | No approval. Have a second person [repeat the audit](reproduce.md) in a clean library, compare the digest and source, and sign each result. Any replacement archive requires fresh evidence. |
 | OV-08 External status | See [external status](#external-status). Record an authorized request, receipt, assessment and published inclusion as separate events. |
 
+## Current development fixtures
+
+After MM-09, the [tree cases](inputs.md#tree-fixtures-after-mm-09) use
+classification probabilities for binary metrics and add four checks that
+regression trees are rejected. The current audit has 116 cases. Follow the
+[reproduction instructions](reproduce.md) to repeat either earlier
+112-case rehearsal with its original fixtures.
+
 ## Integration rehearsal on 1 January 2027
 
 The [integration archive](https://github.com/JackStat/ModelMetrics/actions/runs/53221784196/artifacts/18433309122)
