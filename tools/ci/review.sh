@@ -11,3 +11,5 @@ cat artifacts/review/summary.txt
 Rscript --vanilla tools/mm-06/verify.R
 Rscript --vanilla tools/mm-07/verify.R
 Rscript --vanilla tools/mm-08/verify.R
+Rscript --vanilla tools/mm-09/verify.R > artifacts/review/fitted-metrics.txt
+cat artifacts/review/fitted-metrics.txt

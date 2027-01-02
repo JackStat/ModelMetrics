@@ -6,6 +6,9 @@ home:
   title: "ModelMetrics · Evaluate model predictions in R"
   description: "Calculate ranking, classification and regression metrics with R and C++."
 reference:
+  - title: Fitted models
+    contents:
+      - fitted_metrics
   - title: Ranking and probability
     contents:
       - auc

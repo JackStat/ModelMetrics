@@ -15,12 +15,8 @@
 #' @param weights Optional finite nonnegative weights, one per observation.
 #'   The mean divides by retained weight. Zero-weight rows contribute no loss.
 #' @param ... Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A fitted model. A binomial or Poisson GLM uses its
-#'   family, retained response and fitted means. Mixed models use conditional
-#'   fitted means for those families. Bernoulli and Poisson gbm fits use
-#'   response predictions at all fitted trees and require all training
-#'   rows, retained data and no offsets. Use aligned vectors to specify
-#'   evaluation weights or other options.
+#' @param modelObject A supported fit. Forests use out-of-bag predictions.
+#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #' @details
 #' Binomial loss validates probabilities before clipping to the interval
 #' from 1e-15 to 1 - 1e-15. For the clipped value p, the event contributes
@@ -49,6 +45,7 @@ logLoss <- function(...) {
 #' @export
 logLoss.default <- function(actual, predicted, distribution = "binomial", ...,
                             event = NULL, na_rm = FALSE, weights = NULL) {
+  if (missing(predicted)) .need_predictions("logLoss", actual)
   .check_dots(...)
   if (!identical(distribution, "binomial") && !identical(distribution, "poisson"))
     stop(paste(distribution, "is not defined. Please use binomial or poisson"))
@@ -60,64 +57,33 @@ logLoss.default <- function(actual, predicted, distribution = "binomial", ...,
   log_loss_(d$actual, d$predicted, d$weights, d$keep, d$weight_sum, poisson)
 }
 
-.loss_family <- function(modelObject) {
-  family <- stats::family(modelObject)$family
-  if (!family %in% c("binomial", "poisson"))
-    stop("family: ", family, " is not currently supported")
-  family
-}
-
 #' @rdname logLoss
 #' @export
 logLoss.glm <- function(modelObject, ...) {
-  .check_dots(...)
-  logLoss.default(modelObject$y, modelObject$fitted.values,
-                  distribution = .loss_family(modelObject))
+  .fit_score("logLoss", .linear_rows(modelObject), ...)
 }
 
 #' @importFrom stats predict
 #' @rdname logLoss
 #' @export
 logLoss.randomForest <- function(modelObject, ...) {
-  .check_dots(...)
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  logLoss.default(actual, predicted)
+  .fit_score("logLoss", .forest_rows(modelObject), ...)
 }
 
 #' @rdname logLoss
 #' @export
 logLoss.glmerMod <- function(modelObject, ...) {
-  .check_dots(...)
-  logLoss.default(modelObject@resp$y, modelObject@resp$mu,
-                  distribution = .loss_family(modelObject))
+  .fit_score("logLoss", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname logLoss
 #' @export
 logLoss.gbm <- function(modelObject, ...) {
-  .check_dots(...)
-  family <- modelObject$distribution$name
-  if (!identical(family, "bernoulli") && !identical(family, "poisson"))
-    stop("logLoss.gbm() requires Bernoulli or Poisson predictions")
-  data <- modelObject[["data"]]
-  if (is.null(data$y) || !isTRUE(modelObject$nTrain == length(data$y)))
-    stop("logLoss.gbm() requires all training rows and keep.data = TRUE")
-  if (!is.null(attr(modelObject$Terms, "offset")) || any(!is.na(data$offset)))
-    stop("logLoss.gbm() does not support offsets")
-  # Stored fits are on the link scale for both families.
-  predicted <- predict(modelObject, n.trees = modelObject$n.trees, type = "response")
-  distribution <- if (family == "bernoulli") "binomial" else "poisson"
-  logLoss.default(data$y, predicted, distribution)
+  .fit_score("logLoss", .boost_rows(modelObject), ...)
 }
 
 #' @rdname logLoss
 #' @export
 logLoss.rpart <- function(modelObject, ...) {
-  .check_dots(...)
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  logLoss.default(actual, predicted)
+  .fit_score("logLoss", .tree_rows(modelObject), ...)
 }

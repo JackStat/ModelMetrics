@@ -25,7 +25,8 @@ mse(...)
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
 
-\item{modelObject}{the model object. Currently supported \code{lm}}
+\item{modelObject}{A supported fitted linear model or GLM.
+See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \description{
 Calculates the mean square error

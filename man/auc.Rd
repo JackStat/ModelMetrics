@@ -49,10 +49,11 @@ The default raises an error on missing values.}
 
 \item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
+See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \description{
-Calculates the area under the curve for a binary classifcation model
+Calculates the area under the curve for a binary classification model
 }
 \examples{
 data(testDF)

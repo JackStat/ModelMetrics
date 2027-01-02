@@ -39,7 +39,8 @@ factor level. Character labels use factor order. Other numeric codes require an 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
+See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \description{
 Calculates the Brier score

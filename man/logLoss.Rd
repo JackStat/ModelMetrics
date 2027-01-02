@@ -53,12 +53,8 @@ is missing. Missing values raise an error by default.}
 \item{weights}{Optional finite nonnegative weights, one per observation.
 The mean divides by retained weight. Zero-weight rows contribute no loss.}
 
-\item{modelObject}{A fitted model. A binomial or Poisson GLM uses its
-family, retained response and fitted means. Mixed models use conditional
-fitted means for those families. Bernoulli and Poisson gbm fits use
-response predictions at all fitted trees and require all training
-rows, retained data and no offsets. Use aligned vectors to specify
-evaluation weights or other options.}
+\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
+See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \value{
 A numeric mean loss in natural log units. An empty sample or

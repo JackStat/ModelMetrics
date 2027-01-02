@@ -9,7 +9,8 @@
 #'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#' @param modelObject A supported fit. Forests use out-of-bag predictions.
+#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #'
 #' @export
 
@@ -20,6 +21,7 @@ brier <- function(...){
 #' @rdname brier
 #' @export
 brier.default <- function(actual, predicted, ..., event = NULL, weights = NULL, na_rm = FALSE) {
+  if (missing(predicted)) .need_predictions("brier", actual)
   .check_dots(...)
   d <- .scalar_inputs(actual, predicted, "probability", event = event,
                       weights = weights, na_rm = na_rm)
@@ -28,59 +30,32 @@ brier.default <- function(actual, predicted, ..., event = NULL, weights = NULL, 
   stats::weighted.mean((d$actual - d$predicted)^2, d$weights)
 }
 
-
 #' @rdname brier
 #' @export
-brier.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  brier.default(actual, predicted)
+brier.glm <- function(modelObject, ...) {
+  .fit_score("brier", .linear_rows(modelObject), ...)
 }
 
 #' @rdname brier
 #' @export
-brier.randomForest <- function(modelObject, ...){
-
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  brier.default(actual, predicted)
+brier.randomForest <- function(modelObject, ...) {
+  .fit_score("brier", .forest_rows(modelObject), ...)
 }
 
 #' @rdname brier
 #' @export
-brier.glmerMod <- function(modelObject, ...){
-
-  actual <- modelObject@resp$y
-  predicted <- modelObject@resp$mu
-
-  brier.default(actual, predicted)
+brier.glmerMod <- function(modelObject, ...) {
+  .fit_score("brier", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname brier
 #' @export
-brier.gbm <- function(modelObject, ...){
-
-  actual <- modelObject$data$y
-  predicted <- modelObject$fit
-
-  brier.default(actual, predicted)
+brier.gbm <- function(modelObject, ...) {
+  .fit_score("brier", .boost_rows(modelObject), ...)
 }
 
 #' @rdname brier
 #' @export
-brier.rpart <- function(modelObject, ...){
-
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  brier.default(actual, predicted)
+brier.rpart <- function(modelObject, ...) {
+  .fit_score("brier", .tree_rows(modelObject), ...)
 }
-

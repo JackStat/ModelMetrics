@@ -1,0 +1,12 @@
+ModelMetrics 1.2.3 on R version 4.6.2 (2026-10-29)
+ce.glm | 0.25 | 0.25
+ce.lm | error ce() cannot classify an lm fit. Supply explicit class labels. | reject
+brier.glm on Poisson 0/1 | 0.1875 | reject
+auc.glm on Poisson 0/1 | 0.75 | reject
+mae.glm on reversed rows | 0.624999999999722 | reject
+brier.gbm | error Expected probability in [0,1] at row 1 | 0.188027537691843
+mae.gbm | 0.742550653752916 | 0.385265942446504
+ce.rpart | 0.25 | 0.25
+brier.rpart | error Expected aligned vectors of the same length for actual, predicted and weights | 0.1875
+logLoss.rpart | error Expected aligned vectors of the same length for actual, predicted and weights | 0.562335144618808
+auc.rpart | error auc only works for binary outcomes at this time. Supply a score vector or use mauc(). | 0.75
