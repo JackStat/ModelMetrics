@@ -1,0 +1,16 @@
+ModelMetrics 1.2.3 on R version 4.6.2 (2026-10-29)
+named_classes matrix
+  mauc, then each AUC: 0.5 0.25 0.25 1
+  mlogLoss: 1.4228993164556258
+named_classes data frame
+  mauc, then each AUC: 0.5 0.25 0.25 1
+  mlogLoss: 1.4228993164556258
+columns a, b, c
+  mauc, then each AUC: 1 1 1 1
+  mlogLoss: 0.31216447973055816
+factor levels c, b, a
+  mauc, then each AUC: 0.25 0.25 0.25 0.25
+  mlogLoss: 2.0715360328073968
+absent c
+  mauc, then each AUC: 0 0 0
+  mlogLoss: 1.9560115027140728

@@ -70,7 +70,7 @@ The lower the loss, the more probability the model assigns to the outcomes that 
 
 > **Follow the selected cells.** The starting rows select 0.80, 0.30, 0.70 and 0.60. Their negative logs average 0.574 nats, compared with 1.099 for a uniform three-class forecast. Row 2 costs 1.204 nats even though only the probability of B enters its loss.
 
-Name each column for its class or pass `classes` in column order for an unnamed matrix. Each row must contain probabilities in $[0,1]$ summing to one within `1e-12`. The function clips entries at the binary log-loss bounds after validation.
+Name each column for its class or pass `classes` in column order for an unnamed matrix. Each row must contain probabilities in $[0,1]$ summing to one within `1e-12`. Use exact labels. A text label such as `01` is distinct from `1`. Keep the complete set of columns even when one class is absent. The function clips entries at the binary log-loss bounds after validation.
 
 ## Computation
 
