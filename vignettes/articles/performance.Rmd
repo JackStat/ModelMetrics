@@ -92,7 +92,9 @@ This is the highest memory use of the whole R process, including R itself and th
 
 ## Other packages
 
-| One million rows, ms | ModelMetrics 2.0 | Metrics | pROC | ROCR | caret |
+Version 2.0 of ModelMetrics is in the first column.
+
+| One million rows, ms | 2.0 | Metrics | pROC | ROCR | caret |
 |:---|---:|---:|---:|---:|---:|
 | AUC | 8.27 | 176 | 457 | 733 |  |
 | Partial AUC | 36.9 |  | 455 |  |  |
@@ -107,7 +109,7 @@ An empty cell means the package has no function for it, or wasn’t part of that
 
 yardstick 1.5.0 was compared on a Linux machine, where everything takes longer than in the table above.
 
-| One million rows, ms | ModelMetrics 2.0 | yardstick |
+| One million rows, ms | 2.0 | yardstick |
 |:---|---:|---:|
 | AUC | 14.9 | 156 |
 | ROC points | 72.2 | 192 |
@@ -123,9 +125,9 @@ yardstick 1.5.0 was compared on a Linux machine, where everything takes longer t
 
 ## One report or separate calls {#reports}
 
-`modelMetrics()` checks the data once, sorts it once and returns a data frame. The report itself costs about 0.1 ms. With 1,000 rows, separate calls are often faster. With a million rows, the report is.
+`modelMetrics()` checks the data once, sorts it once and returns a data frame. The report itself costs about 0.1 ms. With 1,000 rows, separate calls are often faster. With a million rows, the report is. The table compares both.
 
-| Report, ms | 1,000 rows: one report | separate calls | 1,000,000 rows: one report | separate calls |
+| Report, ms | 1K rows, report | 1K rows, calls | 1M rows, report | 1M rows, calls |
 |:---|---:|---:|---:|---:|
 | AUC alone | 0.11 | 0.025 | 7.30 | 8.23 |
 | AUC, Gini, KS and average precision | 0.17 | 0.12 | 36.1 | 59.0 |

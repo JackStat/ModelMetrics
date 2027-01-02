@@ -69,7 +69,7 @@ against <- function(machine, packages, n = 1e6) {
   cell <- function(task, route) { x <- t$ms[t$task == task & t$route == route]; if (length(x)) ms(x) else "" }
   body <- t(vapply(names(tasks), function(k) c(tasks[[k]], vapply(c("ModelMetrics", packages), function(r) cell(k, r), "")), character(length(packages) + 2)))
   body <- body[apply(body[, -(1:2), drop = FALSE] != "", 1, any), , drop = FALSE]
-  show(paste("Other packages on", machine), c("One million rows, ms", "ModelMetrics 2.0", packages), body)
+  show(paste("Other packages on", machine), c("One million rows, ms", "2.0", packages), body)
 }
 against("m1-max", c("Metrics", "pROC", "ROCR", "caret"))
 if (!is.null(get("linux", "tasks"))) against("linux", "yardstick")
@@ -78,7 +78,7 @@ t <- get("m1-max", "tasks")
 reports <- c(report_auc_alone = "AUC alone", report_discrimination = "AUC, Gini, KS and average precision", report_nine_metrics = "Nine metrics",
              report_curves_and_gains = "AUC with curves, gains and deciles", report_ten_classes = "AUC and log loss for ten classes")
 r <- function(task, route, n) ms(t$ms[t$task == task & t$route == route & t$rows == n])
-show("One report or separate calls", c("Report, ms", "1,000 rows: one report", "separate calls", "1,000,000 rows: one report", "separate calls"),
+show("One report or separate calls", c("Report, ms", "1K rows, report", "1K rows, calls", "1M rows, report", "1M rows, calls"),
      t(vapply(names(reports), function(k) c(reports[[k]], r(k, "combined", 1e3), r(k, "separate", 1e3), r(k, "combined", 1e6), r(k, "separate", 1e6)), character(5))))
 
 w <- get("m1-max", "sweep")

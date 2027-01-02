@@ -129,7 +129,7 @@ Milliseconds for one million rows, in 1.2.2.2 and then in 2.0, on one thread.
 
 ## Other packages
 
-| One million rows, ms | ModelMetrics 2.0 | Metrics | pROC | ROCR | caret |
+| One million rows, ms | 2.0 | Metrics | pROC | ROCR | caret |
 |:---|---:|---:|---:|---:|---:|
 | AUC | 8.27 | 176 | 457 | 733 |  |
 | Partial AUC | 36.9 |  | 455 |  |  |
@@ -143,7 +143,7 @@ Milliseconds for one million rows, in 1.2.2.2 and then in 2.0, on one thread.
 yardstick 1.5.0 isn't installed on the M1 Max, so this comparison ran on the hosted
 Linux machine. The Windows results are [similar](evidence/windows/tasks.tsv).
 
-| One million rows, ms | ModelMetrics 2.0 | yardstick |
+| One million rows, ms | 2.0 | yardstick |
 |:---|---:|---:|
 | AUC | 14.9 | 156 |
 | ROC points | 72.2 | 192 |
@@ -159,7 +159,7 @@ Linux machine. The Windows results are [similar](evidence/windows/tasks.tsv).
 
 ## Reports
 
-| Report, ms | 1,000 rows: one report | separate calls | 1,000,000 rows: one report | separate calls |
+| Report, ms | 1K rows, report | 1K rows, calls | 1M rows, report | 1M rows, calls |
 |:---|---:|---:|---:|---:|
 | AUC alone | 0.11 | 0.025 | 7.30 | 8.23 |
 | AUC, Gini, KS and average precision | 0.17 | 0.12 | 36.1 | 59.0 |
