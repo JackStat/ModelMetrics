@@ -52,25 +52,13 @@
 
 .threshold_measures <- function(counts) {
   metric <- function(name) .cell_metric(name, counts$tp, counts$fp, counts$fn, counts$tn)
-  # Ratios are scale invariant. Scale first to avoid overflowing products.
-  s <- do.call(pmax, counts)
-  s[s == 0] <- 1
-  a <- counts$tp / s
-  b <- counts$fp / s
-  c <- counts$fn / s
-  d <- counts$tn / s
-  total <- a + b + c + d
-  recall <- metric("sensitivity")
-  specificity <- metric("specificity")
-  fpr <- .ratio(counts$fp, counts$fp + counts$tn)
-  fnr <- .ratio(counts$fn, counts$fn + counts$tp)
-  data.frame(sensitivity = recall, specificity = specificity,
+  data.frame(sensitivity = metric("sensitivity"), specificity = metric("specificity"),
              precision = metric("precision"), npv = metric("npv"),
-             accuracy = .ratio(a + d, total), ce = metric("ce"),
+             accuracy = metric("accuracy"), ce = metric("ce"),
              f1 = metric("f1"), kappa = metric("kappa"),
-             balanced_accuracy = (recall + specificity) / 2,
-             youden_j = recall + specificity - 1, fpr = fpr, fnr = fnr,
-             jaccard = .ratio(a, a + b + c), lr_plus = .ratio(recall, fpr),
-             lr_minus = .ratio(fnr, specificity), diagnostic_odds = .ratio(a * d, b * c),
+             balanced_accuracy = metric("balanced_accuracy"),
+             youden_j = metric("youden_j"), fpr = metric("fpr"), fnr = metric("fnr"),
+             jaccard = metric("jaccard"), lr_plus = metric("lr_plus"),
+             lr_minus = metric("lr_minus"), diagnostic_odds = metric("diagnostic_odds"),
              mcc = metric("mcc"))
 }
