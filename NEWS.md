@@ -1,5 +1,15 @@
 # ModelMetrics (development version)
 
+* Binary counts and rates now use the same strict cutoff as
+  `confusionMatrix()`. A tie predicts the non-event. Use `inclusive = TRUE`
+  to reproduce the earlier specificity, MCC and kappa decision rule.
+  Use `direction = "lower"` for scores where smaller values indicate the event.
+* Vector `ce()` still compares labels by default. Use `type = "probability"`
+  or `type = "score"` to apply a cutoff. The matrix, binary rates and vector
+  classification error accept nonnegative case weights.
+* An undefined ratio now returns `NA_real_` with one warning. In particular,
+  precision is undefined when there are no predicted positives. F1 is zero
+  in this case if actual positives are present.
 * In the 2.0 development branch, vector metrics require aligned inputs.
   Missing values now raise an error unless you specify `na_rm = TRUE`.
   Binary factors use their second level by default. Specify `event` for

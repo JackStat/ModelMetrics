@@ -11,15 +11,19 @@ confusionMatrix(
   use_names = FALSE,
   ...,
   event = NULL,
-  na_rm = FALSE
+  na_rm = FALSE,
+  weights = NULL,
+  inclusive = FALSE,
+  direction = "higher",
+  type = "score"
 )
 }
 \arguments{
 \item{actual}{A vector of the labels}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Finite scores or event probabilities.}
 
-\item{cutoff}{A cutoff for the predicted values}
+\item{cutoff}{One finite threshold. Equality predicts the non-event by default.}
 
 \item{use_names}{If \code{TRUE}, the dimnames of the output matrix will be labelled to indicate
 which axes show the actual and predicted classes.}
@@ -31,9 +35,24 @@ factor level. Character labels use factor order. Other numeric codes require an 
 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
+
+\item{weights}{Optional finite nonnegative case weights, one per row.}
+
+\item{inclusive}{Set TRUE to count equality as a positive prediction.}
+
+\item{direction}{With "higher", predict the event above the cutoff.
+With "lower", predict it below the cutoff.}
+
+\item{type}{Use "score" for arbitrary scores or "probability" for event
+probabilities and a cutoff in [0, 1]. Probabilities require "higher".}
+}
+\value{
+A double matrix with predictions in rows and truth in columns.
+  Non-events come first on both axes. The first row contains TN and FN,
+  the second FP and TP. An empty sample gives four zeros.
 }
 \description{
-Create a confusion matrix given a specific cutoff.
+Sum the four decision counts or case weights at one cutoff.
 }
 \examples{
 data(altmanBland1994)
@@ -45,5 +64,7 @@ predicted <- c(1, 0, 1)
 confusionMatrix(actual, predicted)
 
 confusionMatrix(actual, predicted, use_names = TRUE)
+confusionMatrix(0:1, c(.5, .9))
+confusionMatrix(0:1, c(.5, .9), inclusive = TRUE)
 
 }

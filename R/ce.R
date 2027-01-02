@@ -1,13 +1,15 @@
 #' Classification error
 #'
-#' @description The fraction of incorrect class decisions. The two-vector
-#'   call compares numeric or text labels directly. Factors use displayed labels.
-#'   Supply equal-length vectors of decisions. No threshold is applied.
-#'   Two empty vectors return \code{NA_real_} with a warning.
+#' @description The fraction of incorrect decisions, optionally weighted.
+#'   Two vectors are compared as literal labels by default, including
+#'   multiclass labels. Factors use displayed labels. Supply a prediction
+#'   type explicitly to turn binary scores or probabilities into decisions.
 #' @param actual Numeric, character or factor class labels.
-#' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
-#'   The default raises an error on missing values.
-#' @param predicted Class decisions in the same order and encoding as \code{actual}.
+#' @param predicted Aligned decisions, scores or event probabilities.
+#' @param type For vectors use "label" (default), "score" or "probability".
+#'   Label mode rejects event, cutoff, inclusive and direction options.
+#'   Probabilities and their cutoff must be in [0, 1] with direction "higher".
+#' @inheritParams confusionMatrix
 #' @param modelObject A supported binary classification fit with retained outcomes.
 #' @param ... Arguments for method dispatch. Fitted methods take only the model.
 #' @details
@@ -31,8 +33,8 @@
 #' }
 #' Linear models, regression trees and multiclass fits have no supported
 #' binary rule here. For a different cutoff or held-out evaluation,
-#' convert predictions to labels explicitly.
-#' @return A numeric error rate between zero and one for aligned labels.
+#' supply aligned vectors and specify the prediction type.
+#' @return A numeric error rate, or NA with a warning for empty or zero-mass inputs.
 #' @examples
 #' data(millerNicely1955)
 #' with(millerNicely1955, ce(rep(as.integer(spoken), count),
@@ -44,6 +46,7 @@
 #' ce(fit)                         # 0.25, wrong on rows 4 and 5
 #' ce(d$y, as.integer(p > 0.5))     # 0.25
 #' ce(d$y, as.integer(p > 0.8))     # 0.5
+#' ce(d$y, p, type = "probability", cutoff = 0.8)
 #' @export
 ce <- function(...) {
   UseMethod("ce")
@@ -51,11 +54,18 @@ ce <- function(...) {
 
 #' @rdname ce
 #' @export
-ce.default <- function(actual, predicted, ..., na_rm = FALSE) {
+ce.default <- function(actual, predicted, ..., na_rm = FALSE, weights = NULL,
+                       type = "label", event = NULL, cutoff = .5, inclusive = FALSE,
+                       direction = "higher") {
   .check_dots(...)
-  d <- .scalar_inputs(actual, predicted, "labels", na_rm = na_rm)
-  if (.undefined_input(d)) return(NA_real_)
-  ce_(d$actual, d$predicted)
+  if (identical(type, "label")) {
+    if (!missing(cutoff) || !missing(inclusive) || !missing(direction) || !missing(event))
+      stop("Label mode does not accept cutoff, inclusive, direction or event")
+    d <- .metric_inputs(actual, predicted, "labels", weights, na_rm = na_rm)
+    if (.undefined_input(d)) return(NA_real_)
+    return(d$wrong / d$weight_sum)
+  }
+  .decision("ce", actual, predicted, cutoff, event, na_rm, weights, inclusive, direction, type)
 }
 
 # All fitted methods supply one event probability per retained observation.
@@ -69,7 +79,7 @@ ce.default <- function(actual, predicted, ..., na_rm = FALSE) {
     stop("ce() requires one aligned probability per retained outcome.")
   if (any(!is.finite(p)) || any(p < 0 | p > 1))
     stop("ce() requires finite probabilities between 0 and 1.")
-  ce.default(y, as.integer(p > 0.5))
+  ce.default(y, p, type = "probability")
 }
 
 # Inspect the original response before accepting a binomial fit. Proportions

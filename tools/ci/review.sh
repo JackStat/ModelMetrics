@@ -8,3 +8,4 @@ Rscript --vanilla tools/ci/review.R > artifacts/review/summary.txt || {
   exit 1
 }
 cat artifacts/review/summary.txt
+Rscript --vanilla tools/mm-06/verify.R

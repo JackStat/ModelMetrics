@@ -1,6 +1,7 @@
 #include <Rcpp.h>
 #include <algorithm>
 #include <vector>
+#include "core/counts.hpp"
 
 namespace {
 struct Mass {
@@ -42,9 +43,8 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
     for (int g = 0; g < groups.size(); ++g) {
         Rcpp::checkUserInterrupt();
         Rcpp::IntegerVector rows = groups[g];
-        const bool stream = k == 1 && !keep_blocks;
         std::vector<Block> points;
-        if (!stream) points.reserve(rows.size());
+        points.reserve(rows.size());
         std::vector<Mass> bins(k + 1);
         for (int row : rows) {
             if (row < 1 || row > n) Rcpp::stop("Invalid group index");
@@ -54,12 +54,7 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
             if (weight[i] == 0) continue;
             Mass mass;
             (truth[i] ? mass.positive : mass.negative) = weight[i];
-            if (stream) {
-                bool yes = inclusive ? score[i] >= cutoff[0] : score[i] > cutoff[0];
-                bins[yes ? 0 : 1].add(mass);
-            } else {
-                points.push_back({score[i], mass});
-            }
+            points.push_back({score[i], mass});
         }
         if (points.size() > 1) {
             ++sorts[g];
@@ -76,8 +71,7 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
             Block block = points[i++];
             while (i < points.size() && points[i].score == block.score)
                 block.mass.add(points[i++].mass);
-            while (j < k && (inclusive ? block.score < cutoff[order[j]]
-                                       : block.score <= cutoff[order[j]])) ++j;
+            while (j < k && !modelmetrics::passes(block.score, cutoff[order[j]], inclusive)) ++j;
             bins[j].add(block.mass);
             if (keep_blocks) points[used++] = block;
         }
@@ -98,10 +92,10 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
             yes.add(bins[t]);
             no.add(bins[k - t]);
             int forward = g * k + order[t], backward = g * k + order[k - 1 - t];
-            counts(forward, 0) = yes.positive;
-            counts(forward, 1) = yes.negative;
-            counts(backward, 2) = no.positive;
-            counts(backward, 3) = no.negative;
+            counts(forward, modelmetrics::TP) = yes.positive;
+            counts(forward, modelmetrics::FP) = yes.negative;
+            counts(backward, modelmetrics::FN) = no.positive;
+            counts(backward, modelmetrics::TN) = no.negative;
         }
     }
     return Rcpp::List::create(Rcpp::Named("counts") = counts, Rcpp::Named("sorts") = sorts,

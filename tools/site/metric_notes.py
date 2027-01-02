@@ -9,13 +9,13 @@ from lxml import html
 
 HERE = Path(__file__).parent
 # Link to the implementation behind the current metric chapters.
-SOURCE = "https://github.com/JackStat/ModelMetrics/blob/4e9461782ecb249afea1b0bd27a196e9d0ffe393/"
+SOURCE = "https://github.com/JackStat/ModelMetrics/blob/7ef861cb9ce7fd345b462e88427e02dfcd507737/"
 FILES = {
     "auc": ("R/auc.R", "src/auc_.cpp"),
     "gini": ("R/gini.R", "src/gini_.cpp"),
-    "brier": ("R/brier.R", "src/confusionMatrix_.cpp"),
+    "brier": ("R/brier.R", "src/error.cpp"),
     "logLoss": ("R/logLoss.R", "src/logLoss_.cpp"),
-    "ce": ("R/ce.R", "src/error.cpp", "src/label_error.h"),
+    "ce": ("R/ce.R", "R/decisions.R", "src/bridge.cpp", "src/label_error.h"),
     "mauc": ("R/ModelMetrics.R", "R/auc.R", "src/auc_.cpp"),
     "mlogLoss": ("R/ModelMetrics.R", "src/logLoss_.cpp"),
 }
@@ -91,7 +91,7 @@ def compile_notes(groups):
             sections["history"] += papers[metric]
             if group == "Classification":
                 sections["formula"] += counts()
-            files = FILES.get(metric, ("R/ModelMetrics.R", "src/confusionMatrix_.cpp"))
+            files = FILES.get(metric, ("R/ModelMetrics.R", "R/decisions.R", "src/bridge.cpp", "src/core/counts.hpp"))
             links = " · ".join(f'<a href="{SOURCE}{path}">{path}</a>' for path in files)
             sections["computation"] += f'<p class="mm-source">R package source · {links}</p>'
             if metric == "auc":

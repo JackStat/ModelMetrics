@@ -12,11 +12,11 @@ F1 ranges from 0 to 1 when defined. A value of 1 requires the predicted and obse
 
 > **Compare the means.** The starting precision is 2/3 and recall is 1/2. Their arithmetic mean is 0.583. F1 is $4/(4+1+2)=0.571$, closer to the smaller rate.
 
-If events exist but none are caught, the result is 0. With no observed events, this version returns `NaN` through recall, even when the count formula alone would give zero. State the positive class and the cutoff alongside F1.
+F1 is zero when there are errors and no true positives. If there are no actual or predicted positives, the denominator vanishes and R returns `NA` with a warning.
 
 ## Computation
 
-`f1Score_()` calls the compiled precision and recall helpers with the same strict greater-than rule. Each builds its own confusion matrix. The work is linear in the number of rows, but there are two sets of scans. When computing several rates from one table, the count formula avoids the repeated counting.
+`f1Score()` uses the three relevant counts from a single decision scan. The count formula stays defined when there are missed events but no predicted positives.
 
 ## History and sources
 
@@ -38,11 +38,11 @@ Higher is better on the 0 to 1 scale. A beta above 1 emphasizes recall and a bet
 
 > **Hold the decisions fixed.** Two hits, one false alarm and two misses give $F_2=10/19=0.526$. Change beta to 1 to get $4/7=0.571$. At 0.5 the score rises to 0.625 because precision exceeds recall.
 
-At beta 2 a miss carries four times the denominator weight of a false alarm. This ratio alone cannot specify a monetary cost function because the numerator also depends on hits. Use explicit costs if that is the decision criterion. Without actual events, this implementation returns `NaN`.
+At beta 2 a miss carries four times the denominator weight of a false alarm. Set beta to a finite positive value. With no actual or predicted positives R returns `NA` with a warning.
 
 ## Computation
 
-`fScore_()` computes precision and recall separately in C++ using scores strictly above the cutoff. The two confusion tables require linear work. Beta enters only in the final arithmetic. To explore many beta values at one cutoff, reuse the same counts.
+`fScore()` uses the shared counts and scales the terms before division to handle very large and small beta values. The scan takes linear time.
 
 ## History and sources
 
@@ -62,11 +62,11 @@ MCC is 1 for perfect agreement, −1 for exact reversal and 0 for no sample asso
 
 > **Follow the cross-products.** In the starting table, $ad=2\times5=10$ and $bc=1\times2=2$. The four margins are 3, 4, 6 and 7. The result is $8/\sqrt{504}=0.356$ despite 70% agreement.
 
-A constant prediction or a single observed class has zero variance, making the correlation undefined. This version returns `NaN`. Pass the cutoff explicitly to `mcc()`. A score equal to it is positive.
+A constant prediction or a single observed class has zero variance. R returns `NA` with a warning. Supply the cutoff explicitly to `mcc()`. Equality predicts the non-event unless you set `inclusive = TRUE`.
 
 ## Computation
 
-`mcc_()` counts the four combinations directly in C++. The remaining products and square root use only those counts. This gives linear work without constructing two centered vectors or a general correlation matrix.
+`mcc()` uses conditional rates from the four counts to avoid multiplying very large or very small margins. It requires a single linear scan.
 
 ## History and sources
 
@@ -86,11 +86,11 @@ A kappa of 1 means complete agreement when defined. Zero means agreement at the 
 
 > **Account for the baseline.** Three of ten predictions and four of ten outcomes are positive. Expected agreement is $0.3\times0.4+0.7\times0.6=0.54$. The observed 0.70 closes $0.16/0.46=0.348$ of the gap to perfect agreement.
 
-When both label sets are constant in the same class, $p_e=1$ and R returns `NaN`. Use `ModelMetrics::kappa()` to distinguish this binary agreement calculation from the matrix condition number in base R.
+When both label sets are constant in the same class, $p_e=1$ and R returns `NA` with a warning. Use `ModelMetrics::kappa()` to distinguish this calculation from the matrix condition number in base R.
 
 ## Computation
 
-`kappa_()` accumulates the four counts in C++ using greater-than-or-equal for positive predictions. The row and column totals give expected agreement directly. The calculation takes linear time with no simulations or random permutations.
+`kappa()` obtains observed and expected agreement from the same four weighted counts. A score exactly at the cutoff predicts the non-event by default. The calculation takes linear time.
 
 ## History and sources
 

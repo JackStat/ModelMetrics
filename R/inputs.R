@@ -48,7 +48,8 @@
 }
 
 .metric_inputs <- function(actual, predicted, kind, weights = NULL, group = NULL,
-                           event = NULL, na_rm = FALSE) {
+                           event = NULL, na_rm = FALSE, cutoff = NA_real_,
+                           inclusive = FALSE, lower = FALSE) {
   if (!.flag(na_rm)) stop("na_rm must be a single logical value")
   n <- length(actual)
   if (n > .Machine$integer.max) stop("Unsupported input length")
@@ -74,7 +75,8 @@
     else if (!.plain_numeric(actual)) stop("actual must be a numeric vector")
   }
   groups <- .group_keys(group, n, na_rm)
-  scan <- input_rows_(actual, predicted, weights, groups$id, nrow(groups$keys), kind, na_rm)
+  scan <- input_rows_(actual, predicted, weights, groups$id, nrow(groups$keys), kind, na_rm,
+                      cutoff, inclusive, lower)
   c(list(actual = actual, predicted = predicted, weights = weights), groups, scan)
 }
 
@@ -103,12 +105,6 @@
 
 .check_dots <- function(...) {
   if (length(substitute(list(...))) > 1L) stop("unused metric argument")
-}
-
-.decision_inputs <- function(actual, predicted, cutoff, event, na_rm) {
-  if (!.plain_numeric(cutoff) || length(cutoff) != 1L || !is.finite(cutoff))
-    stop("cutoff must be one finite number")
-  .scalar_inputs(actual, predicted, "score", event = event, na_rm = na_rm)
 }
 
 # Resolve all columns before omission so a missing row cannot change class order.

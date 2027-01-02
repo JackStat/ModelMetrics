@@ -17,3 +17,22 @@ payload <- xml2::xml_attr(widget, "data-values")
 stopifnot(!is.na(payload), nzchar(payload))
 if (system2("node", "tools/site/check-forecast.js", input = payload) != 0L)
   stop("M3 forecast comparison failed")
+
+# Compare lab calculations with the installed package on the same integer scores.
+rows <- system2("node", "tools/site/check-decisions.js", stdout = TRUE)
+stopifnot(is.null(attr(rows, "status")), length(rows) == 6L)
+for (row in rows) {
+  lab <- jsonlite::fromJSON(row)
+  stopifnot(length(lab$values) == 10L)
+  for (metric in names(lab$values)) {
+    args <- list(lab$y, lab$p / 100, cutoff = lab$cut / 100)
+    if (metric == "fScore") args$beta <- lab$beta
+    if (metric == "ce") args$type <- "probability"
+    result <- suppressWarnings(do.call(getExportedValue("ModelMetrics", metric), args))
+    shown <- lab$values[[metric]]
+    if (is.null(shown)) shown <- NA_real_
+    if (!isTRUE(all.equal(as.numeric(result), shown, tolerance = 1e-12)))
+      stop("Lab and R disagree for ", metric, " on ", row)
+  }
+}
+cat("Verified 60 decision lab results against the installed package.\n")

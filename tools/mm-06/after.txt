@@ -1,0 +1,27 @@
+confusionMatrix(y, x)
+     [,1] [,2]
+[1,]    1    0
+[2,]    0    1
+specificity(y, x)
+[1] 1
+mcc(y, x, 0.5)
+[1] 1
+kappa(y, x)
+[1] 1
+confusionMatrix(y, x, inclusive = TRUE)
+     [,1] [,2]
+[1,]    0    0
+[2,]    1    1
+precision(y, c(0.1, 0.3))
+Warning: precision undefined for zero_denominator
+[1] NA
+npv(y, c(0.8, 0.9))
+Warning: npv undefined for zero_denominator
+[1] NA
+f1Score(c(0, 0), c(0.1, 0.3))
+Warning: F-score undefined for one_class
+[1] NA
+ce(y, x)
+[1] 1
+ce(y, x, type = "probability")
+[1] 0
