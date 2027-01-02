@@ -9,9 +9,27 @@ curves, gains and grouped reports take less memory. A sum can differ from
 earlier development builds in its last digit, because it is now added up in
 sixteen parts.
 
-@@TABLE@@
+| Call | Before | Now | Times faster |
+| --- | ---: | ---: | ---: |
+| `auc()` | 45.8 | 8.1 | 5.6 |
+| `auc()`, scores on a 0.0001 grid | 20.2 | 3.3 | 6.1 |
+| `auc()`, very uneven scores | 104.0 | 31.4 | 3.3 |
+| `auc()` with weights | 123.4 | 37.6 | 3.3 |
+| `brier()` | 24.4 | 1.4 | 17.1 |
+| `brier()` with weights | 25.0 | 3.6 | 6.9 |
+| `logLoss()` | 32.1 | 10.7 | 3.0 |
+| `logLoss()`, Poisson | 76.6 | 55.8 | 1.4 |
+| `rmsle()` | 32.2 | 9.0 | 3.6 |
+| `recall()` | 18.1 | 0.9 | 20.1 |
+| `calibration_table()` | 55.0 | 8.1 | 6.8 |
+| `ranking_curves()` | 119.8 | 43.8 | 2.7 |
+| `gains_table()` | 155.0 | 47.2 | 3.3 |
+| `mauc()`, 100,000 rows by 10 classes | 42.0 | 15.4 | 2.7 |
+| `mlogLoss()`, 100,000 rows by 10 classes | 12.1 | 9.7 | 1.2 |
+| `modelMetrics()` with `auc`, `brier`, `recall` and `ece` | 91.5 | 17.2 | 5.3 |
+| The same in 100 groups | 156.2 | 66.6 | 2.3 |
 
-Median milliseconds for one call on one million rows, on an Apple M1 Max with
+Median milliseconds for one call on one million scores, on an Apple M1 Max with
 the default R compiler flags. "Before" is integration at 64ad2a5. All 23 calls
 were also timed at 1,000 and 100,000 rows. None needed a review under the rule
 in [Measurements](#measurements).
@@ -38,19 +56,38 @@ complete rows.
 [kernels.cpp](kernels.cpp) times the three hottest kernels as a row loop, as
 the portable blocks above, and with NEON or AVX2 instructions.
 
-@@KERNELS@@
+Milliseconds per million rows at `-O2`, without processor flags:
+
+| Kernel | Form | Apple M1 Max, clang 17 | AMD EPYC 7763, GCC 15 | AMD EPYC 7763, clang 21 |
+| --- | --- | ---: | ---: | ---: |
+| Check rows | Row loop | 1.26 | 2.17 | 3.54 |
+| | Blocks | 0.49 | 0.32 | 0.50 |
+| | NEON or AVX2 | 0.42 | 0.30 | 0.30 |
+| Sum squared errors | Row loop | 7.24 | 8.74 | 14.7 |
+| | Blocks | 0.80 | 0.90 | 1.03 |
+| | NEON or AVX2 | 0.50 | 0.47 | 0.46 |
+| Compare pairs for AUC | Row loop | 18.0 | 22.2 | 21.8 |
+| | Blocks | 1.22 | 2.31 | 1.33 |
+| | NEON or AVX2 | 1.09 | 0.82 | 0.99 |
 
 **Rule.** Use processor instructions only if they take at least a quarter off
 the median time of a public call at one million rows, on both arm64 and x86-64
 measured natively, with the same bits. Each one needs a second implementation,
 its own tests and, on x86-64, a check of the processor at run time.
 
-@@VERDICT@@
+**Result.** The package keeps the portable blocks. On arm64 the best case is
+`brier()`, where NEON would save 0.3 of 1.4 ms, or 21%. AVX2 would save up to
+1.5 ms of an AUC on x86-64, and that gap stays open. Revisit it if x86-64 calls
+become the bottleneck in MM-25.
+
+GCC needed one more step. At `-O2` it vectorizes a loop only if it knows the
+length, so a full block of 512 rows has its own loop. Before that, GCC 13 and 15
+took longer to check a block (3.4 ms) than to loop over its rows.
 
 Nothing here sets a compiler flag. The package has no `Makevars`, no
 `-march=native` and no fast-math. [kernels.sh](kernels.sh) lists the loops each
 compiler vectorizes at `-O2`. Results do not depend on that choice, because the
-lanes are part of the algorithm.
+sixteen parts are fixed in the code.
 
 ## Measurements
 
