@@ -5,7 +5,7 @@ source("tools/mm-25/cases.R")
 lib <- normalizePath(a[1], mustWork = TRUE)
 .libPaths(c(lib, .libPaths()))
 library(ModelMetrics, lib.loc = lib, warn.conflicts = FALSE)
-stopifnot(normalizePath(find.package("ModelMetrics")) == file.path(lib, "ModelMetrics"))
+stopifnot(normalizePath(find.package("ModelMetrics")) == normalizePath(file.path(lib, "ModelMetrics")))
 candidate <- a[2] == "candidate"
 # data.table ranks the scores for 1.x. The candidate takes its threads per call.
 if (a[6] == "one" && requireNamespace("data.table", quietly = TRUE)) invisible(data.table::setDTthreads(1))

@@ -17,7 +17,8 @@ if [ "$(uname)" = Darwin ]; then
   omp=$(brew --prefix libomp)
   export PKG_CPPFLAGS="-I$omp/include ${PKG_CPPFLAGS:-}"
 fi
-R CMD INSTALL --no-docs --library="$out/cran" "$archive" > "$out/cran.log" 2>&1 &
-first=$!
-R CMD INSTALL --no-docs --library="$out/github" "$out/source/ModelMetrics" > "$out/github.log" 2>&1
-wait $first
+install() { # build source
+  R CMD INSTALL --no-docs --library="$out/$1" "$2" > "$out/$1.log" 2>&1 || { cat "$out/$1.log"; return 1; }
+}
+install cran "$archive"
+install github "$out/source/ModelMetrics"
