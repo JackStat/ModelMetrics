@@ -2,7 +2,7 @@
 import json
 import re
 import subprocess
-from html import escape
+from html import escape, unescape
 from pathlib import Path
 
 from lxml import html
@@ -105,8 +105,63 @@ def compile_notes(groups):
     return notes
 
 
+TEX = re.compile(r"\\\((.+?)\\\)|\$\$(.+?)\$\$", re.S)
+VERBATIM = re.compile(r"(<(pre|code|script|style)\b.*?</\2>)", re.S)
+
+
+def finish_help(paths):
+    """Finish what pkgdown leaves open in help pages: equations and table headers.
+
+    It writes the TeX of an equation as text, and Rd tables have no header row.
+    A second run finds nothing to change.
+    """
+    pages = {path: path.read_text() for path in paths}
+    found = {}
+    for content in pages.values():
+        for match in TEX.finditer(VERBATIM.sub("", content)):
+            found.setdefault(match[0], None)
+    if found:
+        source = [f"$${unescape(display).strip()}$$" if display else f"${unescape(inline).strip()}$"
+                  for inline, display in (TEX.fullmatch(tex).groups() for tex in found)]
+        result = subprocess.run(["pandoc", "--from=markdown", "--to=html5", "--mathml", "--wrap=none"],
+                                input="\n\n".join(source), check=True, text=True, capture_output=True)
+        if result.stderr:
+            raise ValueError(result.stderr)
+        equations = html.fragment_fromstring(result.stdout, create_parent="div").xpath(".//math")
+        if len(equations) != len(found):
+            raise ValueError(f"Expected {len(found)} equations and got {len(equations)}")
+        for tex, equation in zip(found, equations):
+            for annotation in equation.xpath(".//annotation"):
+                annotation.drop_tree()
+            found[tex] = html.tostring(equation, encoding="unicode", with_tail=False)
+    for path, content in pages.items():
+        pieces = VERBATIM.split(content)
+        # split() returns text, a verbatim element and its tag name in turn.
+        pieces[::3] = [TEX.sub(lambda match: found[match[0]], text) for text in pieces[::3]]
+        del pieces[2::3]
+        done = re.sub(r'(<table class="table table">)(<tr>.*?</tr>)',
+                      lambda match: match[1] + match[2].replace("<td>", '<th scope="col">').replace("</td>", "</th>"),
+                      "".join(pieces), flags=re.S)
+        if done != content:
+            path.write_text(done)
+
+
+def without_section(content, name):
+    """Drop one section of a pkgdown topic, up to the start of the next."""
+    opening = '<div class="section level2">'
+    heading = content.find(f'<h2 id="{name}">')
+    if heading < 0:
+        return content
+    start = content.rindex(opening, 0, heading)
+    return content[:start] + content[content.index(opening, heading):]
+
+
 def native_page(path, sections):
-    """Refresh only our bounded insert on each generated pkgdown topic."""
+    """Refresh only our bounded insert on each generated pkgdown topic.
+
+    The metric chapter has the formula and the sources, with links, so the
+    shorter ones from the help file would say the same twice.
+    """
     content = path.read_text()
     start, end = "<!-- mm-notes:start -->", "<!-- mm-notes:end -->"
     insert = start + "".join(sections.values()) + end
@@ -117,6 +172,7 @@ def native_page(path, sections):
         # Insert after the pkgdown description and before Usage.
         location = content.index('<h2 id="ref-usage"')
         position = content.rindex("<div ", 0, location)
+        content = without_section(without_section(content, "formula"), "references")
         content = content[:position] + insert + content[position:]
     path.write_text(content)
 

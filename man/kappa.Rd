@@ -55,3 +55,28 @@ Agreement between the observed and predicted classes, compared with
   the agreement expected by chance. Perfect agreement gives 1 and chance-level
   agreement gives 0.
 }
+\section{Formula}{
+
+\deqn{\kappa = \frac{p_o - p_e}{1 - p_e}}{kappa = (po - pe) / (1 - pe)}
+  \eqn{p_o}{po} is the share of cases on which the predicted and observed classes
+  agree. \eqn{p_e}{pe} is the share expected by chance, \eqn{uv + (1 - u)(1 - v)},
+  where \eqn{u} is the share predicted to be events and \eqn{v} the share that were.
+
+  Base R also has a \code{\link[base]{kappa}}, for condition numbers. Write
+  \code{ModelMetrics::kappa()} if the package is not attached.
+}
+
+\examples{
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+kappa(y, p)  # (5/8 - 1/2) / (1 - 1/2) = 0.25
+
+}
+\references{
+J. Cohen (1960). A Coefficient of Agreement for Nominal Scales. Educational and
+  Psychological Measurement 20, 37-46.
+  \href{https://doi.org/10.1177/001316446002000104}{10.1177/001316446002000104}.
+}
+\seealso{
+\code{\link{mcc}}, \code{\link{threshold_diagnostics}} and \code{\link{confusionMatrix}}.
+}

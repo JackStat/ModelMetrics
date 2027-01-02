@@ -1,5 +1,8 @@
 # ModelMetrics (development version)
 
+The article "Moving from 1.x to 2.0" shows the old and the new result for each
+change below.
+
 ## Results to recalculate
 
 * **Classification error from a fitted model.** `ce(fit)` in CRAN 1.2.2.2 and

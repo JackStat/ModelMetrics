@@ -128,6 +128,16 @@ jobs:
         run: Rscript --vanilla tools/ci/preview.R
       - name: Verify installed and rendered reporting routes
         run: Rscript --vanilla tools/mm-47/verify.R
+      - name: Render the themed site and check the links on every page
+        run: |
+          sudo apt-get install -y --no-install-recommends python3-lxml
+          /usr/bin/python3 tools/site/render.py
+          /usr/bin/python3 tools/mm-26/pages.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: themed-site
+          path: site-output/
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         with:
           name: pkgdown-preview

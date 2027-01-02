@@ -191,6 +191,15 @@ Validate the rows once, then return the requested scalars,
   to see which class. The log loss is still returned.
 }
 
+\section{Formula}{
+
+Every metric has its formula on the help page of the function with the same name.
+  The group means in \code{"overall"} are
+  \deqn{\bar m = \frac{\sum_g v_g m_g}{\sum_g v_g}}{mean = sum(v * m) / sum(v)}
+  where \eqn{m_g}{m} is the value in group \eqn{g}. \eqn{v_g}{v} is 1 for
+  \code{macro}, and the retained weight of the group for \code{weighted}.
+}
+
 \examples{
 y <- c(0, 1, 0, 1)
 p <- c(.1, .5, .5, .9)

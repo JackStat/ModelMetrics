@@ -50,6 +50,13 @@
 #'   The scores are sorted once, which takes \eqn{O(n \log n)} time and \eqn{O(n)}
 #'   extra memory.
 #' @seealso \code{\link{ranking_curves}} for ROC and precision-recall points.
+#' @references D. Tasche (2009). Estimating discriminatory power and PD curves when the number of defaults
+#'   is small. Section 3, accuracy ratios and ties.
+#'   \href{https://arxiv.org/abs/0905.3928}{arxiv.org}.
+#'
+#'   T. Fawcett (2006). An introduction to ROC analysis. Pattern Recognition Letters 27,
+#'   861-874.
+#'   \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
 #' @examples
 #' y <- c(0, 0, 0, 1, 1, 1, 1)
 #' x <- c(.2, .5, .9, .3, .7, .8, .9)

@@ -44,3 +44,5 @@ Rscript --vanilla tools/mm-24/verify.R > artifacts/review/threads.txt
 cat artifacts/review/threads.txt
 Rscript --vanilla tools/mm-25/tables.R check > artifacts/review/benchmark-tables.txt
 tail -n 1 artifacts/review/benchmark-tables.txt
+Rscript --vanilla tools/mm-26/verify.R > artifacts/review/help-pages.txt
+cat artifacts/review/help-pages.txt

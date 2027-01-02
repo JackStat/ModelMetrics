@@ -49,12 +49,29 @@ Single-precision predictions are usually within the row-sum limit. With
   \code{check.names = FALSE} to keep them. If your class codes have leading zeros,
   such as "01", store them as text.
 }
+\section{Formula}{
+
+\deqn{L = -\frac{1}{n} \sum_{i=1}^{n} \ln p_{i,y_i}}{L = -mean(log(p[i, y[i]]))}
+  \eqn{p_{i,y_i}}{p[i, y[i]]} is the probability that row \eqn{i} gives to its
+  observed class. A model that gives \eqn{K} classes the same probability scores
+  \eqn{\ln K}{log(K)}.
+}
+
 \examples{
 y <- c("a", "b", "c")
 p <- cbind(b = c(.1, .7, .1), a = c(.8, .2, .2), c = c(.1, .1, .7))
-mlogLoss(y, p)
+mlogLoss(y, p)  # -(log(.8) + log(.7) + log(.7)) / 3 = 0.312
 mlogLoss(y, unname(p), classes = c("b", "a", "c"))
 }
+\references{
+I. J. Good (1952). Rational Decisions. Journal of the Royal Statistical Society, Series B
+  14, 107-114.
+  \href{https://doi.org/10.1111/j.2517-6161.1952.tb00104.x}{10.1111/j.2517-6161.1952.tb00104.x}.
+
+  T. Gneiting and A. E. Raftery (2007). Strictly Proper Scoring Rules, Prediction, and
+  Estimation. Journal of the American Statistical Association 102, 359-378.
+  \href{https://doi.org/10.1198/016214506000001437}{10.1198/016214506000001437}.
+}
 \seealso{
-\code{\link{mauc}}
+\code{\link{mauc}}, \code{\link{logLoss}} and \code{\link{modelMetrics}}.
 }

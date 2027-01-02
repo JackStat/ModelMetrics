@@ -21,7 +21,20 @@
 #' @return A number from -1 to 1. A perfect ranking gives 1, constant scores give 0
 #'   and a completely reversed ranking gives -1. If either class is missing or has
 #'   zero total weight, the result is \code{NA_real_} with a warning.
+#' @section Formula:
+#' \deqn{G = 2\,\mathrm{AUC} - 1 = \frac{W - L}{W + L + T}}{G = 2 AUC - 1 = (W - L) / (W + L + T)}
+#'   Over all pairs of an event and a non-event, \eqn{W} counts those in which the event
+#'   has the higher score, \eqn{L} those in which it has the lower score, and \eqn{T}
+#'   the ties.
+#' @references C. Gini (1921). Measurement of Inequality of Incomes. The Economic Journal 31, 124-126.
+#'   \href{https://doi.org/10.2307/2223319}{10.2307/2223319}.
+#'
+#'   D. Tasche (2009). Estimating discriminatory power and PD curves when the number of
+#'   defaults is small. Section 3, accuracy ratios and ties.
+#'   \href{https://arxiv.org/abs/0905.3928}{arxiv.org}.
+#' @seealso \code{\link{auc}} and \code{\link{ranking_curves}}.
 #' @examples
+#' gini(c(0, 0, 1, 1), c(.1, .4, .35, .8))  # 3 wins, 1 loss, 0.5
 #' gini(c(0, 0, 1, 1), rep(.5, 4))  # 0 in any row order
 #' somers_d(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1))  # 1/3
 #'

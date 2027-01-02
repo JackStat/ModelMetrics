@@ -98,8 +98,14 @@ z$average_precision  # (1 + 2/3) / 2 = 5/6
 z$pr_auc_trapezoid   # 1/2 + (1/2 + 2/3) / 4 = 19/24
 ranking_curves(c(0, 0, 1, 1), c(.1, .7, .6, .9),
                fpr_range = c(.25, .75))$pauc  # 3/8
+# With only ties, every summary takes its value for random scores.
+ties <- ranking_curves(c(0, 0, 1, 1), rep(.35, 4))
+unlist(ties[c("auc", "ks", "average_precision")])  # 0.5, 0, 0.5
 }
 \references{
 Fawcett (2006), An introduction to ROC analysis.
   \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
+}
+\seealso{
+\code{\link{auc}}, \code{\link{gains_table}} and \code{\link{modelMetrics}}.
 }

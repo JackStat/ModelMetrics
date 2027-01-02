@@ -228,8 +228,9 @@ outcomes and predictions.
 - **All binary metrics with a cutoff** now treat a score equal to the cutoff the
   same way. Before, some counted it as positive and others as negative.
 
-The [release notes](NEWS.md) list every change, and the
-[numerical review](tools/mm-49/README.md) records how 1.x behaved.
+[Moving from 1.x to 2.0](vignettes/articles/migration.Rmd) has the old and the new
+result for every change. The [release notes](NEWS.md) list the new functions too, and
+the [numerical review](tools/mm-49/README.md) records how 1.x behaved.
 
 ## Articles
 

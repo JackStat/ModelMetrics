@@ -13,8 +13,22 @@
 #' @param modelObject A model fitted with \code{lm()} or \code{glm()}. See
 #'   \code{\link{fitted_metrics}} for the supported families.
 #'
-#' @seealso \code{\link{boxCox1964}} for an example that matches a published result.
+#' @section Formula:
+#' \deqn{\mathrm{MSE} = \frac{1}{n} \sum_{i=1}^{n} (y_i - \hat y_i)^2}{MSE = mean((actual - predicted)^2)}
+#'   \eqn{y_i}{actual} is the observed value and \eqn{\hat y_i}{predicted} the
+#'   prediction. The best constant prediction is the mean of the outcome. The sum is
+#'   divided by the number of rows, not by the residual degrees of freedom. With case
+#'   weights, the mean is weighted.
+#' @references T. Gneiting (2011). Making and Evaluating Point Forecasts. Journal of the American
+#'   Statistical Association 106, 746-762.
+#'   \href{https://doi.org/10.1198/jasa.2011.r10138}{10.1198/jasa.2011.r10138}.
+#'
+#'   T. O. Hodson (2022). Root-mean-square error (RMSE) or mean absolute error (MAE): when to
+#'   use them or not. Geoscientific Model Development 15, 5481-5487.
+#'   \href{https://doi.org/10.5194/gmd-15-5481-2022}{10.5194/gmd-15-5481-2022}.
+#' @seealso \code{\link{rmse}}, \code{\link{mae}}, \code{\link{brier}} and \code{\link{fitted_metrics}}.
 #' @examples
+#' mse(c(0, 5, 20), c(1, 7, 15))  # (1 + 4 + 25) / 3 = 10
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
 #' Preds <- predict(glmModel, type = 'response')
@@ -62,7 +76,22 @@ mse.glm <- function(modelObject, ...) {
 #' @param modelObject A model fitted with \code{lm()} or \code{glm()}. See
 #'   \code{\link{fitted_metrics}} for the supported families.
 #'
+#' @section Formula:
+#' \deqn{\mathrm{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat y_i)^2}}{RMSE = sqrt(mean((actual - predicted)^2))}
+#'   \eqn{y_i}{actual} is the observed value and \eqn{\hat y_i}{predicted} the
+#'   prediction. To combine values from several samples, average their squares,
+#'   weighted by size, and then take the root. With case weights, the mean is
+#'   weighted.
+#' @references T. O. Hodson (2022). Root-mean-square error (RMSE) or mean absolute error (MAE): when to use
+#'   them or not. Geoscientific Model Development 15, 5481-5487.
+#'   \href{https://doi.org/10.5194/gmd-15-5481-2022}{10.5194/gmd-15-5481-2022}.
+#'
+#'   T. Gneiting (2011). Making and Evaluating Point Forecasts. Journal of the American
+#'   Statistical Association 106, 746-762.
+#'   \href{https://doi.org/10.1198/jasa.2011.r10138}{10.1198/jasa.2011.r10138}.
+#' @seealso \code{\link{mse}}, \code{\link{mae}}, \code{\link{rmsle}} and \code{\link{fitted_metrics}}.
 #' @examples
+#' rmse(c(0, 5, 20), c(1, 7, 15))  # sqrt(10) = 3.16
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
 #' Preds <- predict(glmModel, type = 'response')

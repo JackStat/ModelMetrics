@@ -60,6 +60,10 @@
 #' z$pr_auc_trapezoid   # 1/2 + (1/2 + 2/3) / 4 = 19/24
 #' ranking_curves(c(0, 0, 1, 1), c(.1, .7, .6, .9),
 #'                fpr_range = c(.25, .75))$pauc  # 3/8
+#' # With only ties, every summary takes its value for random scores.
+#' ties <- ranking_curves(c(0, 0, 1, 1), rep(.35, 4))
+#' unlist(ties[c("auc", "ks", "average_precision")])  # 0.5, 0, 0.5
+#' @seealso \code{\link{auc}}, \code{\link{gains_table}} and \code{\link{modelMetrics}}.
 #' @export
 ranking_curves <- function(actual, predicted, ..., event = NULL, weights = NULL,
                            na_rm = FALSE, direction = "higher", fpr_range = c(0, 1)) {

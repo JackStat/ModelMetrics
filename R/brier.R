@@ -19,7 +19,24 @@
 #' @details Brier's 1950 paper added the squared errors for both outcomes, event and
 #'   non-event, which gives exactly twice this value. See \code{\link{brier1950}}.
 #' @return A number from 0 to 1, or NA with a warning if there is nothing to score.
+#' @section Formula:
+#' \deqn{\mathrm{BS} = \frac{1}{n} \sum_{i=1}^{n} (p_i - y_i)^2}{BS = mean((p - y)^2)}
+#'   \eqn{p_i} is the predicted probability of the event, and \eqn{y_i} is 1 if it
+#'   happened and 0 if not. With case weights, this is the weighted mean.
+#' @references G. W. Brier (1950). Verification of Forecasts Expressed in Terms of Probability. Monthly
+#'   Weather Review 78, 1-3.
+#'   \href{https://journals.ametsoc.org/view/journals/mwre/78/1/1520-0493_1950_078_0001_vofeit_2_0_co_2.xml}{journals.ametsoc.org}.
+#'
+#'   A. H. Murphy (1973). A New Vector Partition of the Probability Score. Journal of Applied
+#'   Meteorology 12, 595-600.
+#'   \href{https://doi.org/10.1175/1520-0450(1973)012\%3C0595:ANVPOT\%3E2.0.CO\%3B2}{10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2}.
+#'
+#'   T. Gneiting and A. E. Raftery (2007). Strictly Proper Scoring Rules, Prediction, and
+#'   Estimation. Journal of the American Statistical Association 102, 359-378.
+#'   \href{https://doi.org/10.1198/016214506000001437}{10.1198/016214506000001437}.
+#' @seealso \code{\link{logLoss}}, \code{\link{calibration_table}} and \code{\link{auc}}.
 #' @examples
+#' brier(c(0, 1), c(.1, .8))  # (0.01 + 0.04) / 2 = 0.025
 #' data(brier1950)
 #' with(brier1950, brier(rain, probability))  # 0.095
 #' with(brier1950, 2 * brier(rain, probability))  # 0.19 in the paper

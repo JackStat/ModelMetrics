@@ -48,11 +48,35 @@ A number of at least 0, or NA with a warning if there are no rows or the
 The average absolute difference between observations and predictions, in the
   units of the outcome.
 }
+\section{Formula}{
+
+\deqn{\mathrm{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat y_i|}{MAE = mean(|actual - predicted|)}
+  \eqn{y_i}{actual} is the observed value and \eqn{\hat y_i}{predicted} the
+  prediction. The best constant prediction is the median of the outcome. With case
+  weights, the mean is weighted.
+}
+
 \examples{
+mae(c(0, 5, 20), c(1, 7, 15))  # (1 + 2 + 5) / 3 = 2.67
 data(m3First2000)
 with(m3First2000, {
   scale <- (actual + theta) / 2
   100 * mae(actual / scale, theta / scale)  # M3 first-horizon symmetric MAPE
 })
 
+}
+\references{
+R. Koenker and G. Bassett Jr. (1978). Regression Quantiles. Econometrica 46, 33-50.
+  \href{https://doi.org/10.2307/1913643}{10.2307/1913643}.
+
+  T. Gneiting (2011). Making and Evaluating Point Forecasts. Journal of the American
+  Statistical Association 106, 746-762.
+  \href{https://doi.org/10.1198/jasa.2011.r10138}{10.1198/jasa.2011.r10138}.
+
+  T. O. Hodson (2022). Root-mean-square error (RMSE) or mean absolute error (MAE): when to
+  use them or not. Geoscientific Model Development 15, 5481-5487.
+  \href{https://doi.org/10.5194/gmd-15-5481-2022}{10.5194/gmd-15-5481-2022}.
+}
+\seealso{
+\code{\link{rmse}}, \code{\link{mse}}, \code{\link{msle}} and \code{\link{fitted_metrics}}.
 }

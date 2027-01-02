@@ -4,7 +4,7 @@ Run from the package root after tools/site/build.R. Requires Python 3.12+ and lx
 import base64, html, json, re, posixpath, shutil
 from pathlib import Path
 from lxml import html as H
-from metric_notes import compile_notes, native_page, themed_notes
+from metric_notes import compile_notes, finish_help, native_page, themed_notes
 esc=html.escape
 here=Path(__file__).parent
 assets=here/'assets'
@@ -16,12 +16,14 @@ for ext in ('js','css'):
  shutil.copyfile(Path('pkgdown')/('extra.'+ext),public/'assets'/('metrics.'+ext))
 groups=json.loads((here/'sections.json').read_text())
 chapters=compile_notes(groups)
+finish_help(sorted((docs/'reference').glob('*.html')))
 GH='https://github.com/JackStat/ModelMetrics'
 CRAN='https://cran.r-project.org/package=ModelMetrics'
 ver=re.search(r'^Version: (.*)$',Path('DESCRIPTION').read_text(),re.M)[1]
 meta={
 'start':('Get started','Choosing a metric','Fit a small model, score rows it hasn’t seen and compare a ranking, a probability and a decision metric.','auc brier ce confusionMatrix'),
 'performance':('Benchmarks','Where ModelMetrics saves time','Timings and memory use of version 2.0 against 1.x and other packages, and the cases where 1.x is faster.','auc confusionMatrix fScore ce mauc mlogLoss'),
+'migration':('Upgrading','Moving from 1.x to 2.0','Every default and result that changes, with the old and new answer side by side.','ce gini tnr mauc mlogLoss logLoss'),
 'classics':('Historical datasets','Reproducing the Classics','Nine published studies, with the data to recalculate their results in R.','brier auc ce mcc confusionMatrix mae mse'),
 'brier-1950':('Reproducing the Classics','Brier (1950)','Why ten rain forecasts score 0.095 in R and 0.19 in the original paper.','brier brier1950'),
 'miller-nicely-1955':('Reproducing the Classics','Miller & Nicely (1955)','2,000 listening trials scored with three definitions of a correct answer.','ce millerNicely1955'),
@@ -38,7 +40,7 @@ meta={
 'retail':('Retail','Demand forecasting','Two demand forecasts, and why the better one depends on how you measure error.','mae mse rmse msle rmsle'),
 'routing':('Customer support','Ticket routing','What happens to log loss when probability columns arrive in a different order.','mauc mlogLoss')}
 classics = ['classics'] + [key for key, entry in meta.items() if entry[0]=='Reproducing the Classics']
-industry = [key for key in meta if key not in classics + ['start','performance']]
+industry = [key for key in meta if key not in classics + ['start','performance','migration']]
 datasets = groups['Example data']
 def icon(name):
  paths={
@@ -53,6 +55,7 @@ def icon(name):
  'robin-2011':'M3 3v18h18M3 21l3-12 6-4 9-2M8 3v18',
  'chicco-jurman-2020':'M3 3h18v18H3zM12 3v18M3 12h18M6 7h3m6 10h3',
  'performance':'M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M6 13h1m10 0h1M12 5v2',
+ 'migration':'M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4',
  'pharma':'M9 3h6m-5 0v7L4.2 19a1.3 1.3 0 0 0 1.2 2h13.2a1.3 1.3 0 0 0 1.2-2L14 10V3M8 14h8M11 18h.2',
  'credit':'M3 9h18L12 3 3 9ZM5 19h14M3 22h18M6 12v4m6-4v4m6-4v4',
  'fraud':'M12 2 4 5v6q0 7 8 11 8-4 8-11V5zM8.5 11.5 11 14l4.8-5',
@@ -163,7 +166,7 @@ for k,(sector,short,desc,related) in meta.items():
   guides = [classics[1 + classics.index(k) % (len(classics)-1)],'classics']
  side+='<section><h3>Read next</h3>'+artlinks(guides)+'</section>'
  add(path,title,body,side,'article',sector+' '+short+' '+related)
-body=newtitle('Guides and examples','Articles','A getting started guide, benchmarks, nine published studies to reproduce and five industry examples.')
+body=newtitle('Guides and examples','Articles','A getting started guide, the changes from 1.x, benchmarks, nine published studies to reproduce and five industry examples.')
 for k,(sector,short,desc,related) in meta.items():
  if k=='classics':body+='<h2 id="classics">Reproducing the Classics</h2>'
  if k==industry[0]:body+='<h2 id="industry">Industry examples</h2>'
@@ -207,11 +210,12 @@ for group,listing in groups.items():
   if k in chapters:
    native_page(docs/path,chapters[k])
    parts.update(themed_notes(chapters[k]))
+   parts.pop('references',None)  # the chapter lists the same papers
    desc+='<nav class="metric-jumps" aria-label="Metric guide">'+''.join(
      nav('#'+key,label) for key,label in [('formula','Formula'),('interpretation','Interpretation'),('computation','Performance'),('history','Sources')])+'</nav>'
    desc+=f'<div class="mm-lab" data-metric="{k}"><h2 id="try-it">Try it</h2><noscript>Enable JavaScript to edit the data, or run the R example below.</noscript></div>'
   body+=desc+''.join(parts.pop(n,'') for n in ['formula','interpretation','ref-usage','value','arguments','ref-examples','computation','history','see-also'])+''.join(parts.values())
-  ids=[j for j,d in meta.items() if j not in ('performance','classics') and k in d[3].split()]
+  ids=[j for j,d in meta.items() if j not in ('performance','classics','migration') and k in d[3].split()]
   if not ids:ids=['retail'] if group=='Regression' else ['fraud','pharma']
   if k in ('auc','brier'):
    guide = 'brier-1950' if k=='brier' else 'hanley-mcneil-1982'
