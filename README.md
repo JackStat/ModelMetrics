@@ -103,7 +103,9 @@ round(rmse(sales, forecast), 3)     # 1.291
 Keep outcomes, predictions and any weights in the same row order. Missing
 values raise an error by default. Use `na_rm = TRUE` to drop incomplete rows
 together. For binary factors the second level is the default event. Use
-`event` to select another label and supply scores for that event.
+`event` to select another label and supply scores for that event. Text
+labels such as `"Good"` and `"bad"` always need it, because their sorted
+order depends on the locale.
 
 ```r
 outcome <- factor(c("yes", "no", "yes"), levels = c("yes", "no"))
@@ -123,7 +125,7 @@ logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1))  # 1.740302
 
 For multiclass predictions, name every column or pass `classes` for an
 unnamed matrix. Both functions match named columns to labels. Each
-probability row for `mlogLoss()` must sum to one within `1e-12`. Labels
+probability row for `mlogLoss()` must sum to one within `1e-6`. Labels
 must match exactly. For a reporting period that omits a class, keep its
 factor level and prediction column. `mauc()` names the class areas and
 averages them equally by default. Use `average = "prevalence"` to weight

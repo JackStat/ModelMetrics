@@ -44,8 +44,8 @@ means. Supply one prediction per outcome in the same order.}
 positional argument selects the distribution for vector calls.}
 
 \item{event}{Binary event label. Defaults to 1, TRUE or the second factor
-level. Character labels use factor order. Other numeric codes require
-an explicit event. Supply probabilities for the selected event.}
+level. For text labels it is the second in sorted order. Name the event if
+capitals or the locale could change that order, and for other numeric codes. Supply probabilities for the selected event.}
 
 \item{na_rm}{If TRUE, omit a row when its truth, prediction or weight
 is missing. Missing values raise an error by default.}

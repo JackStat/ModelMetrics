@@ -5,7 +5,9 @@
 #' @param actual Observed binary labels in prediction order.
 #' @param predicted Scores for the selected event.
 #' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
-#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#'   factor level. For text labels it is the second in sorted order.
+#'   Name the event if capitals or the locale could change that order, and for
+#'   other numeric codes.
 #' @param weights Optional finite nonnegative case weights, one per row.
 #' @param sorted For vectors, set TRUE to require nondecreasing or nonincreasing
 #'   scores after missing and zero-weight rows are removed. Ties are allowed.

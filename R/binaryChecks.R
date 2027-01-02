@@ -17,10 +17,22 @@
     stop("Expected binary labels with at most two nonmissing levels")
   if (is.null(event)) {
     if (length(vocabulary) != 2L) stop("Supply event for a singleton vocabulary")
+    if (is.character(y)) .check_text_order(vocabulary)
     event <- vocabulary[2L]
   }
   if (length(vocabulary) == 2L && !event %in% vocabulary)
     stop("Unknown event for the binary labels")
   if (is.factor(y)) y <- as.character(y)
   as.integer(y == event)
+}
+
+# factor() sorts text by the locale, so the same labels could select a different
+# event on another computer. Accept the default only if byte order agrees.
+# Ignoring capitals as well rejects "Good" and "bad" in every locale.
+.check_text_order <- function(labels) {
+  lower <- chartr(paste(LETTERS, collapse = ""), paste(letters, collapse = ""), labels)
+  if (!identical(labels, sort(labels, method = "radix")) || lower[1L] == lower[2L] ||
+      !identical(lower, sort(lower, method = "radix")))
+    stop("Supply event. The order of \"", labels[1L], "\" and \"", labels[2L],
+         "\" can depend on the locale")
 }

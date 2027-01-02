@@ -1,5 +1,11 @@
 # ModelMetrics (development version)
 
+* `mlogLoss()` accepts probability rows that sum to one within 1e-6. The
+  earlier development limit of 1e-12 rejected single-precision
+  predictions, including in `caret::mnLogLoss()`.
+* Binary metrics ask for `event` when the order of two text labels depends
+  on capitals or the locale, as with "Good" and "bad". The default could
+  select a different event on another computer.
 * `mauc()` now names each one-vs-rest AUC by its class. The default
   remains the macro mean. Use `average = "prevalence"` to weight each
   area by its class share and `weights` to give cases different weights.
