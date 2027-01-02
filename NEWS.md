@@ -4,6 +4,12 @@
   probability bins. It also returns the expected calibration error and the
   observed-to-expected ratio. `modelMetrics()` and `binaryMetrics()` accept
   `ece`, `oe` and `details = "calibration"`, with or without groups.
+* `mlogLoss()` accepts probability rows that sum to one within 1e-6. The
+  earlier development limit of 1e-12 rejected single-precision
+  predictions, including in `caret::mnLogLoss()`.
+* Binary metrics ask for `event` when the order of two text labels depends
+  on capitals or the locale, as with "Good" and "bad". The default could
+  select a different event on another computer.
 * `modelMetrics()` and `binaryMetrics()` return several metrics from one
   validated pass. Ask for scalars by name, and optionally for the confusion
   matrix, curves, gains, deciles or a table of cutoffs. Give

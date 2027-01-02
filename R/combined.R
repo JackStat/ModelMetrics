@@ -20,7 +20,8 @@
 #'   \code{"gains"}, \code{"deciles"} and \code{"calibration"}. With
 #'   \code{group_by}, also \code{"overall"}.
 #' @param event Event label. Defaults to 1, TRUE or the second factor level.
-#'   Character labels use factor order. Other numeric codes require an event.
+#'   For text labels it is the second in sorted order. Name the event if
+#'   capitals or the locale could change that order, and for other numeric codes.
 #' @param weights Optional finite nonnegative case weights, one per row.
 #' @param group_by Optional data frame with one row per outcome and one named
 #'   column per key, such as \code{loans[c("vintage", "channel")]}.

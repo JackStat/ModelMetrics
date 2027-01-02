@@ -144,6 +144,7 @@ test_that("missing rows, event labels and empty inputs follow the shared rules",
   label <- ifelse(c(0, 1, 0, 1) == 1, "bad", "good")
   expect_identical(calibration_table(label, c(.1, .3, .8, 1), event = "bad"),
                    calibration_table(c(0, 1, 0, 1), c(.1, .3, .8, 1)))
+  expect_error(calibration_table(ifelse(label == "bad", "bad", "Good"), c(.1, .3, .8, 1)), "Supply event")
   blank <- data.frame(bin = 1:2, lower = c(0, .5), upper = c(.5, 1), n = 0L, events = 0L, weight = 0,
                       share = NA_real_, mean_predicted = NA_real_, event_rate = NA_real_, gap = NA_real_)
   run <- function(...) calibration_table(..., bins = c(0, .5, 1), na_rm = TRUE)

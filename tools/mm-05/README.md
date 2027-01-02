@@ -12,8 +12,8 @@ classification error patch. No release or independent review is implied.
   Pass `na_rm = TRUE` to omit a row if any required value is NA or NaN.
   A missing field or a zero weight cannot hide invalid values in another field.
 - Supply the score for the chosen event. The default is TRUE, 1 or the second
-  factor level. Character labels follow R's factor order. For reproducibility
-  use `auc(truth, score, event = "yes")`. Other numeric encodings require an
+  factor level. Character labels follow R's factor order, and an order that
+  depends on capitals or the locale is an error. For reproducibility use `auc(truth, score, event = "yes")`. Other numeric encodings require an
   explicit event, for example `auc(c(1, 2), c(.2, .9), event = 2)`.
   Changing the event never complements a probability. For a score where
   smaller means more likely, use `direction = "lower"` in vector AUC.
@@ -28,7 +28,8 @@ classification error patch. No release or independent review is implied.
 - Name multiclass columns or pass their order explicitly, for example
   `mlogLoss(y, p, classes = c("no", "yes"))` for an unnamed matrix.
   Include unused factor levels. All columns participate in omission.
-  For log loss, complete probability rows must sum to one within 1e-12.
+  For log loss, complete probability rows must sum to one within 1e-6 (1e-12 until the
+  [MM-02 sign-off](../mm-02/README.md#maintainer-sign-off)).
 
 ## Evidence and checks
 

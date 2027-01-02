@@ -55,7 +55,9 @@ Label mode rejects event, cutoff, inclusive and direction options.
 Probabilities and their cutoff must be in [0, 1] with direction "higher".}
 
 \item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. Character labels use factor order. Other numeric codes require an event.}
+factor level. For text labels it is the second in sorted order.
+Name the event if capitals or the locale could change that order, and for
+other numeric codes.}
 
 \item{cutoff}{One finite threshold. Equality predicts the non-event by default.}
 

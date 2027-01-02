@@ -15,7 +15,7 @@ NULL
 #' @param actual Numeric, logical, character or factor labels, one per row.
 #'   Numeric labels are class values. Factors use their displayed labels.
 #' @param predicted A numeric matrix or data frame of probabilities in [0, 1].
-#'   Each row must sum to one within 1e-12. Name one column per class.
+#'   Each row must sum to one within 1e-6. Name one column per class.
 #' @param ... Reserved. Supply options by name.
 #' @param classes Complete class order, including any absent classes. Defaults
 #'   to factor levels or sorted observed labels. For unnamed predictions,
@@ -27,7 +27,10 @@ NULL
 #' @param na_rm If TRUE, omit rows missing the outcome or any prediction
 #'   or weight after resolving the class order. The default raises an error.
 #' @param weights Optional finite nonnegative case weights, one per row.
-#' @details All columns are validated before clipping the observed probabilities.
+#' @details Single-precision predictions usually meet the row-sum limit. With many
+#'   hundreds of classes, divide each row by its sum first.
+#'
+#'   All columns are validated before clipping the observed probabilities.
 #'   Case weights affect the mean. Zero-weight rows still undergo validation.
 #' @return Mean negative log probability of the observed class, clipped to
 #'   [1e-15, 1 - 1e-15] before taking its logarithm. An absent class does
@@ -149,7 +152,9 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
 #' @param actual A vector of the labels
 #' @param ... Reserved. Supply options by name.
 #' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
-#'   factor level. Character labels use factor order. Other numeric codes require an event.
+#'   factor level. For text labels it is the second in sorted order.
+#'   Name the event if capitals or the locale could change that order, and for
+#'   other numeric codes.
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.
 #' @param predicted Finite scores or event probabilities.

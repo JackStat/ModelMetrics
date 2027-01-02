@@ -3,8 +3,9 @@
 [Function help](../../man/calibration_table.Rd) · [Package tests](../../tests/testthat/test-calibration.R) ·
 [Independent review](verify.R) · [Installed results](evidence.txt) · [Contract](../mm-02/README.md)
 
-**Proposed for statistical and maintainer review.** The MM-02 contract is
-not signed off. Treat names and the return shape as open until it is.
+**Proposed for statistical and maintainer review.** The maintainer approved the
+[input rules](../mm-02/README.md#maintainer-sign-off) used here. Calibration
+itself is still open, including the names and the return shape.
 
 ## Two bins
 

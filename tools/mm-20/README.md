@@ -4,8 +4,9 @@
 [Multiclass tests](../../tests/testthat/test-combined-multiclass.R) ·
 [Independent review](verify.R) · [Installed results](evidence.txt) · [Contract](../mm-02/README.md)
 
-**Proposed for statistical and maintainer review.** The MM-02 contract is
-not signed off. Treat names, defaults and the return shape as open until it is.
+**Proposed for statistical and maintainer review.** The maintainer approved the
+[input rules](../mm-02/README.md#maintainer-sign-off) used here. Treat the
+names, defaults and return shape of these reports as open.
 
 ## One call
 
