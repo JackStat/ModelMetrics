@@ -10,8 +10,8 @@ last 1.x commit (3da8b84), on one thread.
 - **Correct.** Every answer matches a direct formula in base R on every machine,
   and no call failed. The largest relative difference is 7.5e-16.
 - **Faster.** At one million rows the median call is 11 times as fast on an Apple
-  M1 Max. It is 9.3 times as fast on a hosted Linux machine
-  and 8.1 times on Windows.
+  M1 Max. It is 9.3 times as fast on a hosted Linux machine,
+  8.1 times on Windows and 9.8 times on an Intel Mac.
 - **No regression outside the budget.** Nothing is both 10% and 0.1 ms slower
   than 1.x. The [calls that are slower](#slower-calls) are listed with a reason.
 - **Less memory.** `auc()` on five million rows peaks at 231 MB instead of 421 MB.
@@ -84,7 +84,7 @@ The first runs found three kinds of call near or over it. All were fixed here.
 
 | Found | Before | Now |
 |:---|:---|:---|
-| Poisson `logLoss()` on a million rows | 1.05× the time of 1.x on the M1 Max, 1.4–1.7× on the hosted machines | 0.21× on the M1 Max, 0.18× on Linux and 0.29× on Windows. The log factorial of counts below 256 comes from a table |
+| Poisson `logLoss()` on a million rows | 1.05× the time of 1.x on the M1 Max, 1.4–1.7× on the hosted machines | 0.21× on the M1 Max, and 0.18× to 0.29× on the hosted machines. The log factorial of counts below 256 comes from a table |
 | `mlogLoss()` with two classes | 1.7× at 1,000 rows on the M1 Max, and 1.2× at a million rows on Linux | 1.09× at 1,000 rows, 0.68× or less above that |
 | Reports on 1,000 rows, seven rates | 0.67 ms | 0.15 ms, by not using `data.frame()` and the set functions in base R |
 
@@ -108,24 +108,25 @@ The 1.x versions return `Inf` above 170.
 Milliseconds for one million rows, in 1.2.2.2 and then in 2.0, on one thread.
 [Linux](evidence/linux/environment.txt) is a hosted AMD EPYC 9V74 with GCC 15.2, and
 [Windows](evidence/windows/environment.txt) a hosted Intel processor with GCC 14.3.
+The [Intel Mac](evidence/macos-intel/environment.txt) is a hosted Core i7-8700B with Apple clang 17.
 
-| Call | Apple M1 Max | Linux | Windows |
-|:---|---:|---:|---:|
-| `auc()` | 85.5 → 8.23 | 106 → 14.7 | 127 → 17.4 |
-| `auc()`, four decimal places | 54.7 → 3.31 | 66.8 → 9.72 | 83.5 → 10.7 |
-| `gini()` | 113 → 8.29 | 163 → 14.7 | 184 → 17.5 |
-| `confusionMatrix()` | 63.1 → 0.87 | 74.9 → 0.68 | 78.4 → 1.34 |
-| `brier()` | 13.8 → 1.40 | 18.2 → 1.18 | 18.2 → 2.21 |
-| `logLoss()` | 20.8 → 10.7 | 27.3 → 14.3 | 78.9 → 32.9 |
-| `rmse()` | 8.82 → 1.33 | 11.7 → 1.05 | 5.48 → 2.05 |
-| `mauc()`, ten classes | 811 → 72.5 | 942 → 132 | 1366 → 168 |
-| `mlogLoss()`, ten classes | 87.9 → 14.9 | 158 → 31.9 | 434 → 49.8 |
+| Call | Apple M1 Max | Linux | Windows | Intel Mac |
+|:---|---:|---:|---:|---:|
+| `auc()` | 85.5 → 8.23 | 106 → 14.7 | 127 → 17.4 | 216 → 22.2 |
+| `auc()`, four decimal places | 54.7 → 3.31 | 66.8 → 9.72 | 83.5 → 10.7 | 131 → 10.4 |
+| `gini()` | 113 → 8.29 | 163 → 14.7 | 184 → 17.5 | 224 → 24.2 |
+| `confusionMatrix()` | 63.1 → 0.87 | 74.9 → 0.68 | 78.4 → 1.34 | 200 → 2.94 |
+| `brier()` | 13.8 → 1.40 | 18.2 → 1.18 | 18.2 → 2.21 | 41.7 → 3.87 |
+| `logLoss()` | 20.8 → 10.7 | 27.3 → 14.3 | 78.9 → 32.9 | 59.0 → 22.9 |
+| `rmse()` | 8.82 → 1.33 | 11.7 → 1.05 | 5.48 → 2.05 | 27.7 → 3.96 |
+| `mauc()`, ten classes | 811 → 72.5 | 942 → 132 | 1366 → 168 | 2192 → 227 |
+| `mlogLoss()`, ten classes | 87.9 → 14.9 | 158 → 31.9 | 434 → 49.8 | 361 → 42.1 |
 
-| Times as fast, all calls | Apple M1 Max | Linux | Windows |
-|:---|---:|---:|---:|
-| Median at 1,000 rows | 3.4 | 2.5 | 3.1 |
-| Median at 100,000 rows | 10 | 7.4 | 7.9 |
-| Median at 1,000,000 rows | 11 | 9.3 | 8.1 |
+| Times as fast, all calls | Apple M1 Max | Linux | Windows | Intel Mac |
+|:---|---:|---:|---:|---:|
+| Median at 1,000 rows | 3.4 | 2.5 | 3.1 | 4.0 |
+| Median at 100,000 rows | 10 | 7.4 | 7.9 | 14 |
+| Median at 1,000,000 rows | 11 | 9.3 | 8.1 | 9.8 |
 
 ## Other packages
 
@@ -141,7 +142,8 @@ Milliseconds for one million rows, in 1.2.2.2 and then in 2.0, on one thread.
 | Log loss, ten classes | 14.8 |  |  |  | 74.8 |
 
 yardstick 1.5.0 isn't installed on the M1 Max, so this comparison ran on the hosted
-Linux machine. The Windows results are [similar](evidence/windows/tasks.tsv).
+Linux machine. The results on [Windows](evidence/windows/tasks.tsv) and the
+[Intel Mac](evidence/macos-intel/tasks.tsv) lead to the same order.
 
 | One million rows, ms | 2.0 | yardstick |
 |:---|---:|---:|

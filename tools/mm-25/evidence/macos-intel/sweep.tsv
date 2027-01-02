@@ -1,0 +1,6 @@
+route	version	ms	iqr	times_first	batches
+ModelMetrics	-	5.254	3.69	1	9
+repeated confusionMatrix()	-	64.89	17.1	12.35	9
+base R	-	15.11	12.8	2.877	9
+yardstick	1.5.0	1908	332	363.2	9
+caret	7.1.0	15520	5510	2954	9
