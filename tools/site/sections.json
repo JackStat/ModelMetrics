@@ -6,7 +6,7 @@
       "desc": "How often does a randomly selected event receive a higher score than a non-event? AUC compares every event with every non-event, giving ties half credit."
     },
     "gini": {
-      "alias": [],
+      "alias": ["somers_d"],
       "title": "Normalized Gini coefficient",
       "desc": "Measure how much sooner events accumulate when cases are sorted from highest to lowest score, relative to an ideal ordering."
     }

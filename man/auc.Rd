@@ -70,6 +70,10 @@ The empirical AUC counts a tie as half a win. See
   Ordered scores can be scanned directly. Other inputs use verified counts,
   ordered partitions or a full sort. Only exactly
   equal scores tie. Round scores explicitly if coarser ties are intended.
+  With case weights, each pair has the product of its two weights.
+  Zero mass is ignored. Both classes need positive mass or the result is
+  \code{NA_real_} with a warning. See \code{\link{gini}} for binary Gini
+  and Somers' D of score given outcome.
 }
 \examples{
 data(hanleyMcNeil1982)

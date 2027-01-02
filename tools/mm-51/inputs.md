@@ -36,6 +36,11 @@ positive and negative likelihood ratios 4/3 and 2/3, and diagnostic odds 2.
 The nine additional exports bring the audit to 34 exports, 57 registered
 methods and 34 extra cases. Historical evidence uses its original fixtures.
 
+## Ranking fixtures
+
+For `somers_d()`, the event of weight 3 outranks a non-event of weight 2
+and loses to one of weight 1. The signed pair difference is (6 − 3) / 9.
+
 ## Historical inputs and decision rules
 
 | Row IDs | Executable inputs and independent expectations |

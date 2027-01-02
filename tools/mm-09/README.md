@@ -82,8 +82,8 @@ The [CI audit](verify.R) checks `boundary`, `article_a` and `article_b`
 from the [fixtures](../mm-02/fixtures.json). The two article examples both
 rank perfectly, while the Brier scores are 0.225 and 0.025. It compares
 all 46 supported fitted methods with the corresponding vector call.
-The five fitted Gini comparisons establish extraction parity only. The other
-41 also have direct formula checks. The audit verifies that `ce.lm` and
+[MM-13](../mm-13/README.md) adds independent signed pair checks for the
+five fitted Gini methods. All 46 now have direct formula checks. The audit verifies that `ce.lm` and
 13 unregistered combinations give explicit errors. See the [per-method results](comparisons.txt)
 and [historical inventory](../mm-01/README.md).
 
@@ -112,6 +112,5 @@ names returned by the tree prediction API. The fourth rejects unsupported
 mixed-model families. A separate Gamma mixed-model probe checked this
 rejection outside the coverage run.
 
-The last command still exits with status 1 for the two tied Gini cases
-under MM-13. Independent review, downstream compatibility checks and
+The two tied Gini cases failed on the MM-09 build and pass with MM-13. Independent review, downstream compatibility checks and
 release approval remain pending.

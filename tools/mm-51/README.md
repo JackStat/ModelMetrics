@@ -37,9 +37,16 @@ for the other known input and result changes.
 After MM-09, the [tree cases](inputs.md#tree-fixtures-after-mm-09) use
 classification probabilities for binary metrics and add four checks that
 regression trees are rejected. MM-19 adds [nine threshold diagnostics](inputs.md#threshold-diagnostics-after-mm-19)
-to the 116-case rehearsal. The current audit covers 125 cases. Follow the
+to the 116-case rehearsal. The [ranking fixtures](inputs.md#ranking-fixtures)
+bring the current audit to 126 cases. Follow the
 [reproduction instructions](reproduce.md) to repeat either earlier
 112-case rehearsal with its original fixtures.
+
+The CI review job runs the installed-package audit with `--check-cases`.
+Missing examples or help topics, numerical differences, unexpected warnings
+and unexpected errors fail the job. Signature changes still appear in
+`HOLD` for independent review. A passing development check does not
+approve a release.
 
 ## Integration rehearsal on 1 January 2027
 

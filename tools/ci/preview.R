@@ -48,3 +48,13 @@ for (name in c("auc", "brier", "ce", "gini", "logLoss", "mae", "mse", "msle", "r
 example <- xml2::xml_text(xml2::xml_find_all(methods, "//pre"))
 stopifnot(any(grepl("[1] 0.1875", example, fixed = TRUE)))
 cat("Rendered fitted model table, ten help links and Brier example 0.1875\n")
+
+rows <- system2("node", "tools/mm-13/lab.js", stdout = TRUE)
+stopifnot(is.null(attr(rows, "status")), length(rows) == 6L)
+for (row in rows) {
+  lab <- jsonlite::fromJSON(row)
+  shown <- if (is.null(lab$value)) NA_real_ else lab$value
+  observed <- suppressWarnings(ModelMetrics::gini(lab$y, lab$p / 100))
+  stopifnot(isTRUE(all.equal(shown, observed, tolerance = 1e-12)))
+}
+cat("Verified six Gini lab examples and complete tie blocks against the installed package.\n")

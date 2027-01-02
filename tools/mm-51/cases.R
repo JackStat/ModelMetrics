@@ -60,6 +60,11 @@ probs <- rbind(c(.7, .2, .1), c(.2, .6, .2), c(.1, .2, .7),
 colnames(probs) <- levels(classes)
 one_vs_all <- vapply(levels(classes), function(z) pair_auc(classes == z, probs[, z]), 0)
 vector_case <- function(metric) {
+  if (metric == "somers_d") {
+    # The event of weight 3 beats mass 2 and loses to mass 1.
+    return(case("six winning and three losing pairs",
+                list(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1)), (6 - 3) / 9))
+  }
   if (metric %in% names(cells)) {
     args <- list(y, p, cutoff = .5)
     if (metric == "fScore") args$beta <- 2

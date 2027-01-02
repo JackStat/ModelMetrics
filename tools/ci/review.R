@@ -2,21 +2,6 @@
 lib <- normalizePath("artifacts/library", mustWork = TRUE)
 library(ModelMetrics, lib.loc = lib, warn.conflicts = FALSE)
 
-# Distinguish known discrepancies from unexpected changes. Move repaired cases
-# into the ordinary suite with only the correct expectation as each fix lands.
-check <- function(name, value, legacy, target) {
-  matches <- function(x) isTRUE(all.equal(value, x, tolerance = 1e-12, check.attributes = FALSE))
-  status <- if (matches(target)) "matches" else if (matches(legacy)) "known" else "unexpected"
-  cat(sprintf("%-25s %-11s observed %.12g   target %.12g\n", name, status, value, target))
-  if (status == "unexpected") stop("Review changed behavior for ", name)
-}
-
-# The cutoff cases now have mandatory expectations in test-decisions.R.
-check("Gini ties", gini(c(0, 0, 1, 1), rep(.5, 4)), -1, 0)
-check("Gini reversed ties", gini(c(1, 1, 0, 0), rep(.5, 4)), 1, 0)
-# Input, weight, Poisson and column-order regressions are required to pass
-# in tests/testthat/test-inputs.R, with no legacy fallback.
-
 # Fitted CE now requires the corrected result or a model-specific rejection.
 check_rejection <- function(name, value, pattern) {
   if (is.list(value) && is.character(value$error) && length(value$error) == 1L &&

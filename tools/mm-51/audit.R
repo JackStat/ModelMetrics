@@ -1,4 +1,4 @@
-# ARGS: private installation library, evidence output directory.
+# ARGS: private installation library, evidence output directory, optional --check-cases.
 args <- commandArgs(TRUE)
 lib <- normalizePath(args[1], mustWork = TRUE)
 out <- normalizePath(args[2], mustWork = TRUE)
@@ -102,7 +102,7 @@ changed <- is.na(signatures$baseline) | is.na(signatures$observed) |
   signatures$baseline != signatures$observed
 save_table(signatures, "signatures.tsv")
 # Keep the evidence portable. Do not include library paths or host identifiers.
-deps <- sort(unique(c("ModelMetrics", "testthat", "Rcpp", "data.table", "gbm", "lme4",
+deps <- sort(unique(c("ModelMetrics", "testthat", "Rcpp", "gbm", "lme4",
                       "randomForest", "rpart", loadedNamespaces())))
 inventory <- do.call(rbind, lapply(deps, function(p) {
   desc <- packageDescription(p)
@@ -123,3 +123,6 @@ cat(summary, sep = "\n")
 if (any(bad) || any(changed)) {
   writeLines(c(results$id[bad], signatures$interface[changed]), file.path(out, "HOLD"))
 }
+# Interface changes still require release review, even when all cases pass.
+if ("--check-cases" %in% args && any(bad))
+  stop("MM-51 cases require review: ", paste(results$id[bad], collapse = ", "))

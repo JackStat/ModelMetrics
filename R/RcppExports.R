@@ -17,15 +17,15 @@ residual_means_ <- function(actual, predicted, weights, keep, total, absolute, s
     .Call('_ModelMetrics_residual_means_', PACKAGE = 'ModelMetrics', actual, predicted, weights, keep, total, absolute, squared, logarithmic)
 }
 
-gini_ <- function(actual) {
-    .Call('_ModelMetrics_gini_', PACKAGE = 'ModelMetrics', actual)
-}
-
 observed_probabilities_ <- function(column, predicted) {
     .Call('_ModelMetrics_observed_probabilities_', PACKAGE = 'ModelMetrics', column, predicted)
 }
 
 threshold_counts_ <- function(truth, score, weight, groups, cutoff, inclusive, keep_blocks) {
     .Call('_ModelMetrics_threshold_counts_', PACKAGE = 'ModelMetrics', truth, score, weight, groups, cutoff, inclusive, keep_blocks)
+}
+
+weighted_auc_ <- function(actual, predicted, weights) {
+    .Call('_ModelMetrics_weighted_auc_', PACKAGE = 'ModelMetrics', actual, predicted, weights)
 }
 

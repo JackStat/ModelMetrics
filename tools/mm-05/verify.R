@@ -3,7 +3,7 @@ lib <- normalizePath("artifacts/library", mustWork = TRUE)
 ns <- loadNamespace("ModelMetrics", lib.loc = lib)
 stopifnot(normalizePath(getNamespaceInfo(ns, "path")) == file.path(lib, "ModelMetrics"))
 baseline <- jsonlite::read_json("tools/mm-01/evidence/github-1.2.3/api.json")
-stopifnot(setequal(names(baseline$exports), getNamespaceExports(ns)))
+stopifnot(setequal(c(names(baseline$exports), "somers_d"), getNamespaceExports(ns)))
 registered <- getNamespaceInfo(ns, "S3methods")
 stopifnot(all(names(baseline$s3) %in% registered[, 3]))
 for (name in c(names(baseline$exports), names(baseline$s3))) {
@@ -16,7 +16,7 @@ for (name in c(names(baseline$exports), names(baseline$s3))) {
   if (length(now) > length(old) && !"..." %in% names(old))
     stopifnot(names(now)[length(old) + 1L] == "...")
 }
-cat(length(baseline$exports), "exports and", length(baseline$s3),
+cat(length(baseline$exports), "original exports and", length(baseline$s3),
     "existing S3 methods retained their positional arguments and defaults.\n")
 
 # Use complete.cases and direct decisions independently of the package mask.

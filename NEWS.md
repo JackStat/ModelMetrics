@@ -11,10 +11,15 @@
   enabled. Recompute rankings that varied across runs or relied on
   rounded scores. Round scores explicitly before evaluation if that
   is the intended rule.
-* `gini()` now uses ordered event positions without a shared prefix sum.
-  Tied scores still retain input order. For tie-neutral binary Gini use
-  `2 * auc(y, score) - 1`. The package no longer imports
-  data.table.
+* **Recompute binary Gini when event and non-event scores tie.** Earlier
+  versions broke ties by row order. Four identical scores with labels
+  `c(0, 0, 1, 1)` gave -1 and reversing the rows gave 1. Both now give 0.
+  For binary outcomes, `gini()` and the new vector function `somers_d()`
+  equal `2 * auc(y, score) - 1`. Somers' D measures score given outcome.
+  Both vector calls accept named `weights`, `direction` and `sorted` options.
+  Weighted AUC uses compensated sums over exact ties and rescales each
+  class to keep pair products in range.
+* The package no longer imports data.table.
 * Fitted classification forests now accept named outcomes with an unnamed
   predictor matrix. When both sides have row names, their order must agree.
 

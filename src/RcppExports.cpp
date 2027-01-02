@@ -72,16 +72,6 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// gini_
-double gini_(Rcpp::NumericVector actual);
-RcppExport SEXP _ModelMetrics_gini_(SEXP actualSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type actual(actualSEXP);
-    rcpp_result_gen = Rcpp::wrap(gini_(actual));
-    return rcpp_result_gen;
-END_RCPP
-}
 // observed_probabilities_
 Rcpp::NumericVector observed_probabilities_(Rcpp::NumericVector column, SEXP predicted);
 RcppExport SEXP _ModelMetrics_observed_probabilities_(SEXP columnSEXP, SEXP predictedSEXP) {
@@ -109,15 +99,27 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// weighted_auc_
+double weighted_auc_(SEXP actual, SEXP predicted, SEXP weights);
+RcppExport SEXP _ModelMetrics_weighted_auc_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    rcpp_result_gen = Rcpp::wrap(weighted_auc_(actual, predicted, weights));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_auc_", (DL_FUNC) &_ModelMetrics_auc_, 2},
     {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 10},
     {"_ModelMetrics_log_loss_", (DL_FUNC) &_ModelMetrics_log_loss_, 6},
     {"_ModelMetrics_residual_means_", (DL_FUNC) &_ModelMetrics_residual_means_, 8},
-    {"_ModelMetrics_gini_", (DL_FUNC) &_ModelMetrics_gini_, 1},
     {"_ModelMetrics_observed_probabilities_", (DL_FUNC) &_ModelMetrics_observed_probabilities_, 2},
     {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 7},
+    {"_ModelMetrics_weighted_auc_", (DL_FUNC) &_ModelMetrics_weighted_auc_, 3},
     {NULL, NULL, 0}
 };
 
