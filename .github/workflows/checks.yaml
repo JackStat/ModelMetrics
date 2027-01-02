@@ -52,6 +52,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: make -f tools/ci/Makefile native
+      - name: Run native tests with address and undefined behavior sanitizers
+        run: make -f tools/ci/Makefile sanitize CXX=clang++
 
   review:
     name: Coverage and pkgdown preview
@@ -79,6 +81,10 @@ jobs:
       - run: Rscript --vanilla tools/ci/build.R
       - name: Compare known discrepancies with independent expectations
         run: sh tools/ci/review.sh
+      - name: Verify serial results in an OpenMP-enabled diagnostic build
+        run: |
+          sh tools/mm-10/openmp.sh
+          cp artifacts/mm-10/openmp-*.txt artifacts/review/
       - uses: actions/upload-artifact@v7
         if: always()
         with:

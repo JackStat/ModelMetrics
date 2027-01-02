@@ -1,5 +1,14 @@
 # ModelMetrics (development version)
 
+* Unweighted `auc()` and each class in `mauc()` use one serial ordering
+  at every input length. Exact ties receive half credit. Adjacent scores
+  stay distinct even if data.table numeric rounding is enabled. Recompute
+  rankings that varied across runs or relied on rounded scores. Round
+  scores explicitly before evaluation if that is the intended rule.
+* `gini()` now uses ordered event positions without a shared prefix sum.
+  Tied scores still retain input order. For tie-neutral binary Gini use
+  `2 * auc(y, score) - 1`. Public signatures are unchanged. The package
+  no longer imports data.table.
 * Fitted metrics now share the retained outcomes and response-scale predictions
   described in `?fitted_metrics`. Recompute reports that used boosted log odds,
   unnamed class positions, misaligned rows or classification trees. Forests use

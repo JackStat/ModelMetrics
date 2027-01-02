@@ -1,27 +1,9 @@
 #include <Rcpp.h>
-using namespace Rcpp;
+#include <climits>
+#include "core/ranking.hpp"
 
-// Assumes that actual is sorted by predicted values
-// [[Rcpp::export]]
-double gini_(NumericVector actual) {
-
-  double n = actual.size();
-
-  double pop_delta = 1/n;
-  double total_loss = sum(actual);
-  NumericVector accum_loss = actual/total_loss;
-
-  Rcpp::NumericVector giniVector = Rcpp::no_init_vector(n);
-
-  #pragma omp parallel for
-  for(int i = 0; i < (int) n; ++i) {
-    if(i == 0){
-      giniVector[i] = (accum_loss[i] - pop_delta);
-    } else {
-      giniVector[i] = giniVector[i-1] + (accum_loss[i] - pop_delta);
-    }
-  }
-  double gini = sum(giniVector)/n;
-  return gini;
-
+// [[Rcpp::export(rng = false)]]
+double gini_(Rcpp::NumericVector actual) {
+    if (actual.size() > INT_MAX) Rcpp::stop("Too many Gini observations");
+    return modelmetrics::ordered_gini(actual.begin(), static_cast<int>(actual.size()));
 }

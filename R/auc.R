@@ -17,6 +17,8 @@
 #' @details The empirical AUC counts a tie as half a win. See
 #'   \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
 #'   \code{\link{robin2011}} for two published score distributions.
+#'   Unweighted AUC uses a serial sort at every sample size. Only exactly
+#'   equal scores tie. Round scores explicitly if coarser ties are intended.
 #' @return The fraction of event and non-event pairs ranked correctly, including half credit for ties.
 #' @examples
 #' data(hanleyMcNeil1982)
@@ -39,7 +41,6 @@ auc <- function(...){
   UseMethod("auc")
 }
 
-#' @importFrom data.table frankv
 #' @rdname auc
 #' @export
 auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
@@ -54,7 +55,8 @@ auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
                       weights = weights, na_rm = na_rm)
   if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
   x <- if (direction == "lower") -d$predicted else d$predicted
-  if (!is.null(weights)) {
+  # Equal retained weights cancel from both sides of every pair.
+  if (!is.null(weights) && !all(d$weights == d$weights[1L])) {
     # Normalize each class separately to avoid overflowing pair products.
     o <- order(x)
     ordered <- x[o]
@@ -65,8 +67,7 @@ auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
                    block, reorder = FALSE)
     return(sum(mass[, 1L] * (cumsum(mass[, 2L]) - mass[, 2L] / 2)))
   }
-  # frankv may strip names by reference, including from fitted objects.
-  auc3_(d$actual, x, frankv(unname(x)))
+  auc_(d$actual, x)
 }
 
 #' @rdname auc

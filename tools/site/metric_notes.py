@@ -93,7 +93,8 @@ def compile_notes(groups):
                 sections["formula"] += counts()
             files = FILES.get(metric, ("R/ModelMetrics.R", "R/decisions.R", "src/bridge.cpp", "src/core/counts.hpp"))
             links = " · ".join(f'<a href="{SOURCE}{path}">{path}</a>' for path in files)
-            sections["computation"] += f'<p class="mm-source">R package source · {links}</p>'
+            label = "Earlier ranking implementation" if metric in ("auc", "gini", "mauc") else "R package source"
+            sections["computation"] += f'<p class="mm-source">{label} · {links}</p>'
             if metric == "auc":
                 sections["computation"] += '<p><a href="../articles/performance.html#auc-benchmarks">Compare 1.x and prototype AUC timings</a> for three sample sizes and four score distributions.</p>'
             else:
