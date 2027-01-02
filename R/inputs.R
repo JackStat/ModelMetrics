@@ -107,7 +107,43 @@
   if (length(substitute(list(...))) > 1L) stop("unused metric argument")
 }
 
-# Resolve all columns before omission so a missing row cannot change class order.
+# Build the class map before omission. A missing row must never renumber a
+# class or allow an unknown label to reach the scoring code.
+.class_map <- function(actual, columns, size, classes) {
+  if (is.null(classes)) {
+    if (is.null(columns)) stop("Supply class column names or an explicit classes order")
+    classes <- if (is.factor(actual)) levels(actual) else as.character(sort(unique(actual)))
+  } else {
+    if (!.label_vector(classes) || anyNA(classes) || any(is.infinite(classes)))
+      stop("Invalid classes")
+    if (is.null(columns)) columns <- as.character(classes)
+  }
+  labels <- as.character(classes)
+  if (length(columns) != size || anyNA(columns) || any(!nzchar(columns)) ||
+      anyDuplicated(columns) || anyDuplicated(labels))
+    stop("Supply one unique, nonempty class name per prediction column")
+  if (!setequal(columns, labels) || (is.factor(actual) && !setequal(levels(actual), labels)))
+    stop("Prediction columns must match the full class vocabulary, including unused levels")
+
+  if (.plain_numeric(actual)) {
+    # Converting every outcome to text can round a different double into a
+    # declared class. Decode the small vocabulary and match numeric values.
+    keys <- classes
+    if (!.plain_numeric(keys)) {
+      decimal <- sub(getOption("OutDec"), ".", labels, fixed = TRUE)
+      keys <- suppressWarnings(as.numeric(decimal))
+      # Preserve literal labels such as "01" and "1" as distinct classes.
+      keys[!is.finite(keys) | as.character(keys) != labels] <- NA_real_
+    }
+    index <- match(actual, keys)
+  } else {
+    index <- match(as.character(actual), labels)
+  }
+  index[is.na(actual)] <- NA_integer_
+  if (any(is.na(index) & !is.na(actual))) stop("Unknown class in actual")
+  list(index = index, columns = match(labels, columns), labels = labels)
+}
+
 .class_inputs <- function(actual, predicted, classes, na_rm, probability) {
   if (!.label_vector(actual) || any(is.infinite(actual)))
     stop("actual must contain finite class labels")
@@ -119,22 +155,7 @@
   if (!is.matrix(predicted) || is.object(predicted) || !is.numeric(predicted) ||
       nrow(predicted) != length(actual) || ncol(predicted) < 2L)
     stop("Expected a numeric matrix with one row per outcome and at least two columns")
-  columns <- colnames(predicted)
-  if (!is.null(classes)) {
-    if (!.label_vector(classes) || anyNA(classes) || any(is.infinite(classes)))
-      stop("Invalid classes")
-    classes <- as.character(classes)
-    if (is.null(columns)) columns <- classes
-  } else {
-    classes <- if (is.factor(actual)) levels(actual) else as.character(sort(unique(actual)))
-  }
-  if (is.null(columns) || length(columns) != ncol(predicted) || anyNA(columns) ||
-      any(!nzchar(columns)) || anyDuplicated(columns) || anyDuplicated(classes) ||
-      !setequal(columns, classes) || (is.factor(actual) && !setequal(levels(actual), classes)))
-    stop("Supply unique class column names or classes matching the full vocabulary")
-  index <- match(as.character(actual), classes)
-  index[is.na(actual)] <- NA_integer_  # as.character(NaN) is the string "NaN".
-  if (any(is.na(index) & !is.na(actual))) stop("Unknown class in actual")
+  map <- .class_map(actual, colnames(predicted), ncol(predicted), classes)
   if (any(is.infinite(predicted))) stop("predicted must be finite")
   if (probability) {
     if (any(predicted < 0 | predicted > 1, na.rm = TRUE))
@@ -145,6 +166,7 @@
   missing <- rowSums(is.na(predicted)) > 0
   marker <- rep.int(0L, nrow(predicted))
   marker[missing] <- NA_integer_
-  d <- .metric_inputs(index, marker, "regression", na_rm = na_rm)
-  list(actual = index[d$keep], predicted = predicted[d$keep, match(classes, columns), drop = FALSE])
+  d <- .metric_inputs(map$index, marker, "regression", na_rm = na_rm)
+  list(actual = map$index[d$keep], classes = map$labels,
+       predicted = predicted[d$keep, map$columns, drop = FALSE])
 }

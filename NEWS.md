@@ -25,9 +25,12 @@
   Missing values now raise an error unless you specify `na_rm = TRUE`.
   Binary factors use their second level by default. Specify `event` for
   other encodings such as 1/2. Direct `ce()` compares factor labels.
-* Supply class names on multiclass prediction columns or specify `classes`
-  for unnamed matrices. Probability losses reject invalid probabilities.
-  Poisson loss now accepts nonnegative means above one.
+* `mauc()` and `mlogLoss()` match labels to named columns. Recompute older
+  results if column order differed from label order. For unnamed predictions,
+  supply `classes` in column order. Include unused factor levels. Numeric
+  labels match exactly. Use character codes to preserve printed distinctions.
+  An absent class makes its AUC and the macro mean undefined. Other AUCs
+  and the log loss remain available.
 * Vector `auc()` and `brier()` now use supplied case weights. Vector `auc()`
   also accepts `direction = "lower"` when smaller scores indicate the event.
 * Recalculate classification errors obtained with `ce(fit)` in CRAN
