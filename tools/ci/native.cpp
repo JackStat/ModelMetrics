@@ -15,6 +15,7 @@
 #include "core/weighted_auc.hpp"
 #include "core/workers.hpp"
 #include <atomic>
+#include <chrono>
 #include <limits>
 #include <numeric>
 #include <random>
@@ -626,6 +627,25 @@ TEST_CASE("the first exception reaches the caller after every worker ends", "[wo
         CHECK_THROWS_WITH(run_tasks(1000, workers, task), "bad group");
         CHECK(running == 0);
         CHECK(done < 1000);
+    }
+}
+
+TEST_CASE("workers take no new tasks after an error", "[workers]") {
+    // The other tasks wait for the error and then take a while, so a worker
+    // that carried on would need a second for the rest.
+    for (int workers : {2, 4}) {
+        std::atomic<bool> failed(false);
+        std::atomic<int> done(0);
+        CHECK_THROWS_WITH(modelmetrics::run_tasks(1000, workers, [&](int i, bool) {
+            if (i == 0) {
+                failed = true;
+                throw std::invalid_argument("bad group");
+            }
+            while (!failed) std::this_thread::yield();
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            ++done;
+        }), "bad group");
+        CHECK(done < 500);
     }
 }
 
