@@ -3,13 +3,13 @@ title: "Auditing a binary trial endpoint"
 output: rmarkdown::html_document
 ---
 
-A study programmer reports that a response model got every prediction wrong. The reviewer can see several high response probabilities next to observed responses. What would reconcile those two findings?
+A study programmer reports that a response model got every prediction wrong. The reviewer can see high predicted probabilities next to patients who did respond, so the report can’t be right. This article tracks down the cause.
 
-This example uses 12 invented records and a fictional week-12 response flag. The task is to reproduce a prediction metric. It cannot establish a treatment effect, support a clinical decision or validate software for a regulated use.
+The 12 records and the week-12 response flag are made up. The example is about reproducing a metric. It says nothing about a treatment effect, and it isn’t validation for regulated use.
 
 ## Define the analysis set
 
-Take one row per participant in a held-out set. A value of 1 means the participant met the example response definition at week 12. A value of 0 means the participant did not. The probability is for response. The exercise uses a fixed rule of strictly greater than 0.50. It was chosen to expose an equality case.
+The data have one row per participant in a held-out set. A value of 1 means the participant met the response definition at week 12, and 0 means they didn’t. The prediction is the probability of response. Anything strictly above 0.50 counts as a predicted response. One participant sits exactly on 0.50, which will matter later.
 
 ```{r}
 d <- data.frame(
@@ -22,11 +22,11 @@ stopifnot(!anyDuplicated(d$id), !anyNA(d),
           all(d$y %in% 0:1), all(d$p >= 0 & d$p <= 1))
 ```
 
-Here every record has a known endpoint. In an actual analysis, document the population, visit window, data cutoff, handling of missing outcomes and prediction time before building this table. A missing response should never silently become a zero. If the two inputs arrive separately, match by participant and visit, and reconcile unmatched keys.
+Every record here has a known outcome. In a real analysis you would first document the population, visit window, data cutoff, treatment of missing outcomes and time of prediction. Don’t let a missing response turn into a zero. If outcomes and predictions come from different files, match them by participant and visit, and follow up on any that don’t match.
 
-## Locate the disagreement
+## Find the disagreement
 
-The vector method of `ce()` counts unequal values. None of the twelve probabilities is exactly zero or one. Comparing those probabilities directly with binary labels produces twelve mismatches. Turn each probability into a decision first.
+With two vectors, `ce()` counts the positions where the values differ. None of the twelve probabilities is exactly 0 or 1, so comparing them with the 0/1 outcomes gives twelve mismatches. That is where "every prediction wrong" came from. The probabilities have to be turned into decisions first.
 
 ```{r}
 d$decision <- as.integer(d$p > .50)
@@ -37,13 +37,13 @@ c(raw_mismatches = sum(d$y != d$p),
   error_rate = ModelMetrics::ce(d$y, d$decision))
 ```
 
-S02 is a false positive. S04 and S12 are false negatives. S04 has a probability of exactly 0.50. Including equality would change its classification and reduce the error count to two. Keep the specified rule even if another produces a more attractive result.
+S02 is a false positive, and S04 and S12 are false negatives. S04 has a probability of exactly 0.50. If ties counted as responses, it would be classified correctly and there would be two errors instead of three. The rule was fixed in advance, so the count stays at three.
 
 <div class="demo" data-demo="trial"></div>
 
-## Reconcile independent counts
+## Check the counts independently
 
-Construct the table independently in base R. Set both factor levels explicitly so an empty cell cannot disappear. ModelMetrics uses predicted rows and observed columns.
+It’s worth building the same table in base R. Setting both factor levels explicitly means an empty cell still appears in the table. ModelMetrics puts predictions in rows and observed classes in columns.
 
 ```{r}
 as01 <- function(x) factor(x, levels = 0:1)
@@ -56,11 +56,11 @@ stopifnot(all(mm == manual),
 manual
 ```
 
-Four of six responders were identified. Five of six non-responders were correctly classified. The overall error of 25% hides that difference. For a review, retain both denominators, the full count table and the rule used to derive decisions.
+The model identified four of the six responders and five of the six non-responders. The overall error rate of 25% doesn’t show that the two groups did differently. For a review, keep both denominators, the full table and the rule that produced the decisions.
 
-## Check a fitted model separately
+## Check the fitted-model method
 
-A small implementation check can isolate the fitted-model path from the trial example. In these eight artificial rows, the two fitted group probabilities are 0.25 and 0.75. Hand-counting gives one error in each group.
+`ce()` can also take a fitted model. To test that separately, this small example has eight rows in two groups, with fitted probabilities of 0.25 and 0.75. Counting by hand gives one error in each group.
 
 ```{r}
 probe <- data.frame(x = rep(0:1, each = 4),
@@ -75,13 +75,13 @@ stopifnot(all(checks == .25))
 checks
 ```
 
-CRAN 1.2.2.2 returned 1 for this fitted call because it compared labels with continuous probabilities. The development version applies a strict 0.5 cutoff and returns 0.25, matching the explicit decisions. It also uses the event probability for supported binary classification trees. Recalculate affected reports from the original predictions. For held-out rows, select the named event column from `predict(tree, newdata, type = "prob")` and apply the specified rule.
+CRAN 1.2.2.2 returns 1 for `ce(fit)` here because it makes the same mistake, comparing 0/1 outcomes with probabilities. The development version applies a cutoff of 0.5 and returns 0.25. It also handles classification trees this way. If you have reports that used `ce(fit)`, recalculate them from the original predictions. To score new data with a tree, take the event’s column from `predict(tree, newdata, type = "prob")` and apply your rule to that.
 
-This eight-row fit is a software check using its training rows. It estimates no out-of-sample performance.
+These eight rows were used to fit the model, so 0.25 tells you the code works. It doesn’t tell you how the model would do on new patients.
 
-## Leave a reproducible record
+## Keep a record
 
-Keep the approved input snapshot identifier, model version, endpoint mapping, decision rule, R session, and the independently calculated counts together. Review discrepancies before sharing aggregate results. Reproduce issues for maintainers with synthetic records.
+Keep the identifier of the input data, the model version, the endpoint definition, the decision rule, the R session details and the independent counts together. If you need to report a problem to the package maintainers, make up data that reproduces it.
 
 ```{r}
 list(package = as.character(packageVersion("ModelMetrics")),

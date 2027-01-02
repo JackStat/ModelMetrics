@@ -3,11 +3,11 @@ title: "Choosing a metric for your predictions"
 output: rmarkdown::html_document
 ---
 
-Start with the question the prediction needs to answer. Ranking a queue, forecasting a probability and making a yes/no decision can all use the same model. Each asks a different question of its output.
+The right metric depends on how you will use the predictions. You might rank cases for review, report a probability, or turn a score into a yes or no decision. This guide fits one small model and looks at it in all three ways.
 
-## Score unseen rows
+## Score rows the model hasn’t seen
 
-Install the released package once with `install.packages("ModelMetrics")`. Use the included `testDF` data to fit a logistic regression on 80 rows. Keep every fifth row out of training. In a real project, split by time, person or site when observations are related.
+Install the package with `install.packages("ModelMetrics")` if you don’t have it. The code below fits a logistic regression to 80 rows of the included `testDF` data and keeps every fifth row for testing. With real data, if rows are related (several visits by the same person, for example), split by person, site or time so that related rows stay together.
 
 ```{r}
 data(testDF, package = "ModelMetrics")
@@ -20,9 +20,9 @@ stopifnot(length(y) == length(p), !anyNA(y), all(is.finite(p)),
           all(y %in% 0:1), all(p >= 0 & p <= 1))
 ```
 
-Here 1 is the event. With a factor, make the mapping explicit, for example `as.integer(outcome == "yes")`. With a probability matrix, select the column named for that same event. Check the observation IDs before reducing the data to vectors.
+Here 1 is the event. If your outcome is a factor, convert it explicitly, for example with `as.integer(outcome == "yes")`. If your model returns a matrix of probabilities, take the column for the same event. Make sure the outcomes and predictions are in the same row order before you drop any ID columns.
 
-## Ask three different questions
+## Ranking, probabilities and decisions
 
 ```{r}
 z <- as.integer(p > .5)
@@ -32,9 +32,9 @@ c(auc = ModelMetrics::auc(y, p),
 ModelMetrics::confusionMatrix(y, z)
 ```
 
-The held-out set has 12 events and 8 non-events. The model orders 93 of the 96 possible event versus non-event pairs correctly. Its Brier score is about 0.0563. The decision rule makes one false positive and misses no events. These 20 rows illustrate the calculation. A deployment choice needs a larger, representative evaluation.
+The test set has 12 events and 8 non-events, which makes 96 pairs. The model puts the event first in 93 of them, so the AUC is about 0.969. The Brier score is about 0.0563. With a cutoff of 0.5, the model makes one false positive and misses no events. Twenty rows are enough to show the calculations but far too few to decide whether to use a model.
 
-## Why perfect ranking can miss every event
+## Perfect ranking, no events found
 
 ```{r}
 y <- c(0, 0, 1, 1)
@@ -48,19 +48,23 @@ evaluate <- function(p) {
 rbind(A = evaluate(a), B = evaluate(b))
 ```
 
-Both models give every event a higher score than every non-event. Only B puts events above 0.50. Its squared probability errors are also smaller. Four observations cannot establish calibration, but they explain why a single number is rarely enough.
+Both models score every event above every non-event, so both have an AUC of 1. Model A never gives a probability above 0.50, though, so it finds no events at that cutoff. Model B finds both, and its probabilities are closer to the outcomes. This is why it helps to look at more than one metric.
 
-## Choose the input first
+## What to pass to each function
 
-| Question | Pass to the function | Start with |
+| Question | Input | Functions |
 |:---|:---|:---|
-| Which rows rank highest? | Event scores | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` |
-| Are the probabilities useful? | Probabilities from 0 to 1 | `brier()`, `logLoss()` |
-| Which decisions failed? | Final 0/1 labels | `ce()`, `confusionMatrix()` |
-| How reliable are alerts? | Scores and cutoff | `ppv()`, `recall()` |
-| Which of several classes? | Named class probabilities | `mauc()`, `mlogLoss()` |
-| How far off is a forecast? | Numeric forecasts | `mae()`, `rmse()` |
+| Are events ranked above non-events? | Scores | `auc()`, `gini()`, `somers_d()`, `ranking_curves()`, `gains_table()` |
+| Are the probabilities accurate? | Probabilities from 0 to 1 | `brier()`, `logLoss()` |
+| How many decisions were wrong? | 0/1 decisions | `ce()`, `confusionMatrix()` |
+| How good are the alerts at a cutoff? | Scores and a cutoff | `ppv()`, `recall()` |
+| How well are several classes separated? | One named probability column per class | `mauc()`, `mlogLoss()` |
+| How far off are numeric forecasts? | Numeric forecasts | `mae()`, `rmse()` |
 
-## Make the comparison reproducible
+`somers_d()`, `ranking_curves()` and `gains_table()` are new in the development version and aren’t in the CRAN release yet.
 
-Save the evaluation row IDs, positive class, prediction time, missing-data rules and package version. Choose the cutoff on validation data. Use untouched data for the final comparison. When a group has no events, report that count and leave its AUC undefined. Binary decision metrics treat ties as negative by default. Set `inclusive = TRUE` to count a tie as positive. For `ce()`, specify `type = "score"` when passing scores. See [Metrics for fitted models](../reference/fitted_metrics.html) for prediction sources and supported model families.
+## What to record
+
+Write down which rows you evaluated, which class is the event, when the predictions were made, how you handled missing data and which package version you used. Choose a cutoff on validation data and keep the test data for the final comparison. If a group contains no events, report that count and leave its AUC undefined.
+
+In the development version, a score equal to the cutoff counts as negative. Set `inclusive = TRUE` to count it as positive. To pass scores to `ce()`, set `type = "score"`. [Metrics for fitted models](../reference/fitted_metrics.html) lists the models you can pass directly and the predictions each one uses.

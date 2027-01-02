@@ -1,41 +1,45 @@
 #' Classification error
 #'
-#' @description The fraction of incorrect decisions, optionally weighted.
-#'   Two vectors are compared as literal labels by default, including
-#'   multiclass labels. Factors use displayed labels. Supply a prediction
-#'   type explicitly to turn binary scores or probabilities into decisions.
-#' @param actual Numeric, character or factor class labels.
-#' @param predicted Aligned decisions, scores or event probabilities.
-#' @param type For vectors use "label" (default), "score" or "probability".
-#'   Label mode rejects event, cutoff, inclusive and direction options.
-#'   Probabilities and their cutoff must be in [0, 1] with direction "higher".
+#' @description The share of predicted labels that are wrong. By default two
+#'   vectors are compared as labels, with any number of classes. To score binary
+#'   probabilities or scores, set \code{type} and the cutoff is applied for you.
+#' @param actual Observed classes, as numbers, text or a factor. Factors are
+#'   compared by label.
+#' @param predicted Predicted classes, or scores or event probabilities if
+#'   \code{type} is set. Use the same order as \code{actual}.
+#' @param type For vectors, one of "label" (the default), "score" or "probability".
+#'   The event, cutoff, inclusive and direction options can't be used with "label".
+#'   For "probability", predictions and cutoff must be between 0 and 1 and
+#'   direction must be "higher".
 #' @inheritParams confusionMatrix
-#' @param modelObject A supported binary classification fit with retained outcomes.
-#' @param ... Arguments for method dispatch. Fitted methods take only the model.
-#' @seealso \code{\link{fitted_metrics}} for the full support table and prediction sources.
+#' @param modelObject A fitted binary classification model.
+#' @param ... Passed to the method for vectors or for a fitted model. Methods for
+#'   fitted models take no other arguments.
+#' @seealso \code{\link{fitted_metrics}} for every supported model and metric.
 #' @details
-#' Fitted methods predict the event when its probability is strictly greater
-#' than 0.5. A tie predicts the other class. The event is 1, TRUE or the
-#' second factor level. Each retained observation counts once, regardless of
-#' fitting weights. These are training or out-of-bag errors.
+#' Given a fitted model, \code{ce()} predicts the event when its probability is
+#' above 0.5. A probability of exactly 0.5 predicts the other class. The event is
+#' 1, TRUE or the second factor level. Every row counts once, even if the model was
+#' fitted with weights. The result is the error on the training data, or on the
+#' out-of-bag predictions for a random forest.
 #' \itemize{
-#'   \item \code{glm} uses binomial response probabilities and requires
-#'     the model frame and response. Grouped trials are unsupported.
-#'   \item \code{glmerMod} uses binomial probabilities conditional on the
-#'     fitted random effects. Grouped trials are unsupported.
-#'   \item \code{randomForest} uses normalized out-of-bag votes. Every
-#'     retained observation must have votes.
-#'   \item \code{gbm} uses Bernoulli training probabilities at all fitted
-#'     trees. Keep the training data. Offsets and validation splits are
-#'     unsupported.
-#'   \item \code{rpart} uses the event probability from a classification
-#'     tree with retained outcomes. For cost-sensitive decisions, supply
-#'     your own class labels to the two-vector call.
+#'   \item \code{glm} uses the fitted probabilities of a binomial model. The model
+#'     frame must be kept. Grouped trials aren't supported.
+#'   \item \code{glmerMod} uses the fitted probabilities of a binomial model,
+#'     including the random effects. Grouped trials aren't supported.
+#'   \item \code{randomForest} uses the share of out-of-bag votes for the event.
+#'     Every row must have at least one vote.
+#'   \item \code{gbm} uses the training probabilities of a Bernoulli model with all
+#'     of its trees. The training data must be kept. Offsets and validation splits
+#'     aren't supported.
+#'   \item \code{rpart} uses the event probability from a classification tree. If
+#'     the tree was fitted with unequal costs, make the decisions yourself and pass
+#'     them as labels.
 #' }
-#' Linear models, regression trees and multiclass fits have no supported
-#' binary rule here. For a different cutoff or held-out evaluation,
-#' supply aligned vectors and specify the prediction type.
-#' @return A numeric error rate, or NA with a warning for empty or zero-mass inputs.
+#' Linear models, regression trees and models with more than two classes give an
+#' error. To use a different cutoff or new data, pass two vectors and set
+#' \code{type}.
+#' @return A number from 0 to 1, or NA with a warning if there is nothing to score.
 #' @examples
 #' data(millerNicely1955)
 #' with(millerNicely1955, ce(rep(as.integer(spoken), count),

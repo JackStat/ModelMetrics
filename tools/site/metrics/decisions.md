@@ -4,23 +4,23 @@
 
 $$C_{ab}=\sum_{i=1}^{n}\mathbf{1}\{\hat y_i=a,\; y_i=b\}$$
 
-For each row, the indicator contributes 1 to exactly one cell. The row index $a$ is the prediction and the column index $b$ is the observation. Both begin at class 0. A score strictly above the cutoff predicts 1. Equality predicts 0.
+Each row of data adds one to a single cell. The matrix row $a$ is the predicted class and the matrix column $b$ is the actual class, with class 0 first in both. A score above the cutoff predicts 1. A score equal to the cutoff predicts 0.
 
 ## Interpretation
 
-Read **across** a predicted class to see what happened to its members. Read **down** an actual class to see which decisions they received. The diagonal counts correct decisions. The off-diagonal cells keep the two kinds of error separate.
+Read across a row to see what happened to the cases that received the same prediction. Read down a column to see how one actual class was predicted. Correct decisions are on the diagonal, and the two kinds of error are in the other two cells.
 
-> **Reconstruct the decisions.** At 0.60 the starting example flags three rows. Two are events and one is a false alarm. The seven cleared rows contain five non-events and two missed events. That gives 7 correct decisions out of 10.
+> **Example.** At a cutoff of 0.60, the starting data have three positive predictions, of which two are events and one is a false alarm. The other seven rows are five non-events and two missed events. That makes 7 correct decisions out of 10.
 
-Use `use_names = TRUE` to label both axes. Supply `weights` for case masses, `inclusive = TRUE` to count equality as positive, or `direction = "lower"` for scores where smaller values favor the event. The panel uses strict, higher-score decisions.
+Set `use_names = TRUE` to label both axes. You can also supply case `weights`, count ties with the cutoff as positive (`inclusive = TRUE`), or treat low scores as evidence for the event (`direction = "lower"`). The lab on this page uses the defaults.
 
 ## Computation
 
-A single C++ pass validates the inputs and adds each retained row’s weight to one of four cells. All fixed-cutoff rates use the same counts. Compute the matrix once if you need several rates for the same decisions.
+One pass in C++ checks the inputs and adds each row’s weight to one of the four cells. The single-cutoff metrics, such as precision and recall, are calculated from the same four counts. If you need several of them at one cutoff, it is quicker to get the matrix once and work from it.
 
 ## History and sources
 
-In 1955 Miller and Nicely tabulated which spoken consonants listeners heard in place of others. Their tables revealed patterns that a single error percentage would hide. Fawcett’s treatment of ROC analysis shows how binary tables at successive cutoffs produce operating points.
+Miller and Nicely’s 1955 study recorded which consonants listeners mistook for which others. The resulting tables show patterns that one overall error rate would hide. Fawcett’s introduction to ROC analysis shows how the binary table changes as the cutoff moves.
 
 # ce cover esl
 
@@ -28,23 +28,23 @@ In 1955 Miller and Nicely tabulated which spoken consonants listeners heard in p
 
 $$\mathrm{CE}=\frac{1}{n}\sum_{i=1}^{n}\mathbf{1}\{\hat y_i\ne y_i\}$$
 
-Each wrong label costs one and each correct label costs zero. This is the sample mean of **zero–one loss**, or one minus accuracy. With binary decisions, the numerator counts false positives plus false negatives. With several classes, every mismatch still costs one.
+Classification error is the share of labels that are wrong, or one minus accuracy. For two classes, the numerator is the false positives plus the false negatives. It works the same way with more classes, where any mismatch counts as one error. This is also called **zero–one loss**.
 
 ## Interpretation
 
-The fraction lies between 0 and 1. Lower is better. On representative unseen cases it estimates how often the rule will be wrong. If all mistakes cost the same, choosing the most probable class minimizes expected error. For a binary event that means choosing it above probability 0.5, with either decision optimal at equality.
+Lower is better, on a scale from 0 to 1. If all mistakes are equally costly, the rule with the lowest expected error picks the most probable class. With two classes, that means predicting the event when its probability is above 0.5.
 
-> **Check the label rule.** At 0.60 the starting example makes one false alarm and misses two events, so error is 3/10. Always predicting 0 would miss four events, for 4/10. The one fewer error hides a trade between misses and false alarms.
+> **Example.** At a cutoff of 0.60, the starting data have one false alarm and two missed events, so the error is 3/10. Predicting 0 for every row would miss all four events, for an error of 4/10.
 
-`ce()` compares labels by default. Factors are compared by label. Use `type = "probability"` or `type = "score"` to apply a cutoff to predictions. [Supported binary fits](fitted_metrics.html) use a strict 0.5 cutoff. Recalculate fitted results from CRAN 1.2.2.2 and earlier development builds. Empty inputs return `NA` with a warning.
+Called with two vectors, `ce()` compares labels directly, including factor labels. To apply a cutoff to predictions, set `type = "probability"` or `type = "score"`. [Supported binary fits](fitted_metrics.html) use a cutoff of 0.5. If you used `ce(fit)` in CRAN 1.2.2.2 or an earlier development build, recalculate the result. Empty inputs return `NA` with a warning.
 
 ## Computation
 
-In label mode a C++ scan sums the weights of mismatches. In score and probability modes it counts false positives and false negatives. Dividing by the retained weight gives the error rate. Both calculations take linear time.
+When comparing labels, a C++ loop adds up the weights of the rows that don’t match. With a cutoff, it counts false positives and false negatives instead. The total is divided by the weight of all retained rows.
 
 ## History and sources
 
-Misclassification probability is a basic risk in statistical decision theory. Cover and Hart’s 1967 analysis compared nearest-neighbor error with the best attainable Bayes error. That distinction matters here because a measured error rate describes one fitted rule on one sample.
+The probability of misclassification is a standard risk in statistical decision theory. Cover and Hart’s 1967 paper compares the error of the nearest-neighbor rule with the Bayes error, which is the lowest any rule can achieve.
 
 # ppv predictive ir
 
@@ -52,25 +52,25 @@ Misclassification probability is a basic risk in statistical decision theory. Co
 
 $$\mathrm{PPV}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FP}}$$
 
-Precision estimates the conditional probability of an event **given a positive decision**. For event prevalence $\pi$, sensitivity $r$ and specificity $s$, Bayes’ rule gives the same quantity as
+Precision is the share of positive predictions that are correct. Given an event rate $\pi$, sensitivity $r$ and specificity $s$, Bayes’ rule writes the same quantity as
 
 $$\frac{\pi r}{\pi r+(1-\pi)(1-s)}.$$
 
 ## Interpretation
 
-Higher precision means fewer false alarms per review. It can rise while more events go undetected. Pair it with [recall](recall.html), which conditions on actual events.
+Higher precision means less time spent on false alarms. It says nothing about the events the model missed, so read it with [recall](recall.html). Precision also depends on how common the event is.
 
-> **Count the reviews.** The starting queue has two true alerts and one false alarm. Its precision is 2/3. At the same sensitivity of 1/2 and specificity of 5/6, a population with 10% events would have just 25% precision.
+> **Example.** Two of the three cases flagged in the starting data are events, so precision is 2/3. With the same sensitivity (1/2) and specificity (5/6) in a population where 10% of cases are events, precision would be 25%.
 
-With no alerts the denominator is zero. R returns `NA` with a warning. If there are alerts and all are false alarms, precision is zero.
+If nothing is flagged, precision is undefined and R returns `NA` with a warning. If every flagged case is a false alarm, it is zero.
 
 ## Computation
 
-`ppv()` and `precision()` divide the true positive count by the total weight flagged in the shared decision scan. No sorting is required.
+`ppv()` and `precision()` divide the weight of the true positives by the weight of everything flagged, using the counts described under [confusion matrix](confusionMatrix.html). Nothing is sorted.
 
 ## History and sources
 
-Information retrieval calls the fraction of returned documents that are relevant *precision*. Diagnostic testing calls the same conditional proportion *positive predictive value*. Altman and Bland explain why the population event rate changes this number even when the test characteristics stay fixed.
+*Precision* is the information retrieval term for the share of returned documents that are relevant. In diagnostic testing the same quantity is called *positive predictive value*. Altman and Bland explain why it changes with prevalence even when the test itself stays the same.
 
 # npv predictive sensitivity
 
@@ -78,25 +78,25 @@ Information retrieval calls the fraction of returned documents that are relevant
 
 $$\mathrm{NPV}=\frac{\mathrm{TN}}{\mathrm{TN}+\mathrm{FN}}$$
 
-Negative predictive value estimates the probability of a non-event **given a negative decision**. With prevalence $\pi$, sensitivity $r$ and specificity $s$, Bayes’ rule gives
+Negative predictive value is the share of negative predictions that are correct. With event rate $\pi$, sensitivity $r$ and specificity $s$, Bayes’ rule gives
 
 $$\frac{(1-\pi)s}{(1-\pi)s+\pi(1-r)}.$$
 
 ## Interpretation
 
-Higher values mean fewer missed events among the cases cleared. The complement, $1-\mathrm{NPV}$, is the fraction of cleared cases that are actually events. This can be small simply because events are rare. Compare it with the overall event rate and check [recall](recall.html).
+Higher is better. The complement, $1-\mathrm{NPV}$, is the share of cleared cases that turn out to be events. When events are rare, NPV is high even for a model with no skill, so compare it with the overall share of non-events and check [recall](recall.html) too.
 
-> **Look inside the cleared group.** Five of seven cleared rows are true non-events, so NPV is 5/7, about 71.4%. Two of seven are missed events. By contrast, specificity uses all six actual non-events as its denominator.
+> **Example.** Five of the seven cases cleared in the starting data are non-events, so NPV is 5/7, or about 71.4%. Specificity answers a different question. It divides the same five by all six actual non-events.
 
-With at least one negative decision NPV ranges from 0 to 1. When every case is flagged, R returns `NA` with a warning.
+If every case is flagged, NPV is undefined and R returns `NA` with a warning.
 
 ## Computation
 
-`npv()` divides the weight of true negatives by the weight of all negative decisions. The shared scan includes equality in the negative group by default.
+`npv()` divides the weight of the true negatives by the weight of all negative predictions. Scores equal to the cutoff count as negative by default.
 
 ## History and sources
 
-The distinction between predictive values and test characteristics is central to diagnostic testing. Altman and Bland’s paired 1994 papers explain the reversal of conditioning. A reader deciding whether to trust a negative result needs the predictive value, while a reader studying false alarms needs specificity.
+Altman and Bland’s two 1994 notes explain the difference between predictive values and sensitivity or specificity. Predictive values start from the test result. Sensitivity and specificity start from the true condition.
 
 # recall youden sensitivity ir
 
@@ -104,23 +104,23 @@ The distinction between predictive values and test characteristics is central to
 
 $$\mathrm{Recall}=\frac{\mathrm{TP}}{\mathrm{TP}+\mathrm{FN}}$$
 
-Condition on all actual events, then ask how often the rule flags them. The result estimates $P(\hat Y=1\mid Y=1)$. Its complement is the miss rate. For positive decisions defined by $S>c$, recall is the fraction of event scores above $c$.
+Recall is the share of actual events that the model flags. One minus recall is the miss rate. If a case is flagged when its score is above $c$, recall is the fraction of event scores above $c$.
 
 ## Interpretation
 
-Recall ranges from 0 to 1 when there are events. Higher means fewer missed events. Flagging every case guarantees recall of 1 but can overwhelm a review queue. Use [precision](ppv.html) or [specificity](tnr.html) to quantify that cost.
+Higher recall means fewer missed events. You can always get a recall of 1 by flagging everything, so look at [precision](ppv.html) or [specificity](tnr.html) to see what that costs.
 
-> **Lower the threshold.** Initially the rule catches two of four events for 50% recall. Lower the cutoff from 0.60 to 0.42. The event scored 0.43 enters the queue, lifting recall to 75%. The non-event at 0.57 also enters.
+> **Example.** At the starting cutoff of 0.60, two of the four events are flagged, for a recall of 50%. Lowering the cutoff to 0.42 also catches the event scored 0.43 and brings recall to 75%. It flags the non-event at 0.57 as well.
 
-An event exactly at the cutoff is missed by default. With no actual events the ratio is undefined and R returns `NA` with a warning.
+An event with a score equal to the cutoff counts as missed by default. If there are no actual events, recall is undefined and R returns `NA` with a warning.
 
 ## Computation
 
-`recall()`, `sensitivity()` and `tpr()` divide true positives by the total weight of actual positives from the same linear scan.
+`recall()`, `sensitivity()` and `tpr()` are the same calculation. Each divides the weight of the true positives by the weight of all actual events.
 
 ## History and sources
 
-Diagnostic testing calls this rate *sensitivity*. Information retrieval calls it *recall*, the share of all relevant documents found. Youden’s 1950 index combined sensitivity and specificity to evaluate a test, and ROC analysis uses sensitivity as its vertical coordinate.
+Diagnostic testing calls this rate *sensitivity*. In information retrieval, *recall* is the share of relevant documents that were found. Youden’s 1950 index combines it with specificity, and it is the vertical axis of a ROC curve.
 
 # tnr youden sensitivity fawcett
 
@@ -128,20 +128,20 @@ Diagnostic testing calls this rate *sensitivity*. Information retrieval calls it
 
 $$\mathrm{TNR}=\frac{\mathrm{TN}}{\mathrm{TN}+\mathrm{FP}}$$
 
-Specificity estimates $P(\hat Y=0\mid Y=0)$. Restrict the denominator to actual non-events. The complementary fraction, $1-\mathrm{TNR}$, is the false positive rate on the horizontal axis of an ROC curve.
+Specificity is the share of actual non-events that the model leaves alone. One minus specificity is the false positive rate, which is the horizontal axis of a ROC curve.
 
 ## Interpretation
 
-Higher specificity means that a smaller fraction of non-events is disturbed by an alert. The rate ranges from 0 to 1 when non-events exist. It says nothing by itself about how many true events the model catches or how trustworthy a negative decision is.
+Higher specificity means fewer non-events are flagged by mistake. It doesn’t tell you how many events were caught, or how far you can trust a negative prediction. For those, see [recall](recall.html) and [negative predictive value](npv.html).
 
-> **Watch the boundary.** At 0.60 five of six non-events are cleared, for 83.3% specificity. At 0.57 the tied non-event is still cleared. Lower the cutoff to 0.56 and specificity falls to 4/6.
+> **Example.** At a cutoff of 0.60, five of the six non-events are cleared, for a specificity of 83.3%. At 0.57 the non-event scored 0.57 is still cleared, because a tie counts as negative. At 0.56 it is flagged and specificity drops to 4/6.
 
-Like [the confusion matrix](confusionMatrix.html), specificity counts equality as negative by default. Set `inclusive = TRUE` to reproduce the older inclusive positive rule. With no actual negatives R returns `NA` with a warning.
+Set `inclusive = TRUE` to count ties as positive, which is how `tnr()` worked in earlier versions. If there are no actual non-events, R returns `NA` with a warning.
 
 ## Computation
 
-`tnr()` and `specificity()` divide the weight of true negatives by the total weight of actual negatives in the shared decision scan.
+`tnr()` and `specificity()` divide the weight of the true negatives by the weight of all actual non-events.
 
 ## History and sources
 
-Youden’s 1950 index gives sensitivity and specificity equal roles by adding them and subtracting one. In ROC analysis, plotting sensitivity against one minus specificity shows the tradeoff as a cutoff changes. A single specificity value describes just one point on that curve.
+Youden’s 1950 index is sensitivity plus specificity minus one, which gives the two equal importance. Plotting sensitivity against one minus specificity at every cutoff gives a ROC curve, and a single specificity describes one point on it.

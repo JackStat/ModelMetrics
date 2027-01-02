@@ -3,11 +3,11 @@ title: "Altman & Bland (1994) and four ways to read a scan"
 output: rmarkdown::html_document
 ---
 
-Of 258 patients with abnormal pathology, 231 had an abnormal scan. Of 263 patients with an abnormal scan, 231 had abnormal pathology. Those sentences share a numerator. The first asks about sensitivity and the second asks about positive predictive value.
+Of 258 patients with abnormal pathology, 231 had an abnormal scan. Of 263 patients with an abnormal scan, 231 had abnormal pathology. The two sentences sound alike, but the first describes the sensitivity of the scan and the second its positive predictive value.
 
 ## Recover the original table
 
-Altman and Bland used [344 liver scans](../reference/altmanBland1994.html) in two short statistics notes. The reference diagnosis is coded as `actual` and the scan as `predicted`. Both use 1 for abnormal. ModelMetrics puts scan results in rows and reference diagnoses in columns, with normal first.
+Altman and Bland used [344 liver scans](../reference/altmanBland1994.html) as the example in two short statistics notes. In the dataset, `actual` is the pathology result and `predicted` is the scan, with 1 for abnormal in both. ModelMetrics puts the scan results in rows and the pathology results in columns, with normal first.
 
 ```{r, message=FALSE}
 library(ModelMetrics)
@@ -18,7 +18,7 @@ with(d, confusionMatrix(actual, predicted, use_names = TRUE))
 
 ## Choose the denominator
 
-| Starting group | Question | Calculation |
+| Starting with | Question | Calculation |
 |:---|:---|---:|
 | Abnormal pathology | How often was the scan abnormal? | 231 / 258 |
 | Normal pathology | How often was the scan normal? | 54 / 86 |
@@ -33,11 +33,11 @@ round(rates, 4)
 stopifnot(isTRUE(all.equal(unname(rates), c(231/258, 54/86, 231/263, 54/81))))
 ```
 
-The [second note](https://www.bmj.com/content/309/6947/102.1.short) prints 0.59 alongside 54/81. The counts in the [first note](https://www.bmj.com/content/308/6943/1552.full-text.print) give **0.667**, since 54 of the 81 normal scans were true negatives. We use the counts for the check.
+There appears to be a slip in the paper. The [second note](https://www.bmj.com/content/309/6947/102.1.short) says that 54 of the 81 patients with normal scans were correctly classified and gives the proportion as 0.59. Dividing 54 by 81 gives **0.667**, which is the value used here. The counts come from the [first note](https://www.bmj.com/content/308/6943/1552.full-text.print).
 
 ## Change the prevalence
 
-In this sample, 75% had abnormal pathology. Imagine a population with 25% instead. Hold sensitivity and specificity fixed. Fewer true positives and more potential false positives now contribute to the group with an abnormal scan.
+In this sample, 75% of patients had abnormal pathology. The slider shows what would happen in a population where abnormal pathology was less common, if sensitivity and specificity stayed the same. With fewer abnormal cases there are fewer true positives and more false positives, so an abnormal scan means less.
 
 ```{r, echo=FALSE, results='asis'}
 source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
@@ -45,7 +45,7 @@ classic_view("prevalence", sensitivity = unname(rates[1]), specificity = unname(
              prevalence = mean(d$actual))
 ```
 
-The following calculation uses the observed fractions without rounding them first. At 25% prevalence, a positive result has a predictive value of about **45%**, while a negative result has a predictive value of about **95%**.
+At 25% prevalence, the positive predictive value is about **45%** and the negative predictive value is about **95%**. The second note gives the same figures. The code uses the exact fractions, without rounding along the way.
 
 ```{r}
 p <- .25
@@ -55,7 +55,7 @@ c(PPV = se * p / (se * p + (1 - sp) * (1 - p)),
   NPV = sp * (1 - p) / (sp * (1 - p) + (1 - se) * p))
 ```
 
-This is a teaching example. The slider changes the population mix under an assumption of stable test performance. In practice the distribution of disease severity and the way people are selected for testing can also change.
+In practice, sensitivity and specificity may not stay the same. A different population can have milder or more severe disease, and patients may be chosen for testing in a different way.
 
 ## Sources and next steps
 

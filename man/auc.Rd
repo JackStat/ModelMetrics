@@ -34,48 +34,53 @@ auc(...)
 \method{auc}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
+\item{\dots}{Passed to the method for vectors or for a fitted model. Name any
+options after the first two arguments.}
 
-\item{actual}{Observed binary labels in prediction order.}
+\item{actual}{Observed binary outcomes, in the same order as \code{predicted}.}
 
-\item{predicted}{Scores for the selected event.}
+\item{predicted}{Scores for the event. They don't have to be probabilities.}
 
-\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. For text labels it is the second in sorted order.
-Name the event if capitals or the locale could change that order, and for
-other numeric codes.}
+\item{event}{The label that counts as the event, for vector inputs. Defaults to 1,
+TRUE or the second factor level. For text labels it is the second in sorted
+order, but you have to name the event if capitals or the locale could change that
+order. Also required for other numeric codes, such as 1 and 2.}
 
-\item{weights}{Optional finite nonnegative case weights, one per row.}
+\item{weights}{Optional case weights, one per row. They must be finite and not negative.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, drop rows with a missing value in any input. By default
+missing values cause an error.}
 
-\item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
+\item{direction}{Use "higher" if larger scores mean the event is more likely,
+or "lower" if smaller scores do.}
 
-\item{sorted}{For vectors, set TRUE to require nondecreasing or nonincreasing
-scores after missing and zero-weight rows are removed. Ties are allowed.
-The order does not change which scores favor the event.}
+\item{sorted}{For vectors, set TRUE to get an error if the scores aren't in
+ascending or descending order. Ties are allowed. Missing and zero-weight rows
+are removed before the check. This has no effect on \code{direction}.}
 
-\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
-See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
+\item{modelObject}{A fitted model. See \code{\link{fitted_metrics}} for the
+supported models and the predictions that are scored.}
 }
 \value{
-The fraction of event and non-event pairs ranked correctly, including half credit for ties.
+A number from 0 to 1. If either class is missing or has zero total
+  weight, the result is \code{NA_real_} with a warning.
 }
 \description{
-Measures how often an event outranks a non-event.
+The share of event and non-event pairs in which the event has the
+  higher score. Ties count as half.
 }
 \details{
-The empirical AUC counts a tie as half a win. See
-  \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
-  \code{\link{robin2011}} for two published score distributions.
-  Ordered scores can be scanned directly. Other inputs use verified counts,
-  ordered partitions or a full sort. Only exactly
-  equal scores tie. Round scores explicitly if coarser ties are intended.
-  With case weights, each pair has the product of its two weights.
-  Zero mass is ignored. Both classes need positive mass or the result is
-  \code{NA_real_} with a warning. See \code{\link{gini}} for binary Gini
-  and Somers' D of score given outcome.
+Scores tie only if they are exactly equal. If you want scores that are
+  nearly equal to tie, round them first. With case weights, each pair counts as
+  the product of its two weights, and rows with zero weight are ignored.
+
+  Scores that are already in order are read straight through. For other inputs the
+  function counts repeated values, sorts smaller ranges or does a full sort,
+  depending on the data. The choice affects the speed and not the result.
+
+  See \code{\link{hanleyMcNeil1982}} for an example with many ties,
+  \code{\link{robin2011}} for two markers from a published study, and
+  \code{\link{gini}} for the same information on a scale from -1 to 1.
 }
 \examples{
 data(hanleyMcNeil1982)
@@ -88,7 +93,7 @@ glmModel <- glm(y ~ ., data = testDF, family="binomial")
 Preds <- predict(glmModel, type = 'response')
 
 auc(testDF$y, Preds)
-# using s3 method for glm
+# the same, directly from the model
 auc(glmModel)
 
 

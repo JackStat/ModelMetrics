@@ -3,11 +3,11 @@ title: "The M3 competition (2000) and 3,003 first forecasts"
 output: rmarkdown::html_document
 ---
 
-Theta’s first forecast for series N0001 missed by 34.85 units. Naive2 missed by 442.76. Before averaging across 3,003 series, the M3 competition had to decide how much a unit on one series should count against a unit on another.
+The M3 competition compared forecasting methods on 3,003 time series. The series are on very different scales, so the errors can’t simply be averaged. For the first series, N0001, the Theta method missed by 34.85 units and Naive2 missed by 442.76. Whether that is a big difference depends on the size of the series.
 
 ## Compare the same horizon
 
-Makridakis and Hibon published forecasts from competing methods across a range of series and forecast horizons. We use [the first held-out observation](../reference/m3First2000.html) of every series and the corresponding forecasts from two entrants. One step means the next month for a monthly series and the next year for an annual one.
+Makridakis and Hibon compared the methods over several forecast horizons. This article uses only [the first held-out value](../reference/m3First2000.html) of each series and the matching forecasts from two methods. One step ahead means next month for a monthly series and next year for a yearly one.
 
 ```{r, message=FALSE}
 library(ModelMetrics)
@@ -19,7 +19,7 @@ stopifnot(nrow(d) == 3003, !anyDuplicated(d$series))
 
 ## Put the errors on a common scale
 
-Appendix A defines symmetric mean absolute percentage error, or sMAPE. For each forecast, divide the absolute error by the average of the actual and forecast values. Multiply by 100 and average across series. All three numeric columns here are positive, so every denominator is positive.
+The competition used symmetric mean absolute percentage error, or sMAPE, which is defined in Appendix A. For each forecast, divide the absolute error by the average of the actual and forecast values, multiply by 100, and then average over the series. Every value in these columns is positive, so there is no risk of dividing by zero.
 
 ```{r}
 smape <- function(actual, forecast) {
@@ -33,11 +33,11 @@ round(scores, 1)
 stopifnot(identical(round(unname(scores), 1), c(10.5, 8.4)))
 ```
 
-This uses [mean absolute error](../reference/mae.html) on a pair of rescaled vectors. Each method gets its own denominator for each observation. For N0001, the two errors become 8.58% and 0.65%. Swapping the actual and forecast leaves the formula unchanged.
+The code gets sMAPE from [mean absolute error](../reference/mae.html) by rescaling both vectors first. For N0001 the errors come to 8.58% for Naive2 and 0.65% for Theta. The formula gives the same answer if you swap the actual and the forecast.
 
-## Inspect a series
+## Look at individual series
 
-Move from N0001 to N0003 to see the winner change. The bars show the percentage error for one observation. The shorter bar contributes less to the method’s overall score. Try N2181 to see why the display sometimes adds decimal places. Naive2 is exact, while Theta’s small error would also round to 0.00% at two decimal places.
+Move from N0001 to N0003 and the better method changes. Shorter bars mean smaller errors. N2181 is an unusual case. Naive2 is exactly right and Theta is so close that its error would also show as 0.00%, so the display adds decimal places.
 
 ```{r, echo=FALSE, results='asis'}
 source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
@@ -45,9 +45,9 @@ classic_view("forecast", series = d$series, actual = d$actual,
              naive2 = d$naive2, theta = d$theta)
 ```
 
-## Count wins and measure their size
+## Count the wins
 
-The first column of Table 6 gives **10.5% for Naive2** and **8.4% for Theta**. Counting the number of series won answers a different question. A narrow win counts as much as a large one.
+The first column of Table 6 gives **10.5% for Naive2** and **8.4% for Theta**, the same as above. You can also count how many series each method won. That ignores the size of the win, so a narrow one counts as much as a large one.
 
 ```{r}
 error <- function(y, f) 200 * abs(y - f) / (y + f)
@@ -58,10 +58,10 @@ stopifnot(all(wins == c(1790, 1213, 0)))
 wins
 ```
 
-Theta had lower error on 1,790 series and Naive2 on 1,213. Those counts describe the packaged first-step forecasts. Rankings over longer horizons require the [remaining forecasts](https://pkg.robjhyndman.com/Mcomp/reference/M3Forecast.html).
+Theta was closer on 1,790 series and Naive2 on 1,213. This is only for the first step. To compare longer horizons you need the [other forecasts](https://pkg.robjhyndman.com/Mcomp/reference/M3Forecast.html).
 
 ## Source and next steps
 
-S. Makridakis and M. Hibon (2000). [The M3-Competition: Results, conclusions and implications](https://doi.org/10.1016/S0169-2070(00)00057-1). *International Journal of Forecasting* 16, 451–476. See Appendix A and [Table 6, page 463](https://people.wou.edu/~leadlej/_notes/Spring%202009/BA%20340/M3%20Competition.PDF#page=14). The extract matches series identifiers in [Mcomp’s observations](https://pkg.robjhyndman.com/Mcomp/reference/M3.html) and forecasts.
+S. Makridakis and M. Hibon (2000). [The M3-Competition: Results, conclusions and implications](https://doi.org/10.1016/S0169-2070(00)00057-1). *International Journal of Forecasting* 16, 451–476. See Appendix A and [Table 6, page 463](https://people.wou.edu/~leadlej/_notes/Spring%202009/BA%20340/M3%20Competition.PDF#page=14). The dataset was put together from the [observations](https://pkg.robjhyndman.com/Mcomp/reference/M3.html) and forecasts in the Mcomp package, matched by series identifier.
 
 Explore [the effect of response scale](box-cox-1964.html) or return to [Reproducing the Classics](classics.html).

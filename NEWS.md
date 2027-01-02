@@ -1,119 +1,125 @@
 # ModelMetrics (development version)
 
-* `calibration_table()` compares forecasts with observed event rates in fixed
-  probability bins. It also returns the expected calibration error and the
-  observed-to-expected ratio. `modelMetrics()` and `binaryMetrics()` accept
-  `ece`, `oe` and `details = "calibration"`, with or without groups.
-* `mlogLoss()` accepts probability rows that sum to one within 1e-6. The
-  earlier development limit of 1e-12 rejected single-precision
+## Results to recalculate
+
+* **Classification error from a fitted model.** `ce(fit)` in CRAN 1.2.2.2 and
+  earlier builds of 1.2.3 could compare the outcomes with probabilities or log
+  odds, and for classification trees it returned a squared log error. It now
+  predicts the second class (or 1) when its probability is above 0.5. Calling
+  `ce()` with two vectors still compares them as labels.
+* **Gini with tied scores.** When events and non-events had the same score,
+  `gini()` used to depend on the order of the rows. Four identical scores with
+  labels `c(0, 0, 1, 1)` gave -1, and reversing the rows gave 1. Both now give 0.
+* **AUC that changed between runs or relied on rounding.** Only scores that are
+  exactly equal now count as ties, even if numeric rounding is turned on in
+  data.table. If you want nearby scores to tie, round them first.
+* **Multiclass results where the columns were in a different order from the
+  labels.** `mauc()` and `mlogLoss()` now match columns by name.
+* **Poisson log loss.** Older versions clipped the predicted means. `logLoss()`
+  now uses them as they are, including zero and values above one. If the mean is
+  zero, a count of zero has no loss and any other count has infinite loss.
+* **Other metrics from fitted models.** Recalculate results from boosted models
+  that were scored on log odds, from classification trees, and from any fit where
+  class columns or rows may have been misaligned. Random forests now use
+  out-of-bag predictions, and Poisson counts can't be scored as binary outcomes.
+
+## New functions and data
+
+* `modelMetrics()` and `binaryMetrics()` calculate several metrics in one call and
+  check the data only once. Name the metrics you want. You can also ask for the
+  confusion matrix, curves, gains, deciles or a table of cutoffs. For multiclass
+  predictions, give `modelMetrics()` one column per class to get `mauc`,
+  `mlogLoss` and a table of results by class. Use `group_by` to score each group
+  separately, and `details = "overall"` to compare the pooled value with the means
+  over the groups. Undefined values are `NA`, with the reason in `diagnostics`
+  instead of a warning. Reports from a fitted model aren't supported yet.
+* `calibration_table()` compares predicted probabilities with the event rate in
+  fixed bins. It also returns the expected calibration error and the ratio of
+  observed to expected events. In a report, ask for `ece`, `oe` or
+  `details = "calibration"`, with or without groups.
+* `mauc()` can weight the average by how common each class is, with
+  `average = "prevalence"`. The default is still the plain average. The `auc`
+  values in the result are now named by class, so use `unname(result$auc)` if you
+  compare them with an unnamed vector.
+* `ranking_curves()` returns the points of the ROC and precision-recall curves,
+  the KS statistic with its sign and threshold, and the partial ROC area for a
+  range of false positive rates. Average precision and the trapezoidal
+  precision-recall area are reported separately.
+* `gains_table()` reports depth, capture, event rate and lift at every score and
+  by decile, with optional weights. Tied scores stay together, so the table shows
+  both the target depth and the depth you actually get.
+* Nine more metrics at a cutoff: `accuracy()`, `balancedAccuracy()`, `fpr()`,
+  `fnr()`, `youdenJ()`, `jaccard()`, `lrPlus()`, `lrMinus()` and
+  `diagnosticOdds()`. See `?threshold_diagnostics`.
+* `somers_d()` gives Somers' D of the score given the outcome. For binary
+  outcomes it equals `gini()` and `2 * auc(y, score) - 1`.
+* Nine historical datasets, with help pages and checks against the original
+  papers. For example, `data(brier1950)` has Brier's rain forecasts and
+  `data(hanleyMcNeil1982)` has a set of CT image ratings.
+
+## Cutoffs and undefined results
+
+* All binary metrics that take a cutoff now use the same rule as
+  `confusionMatrix()`. A score equal to the cutoff predicts the non-event. Use
+  `inclusive = TRUE` for the rule that specificity, MCC and kappa used before, and
+  `direction = "lower"` if smaller scores indicate the event.
+* `ce()` can apply a cutoff for you. Set `type = "probability"` or
+  `type = "score"`.
+* A rate with a zero denominator returns `NA_real_` and one warning. Precision is
+  undefined if nothing is predicted positive. In that case F1 is zero as long as
+  there are some actual positives.
+
+## Inputs
+
+* Outcomes and predictions must have the same length. Missing values cause an
+  error unless you set `na_rm = TRUE`.
+* For a factor with two levels, the second level is the event. Use `event` to
+  choose another, or for codes such as 1 and 2. `ce()` compares factors by label.
+* Binary metrics ask for `event` if the order of two text labels depends on
+  capitals or the locale, as with "Good" and "bad". Otherwise the same code could
+  pick a different event on another computer.
+* Vector calls accept nonnegative case `weights`. Rows with zero weight are still checked but don't affect the result.
+* Vector calls to `auc()` and `gini()` also accept `direction = "lower"`, and
+  `sorted = TRUE` to check that the scores are in order. Scores can be ascending or
+  descending, and anything else is an error. `sorted` doesn't affect which scores
+  favor the event.
+* `mauc()` and `mlogLoss()` need `classes`, in column order, if the predictions have
+  no column names. Include unused factor levels. Numeric labels must match exactly,
+  so use text labels for codes such as "01". If a class is absent, its AUC and the
+  average are undefined, and the other AUCs and the log loss are still returned.
+* For `mlogLoss()`, the probabilities in each row must sum to one within 1e-6.
+  Earlier development builds used 1e-12, which rejected single-precision
   predictions, including in `caret::mnLogLoss()`.
-* Binary metrics ask for `event` when the order of two text labels depends
-  on capitals or the locale, as with "Good" and "bad". The default could
-  select a different event on another computer.
-* `modelMetrics()` and `binaryMetrics()` return several metrics from one
-  validated pass. Ask for scalars by name, and optionally for the confusion
-  matrix, curves, gains, deciles or a table of cutoffs. Give
-  `modelMetrics()` one column per class for `mauc`, `mlogLoss` and a table
-  of class results. Use `group_by` to score each group separately, and
-  `details = "overall"` to compare pooled values with group means.
-  Undefined values are `NA` with a reason in `diagnostics`. Fitted-model
-  reports are not supported yet.
-* `mauc()` now names each one-vs-rest AUC by its class. The default
-  remains the macro mean. Use `average = "prevalence"` to weight each
-  area by its class share and `weights` to give cases different weights.
-  Use `unname(result$auc)` for comparisons with unnamed vectors.
-* `gains_table()` reports weighted depth, capture, event rates and lift
-  at every score and by decile. Every tied group stays together, so the
-  table shows both target and realized workload.
-* `ranking_curves()` returns ROC and precision-recall points at complete
-  score ties, the first maximum KS gap and its sign, and raw partial
-  ROC area over a chosen false positive rate interval. Average precision
-  and trapezoidal precision-recall area are reported separately.
 
-* Vector `auc()` accepts the named option `sorted = TRUE` to check that
-  retained scores are in ascending or descending order. An incorrect
-  assertion raises an error. Use `direction` to specify which scores favor
-  the event.
-* Unweighted `auc()` and each class in `mauc()` can scan ordered scores,
-  count repeated values or sort smaller ranges. A full sort handles
-  unsuitable inputs and grid collisions. Exact ties receive half credit.
-  Adjacent scores stay distinct even if data.table numeric rounding is
-  enabled. Recompute rankings that varied across runs or relied on
-  rounded scores. Round scores explicitly before evaluation if that
-  is the intended rule.
-* **Recompute binary Gini when event and non-event scores tie.** Earlier
-  versions broke ties by row order. Four identical scores with labels
-  `c(0, 0, 1, 1)` gave -1 and reversing the rows gave 1. Both now give 0.
-  For binary outcomes, `gini()` and the new vector function `somers_d()`
-  equal `2 * auc(y, score) - 1`. Somers' D measures score given outcome.
-  Both vector calls accept named `weights`, `direction` and `sorted` options.
-  Weighted AUC uses compensated sums over exact ties and rescales each
-  class to keep pair products in range.
+## Fitted models
+
+* `?fitted_metrics` lists the supported models and metrics and explains which
+  predictions are used. Fitted methods take only the model. To use weights, a
+  different cutoff or new data, pass vectors instead, for example
+  `ce(y, as.integer(p > 0.8))`.
+* Mixed models use predictions that include the fitted random effects, random
+  forests use out-of-bag votes, and boosted models use all the fitted trees on the
+  response scale. Classification trees use the probability in the event's named
+  column. These rules can give different decisions from a model fitted with unequal
+  misclassification costs.
+* Gaussian GLMs and regression forests now work with the regression errors that
+  have a method for them.
+* Linear models and GLMs need to keep their model frame. Linear models, regression
+  trees, grouped trials and outcomes with more than two classes give an error in
+  `ce(fit)`, as do unsupported model settings.
+* Classification forests accept named outcomes with an unnamed predictor matrix.
+  If both have row names, the order must agree.
+* `auc()` no longer removes the names from a model's fitted values, which a later
+  `ce(fit)` needs to check the row order.
+
+## Speed and dependencies
+
+* `auc()`, and each class in `mauc()`, can skip the full sort when the scores are
+  already in order, have many repeated values or can be split into ranges. The
+  result is the same as with a full sort.
+* `logLoss()` uses a more accurate logarithm for small probabilities. Only
+  binomial probabilities are clipped, to [1e-15, 1 - 1e-15].
 * The package no longer imports data.table.
-* Fitted classification forests now accept named outcomes with an unnamed
-  predictor matrix. When both sides have row names, their order must agree.
-
-* Fitted metrics now share the retained outcomes and response-scale predictions
-  described in `?fitted_metrics`. Recompute reports that used boosted log odds,
-  unnamed class positions, misaligned rows or classification trees. Forests use
-  out-of-bag predictions. Poisson counts cannot be scored as binary outcomes.
-* Pass aligned vectors for custom evaluation options. Fitted methods reject
-  unused arguments. Keep model frames for linear models and GLMs. Regression
-  errors now support Gaussian GLMs and out-of-bag regression forests where
-  the corresponding method is registered.
-* `logLoss()` uses the observed class and a stable logarithm for small
-  probabilities. Only binomial probabilities are clipped to
-  [1e-15, 1 - 1e-15]. Poisson loss uses the original means, including zero
-  and values above one. At a zero mean, a zero count contributes zero
-  and a positive count contributes infinity. Recompute older reports that
-  used clipped count means.
-* Poisson mixed models use their conditional means for log loss. Bernoulli
-  and Poisson boosting models use predictions on the response scale.
-* Vector log loss accepts named `weights` and ignores zero-weight rows
-  after validation. Fitted log-loss methods reject unused arguments.
-  Pass aligned vectors for custom evaluation weights.
-* Binary counts and rates now use the same strict cutoff as
-  `confusionMatrix()`. A tie predicts the non-event. Use `inclusive = TRUE`
-  to reproduce the earlier specificity, MCC and kappa decision rule.
-  Use `direction = "lower"` for scores where smaller values indicate the event.
-* Vector `ce()` still compares labels by default. Use `type = "probability"`
-  or `type = "score"` to apply a cutoff. The matrix, binary rates and vector
-  classification error accept nonnegative case weights.
-* An undefined ratio now returns `NA_real_` with one warning. In particular,
-  precision is undefined when there are no predicted positives. F1 is zero
-  in this case if actual positives are present.
-* In the 2.0 development branch, vector metrics require aligned inputs.
-  Missing values now raise an error unless you specify `na_rm = TRUE`.
-  Binary factors use their second level by default. Specify `event` for
-  other encodings such as 1/2. Direct `ce()` compares factor labels.
-* `mauc()` and `mlogLoss()` match labels to named columns. Recompute older
-  results if column order differed from label order. For unnamed predictions,
-  supply `classes` in column order. Include unused factor levels. Numeric
-  labels match exactly. Use character codes to preserve printed distinctions.
-  An absent class makes its AUC and the macro mean undefined. Other AUCs
-  and the log loss remain available.
-* Vector `auc()` and `brier()` now use supplied case weights. Vector `auc()`
-  also accepts `direction = "lower"` when smaller scores indicate the event.
-* Recalculate classification errors obtained with `ce(fit)` in CRAN
-  1.2.2.2 and earlier development builds of 1.2.3.
-  Fitted methods could compare outcomes with probabilities or log odds,
-  and classification trees returned squared log error. The two-vector
-  call still compares the supplied labels literally.
-* Binary fits now use the second class (or 1) as the event and require
-  an event probability strictly above 0.5. This uses conditional fits for
-  mixed models, out-of-bag votes for random forests, all fitted trees for
-  Bernoulli boosting and named probabilities for classification trees.
-  These choices may differ from a model's cost-sensitive decisions.
-* Calling `auc()` on fitted probabilities now preserves their row names so
-  a later `ce(fit)` can still verify the alignment of predictions.
-* Linear models, regression trees, grouped trials, nonbinary outcomes and
-  unsupported model settings now fail explicitly. Pass aligned class labels
-  to `ce(actual, predicted)` for other rules. For example, use
-  `ce(y, as.integer(p > 0.8))` for binary 0/1 outcomes and response
-  probabilities at a custom cutoff. See `?ce` for a runnable example.
-* Added nine historical datasets with help pages and paper-based checks.
-  Use `data(brier1950)` and `data(hanleyMcNeil1982)` to reproduce the
-  rain forecast and CT rating examples in Reproducing the Classics.
 
 # ModelMetrics 1.2.0
 

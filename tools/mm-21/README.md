@@ -3,9 +3,9 @@
 [Function help](../../man/modelMetrics.Rd) · [Package tests](../../tests/testthat/test-combined-groups.R) ·
 [Independent review](verify.R) · [Installed results](evidence.txt) · [Contract](../mm-02/README.md)
 
-**Proposed for statistical and maintainer review.** The maintainer approved the
+**Proposed for statistical and maintainer review.** The maintainer has approved the
 [input rules](../mm-02/README.md#maintainer-sign-off) used here. Treat the
-names and the return shape of grouped reports as open.
+names and return shape of these reports as open.
 
 ## One call
 
@@ -74,8 +74,7 @@ An ungrouped report is the case of one group and runs the same code.
 
 ## Not included
 
-- Vintage maturity and drift (MM-34 and MM-35). [MM-22](../mm-22/README.md)
-  adds calibration.
+- Calibration (MM-22), vintage maturity and drift (MM-34 and MM-35).
 - Regression requests and fitted models.
 - Parallel execution and timing claims. MM-23 to MM-25 own them.
 

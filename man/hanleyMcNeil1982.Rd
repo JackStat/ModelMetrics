@@ -7,9 +7,9 @@
 \format{
 A data frame with 109 rows and 2 columns.
 \describe{
-  \item{abnormal}{Reference status, 0 for normal and 1 for abnormal.}
-  \item{rating}{Ordinal reader score from 1 (definitely normal) through
-  3 (questionable) to 5 (definitely abnormal). Higher scores favor the event.}
+  \item{abnormal}{True status, 0 for normal and 1 for abnormal.}
+  \item{rating}{The reader's rating, from 1 (definitely normal) through
+    3 (questionable) to 5 (definitely abnormal).}
 }
 }
 \source{
@@ -21,10 +21,10 @@ J. A. Hanley and B. J. McNeil (1982). The meaning and use of the
 hanleyMcNeil1982
 }
 \description{
-The counts in Table I expand to 58 normal and 51 abnormal images.
-Rows are grouped by status and rating. Original reading order and
-identifiers are unavailable. The empirical \code{\link{auc}()} gives
-half credit for tied pairs and rounds to 0.893 as in Table II.
+One reader's ratings of 58 normal and 51 abnormal CT images, rebuilt from the
+counts in Table I. The rows are grouped by status and rating, because the paper
+doesn't give the original order. \code{\link{auc}()} gives 0.893 after rounding,
+which matches Table II.
 }
 \examples{
 data(hanleyMcNeil1982)

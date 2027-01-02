@@ -20,23 +20,23 @@ GH='https://github.com/JackStat/ModelMetrics'
 CRAN='https://cran.r-project.org/package=ModelMetrics'
 ver=re.search(r'^Version: (.*)$',Path('DESCRIPTION').read_text(),re.M)[1]
 meta={
-'start':('Get started','Choosing a metric','Fit a logistic regression, score unseen rows and choose the right input for each metric.','auc brier ce confusionMatrix'),
-'performance':('Benchmarks','AUC benchmarks and performance','Compare 1.x AUC timings with the 2.0 prototype from 100,000 to five million rows, then see when a shared sort pays off.','auc confusionMatrix fScore ce mauc mlogLoss'),
-'classics':('Historical datasets','Reproducing the Classics','Load nine historical datasets in R and compare metric calculations with published results.','brier auc ce mcc confusionMatrix mae mse'),
-'brier-1950':('Reproducing the Classics','Brier (1950)','Why do ten rain forecasts score 0.095 in R and 0.19 in the original paper?','brier brier1950'),
-'miller-nicely-1955':('Reproducing the Classics','Miller & Nicely (1955)','Rescore 2,000 listening trials under three definitions of a correct response.','ce millerNicely1955'),
-'box-cox-1964':('Reproducing the Classics','Box & Cox (1964)','Compare residuals from three models and recover the sum of squares in Table 2.','mse rmse boxCox1964'),
-'hanley-mcneil-1982':('Reproducing the Classics','Hanley & McNeil (1982)','Move the decision threshold through five ratings and count the ties behind an AUC of 89.3%.','auc hanleyMcNeil1982 confusionMatrix'),
-'altman-bland-1994':('Reproducing the Classics','Altman & Bland (1994)','Use 344 scans to see how prevalence affects the meaning of a positive result.','ppv npv recall tnr confusionMatrix altmanBland1994'),
-'m3-2000':('Reproducing the Classics','M3 competition (2000)','Compare the percentage errors of Naive2 and Theta for any of 3,003 first forecasts.','mae m3First2000'),
-'fawcett-2006':('Reproducing the Classics','Fawcett (2006)','Step through 20 ranked scores to locate the point with 70% accuracy.','auc confusionMatrix ce fawcett2006'),
-'robin-2011':('Reproducing the Classics','Robin et al. (2011)','Compare two ROC curves at high specificity using the 113 public cases.','auc tnr recall robin2011'),
-'chicco-jurman-2020':('Reproducing the Classics','Chicco & Jurman (2020)','Compare accuracy, F1 and MCC across six different confusion matrices.','mcc f1Score ce confusionMatrix chiccoJurman2020'),
-'pharma':('Pharma','Binary trial endpoints','Audit a week-12 response flag, reconcile individual discrepancies and reproduce a fitted-model error.','ce confusionMatrix recall tnr npv brier kappa'),
-'credit':('Credit risk','Default probabilities','Two scorecards put every account in the same order. Their probability estimates tell a different story.','auc gini brier logLoss'),
-'fraud':('Payments','Fraud review capacity','Compare three queues of alerts and work out when the next investigation is worthwhile.','ppv recall f1Score fScore mcc'),
-'retail':('Retail','Demand forecasting','A promotion changes which forecast wins. Compare errors in units, squared loss and shortage costs.','mae mse rmse msle rmsle'),
-'routing':('Customer support','Ticket routing','Check how matching class names keeps log loss stable when columns move.','mauc mlogLoss')}
+'start':('Get started','Choosing a metric','Fit a small model, score rows it hasn’t seen and compare a ranking, a probability and a decision metric.','auc brier ce confusionMatrix'),
+'performance':('Benchmarks','AUC benchmarks and performance','AUC timings for version 1.x, a prototype and the development version, and when it helps to sort only once.','auc confusionMatrix fScore ce mauc mlogLoss'),
+'classics':('Historical datasets','Reproducing the Classics','Nine published studies, with the data to recalculate their results in R.','brier auc ce mcc confusionMatrix mae mse'),
+'brier-1950':('Reproducing the Classics','Brier (1950)','Why ten rain forecasts score 0.095 in R and 0.19 in the original paper.','brier brier1950'),
+'miller-nicely-1955':('Reproducing the Classics','Miller & Nicely (1955)','2,000 listening trials scored with three definitions of a correct answer.','ce millerNicely1955'),
+'box-cox-1964':('Reproducing the Classics','Box & Cox (1964)','Three models for 48 survival times, and the sum of squares in Table 2.','mse rmse boxCox1964'),
+'hanley-mcneil-1982':('Reproducing the Classics','Hanley & McNeil (1982)','CT images rated on a five-point scale, and how ties affect an AUC of 89.3%.','auc hanleyMcNeil1982 confusionMatrix'),
+'altman-bland-1994':('Reproducing the Classics','Altman & Bland (1994)','344 liver scans, and how prevalence changes what a positive result means.','ppv npv recall tnr confusionMatrix altmanBland1994'),
+'m3-2000':('Reproducing the Classics','M3 competition (2000)','Percentage errors of the Naive2 and Theta methods on 3,003 time series.','mae m3First2000'),
+'fawcett-2006':('Reproducing the Classics','Fawcett (2006)','A ROC curve built one step at a time from 20 scores.','auc confusionMatrix ce fawcett2006'),
+'robin-2011':('Reproducing the Classics','Robin et al. (2011)','Two ROC curves compared at high specificity, using 113 public cases.','auc tnr recall robin2011'),
+'chicco-jurman-2020':('Reproducing the Classics','Chicco & Jurman (2020)','Accuracy, F1 and MCC for six confusion matrices.','mcc f1Score ce confusionMatrix chiccoJurman2020'),
+'pharma':('Pharma','Binary trial endpoints','Track down why a report says every prediction was wrong.','ce confusionMatrix recall tnr npv brier kappa'),
+'credit':('Credit risk','Default probabilities','Two scorecards with the same AUC and very different probabilities.','auc gini brier logLoss'),
+'fraud':('Payments','Fraud review capacity','How many alerts to review when each review and each missed fraud has a cost.','ppv recall f1Score fScore mcc'),
+'retail':('Retail','Demand forecasting','Two demand forecasts, and why the better one depends on how you measure error.','mae mse rmse msle rmsle'),
+'routing':('Customer support','Ticket routing','What happens to log loss when probability columns arrive in a different order.','mauc mlogLoss')}
 classics = ['classics'] + [key for key, entry in meta.items() if entry[0]=='Reproducing the Classics']
 industry = [key for key in meta if key not in classics + ['start','performance']]
 datasets = groups['Example data']
@@ -92,7 +92,7 @@ def nav(path,label,ext=False):
 def art(id):return 'articles/'+id+'.html'
 def ref(id):return 'reference/'+id+'.html'
 def fn(id):return id+('()' if id not in datasets else '')
-def names(n,v):return ', '.join(fn(s) for s in [n]+v['alias'])
+def names(n,v):return ', '.join(fn(s) for s in ([] if v.get('topic_only') else [n])+v['alias'])
 def rl(n):return nav(ref(n),'<code>'+fn(n)+'</code>')
 def header():
  return f'''<header><div class="wrap head">
@@ -128,24 +128,24 @@ example=home_section('a-first-example').xpath('.//pre')[0]
 intro=home.xpath('.//p')[0].text_content().strip()
 body=f'''<h1>ModelMetrics</h1><p class="lead">{intro}</p>
 <div class="jump">{nav(art('start'),'Get started '+icon('arrow'))}{nav(ref('index'),'Browse the reference '+icon('arrow'))}</div>
-<h2 id="roc">Explore the ROC curve</h2>
-<p>Move the cutoff to see which events you catch and how many false alarms you raise. The curve shows all possible cutoffs for the same 16 predictions.</p>
+<h2 id="roc">Try it on a ROC curve</h2>
+<p>Move the cutoff to see how many events you catch and how many false alarms you get. The curve shows every possible cutoff for the same 16 predictions.</p>
 <div class="demo" data-demo="roc"></div>
 <h2 id="first">Run it in R</h2>
-<p>Use 1 for an event and give higher scores to more likely events. Here the model orders 55 of 64 event and non-event pairs correctly. Try changing the scores on the {rl("auc")} reference page.</p>
+<p>These are the same 16 predictions. Code the event as 1, with higher scores for cases more likely to be events. The model puts the event first in 55 of the 64 possible pairs. You can change the scores on the {rl("auc")} page.</p>
 {ser(example)}
-<p>For a tied pair, {rl("auc")} gives half credit. To count classification errors, turn scores into decisions first and pass the decisions to {rl("ce")}.</p>
+<p>A tied pair counts as half. To get the classification error, turn the scores into decisions and pass those to {rl("ce")}.</p>
 <pre class="sourceCode"><code>z &lt;- as.integer(p &gt; .50)
 ce(y, z)
 <span class="co">#&gt; [1] 0.25</span></code></pre>
 {ser(home_section('from-probabilities-to-decisions'))}
 <h2 id="classics">{nav(art('classics'),'Reproducing the Classics '+icon('arrow'))}</h2>
-<p>Load nine historical datasets in R. Revisit {nav(art('brier-1950'),'ten forecasts of rain')} or follow {nav(art('hanley-mcneil-1982'),'109 CT ratings')} from the original tables to the published scores.</p>
+<p>The package includes data from nine published studies, with articles that recalculate their results. Start with {nav(art('brier-1950'),'ten rain forecasts')} or {nav(art('hanley-mcneil-1982'),'109 CT ratings')}.</p>
 <h2 id="pick">Which metric should I use?</h2>'''
-for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle'])]:
+for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle']),('Get several metrics at once',['modelMetrics'])]:
  body+='<div class="pick"><span>'+title+'</span><span>'+' · '.join(map(rl,ids))+'</span></div>'
 body+=ser(home_section('reporting-a-problem'))
-side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the CRAN release. The historical datasets require the development build.</p></section>
+side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the CRAN release. The historical datasets are only in the development version.</p></section>
 <section><h3>{nav(art('classics'),'Reproducing the Classics')}</h3>{artlinks(['brier-1950','hanley-mcneil-1982'])}{nav(art('classics'),'Browse all nine studies '+icon('arrow'))}</section>
 <section><h3>Industry guides</h3>{artlinks(industry)}</section>
 <section><h3>Performance</h3>{artlinks(['performance'])}</section>
@@ -161,21 +161,21 @@ for k,(sector,short,desc,related) in meta.items():
   guides = ['brier-1950','hanley-mcneil-1982']
  elif k in classics:
   guides = [classics[1 + classics.index(k) % (len(classics)-1)],'classics']
- side+='<section><h3>Explore next</h3>'+artlinks(guides)+'</section>'
+ side+='<section><h3>Read next</h3>'+artlinks(guides)+'</section>'
  add(path,title,body,side,'article',sector+' '+short+' '+related)
-body=newtitle('Learn by doing','Articles','Explore published experiments, compare benchmarks or work through five industry problems in R.')
+body=newtitle('Guides and examples','Articles','A getting started guide, benchmarks, nine published studies to reproduce and five industry examples.')
 for k,(sector,short,desc,related) in meta.items():
  if k=='classics':body+='<h2 id="classics">Reproducing the Classics</h2>'
  if k==industry[0]:body+='<h2 id="industry">Industry examples</h2>'
  title=pages[art(k)][0]
  body+=f'<a class="story" href="{art(k)}">{icon(k)}<div><span class="eyebrow">{sector}</span><strong>{title}</strong><p>{desc}</p></div>{icon("arrow")}</a>'
 add(art('index'),'Articles',body,'<section><h3>Browse by problem</h3>'+artlinks(meta)+'</section>','list','industry guides tutorials')
-idx=newtitle('ModelMetrics for R','Function reference','Explore 21 metrics and 25 function names. Try the data, work through the equations and trace each measure back to its sources.')
+idx=newtitle('ModelMetrics for R','Function reference','Every function and dataset in the package. Most metric pages have an editable example, the formula and references.')
 idx+='<p>'+nav(art('performance'),'Where ModelMetrics saves time '+icon('arrow'))+'</p>'
 path=ref('fitted_metrics')
 tree=main(path)
 title='Metrics for fitted models'
-idx+=f'<a class="fnrow" href="{path}"><code>Fitted models</code><span>Supported metrics and prediction sources</span>{icon("arrow")}</a>'
+idx+=f'<a class="fnrow" href="{path}"><code>Fitted models</code><span>Which models you can pass directly, and what gets scored</span>{icon("arrow")}</a>'
 body=minihead('Reference',ref('index'),'Fitted models')+f'<h1>{title}</h1>'
 body+=''.join(ser(e) for e in tree if not e.xpath('.//h1'))
 add(path,title,body,toc(body),'topic','glm lm gbm glmerMod randomForest rpart')
@@ -188,7 +188,7 @@ for group,listing in groups.items():
   if k in datasets:
    body+= ''.join(ser(e) for e in tree if not e.xpath('.//h1'))
    guides=[j for j in classics[1:] if k in meta[j][3].split()]+['classics']
-   side=toc(body)+'<section><h3>Explore the data</h3>'+artlinks(guides)+'</section>'
+   side=toc(body)+'<section><h3>Used in</h3>'+artlinks(guides)+'</section>'
    add(path,t['title'],body,side,'topic',k+' dataset '+group)
    continue
   parts={};desc=f'<div class="ref-description"><p>{esc(t["desc"])}</p></div>'

@@ -1,18 +1,26 @@
-#' Binary threshold diagnostics
+#' Accuracy and other threshold diagnostics
 #'
-#' @description Compute one diagnostic from the same weighted decisions as
-#'   \code{\link{confusionMatrix}}. By default scores equal to the cutoff
-#'   predict the non-event.
+#' @description Each function applies a cutoff in the same way as
+#'   \code{\link{confusionMatrix}} and returns one number. By default a score equal
+#'   to the cutoff predicts the non-event.
 #' @inheritParams confusionMatrix
-#' @details Let TP, FP, FN and TN be the four weighted counts, R sensitivity
-#'   and S specificity. Accuracy is the fraction correct, balanced accuracy
-#'   is (R + S) / 2 and Youden's J is R + S - 1. The false positive rate
-#'   (FPR) is FP / (FP + TN) and the false negative rate (FNR) is FN / (FN + TP).
-#'   Jaccard is TP / (TP + FP + FN). Positive and negative likelihood ratios
-#'   are R / FPR and FNR / S. Diagnostic odds are (TP * TN) / (FP * FN).
-#' @return A numeric scalar. An empty sample, zero total weight or a zero
-#'   denominator gives \code{NA_real_} and one warning. Each statistic uses
-#'   its own denominators, so accuracy can be defined for a single class.
+#' @details In these formulas TP, FP, FN and TN are the four counts from the
+#'   confusion matrix, R is sensitivity and S is specificity.
+#'   \describe{
+#'     \item{accuracy}{(TP + TN) / (TP + FP + FN + TN)}
+#'     \item{balancedAccuracy}{(R + S) / 2}
+#'     \item{youdenJ}{R + S - 1}
+#'     \item{fpr}{False positive rate, FP / (FP + TN)}
+#'     \item{fnr}{False negative rate, FN / (FN + TP)}
+#'     \item{jaccard}{TP / (TP + FP + FN)}
+#'     \item{lrPlus}{Positive likelihood ratio, R / FPR}
+#'     \item{lrMinus}{Negative likelihood ratio, FNR / S}
+#'     \item{diagnosticOdds}{(TP * TN) / (FP * FN)}
+#'   }
+#' @return One number. If the denominator is zero, or there is nothing to score, the
+#'   result is \code{NA_real_} with a warning. If only one class is present,
+#'   accuracy can still be calculated, but balanced accuracy, Youden's J, the
+#'   likelihood ratios and the diagnostic odds can't.
 #' @examples
 #' y <- c(0, 0, 0, 1, 1, 1, 1)
 #' p <- c(.2, .5, .9, .3, .7, .8, .9)
