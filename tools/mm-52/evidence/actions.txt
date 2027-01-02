@@ -1,0 +1,91 @@
+Run https://github.com/JackStat/ModelMetrics/actions/runs/53219514750
+Commit abca0cfc331a2e22314ca67d4821f9e96df78b80
+Coverage and pkgdown preview success https://github.com/JackStat/ModelMetrics/actions/runs/53219514750/job/164806558719
+ubuntu-latest / R release success https://github.com/JackStat/ModelMetrics/actions/runs/53219514750/job/164806558944
+ubuntu-latest / R oldrel-1 success https://github.com/JackStat/ModelMetrics/actions/runs/53219514750/job/164806558949
+native success https://github.com/JackStat/ModelMetrics/actions/runs/53219514750/job/164806558955
+macos-latest / R release success https://github.com/JackStat/ModelMetrics/actions/runs/53219514750/job/164806558969
+windows-latest / R release success https://github.com/JackStat/ModelMetrics/actions/runs/53219514750/job/164806559029
+ubuntu-latest / R devel success https://github.com/JackStat/ModelMetrics/actions/runs/53219514750/job/164806559101
+
+check-macos-latest-release
+Source SHA-256 65491c47be77c362eb281155855db54f855eaddd664f3fb366f32f056ddb6c81
+Other UTF-8 files with CRLF-only differences: 0
+* using R version 4.6.2 (2026-10-29)
+* using platform: aarch64-apple-darwin23
+* running under: macOS Tahoe 26.7.3
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘Apple clang version 21.0.0 (clang-2100.1.1.101)’
+* used SDK: ‘MacOSX26.5.sdk’
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-ubuntu-latest-devel
+Source SHA-256 dc21b8860c61a7e7e86a592122b99a3fb006584f9ccb605905e02524546ea503
+Other UTF-8 files with CRLF-only differences: 0
+* using R Under development (unstable) (2026-12-30 r91200)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking native routine registration ... NOTE
+Please ensure forceSymbols = TRUE in 'ModelMetrics.so'.
+* checking examples ... OK
+Status: 2 NOTEs
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-ubuntu-latest-oldrel-1
+Source SHA-256 93295440d0e45ccefc466e70f5ecde357221fdd891d302db24f3c3ec6ba1330c
+Other UTF-8 files with CRLF-only differences: 0
+* using R version 4.5.3 (2026-03-11)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-ubuntu-latest-release
+Source SHA-256 9f2984b2e9b5f6a5581797905a269353a15398f1d7656b6a9863d5130e96f729
+Other UTF-8 files with CRLF-only differences: 0
+* using R version 4.6.2 (2026-10-29)
+* using platform: x86_64-pc-linux-gnu
+* running under: Ubuntu 26.04.1 LTS
+* using options ‘--no-manual --as-cran’
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: ‘g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+check-windows-latest-release
+Source SHA-256 eb5211aa46dc4f8d79bcf5e09412464fc5e4774e0918c86fda0b0cf30ffa67aa
+Other UTF-8 files with CRLF-only differences: 47
+* using R version 4.6.2 (2026-10-29 ucrt)
+* using platform: x86_64-w64-mingw32
+* running under: Windows Server 2022 x64 (build 26100)
+* using options '--no-manual --as-cran'
+* checking CRAN incoming feasibility ... NOTE
+The Date field is over a month old.
+* used C++ compiler: 'G__~1.EXE (GCC) 14.3.0'
+* checking examples ... OK
+Status: 1 NOTE
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 295 ]
+
+Hosted metric review matched MM-51, with 25 known differences.
+covr 4.1.0 against 3da8b8452deef2b0775348318b6f035ebf71765a
+R overall 225/352 (63.9%) changed 108/108 (100.0%)
+native overall 213/256 (83.2%) changed 83/83 (100.0%)
+
+Local replay of check-ubuntu-latest-release with tools/mm-51/run.sh --trial
+Installed tests passed. Audit returned 1 as expected for HOLD.
+interfaces.tsv, boundaries.tsv, signatures.tsv, dependencies.tsv, summary.txt and HOLD matched tools/mm-51/evidence byte for byte.
