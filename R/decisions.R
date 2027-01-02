@@ -43,6 +43,15 @@
 # Shared by scalars and sweeps. Only the selected expression is evaluated.
 .cell_metric <- function(metric, tp, fp, fn, tn, beta = 1) {
   switch(metric,
+    accuracy = .ratio(tp + tn, tp + fp + fn + tn),
+    balanced_accuracy = (.ratio(tp, tp + fn) + .ratio(tn, tn + fp)) / 2,
+    youden_j = .ratio(tp, tp + fn) + .ratio(tn, tn + fp) - 1,
+    fpr = .ratio(fp, fp + tn),
+    fnr = .ratio(fn, fn + tp),
+    jaccard = .ratio(tp, tp + fp + fn),
+    lr_plus = .product_ratio(tp, fp + tn, fp, tp + fn),
+    lr_minus = .product_ratio(fn, fp + tn, tn, tp + fn),
+    diagnostic_odds = .product_ratio(tp, tn, fp, fn),
     precision = .ratio(tp, tp + fp),
     npv = .ratio(tn, tn + fn),
     sensitivity = .ratio(tp, tp + fn),
@@ -84,4 +93,21 @@
       2 * .ratio(product(tp, tn) - product(fp, fn),
                  product(tp + fp, tn + fp) + product(tp + fn, tn + fn))
     })
+}
+
+# Pair the larger factors and the smaller factors before division. A direct
+# product can underflow even when the final ratio is close to one.
+.product_ratio <- function(a, b, c, d) {
+  result <- .ratio(pmax(a, b), pmax(c, d)) * .ratio(pmin(a, b), pmin(c, d))
+  # Fall back to log units if extreme weight ratios overflow or underflow
+  # before cancellation. Keep zero counts and undefined cases exact.
+  defined <- c > 0 & d > 0
+  zero <- a == 0 | b == 0
+  retry <- defined & !zero & (!is.finite(result) | result == 0)
+  if (any(retry))
+    result[retry] <- exp((log(a[retry]) - log(c[retry])) +
+                         (log(b[retry]) - log(d[retry])))
+  result[zero] <- 0
+  result[!defined] <- NA_real_
+  result
 }

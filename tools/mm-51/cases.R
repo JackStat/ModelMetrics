@@ -51,7 +51,9 @@ p <- c(.1, .2, .6, .7, .4, .8, .9)
 cells <- list(confusionMatrix = matrix(c(2, 2, 1, 2), nrow = 2),
               ppv = 2/4, precision = 2/4, npv = 2/3, tnr = 2/4, specificity = 2/4,
               recall = 2/3, sensitivity = 2/3, tpr = 2/3, f1Score = 4/7,
-              fScore = 10/16, mcc = 2/12, kappa = (4 * 7 - 24)/(49 - 24))
+              accuracy = 4/7, balancedAccuracy = 7/12, fpr = 1/2, fnr = 1/3,
+              youdenJ = 1/6, jaccard = 2/5, lrPlus = 4/3, lrMinus = 2/3,
+              diagnosticOdds = 2, fScore = 10/16, mcc = 2/12, kappa = (4 * 7 - 24)/(49 - 24))
 classes <- factor(c("a", "b", "c", "a", "b", "c"))
 probs <- rbind(c(.7, .2, .1), c(.2, .6, .2), c(.1, .2, .7),
                c(.2, .5, .3), c(.3, .6, .1), c(.4, .2, .4))
