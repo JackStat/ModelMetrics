@@ -2,6 +2,7 @@
 #include "catch.hpp"
 #include "label_error.h"
 #include "core/counts.hpp"
+#include "core/curves.hpp"
 #include "core/loss.hpp"
 #include "core/auc.hpp"
 #include "core/weighted_auc.hpp"
@@ -170,4 +171,32 @@ TEST_CASE("class scaling protects products at both ends of the exponent range") 
         const double w[] = {2 * unit, 3 * unit, unit};
         CHECK(modelmetrics::weighted_auc(y, scores, w, 3, w[1], w[0]) == Approx(2. / 3));
     }
+}
+
+TEST_CASE("ROC clips a slope at both edges and ignores vertical width") {
+    using modelmetrics::clipped_area;
+    CHECK(clipped_area(0, 0, 1, 1, .2, .6) == Approx(.16));
+    CHECK(clipped_area(.5, .5, .5, 1, .25, .75) == 0.);
+    CHECK(clipped_area(0, .5, .5, .5, .25, .75) == .125);
+}
+
+TEST_CASE("one block sweep yields distinct PR summaries and the first signed KS") {
+    const double negative[] = {0, 1, 0}, positive[] = {1, 0, 1};
+    int rows = 0;
+    const auto result = modelmetrics::ranking_curves(negative, positive, 3, .25, .75,
+        [&](int i, double, double, double x, double y, double pr) {
+            CHECK(i == rows++);
+            if (i == 0) CHECK(pr == 1.);
+            if (i == 3) {
+                CHECK(x == 1.);
+                CHECK(y == 1.);
+                CHECK(pr == Approx(2. / 3));
+            }
+        });
+    CHECK(result.auc == .5);
+    CHECK(result.pauc == .25);
+    CHECK(result.average_precision == Approx(5. / 6));
+    CHECK(result.pr_auc_trapezoid == Approx(19. / 24));
+    CHECK(result.ks_index == 1);
+    CHECK(result.ks_signed == .5);
 }

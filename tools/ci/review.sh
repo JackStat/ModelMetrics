@@ -23,3 +23,5 @@ Rscript --vanilla tools/mm-13/verify.R > artifacts/review/weighted-ranking.txt
 cat artifacts/review/weighted-ranking.txt
 Rscript --vanilla tools/mm-49/blockers.R artifacts/library > artifacts/review/numerical-checks.txt
 cat artifacts/review/numerical-checks.txt
+Rscript --vanilla tools/mm-14/verify.R > artifacts/review/ranking-curves.txt
+cat artifacts/review/ranking-curves.txt

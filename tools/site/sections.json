@@ -5,6 +5,12 @@
       "title": "Area under the ROC curve",
       "desc": "How often does a randomly selected event receive a higher score than a non-event? AUC compares every event with every non-event, giving ties half credit."
     },
+    "ranking_curves": {
+      "alias": [],
+      "reference_only": true,
+      "title": "ROC and precision-recall curves",
+      "desc": "Compare complete score groups at each threshold. Measure KS separation, raw partial ROC area, average precision and trapezoidal precision-recall area."
+    },
     "gini": {
       "alias": ["somers_d"],
       "title": "Normalized Gini coefficient",
