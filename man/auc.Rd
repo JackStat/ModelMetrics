@@ -62,6 +62,8 @@ Measures how often an event outranks a non-event.
 The empirical AUC counts a tie as half a win. See
   \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
   \code{\link{robin2011}} for two published score distributions.
+  Unweighted AUC uses a serial sort at every sample size. Only exactly
+  equal scores tie. Round scores explicitly if coarser ties are intended.
 }
 \examples{
 data(hanleyMcNeil1982)

@@ -43,6 +43,11 @@ See \code{\link{fitted_metrics}} for families, fitted scales and row requirement
 \description{
 Calculates the GINI coefficient for a binary classification model
 }
+\details{
+Scores are sorted in descending order. Equal scores retain
+  their input order, so reordering tied observations can change the
+  result. For tie-neutral binary Gini use \code{2 * auc(actual, predicted) - 1}.
+}
 \examples{
 data(testDF)
 glmModel <- glm(y ~ ., data = testDF, family="binomial")

@@ -12,6 +12,9 @@
 #' @param modelObject A supported fit. Forests use out-of-bag predictions.
 #'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #'
+#' @details Scores are sorted in descending order. Equal scores retain
+#'   their input order, so reordering tied observations can change the
+#'   result. For tie-neutral binary Gini use \code{2 * auc(actual, predicted) - 1}.
 #' @examples
 #' data(testDF)
 #' glmModel <- glm(y ~ ., data = testDF, family="binomial")
@@ -28,14 +31,13 @@ gini <- function(...){
 }
 
 #' @rdname gini
-#' @importFrom data.table fsort
 #' @export
 gini.default <- function(actual, predicted, ..., event = NULL, na_rm = FALSE) {
   if (missing(predicted)) .need_predictions("gini", actual)
   .check_dots(...)
   d <- .scalar_inputs(actual, predicted, "score", event = event, na_rm = na_rm)
   if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
-  gini_(d$actual[order(-d$predicted)]) / gini_(d$actual[order(-d$actual)])
+  gini_(d$actual[order(-d$predicted)])
 }
 
 #' @rdname gini

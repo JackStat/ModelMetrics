@@ -55,7 +55,7 @@ ModelMetrics::auc(y, s)
 #> [1] 0.75
 ```
 
-Average ranks give half credit to ties. In the 1.2.3 development code, [the R method](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/R/auc.R) calls [data.table’s ranking routine](https://rdatatable.gitlab.io/data.table/reference/frank.html). [The C++ calculation](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/auc_.cpp) sums event ranks. Time depends mainly on ranking, with linear storage for ranks. The small browser demonstration counts pairs directly so it can show wins and ties.
+Average ranks give half credit to ties. In the benchmarked 1.2.3 snapshot, [the R method](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/R/auc.R) calls [data.table’s ranking routine](https://rdatatable.gitlab.io/data.table/reference/frank.html). [The C++ calculation](https://github.com/JackStat/ModelMetrics/blob/6a1e99d6d21186b212ebf6961ea1730ea34ffb07/src/auc_.cpp) sums event ranks. Time depends mainly on ranking, with linear storage for ranks. The current development version uses a serial sort and counts wins in groups of exactly equal scores. The timings above predate that change. The small browser demonstration counts pairs directly so it can show wins and ties.
 
 ## What compiled code buys
 

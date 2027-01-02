@@ -1,0 +1,104 @@
+MM-10 local development review, 1 January 2027 (America/Boise)
+Base 9f21afb899c49002eabcba40feffd03d0705909f plus local MM-10 edits
+ModelMetrics_1.2.3.tar.gz SHA-256 fff7e459d463cee4c563eaac88ff557c94486cc777b26c4edac4a7d5d08fd92e
+Apple M1 Max, arm64 macOS 26.5.2, R 4.6.2, Rcpp 1.1.1-1.1
+Apple clang 17.0.0, macOS SDK 15.5, GNU C++20, -O2
+Default package has no OpenMP compiler flag or direct libomp dependency.
+Diagnostic package and probe used -Xpreprocessor -fopenmp and -lomp.
+Homebrew libomp 22.1.1 headers. Both linked to R 4.6 libomp.dylib (OpenMP API 5.0).
+OMP_DYNAMIC=FALSE. Requested and observed team sizes 1, 2 and 4.
+
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE (Date field is over a month old).
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 1310 ]
+Native Catch2 2.13.10 and C++17, 35 assertions in 8 cases passed.
+AddressSanitizer and UndefinedBehaviorSanitizer, 35 assertions in 8 cases passed.
+Conda-forge Clang and compiler-rt 23.1.7, macOS SDK, -fsanitize=address,undefined
+-fno-sanitize-recover=all -fno-omit-frame-pointer, no sanitizer findings.
+Apple clang 17 ASan stalled at initialization even on an empty program.
+Sanitizer scope is the standalone native suite. The R process was uninstrumented.
+R overall 541/547 (98.9%) changed 4/4 (100.0%)
+native overall 256/260 (98.5%) changed 33/34 (97.1%)
+25 exports and 57 existing S3 methods retained positional arguments and defaults.
+46 fitted methods matched explicit inputs. MM-49 still flags both tied Gini orders.
+53 themed pages, no missing internal links. 60 decision and 3,003 M3 lab checks passed.
+
+Issue 23, seed 1234, mtcars, caret 7.0-1, ranger 0.18.0, five folds
+Stock caret and 11 direct calls completed. Both tuning rows yielded ROC 0.9666667.
+Original Intel Sierra and R 3.4.3 environment not tested.
+
+Optional old/new comparison using data.table 1.18.2.1, fresh R process per library
+
+CRAN ModelMetrics 1.2.2.2
+issue-29 0.50307777185083868
+rounded 9999 0.50788971960163987
+rounded 10000 0.5078265850811301
+rounded 10001 0.50791367904841567
+adjacent rounding=0 1
+adjacent rounding=2 0.5
+tie 0.75
+
+Integration 9f21afb ModelMetrics 1.2.3
+issue-29 0.50307777185083868
+rounded 9999 0.50788971960163987
+rounded 10000 0.5078265850811301
+rounded 10001 0.50791367904841567
+adjacent rounding=0 1
+adjacent rounding=2 0.5
+tie 0.75
+
+MM-10 ModelMetrics 1.2.3
+issue-29 0.50307777185083868
+rounded 9999 0.50788971960163987
+rounded 10000 0.5078265850811301
+rounded 10001 0.50791367904841567
+adjacent rounding=0 1
+adjacent rounding=2 1
+tie 0.75
+
+Seed 52, 7 inputs x 5 outputs x 100 calls x 4 configurations = 14,000 values.
+Reference tolerance < 1e-12. Per-input min, max and distinct counts were identical
+across all four runs. The following results are shared by all configurations.
+Gini reference is the historical ordered gain, including input order at ties.
+issue-29 100000 rows x 100
+  auc ref 0.50307777185083868 min 0.50307777185083868 max 0.50307777185083868 distinct 1
+  mauc ref 0.50307777185083868 min 0.50307777185083868 max 0.50307777185083868 distinct 1
+  gini ref 0.0061555437016773467 min 0.0061555437016773832 max 0.0061555437016773832 distinct 1
+  labels ref 0.49763000000000002 min 0.49763000000000002 max 0.49763000000000002 distinct 1
+  scores ref 0.49763000000000002 min 0.49763000000000002 max 0.49763000000000002 distinct 1
+rounded 9999 rows x 100
+  auc ref 0.50788971960163987 min 0.50788971960163987 max 0.50788971960163987 distinct 1
+  mauc ref 0.50788971960163987 min 0.50788971960163987 max 0.50788971960163987 distinct 1
+  gini ref 0.015827169001252563 min 0.015827169001252576 max 0.015827169001252576 distinct 1
+  labels ref 0.49554955495549557 min 0.49554955495549557 max 0.49554955495549557 distinct 1
+  scores ref 0.49554955495549557 min 0.49554955495549557 max 0.49554955495549557 distinct 1
+rounded 10000 rows x 100
+  auc ref 0.5078265850811301 min 0.5078265850811301 max 0.5078265850811301 distinct 1
+  mauc ref 0.5078265850811301 min 0.5078265850811301 max 0.5078265850811301 distinct 1
+  gini ref 0.015703290450953072 min 0.015703290450952999 max 0.015703290450952999 distinct 1
+  labels ref 0.49559999999999998 min 0.49559999999999998 max 0.49559999999999998 distinct 1
+  scores ref 0.49559999999999998 min 0.49559999999999998 max 0.49559999999999998 distinct 1
+rounded 10001 rows x 100
+  auc ref 0.50791367904841567 min 0.50791367904841567 max 0.50791367904841567 distinct 1
+  mauc ref 0.50791367904841567 min 0.50791367904841567 max 0.50791367904841567 distinct 1
+  gini ref 0.01587562869758 min 0.015875628697580007 max 0.015875628697580007 distinct 1
+  labels ref 0.49555044495550443 min 0.49555044495550443 max 0.49555044495550443 distinct 1
+  scores ref 0.49555044495550443 min 0.49555044495550443 max 0.49555044495550443 distinct 1
+reversed 100000 rows x 100
+  auc ref 0.50307777185083868 min 0.50307777185083868 max 0.50307777185083868 distinct 1
+  mauc ref 0.50307777185083868 min 0.50307777185083868 max 0.50307777185083868 distinct 1
+  gini ref 0.0061555437016773467 min 0.0061555437016773832 max 0.0061555437016773832 distinct 1
+  labels ref 0.49763000000000002 min 0.49763000000000002 max 0.49763000000000002 distinct 1
+  scores ref 0.49763000000000002 min 0.49763000000000002 max 0.49763000000000002 distinct 1
+tie 5 rows x 100
+  auc ref 0.75 min 0.75 max 0.75 distinct 1
+  mauc ref 0.75 min 0.75 max 0.75 distinct 1
+  gini ref 0.66666666666666674 min 0.66666666666666663 max 0.66666666666666663 distinct 1
+  labels ref 0.40000000000000002 min 0.40000000000000002 max 0.40000000000000002 distinct 1
+  scores ref 0.40000000000000002 min 0.40000000000000002 max 0.40000000000000002 distinct 1
+adjacent 2 rows x 100
+  auc ref 1 min 1 max 1 distinct 1
+  mauc ref 1 min 1 max 1 distinct 1
+  gini ref 1 min 1 max 1 distinct 1
+  labels ref 0 min 0 max 0 distinct 1
+  scores ref 0 min 0 max 0 distinct 1

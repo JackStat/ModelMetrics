@@ -6,7 +6,7 @@
 ## Reproduce locally
 
 Run from the repository root with R, its package build tools, Pandoc, Git,
-make, curl, shasum and a C++17 compiler. Install Rcpp, data.table, testthat
+make, curl, shasum and a C++17 compiler. Install Rcpp, testthat
 and rcmdcheck. The review also uses jsonlite, randomForest, gbm, lme4 and
 rpart. Coverage and rendering require covr, pkgdown and xml2. Allow network
 access for the initial Catch2 download and pkgdown release metadata.
@@ -16,7 +16,9 @@ Rscript --vanilla tools/ci/build.R
 sh tools/ci/failure-proof.sh
 Rscript --vanilla tools/ci/check.R
 make -f tools/ci/Makefile native
+make -f tools/ci/Makefile sanitize CXX=clang++
 sh tools/ci/review.sh
+sh tools/mm-10/openmp.sh  # Separate diagnostic install with OpenMP support
 COVERAGE_BASE=$(git rev-parse f4ebfa3) Rscript --vanilla tools/ci/coverage.R
 Rscript --vanilla tools/ci/preview.R
 ```
