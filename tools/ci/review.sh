@@ -27,3 +27,5 @@ Rscript --vanilla tools/mm-14/verify.R > artifacts/review/ranking-curves.txt
 cat artifacts/review/ranking-curves.txt
 Rscript --vanilla tools/mm-15/verify.R > artifacts/review/gains.txt
 cat artifacts/review/gains.txt
+Rscript --vanilla tools/mm-16/verify.R > artifacts/review/multiclass-auc.txt
+cat artifacts/review/multiclass-auc.txt

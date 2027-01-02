@@ -13,7 +13,7 @@ test_that("named_classes selects the displayed label in either input format", {
   for (x in list(p, as.data.frame(p), p[, 3:1], as.data.frame(p[, 3:1]))) {
     before <- serialize(x, NULL)
     expect_equal(mlogLoss(y, x), loss, tolerance = 1e-14)
-    expect_equal(mauc(y, x), list(mauc = 1, auc = c(1, 1, 1)))
+    expect_equal(mauc(y, x), list(mauc = 1, auc = c(a = 1, b = 1, c = 1)))
     expect_identical(serialize(x, NULL), before)
   }
 })
@@ -25,12 +25,12 @@ test_that("class order is independent of physical columns and factor codes", {
   loss <- -mean(log(c(.6, .1, .6)))
   f <- factor(y, levels = c(2, 10, -5))
   for (x in list(p, as.data.frame(p))) {
-    expect_equal(mauc(y, x), list(mauc = .5, auc = c(.5, 0, 1)))
-    expect_equal(mauc(f, x)$auc, c(0, 1, .5))
-    expect_equal(mauc(f, x, classes = y)$auc, c(.5, 0, 1))
+    expect_equal(mauc(y, x), list(mauc = .5, auc = c("-5" = .5, "2" = 0, "10" = 1)))
+    expect_equal(mauc(f, x)$auc, c("2" = 0, "10" = 1, "-5" = .5))
+    expect_equal(mauc(f, x, classes = y)$auc, c("-5" = .5, "2" = 0, "10" = 1))
     expect_equal(mlogLoss(y, x), loss)
     expect_equal(mlogLoss(f, x, classes = rev(y)), loss)
-    expect_equal(mauc(y, unname(x), classes = c(10, -5, 2))$auc, c(1, .5, 0))
+    expect_equal(mauc(y, unname(x), classes = c(10, -5, 2))$auc, c("10" = 1, "-5" = .5, "2" = 0))
     expect_equal(mlogLoss(y, unname(x), classes = colnames(p)), loss)
   }
 })
@@ -40,7 +40,7 @@ test_that("an absent class keeps its place and does not invalidate log loss", {
   y <- factor(c("a", "b"), levels = c("a", "c", "b"))
   for (x in list(p, as.data.frame(p))) {
     expect_warning(ans <- mauc(y, x), "one_class.*c")
-    expect_identical(ans, list(mauc = NA_real_, auc = c(1, NA_real_, 1)))
+    expect_identical(ans, list(mauc = NA_real_, auc = c(a = 1, c = NA_real_, b = 1)))
     expect_warning(explicit <- mauc(as.character(y), x, classes = levels(y)), "one_class")
     expect_identical(explicit, ans)
     expect_equal(mlogLoss(y, x), -mean(log(c(.8, .7))))
@@ -49,7 +49,7 @@ test_that("an absent class keeps its place and does not invalidate log loss", {
   # Omit the whole row even when a different class has the missing entry.
   q <- rbind(p, c(NA, .2, .7))
   expect_warning(omitted <- mauc(letters[1:3], q, na_rm = TRUE), "one_class")
-  expect_identical(omitted$auc, c(1, 1, NA_real_))
+  expect_identical(omitted$auc, c(a = 1, b = 1, c = NA_real_))
   expect_equal(mlogLoss(letters[1:3], q, na_rm = TRUE), mlogLoss(y, p))
 })
 

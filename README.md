@@ -125,7 +125,10 @@ For multiclass predictions, name every column or pass `classes` for an
 unnamed matrix. Both functions match named columns to labels. Each
 probability row for `mlogLoss()` must sum to one within `1e-12`. Labels
 must match exactly. For a reporting period that omits a class, keep its
-factor level and prediction column.
+factor level and prediction column. `mauc()` names the class areas and
+averages them equally by default. Use `average = "prevalence"` to weight
+them by class frequency. Optional case `weights` affect each binary AUC
+and the class shares. An undefined class makes either average undefined.
 
 ```r
 truth <- factor(c("a", "b"))
@@ -136,7 +139,7 @@ mlogLoss(truth, unname(scores), classes = c("b", "a"))  # 0.164252
 
 window_truth <- factor(truth, levels = c("a", "b", "c"))
 by_class <- mauc(window_truth, cbind(scores, c = 0))  # warns about c
-setNames(by_class$auc, levels(window_truth))          # a = 1, b = 1, c = NA
+by_class$auc                                         # a = 1, b = 1, c = NA
 by_class$mauc                                        # NA
 ```
 

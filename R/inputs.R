@@ -144,7 +144,7 @@
   list(index = index, columns = match(labels, columns), labels = labels)
 }
 
-.class_inputs <- function(actual, predicted, classes, na_rm, probability) {
+.class_inputs <- function(actual, predicted, classes, na_rm, probability, weights = NULL) {
   if (!.label_vector(actual) || any(is.infinite(actual)))
     stop("actual must contain finite class labels")
   if (is.data.frame(predicted)) {
@@ -166,7 +166,16 @@
   missing <- rowSums(is.na(predicted)) > 0
   marker <- rep.int(0L, nrow(predicted))
   marker[missing] <- NA_integer_
-  d <- .metric_inputs(map$index, marker, "regression", na_rm = na_rm)
+  d <- .metric_inputs(map$index, marker, "regression", weights = weights, na_rm = na_rm)
+  if (!probability) {
+    # AUC consumes one score column at a time. Keep the original physical
+    # order and a shared row mask instead of copying a second score matrix.
+    rows <- d$keep
+    if (!is.null(weights)) rows <- rows & weights > 0
+    return(list(actual = map$index[rows], classes = map$labels, predicted = predicted,
+                rows = rows, columns = map$columns, weights = weights[rows],
+                n_retained = d$n_retained))
+  }
   list(actual = map$index[d$keep], classes = map$labels,
        predicted = predicted[d$keep, map$columns, drop = FALSE])
 }
