@@ -32,7 +32,7 @@ public:
 // [[Rcpp::export(rng = false)]]
 Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
                        int ng, std::string kind, bool na_rm, double cutoff = NA_REAL,
-                       bool inclusive = false, bool lower = false) {
+                       bool inclusive = false, bool lower = false, bool mask = false) {
     const R_xlen_t n = Rf_xlength(actual);
     const bool pooled = Rf_isNull(group), unit = Rf_isNull(weights);
     if (n > INT_MAX || ng < 0 || (pooled ? ng != 1 :
@@ -49,8 +49,9 @@ Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
         Rcpp::stop("Invalid decision cutoff or scale");
     const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
     const int* id = pooled ? nullptr : INTEGER(group);
-    // Fixed decisions and literal labels need no retained row index.
-    const bool need_mask = !decide && !labels;
+    // Fixed decisions and literal labels need no retained row index unless
+    // a combined request also scores the rows.
+    const bool need_mask = mask || (!decide && !labels);
     Rcpp::LogicalVector keep(need_mask ? n : 0);
     Rcpp::NumericMatrix cells(decide ? ng : 0, 4);
     Rcpp::NumericVector wrong(labels ? ng : 0);

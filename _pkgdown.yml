@@ -48,6 +48,9 @@ home:
   sidebar:
     html: pkgdown/sidebar.html
 reference:
+  - title: Combined reports
+    contents:
+      - modelMetrics
   - title: Fitted models
     contents:
       - fitted_metrics

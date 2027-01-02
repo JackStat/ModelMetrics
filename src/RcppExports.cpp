@@ -22,8 +22,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // input_rows_
-Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group, int ng, std::string kind, bool na_rm, double cutoff, bool inclusive, bool lower);
-RcppExport SEXP _ModelMetrics_input_rows_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP groupSEXP, SEXP ngSEXP, SEXP kindSEXP, SEXP na_rmSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP lowerSEXP) {
+Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group, int ng, std::string kind, bool na_rm, double cutoff, bool inclusive, bool lower, bool mask);
+RcppExport SEXP _ModelMetrics_input_rows_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP groupSEXP, SEXP ngSEXP, SEXP kindSEXP, SEXP na_rmSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP lowerSEXP, SEXP maskSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
@@ -36,7 +36,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type cutoff(cutoffSEXP);
     Rcpp::traits::input_parameter< bool >::type inclusive(inclusiveSEXP);
     Rcpp::traits::input_parameter< bool >::type lower(lowerSEXP);
-    rcpp_result_gen = Rcpp::wrap(input_rows_(actual, predicted, weights, group, ng, kind, na_rm, cutoff, inclusive, lower));
+    Rcpp::traits::input_parameter< bool >::type mask(maskSEXP);
+    rcpp_result_gen = Rcpp::wrap(input_rows_(actual, predicted, weights, group, ng, kind, na_rm, cutoff, inclusive, lower, mask));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -137,7 +138,7 @@ END_RCPP
 
 static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_auc_", (DL_FUNC) &_ModelMetrics_auc_, 2},
-    {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 10},
+    {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 11},
     {"_ModelMetrics_log_loss_", (DL_FUNC) &_ModelMetrics_log_loss_, 6},
     {"_ModelMetrics_residual_means_", (DL_FUNC) &_ModelMetrics_residual_means_, 8},
     {"_ModelMetrics_observed_probabilities_", (DL_FUNC) &_ModelMetrics_observed_probabilities_, 2},

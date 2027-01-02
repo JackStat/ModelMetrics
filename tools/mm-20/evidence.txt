@@ -1,0 +1,27 @@
+MM-20 local review on 1 January 2027 (America/Boise)
+Tested commit c67e140, based on MM-16 da1f002 (PR #71)
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 3585 ]
+Changed lines covered: R 126/126, native 1/1.
+
+Independent review (verify.R, seed 2001)
+16 binary fixtures matched on 76 expected values
+joint omission kept one mask for the loss and the ranking
+200 mixed requests matched 5500 independent scalars and 800 threshold rows
+1033 undefined values each had one correct reason
+
+MM-51 covered 39 exports, 57 methods and 39 extra cases, with 121 matches,
+14 expected rejections and no differences. The 39 interface changes,
+including two new exports, still need independent review.
+25 original exports and 57 S3 methods kept their positional arguments and defaults.
+
+Five deliberate faults in a temporary copy each failed the package tests:
+a second ordering for AUC beside curves, an ignored inclusive rule in the
+cutoff table, an ignored beta, a lost one_class reason and an ignored
+direction in the fast AUC path.
+
+Native and UBSan each passed 104 assertions in 16 cases. AddressSanitizer
+hangs at startup with Apple clang 17.0.0 on this Mac and was not run here.
+No timings were taken.

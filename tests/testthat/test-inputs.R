@@ -234,6 +234,7 @@ test_that("text labels need an event when their order depends on the locale", {
     expect_error(auc(y, x), "Supply event.*locale")
     expect_error(brier(y, x), "Supply event.*locale")
     expect_error(confusionMatrix(y, x), "Supply event.*locale")
+    expect_error(modelMetrics(y, x, "auc"), "Supply event.*locale")
     expect_equal(auc(y, x, event = y[2]), 1)
     expect_equal(auc(y, x, event = y[1]), 0)
     # Factor levels state the order, and direct labels have no event.

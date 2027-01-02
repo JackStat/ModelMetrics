@@ -49,7 +49,7 @@
 
 .metric_inputs <- function(actual, predicted, kind, weights = NULL, group = NULL,
                            event = NULL, na_rm = FALSE, cutoff = NA_real_,
-                           inclusive = FALSE, lower = FALSE) {
+                           inclusive = FALSE, lower = FALSE, mask = FALSE) {
   if (!.flag(na_rm)) stop("na_rm must be a single logical value")
   n <- length(actual)
   if (n > .Machine$integer.max) stop("Unsupported input length")
@@ -76,7 +76,7 @@
   }
   groups <- .group_keys(group, n, na_rm)
   scan <- input_rows_(actual, predicted, weights, groups$id, nrow(groups$keys), kind, na_rm,
-                      cutoff, inclusive, lower)
+                      cutoff, inclusive, lower, mask)
   c(list(actual = actual, predicted = predicted, weights = weights), groups, scan)
 }
 
@@ -85,12 +85,16 @@
                            weights = NULL, na_rm = FALSE) {
   if (!is.null(event) && !kind %in% c("score", "probability"))
     stop("event only applies to binary scores or probabilities")
-  d <- .metric_inputs(actual, predicted, kind, weights, event = event, na_rm = na_rm)
-  if (d$n_retained != length(actual) || (!is.null(weights) && any(weights == 0, na.rm = TRUE))) {
-    take <- if (is.null(weights)) d$keep else d$keep & weights > 0
+  .compact_rows(.metric_inputs(actual, predicted, kind, weights, event = event, na_rm = na_rm))
+}
+
+.compact_rows <- function(d) {
+  w <- d$weights
+  if (d$n_retained != length(d$actual) || (!is.null(w) && any(w == 0, na.rm = TRUE))) {
+    take <- if (is.null(w)) d$keep else d$keep & w > 0
     d$actual <- d$actual[take]
     d$predicted <- d$predicted[take]
-    if (!is.null(weights)) d$weights <- weights[take]
+    if (!is.null(w)) d$weights <- w[take]
   }
   d
 }

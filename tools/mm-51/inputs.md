@@ -73,7 +73,23 @@ Class b ties mass 2, beats mass 1 and loses to mass 4, giving
 - `edge-mauc.average` requires an error for an unsupported average.
 
 Without case weights the first two areas are 3/4 and 1/2, so ignoring the
-weights fails both checks. The audit now has 131 cases.
+weights fails both checks. This brought the audit to 131 cases.
+
+## Combined reports after MM-20
+
+The `modelMetrics()` example asks for a ranking, two decisions and a
+probability loss on truth 0, 1, 0, 1 and probabilities 0.1, 0.5, 0.5, 0.9.
+AUC is 3.5/4 and the Brier score is 0.52/4. The cutoff table keeps 0.95
+before 0.2. Nothing clears 0.95, so precision is undefined there, with
+one `zero_denominator` entry.
+
+The `binaryMetrics()` example reuses the weights 2, 1, 2, 5 from the gains
+fixture and adds one row with missing truth. AUC is 23/24, KS is 5/6 and
+F1 is 2/3. Compare the curve and both row counts.
+
+`edge-modelMetrics.undefined` keeps a defined specificity beside an
+undefined AUC without a warning. `edge-modelMetrics.scale` rejects a
+Brier score on ranking scores. The audit now has 39 exports and 135 cases.
 
 ## Historical inputs and decision rules
 
