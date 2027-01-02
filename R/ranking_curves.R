@@ -48,7 +48,7 @@
 #'   One serial sort takes \eqn{O(n \log n)} time and \eqn{O(n)} extra space.
 #'   Use \code{\link{auc}} for the area alone.
 #' @references Fawcett (2006), An introduction to ROC analysis.
-#'   \doi{10.1016/j.patrec.2005.10.010}.
+#'   \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
 #' @examples
 #' z <- ranking_curves(c(1, 0, 1), c(.9, .5, .1))
 #' z$points
