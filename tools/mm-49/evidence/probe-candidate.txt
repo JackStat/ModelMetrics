@@ -1,0 +1,42 @@
+Package version 1.2.2.3
+  truth probability decision
+1     0        0.25        0
+2     0        0.25        0
+3     0        0.25        0
+4     1        0.25        0
+5     0        0.75        1
+6     1        0.75        1
+7     1        0.75        1
+8     1        0.75        1
+Hand reference 0.25
+$vector
+[1] 0.25
+
+$model
+[1] 0.25
+
+vector  model
+  TRUE   TRUE
+R version 4.6.2 (2026-10-29)
+Platform: aarch64-apple-darwin23
+Running under: macOS Tahoe 26.5.2
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: America/Boise
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+other attached packages:
+[1] ModelMetrics_1.2.2.3
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.2      tools_4.6.2         Rcpp_1.1.1-1.1
+[4] data.table_1.18.2.1
