@@ -1,0 +1,59 @@
+---
+title: "Chicco & Jurman (2020) and two kinds of 90% accuracy"
+output: rmarkdown::html_document
+---
+
+Two classifiers each get 90 of 100 decisions right. One misses every negative case. The other correctly identifies 88 of 89 negatives but finds only two positives. Chicco and Jurman put both examples in Table 4 of their comparison of accuracy, F1 and the Matthews correlation coefficient.
+
+## Start with the four counts
+
+The [six scenarios](../reference/chiccoJurman2020.html) each contain 100 binary decisions. In group A, most cases are positive. Group B is balanced. In group C, most cases are negative. Keep the scenarios separate to preserve the class balance that makes each example interesting.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(chiccoJurman2020)
+cases <- split(chiccoJurman2020, chiccoJurman2020$scenario)
+with(cases$A1, confusionMatrix(actual, predicted, use_names = TRUE))
+```
+
+A1 calls 99 cases positive. It finds 90 positives but makes nine false alarms. Its only negative prediction is wrong. In this particular sample, calling everyone positive would get **91** cases right.
+
+## Compare the six scenarios
+
+Select A1 and then C2. Both have ten mistakes. Notice which cells change and which metric stays the same. The counts are the authors’ constructed examples, expanded into individual decisions.
+
+```{r, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "classic_view.R"), local = TRUE)
+cells <- lapply(cases, function(d) {
+  as.vector(with(d, confusionMatrix(actual, predicted)))
+})
+classic_view("balance", cases = cells)
+```
+
+## Rebuild Table 4
+
+[Accuracy](../reference/ce.html) counts both types of correct decision. [F1](../reference/f1Score.html) combines precision and recall for the positive class. The formula, twice the true positives divided by twice the true positives plus both types of error, has no term for true negatives.
+
+[MCC](../reference/mcc.html) is the correlation between the binary labels and predictions. It accounts for all four cells. Its scale runs from −1 to 1, with zero indicating no linear association when both labels vary.
+
+```{r}
+measure <- function(d) {
+  with(d, c(accuracy = 1 - ce(actual, predicted),
+            F1 = f1Score(actual, predicted),
+            MCC = mcc(actual, predicted, cutoff = .5)))
+}
+results <- t(vapply(cases, measure, c(accuracy = 0, F1 = 0, MCC = 0)))
+round(results, 2)
+published <- rbind(c(.90, .95, -.03), c(.24, .12, -.24),
+                   c(.52, .66, .07), c(.56, .31, .17),
+                   c(.10, .17, -.19), c(.90, .29, .31))
+stopifnot(all(round(results, 2) == published))
+```
+
+A1 earns F1 of **0.95** and MCC of **−0.03**. C2 earns F1 of **0.29** and MCC of **0.31**. The rare positive decisions in C2 carry information, even though the classifier misses most of the positives. Neither accuracy alone nor a single correlation tells you how many misses you can afford. Keep the four counts alongside the summary.
+
+## Source and next steps
+
+D. Chicco and G. Jurman (2020). [The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation](https://doi.org/10.1186/s12864-019-6413-7). *BMC Genomics* 21, 6. See Table 4 and the [authors’ data and R code](https://github.com/davidechicco/MCC).
+
+See [how prevalence changes predictive values](altman-bland-1994.html) or return to [Reproducing the Classics](classics.html).

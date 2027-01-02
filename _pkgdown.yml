@@ -29,7 +29,14 @@ articles:
     contents:
       - articles/classics
       - articles/brier-1950
+      - articles/miller-nicely-1955
+      - articles/box-cox-1964
       - articles/hanley-mcneil-1982
+      - articles/altman-bland-1994
+      - articles/m3-2000
+      - articles/fawcett-2006
+      - articles/robin-2011
+      - articles/chicco-jurman-2020
   - title: Industry examples
     contents:
       - articles/pharma

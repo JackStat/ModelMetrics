@@ -3,17 +3,25 @@ title: "Reproducing the Classics"
 output: rmarkdown::html_document
 ---
 
-What does it take to recover the number printed in a landmark paper? Start with the authors’ observations, run a ModelMetrics function and check the result at the precision they reported.
+Explore nine studies with the data that ship with ModelMetrics. Each article pairs a calculation you can run in R with an interactive example. Where only a subset is public, we show exactly which comparisons it supports.
 
-## Two papers to try
+## How good is a forecast?
 
-### [1950 · Scoring a forecast of rain](brier-1950.html)
+- **[Brier (1950)](brier-1950.html)** · Change one rain forecast and see why the original score of 0.19 is twice the binary score of 0.095.
+- **[Box & Cox (1964)](box-cox-1964.html)** · Fit three models to the same 48 observations and recover a residual sum of squares of 1.0509.
+- **[The M3 competition (2000)](m3-2000.html)** · Compare the first forecasts from Naive2 and Theta across 3,003 time series.
 
-Brier reports a score of **0.19** for ten forecasts. R gives **0.095**. Change a forecast and see why the two answers stay a factor of two apart.
+## What counts as a correct decision?
 
-### [1982 · Reading 109 CT images](hanley-mcneil-1982.html)
+- **[Miller & Nicely (1955)](miller-nicely-1955.html)** · Rescore 2,000 listening trials by consonant, sound group or voicing.
+- **[Altman & Bland (1994)](altman-bland-1994.html)** · Read four different rates from 344 scans and see how prevalence changes predictive values.
+- **[Chicco & Jurman (2020)](chicco-jurman-2020.html)** · Find two classifiers with 90% accuracy and opposite signs for the Matthews correlation coefficient.
 
-Five ratings produce 2,958 pairs of images. Follow the 310 ties through the ROC curve and recover Hanley and McNeil’s **89.3%** empirical area.
+## What does a ROC curve tell us?
+
+- **[Hanley & McNeil (1982)](hanley-mcneil-1982.html)** · Follow 310 ties through 2,958 pairs of CT images to recover an empirical area of 89.3%.
+- **[Fawcett (2006)](fawcett-2006.html)** · Move a threshold through 20 scores to find the point with 70% accuracy.
+- **[Robin et al. (2011)](robin-2011.html)** · Zoom in on the high-specificity region and recover the published cutoff using the public subset.
 
 ## Load the data in R
 

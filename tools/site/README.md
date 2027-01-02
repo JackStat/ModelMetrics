@@ -63,8 +63,10 @@ need Mcomp 2.8 and pROC 1.19.0.1. Set `MCOMP_SOURCE` to the unpacked Mcomp
 2.8 source directory to use the original .rda files without installing Mcomp.
 
 Run the package tests against an install of this checkout. The historical
-checks live in `tests/testthat/test-classics.R`. The two article demonstrations
-read the same installed data during knitting. Never substitute the system
+checks live in `tests/testthat/test-classics.R`. All nine articles
+run against those same installed datasets at knit time. The seven newer
+examples use `tools/site/classic_view.R` to embed data with jsonlite and
+htmltools. The controls in `pkgdown/extra.js` can then run offline. Never substitute the system
 package solely on a version match, since older builds can share the version.
 Add future datasets to the Example data lists in `_pkgdown.yml` and
 `sections.json`. Link the paper and distinguish reported values from fresh
