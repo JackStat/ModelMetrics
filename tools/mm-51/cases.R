@@ -104,6 +104,39 @@ vector_case <- function(metric) {
     return(case("weighted tied scores crossing decile boundaries",
                 list(c(1, 0, 1, 0), c(.9, .5, .5, .1), weights = c(2, 1, 2, 5)), want))
   }
+  if (metric == "modelMetrics") {
+    # Three pairs win and one ties. At 0.95 nothing is predicted positive.
+    rows <- data.frame(n_input = 4L, n_retained = 4L, weight_sum = 4)
+    sweep <- data.frame(cutoff = c(.95, .2), tp = c(0, 2), fp = c(0, 1), fn = c(2, 0),
+                        tn = c(2, 1), recall = c(0, 1), precision = c(NA, 2/3))
+    want <- list(summary = cbind(rows, auc = 3.5/4, recall = 1/2, precision = 1, brier = .52/4),
+                 details = list(confusion = matrix(c(2, 0, 1, 1), 2, dimnames = list(
+                   c("predicted_0", "predicted_1"), c("actual_0", "actual_1"))), thresholds = sweep),
+                 diagnostics = list(
+                   rows = data.frame(n_input = 4L, n_retained = 4L, n_dropped = 0L, weight_sum = 4),
+                   undefined = data.frame(table = "thresholds", row = 1L, metric = "precision",
+                                          reason = "zero_denominator", stringsAsFactors = FALSE)))
+    return(case("mixed probabilities, decisions and two cutoffs",
+                list(c(0, 1, 0, 1), c(.1, .5, .5, .9), c("auc", "recall", "precision", "brier"),
+                     type = "probability", thresholds = c(.95, .2), details = "confusion"), want))
+  }
+  if (metric == "binaryMetrics") {
+    # Event masses 2 and 2 fall at 0.9 and 0.5. Non-event masses 1 and 5
+    # fall at 0.5 and 0.1. Pair mass won is 2 * 6 + 2 * (1/2 + 5) of 24.
+    curve <- data.frame(threshold = c(Inf, .9, .5, .1), tp = c(0, 2, 4, 4), fp = c(0, 0, 1, 6),
+                        fpr = c(0, 0, 1/6, 1), tpr = c(0, 1/2, 1, 1), recall = c(0, 1/2, 1, 1),
+                        precision = c(1, 1, 4/5, 2/5))
+    want <- list(summary = data.frame(n_input = 5L, n_retained = 4L, weight_sum = 10,
+                                      ks = 5/6, auc = 23/24, f1Score = 2/3),
+                 details = list(curves = curve),
+                 diagnostics = list(
+                   rows = data.frame(n_input = 5L, n_retained = 4L, n_dropped = 1L, weight_sum = 10),
+                   undefined = data.frame(table = character(), row = integer(), metric = character(),
+                                          reason = character(), stringsAsFactors = FALSE)))
+    return(case("weighted ranking and decisions with one omitted row",
+                list(c(1, 0, 1, 0, NA), c(.9, .5, .5, .1, .3), c("ks", "auc", "f1Score"),
+                     weights = c(2, 1, 2, 5, 1), na_rm = TRUE, details = "curves"), want))
+  }
   if (metric %in% names(cells)) {
     args <- list(y, p, cutoff = .5)
     if (metric == "fScore") args$beta <- 2
@@ -188,6 +221,15 @@ edges <- list(
                          c(queue, list(weights = c(2, 1, 1, 4), average = "prevalence")),
                          list(mauc = (3 * 14/15 + 2/7 + 4) / 8, auc = queue_auc)),
   mauc.average = case("unsupported average", c(queue, list(average = "micro")), NULL, "macro.*prevalence"),
+  modelMetrics.undefined = case("one class with defined and undefined metrics",
+    list(c(0, 0), c(.1, .2), c("auc", "specificity")),
+    list(summary = data.frame(n_input = 2L, n_retained = 2L, weight_sum = 2, auc = NA_real_, specificity = 1),
+         details = setNames(list(), character()),
+         diagnostics = list(rows = data.frame(n_input = 2L, n_retained = 2L, n_dropped = 0L, weight_sum = 2),
+                            undefined = data.frame(table = "summary", row = 1L, metric = "auc",
+                                                   reason = "one_class", stringsAsFactors = FALSE)))),
+  modelMetrics.scale = case("probability loss on scores", list(0:1, c(300, 700), "brier"), NULL,
+                            "type = .probability"),
   mlogLoss.named = case("reordered data frame", list(a, as.data.frame(m)), -mean(log(c(.8, .9)))),
   brier.invalid = case("out-of-range probabilities", list(0:1, c(-.1, 1.1)), NULL, "probabil|range|between"),
   msle.invalid = case("negative input", list(-.5, 0), NULL, "negative|nonnegative|positive"))

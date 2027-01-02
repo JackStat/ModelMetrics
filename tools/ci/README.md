@@ -60,6 +60,9 @@ with direct row filters and curve points. Its results are in `gains.txt`.
 The [MM-16 multiclass review](../mm-16/README.md) compares both means
 and named class areas with direct weighted pair counts. The review
 artifact includes `multiclass-auc.txt`.
+The [MM-20 combined review](../mm-20/README.md) compares mixed requests
+with the contract fixtures and direct calculations. Its results are in
+`combined.txt`.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full
