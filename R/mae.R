@@ -6,7 +6,8 @@
 #'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#' @param modelObject A supported fit. Forests use out-of-bag predictions.
+#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #'
 #' @examples
 #' data(m3First2000)
@@ -24,65 +25,39 @@ mae <- function(...){
 #' @rdname mae
 #' @export
 mae.default <- function(actual, predicted, ..., na_rm = FALSE) {
+  if (missing(predicted)) .need_predictions("mae", actual)
   .check_dots(...)
   d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
   if (.undefined_input(d)) return(NA_real_)
   mae_(d$actual, d$predicted)
 }
 
-
 #' @rdname mae
 #' @export
-mae.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  mae.default(actual, predicted)
+mae.glm <- function(modelObject, ...) {
+  .fit_score("mae", .linear_rows(modelObject), ...)
 }
 
 #' @rdname mae
 #' @export
-mae.randomForest <- function(modelObject, ...){
-
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  mae.default(actual, predicted)
+mae.randomForest <- function(modelObject, ...) {
+  .fit_score("mae", .forest_rows(modelObject), ...)
 }
 
 #' @rdname mae
 #' @export
-mae.glmerMod <- function(modelObject, ...){
-
-  actual <- modelObject@resp$y
-  predicted <- modelObject@resp$mu
-
-  mae.default(actual, predicted)
+mae.glmerMod <- function(modelObject, ...) {
+  .fit_score("mae", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname mae
 #' @export
-mae.gbm <- function(modelObject, ...){
-
-  actual <- modelObject$data$y
-  predicted <- modelObject$fit
-
-  mae.default(actual, predicted)
+mae.gbm <- function(modelObject, ...) {
+  .fit_score("mae", .boost_rows(modelObject), ...)
 }
 
 #' @rdname mae
 #' @export
-mae.rpart <- function(modelObject, ...){
-
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  mae.default(actual, predicted)
+mae.rpart <- function(modelObject, ...) {
+  .fit_score("mae", .tree_rows(modelObject), ...)
 }
-

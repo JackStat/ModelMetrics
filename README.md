@@ -142,8 +142,9 @@ by_class$mauc                                        # NA
 
 ## Fitted models and version differences
 
-Several metrics have methods for fitted R models. Check the help for each
-function, such as `?ModelMetrics::ce`, for supported classes and assumptions.
+See `?ModelMetrics::fitted_metrics` for supported metrics, model families and
+prediction sources across six fitted model classes. Each retained row counts
+once, regardless of the weights used to train the model.
 For held-out evaluation, predict on the test rows and pass aligned outcomes
 and predictions explicitly.
 

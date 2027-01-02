@@ -11,7 +11,8 @@
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.
+#' @param modelObject A supported fit. Forests use out-of-bag predictions.
+#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #'
 #' @details The empirical AUC counts a tie as half a win. See
 #'   \code{\link{hanleyMcNeil1982}} for grouped CT ratings and
@@ -43,6 +44,7 @@ auc <- function(...){
 #' @export
 auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
                         na_rm = FALSE, direction = "higher") {
+  if (missing(predicted)) .need_predictions("auc", actual)
   .check_dots(...)
   if (!identical(direction, "higher") && !identical(direction, "lower"))
     stop("direction must be higher or lower")
@@ -69,56 +71,30 @@ auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
 
 #' @rdname auc
 #' @export
-auc.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  auc.default(actual, predicted)
+auc.glm <- function(modelObject, ...) {
+  .fit_score("auc", .linear_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.randomForest <- function(modelObject, ...){
-
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  auc.default(actual, predicted)
+auc.randomForest <- function(modelObject, ...) {
+  .fit_score("auc", .forest_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.glmerMod <- function(modelObject, ...){
-
-  actual <- modelObject@resp$y
-  predicted <- modelObject@resp$mu
-
-  auc.default(actual, predicted)
+auc.glmerMod <- function(modelObject, ...) {
+  .fit_score("auc", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.gbm <- function(modelObject, ...){
-
-  actual <- modelObject$data$y
-  predicted <- modelObject$fit
-
-  auc.default(actual, predicted)
+auc.gbm <- function(modelObject, ...) {
+  .fit_score("auc", .boost_rows(modelObject), ...)
 }
 
 #' @rdname auc
 #' @export
-auc.rpart <- function(modelObject, ...){
-
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  auc.default(actual, predicted)
+auc.rpart <- function(modelObject, ...) {
+  .fit_score("auc", .tree_rows(modelObject), ...)
 }
-

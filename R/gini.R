@@ -1,6 +1,6 @@
 #' @title GINI Coefficient
 #'
-#' @description Calculates the GINI coefficient for a binary classifcation model
+#' @description Calculates the GINI coefficient for a binary classification model
 #'
 #' @param actual A vector of the labels. Can be \code{numeric, character, or factor}
 #' @param event Binary event label for vector inputs. Defaults to 1, TRUE or the second
@@ -9,7 +9,8 @@
 #'   The default raises an error on missing values.
 #' @param predicted A vector of predicted values
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
-#' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#' @param modelObject A supported fit. Forests use out-of-bag predictions.
+#'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
 #'
 #' @examples
 #' data(testDF)
@@ -30,6 +31,7 @@ gini <- function(...){
 #' @importFrom data.table fsort
 #' @export
 gini.default <- function(actual, predicted, ..., event = NULL, na_rm = FALSE) {
+  if (missing(predicted)) .need_predictions("gini", actual)
   .check_dots(...)
   d <- .scalar_inputs(actual, predicted, "score", event = event, na_rm = na_rm)
   if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
@@ -38,56 +40,31 @@ gini.default <- function(actual, predicted, ..., event = NULL, na_rm = FALSE) {
 
 #' @rdname gini
 #' @export
-gini.glm <- function(modelObject, ...){
-
-  family <- family(modelObject)[[1]]
-  if(any(family %in% c('binomial', 'poisson'))){
-    actual <- modelObject$y
-    predicted <- modelObject$fitted.values
-  } else {
-    stop(paste0("family: ", family, " is not currently supported"))
-  }
-
-  gini.default(actual, predicted)
+gini.glm <- function(modelObject, ...) {
+  .fit_score("gini", .linear_rows(modelObject), ...)
 }
 
 #' @importFrom stats predict
 #' @rdname gini
 #' @export
-gini.randomForest <- function(modelObject, ...){
-
-  actual <- as.numeric(modelObject$y) - 1
-  predicted <- predict(modelObject, type = 'prob')[,2]
-
-  gini.default(actual, predicted)
+gini.randomForest <- function(modelObject, ...) {
+  .fit_score("gini", .forest_rows(modelObject), ...)
 }
 
 #' @rdname gini
 #' @export
-gini.glmerMod <- function(modelObject, ...){
-
-  actual <- modelObject@resp$y
-  predicted <- modelObject@resp$mu
-
-  gini.default(actual, predicted)
+gini.glmerMod <- function(modelObject, ...) {
+  .fit_score("gini", .mixed_rows(modelObject), ...)
 }
 
 #' @rdname gini
 #' @export
-gini.gbm <- function(modelObject, ...){
-
-  actual <- modelObject$data$y
-  predicted <- modelObject$fit
-
-  gini.default(actual, predicted)
+gini.gbm <- function(modelObject, ...) {
+  .fit_score("gini", .boost_rows(modelObject), ...)
 }
 
 #' @rdname gini
 #' @export
-gini.rpart <- function(modelObject, ...){
-
-  actual <- modelObject$y
-  predicted <- predict(modelObject)
-
-  gini.default(actual, predicted)
+gini.rpart <- function(modelObject, ...) {
+  .fit_score("gini", .tree_rows(modelObject), ...)
 }

@@ -1,5 +1,13 @@
 # ModelMetrics (development version)
 
+* Fitted metrics now share the retained outcomes and response-scale predictions
+  described in `?fitted_metrics`. Recompute reports that used boosted log odds,
+  unnamed class positions, misaligned rows or classification trees. Forests use
+  out-of-bag predictions. Poisson counts cannot be scored as binary outcomes.
+* Pass aligned vectors for custom evaluation options. Fitted methods reject
+  unused arguments. Keep model frames for linear models and GLMs. Regression
+  errors now support Gaussian GLMs and out-of-bag regression forests where
+  the corresponding method is registered.
 * `logLoss()` uses the observed class and a stable logarithm for small
   probabilities. Only binomial probabilities are clipped to
   [1e-15, 1 - 1e-15]. Poisson loss uses the original means, including zero

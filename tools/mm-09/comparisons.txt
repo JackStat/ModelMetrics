@@ -1,0 +1,65 @@
+boundary passed fitted probability and decision checks
+article_a passed fitted probability and decision checks
+article_b passed fitted probability and decision checks
+auc.glm 0.75 matched
+brier.glm 0.1875 matched
+ce.glm 0.25 matched
+gini.glm 0.125 vector only
+logLoss.glm 0.562335144619 matched
+mae.glm 0.375 matched
+mse.glm 0.1875 matched
+msle.glm 0.0921180341924 matched
+rmse.glm 0.433012701892 matched
+rmsle.glm 0.303509528998 matched
+auc.lm rejected
+brier.lm rejected
+ce.lm rejected
+gini.lm rejected
+logLoss.lm rejected
+mae.lm rejected
+mse.lm 0.1875 matched
+msle.lm 0.0921180341924 matched
+rmse.lm 0.433012701892 matched
+rmsle.lm 0.303509528998 matched
+auc.randomForest 0.40234375 matched
+brier.randomForest 0.37277846165 matched
+ce.randomForest 0.4375 matched
+gini.randomForest -0.190972222222 vector only
+logLoss.randomForest 1.17671789889 matched
+mae.randomForest 0.483528155489 matched
+mse.randomForest rejected
+msle.randomForest 0.178078541022 matched
+rmse.randomForest rejected
+rmsle.randomForest 0.421993531967 matched
+auc.glmerMod 0.828125 matched
+brier.glmerMod 0.181318517647 matched
+ce.glmerMod 0.1875 matched
+gini.glmerMod 0.6328125 vector only
+logLoss.glmerMod 0.551440150192 matched
+mae.glmerMod 0.397434403724 matched
+mse.glmerMod rejected
+msle.glmerMod 0.0904282801852 matched
+rmse.glmerMod rejected
+rmsle.glmerMod 0.300712953138 matched
+auc.gbm 0.5625 matched
+brier.gbm 0.246336978568 matched
+ce.gbm 0.4375 matched
+gini.gbm 0.3828125 vector only
+logLoss.gbm 0.685805247443 matched
+mae.gbm 0.493696482145 matched
+mse.gbm rejected
+msle.gbm 0.122546015881 matched
+rmse.gbm rejected
+rmsle.gbm 0.350065730801 matched
+auc.rpart 0.5625 matched
+brier.rpart 0.24609375 matched
+ce.rpart 0.4375 matched
+gini.rpart 0.3828125 vector only
+logLoss.rpart 0.685314207276 matched
+mae.rpart 0.4921875 matched
+mse.rpart rejected
+msle.rpart 0.12160577834 matched
+rmse.rpart rejected
+rmsle.rpart 0.348720200648 matched
+46 fitted methods matched explicit vectors, ce.lm and 13 unregistered combinations rejected
+Gamma mixed model rejected

@@ -63,4 +63,4 @@ Both models give every event a higher score than every non-event. Only B puts ev
 
 ## Make the comparison reproducible
 
-Save the evaluation row IDs, positive class, prediction time, missing-data rules and package version. Choose the cutoff on validation data. Use untouched data for the final comparison. When a group has no events, report that count and leave its AUC undefined. For an exact boundary, compute the decision vector once and pass it to all binary decision measures with cutoff 0.5. This avoids differences in equality handling across 1.x functions.
+Save the evaluation row IDs, positive class, prediction time, missing-data rules and package version. Choose the cutoff on validation data. Use untouched data for the final comparison. When a group has no events, report that count and leave its AUC undefined. Binary decision metrics treat ties as negative by default. Set `inclusive = TRUE` to count a tie as positive. For `ce()`, specify `type = "score"` when passing scores. See [Metrics for fitted models](../reference/fitted_metrics.html) for prediction sources and supported model families.

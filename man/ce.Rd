@@ -111,3 +111,6 @@ ce(d$y, as.integer(p > 0.5))     # 0.25
 ce(d$y, as.integer(p > 0.8))     # 0.5
 ce(d$y, p, type = "probability", cutoff = 0.8)
 }
+\seealso{
+\code{\link{fitted_metrics}} for the full support table and prediction sources.
+}

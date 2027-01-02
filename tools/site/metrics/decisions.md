@@ -36,7 +36,7 @@ The fraction lies between 0 and 1. Lower is better. On representative unseen cas
 
 > **Check the label rule.** At 0.60 the starting example makes one false alarm and misses two events, so error is 3/10. Always predicting 0 would miss four events, for 4/10. The one fewer error hides a trade between misses and false alarms.
 
-`ce()` compares labels by default. Factors are compared by label. Use `type = "probability"` or `type = "score"` to apply a cutoff to predictions. Supported binary fits use a strict 0.5 cutoff. Recalculate fitted results from CRAN 1.2.2.2 and earlier development builds. Empty inputs return `NA` with a warning.
+`ce()` compares labels by default. Factors are compared by label. Use `type = "probability"` or `type = "score"` to apply a cutoff to predictions. [Supported binary fits](fitted_metrics.html) use a strict 0.5 cutoff. Recalculate fitted results from CRAN 1.2.2.2 and earlier development builds. Empty inputs return `NA` with a warning.
 
 ## Computation
 

@@ -39,7 +39,8 @@ factor level. Character labels use factor order. Other numeric codes require an 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
 
-\item{modelObject}{A fitted model. Methods are registered for \code{glm}, \code{randomForest}, \code{glmerMod}, \code{gbm} and \code{rpart}.}
+\item{modelObject}{A supported fit. Forests use out-of-bag predictions.
+See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \value{
 Mean squared error between the probability and the binary outcome.

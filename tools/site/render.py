@@ -172,6 +172,13 @@ for k,(sector,short,desc,related) in meta.items():
 add(art('index'),'Articles',body,'<section><h3>Browse by problem</h3>'+artlinks(meta)+'</section>','list','industry guides tutorials')
 idx=newtitle('ModelMetrics for R','Function reference','Explore 21 metrics and 25 function names. Try the data, work through the equations and trace each measure back to its sources.')
 idx+='<p>'+nav(art('performance'),'Where ModelMetrics saves time '+icon('arrow'))+'</p>'
+path=ref('fitted_metrics')
+tree=main(path)
+title='Metrics for fitted models'
+idx+=f'<a class="fnrow" href="{path}"><code>Fitted models</code><span>Supported metrics and prediction sources</span>{icon("arrow")}</a>'
+body=minihead('Reference',ref('index'),'Fitted models')+f'<h1>{title}</h1>'
+body+=''.join(ser(e) for e in tree if not e.xpath('.//h1'))
+add(path,title,body,toc(body),'topic','glm lm gbm glmerMod randomForest rpart')
 for group,listing in groups.items():
  idx+=f'<h2 id="{group.lower().replace(" ","-")}">{group}</h2>'
  for k,t in listing.items():
