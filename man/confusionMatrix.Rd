@@ -20,6 +20,9 @@ which axes show the actual and predicted classes.}
 Create a confusion matrix given a specific cutoff.
 }
 \examples{
+data(altmanBland1994)
+with(altmanBland1994, confusionMatrix(actual, predicted, use_names = TRUE))
+
 actual <- c(0, 0, 1)
 predicted <- c(1, 0, 1)
 

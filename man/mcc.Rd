@@ -16,3 +16,8 @@ mcc(actual, predicted, cutoff)
 \description{
 Calculates the Matthews Correlation Coefficient
 }
+\examples{
+data(chiccoJurman2020)
+with(subset(chiccoJurman2020, scenario == "A1"), mcc(actual, predicted, 0.5))
+
+}

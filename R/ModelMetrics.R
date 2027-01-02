@@ -92,6 +92,9 @@ mauc <- function(actual, predicted){
 #'   which axes show the actual and predicted classes.
 #'
 #' @examples
+#' data(altmanBland1994)
+#' with(altmanBland1994, confusionMatrix(actual, predicted, use_names = TRUE))
+#'
 #' actual <- c(0, 0, 1)
 #' predicted <- c(1, 0, 1)
 #'
@@ -267,6 +270,10 @@ fScore <- function(actual, predicted, cutoff = .5, beta = 1){
 #' @param actual A vector of the labels
 #' @param predicted A vector of predicted values
 #' @param cutoff A cutoff for the predicted values
+#'
+#' @examples
+#' data(chiccoJurman2020)
+#' with(subset(chiccoJurman2020, scenario == "A1"), mcc(actual, predicted, 0.5))
 #'
 #' @export
 

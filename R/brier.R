@@ -1,10 +1,19 @@
 #' @title Brier Score
 #' @description Calculates the Brier score
 #'
-#' @param actual A vector of the labels
-#' @param predicted A vector of predicted values
+#' @param actual Observed binary labels, 0 or 1.
+#' @param predicted Probabilities of outcome 1, in observation order.
 #' @param \dots additional parameters to be passed the the s3 methods
 #' @param modelObject the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}
+#'
+#' @details For binary outcomes the mean squared probability error counts
+#'   the event category once. Brier (1950) included both complementary
+#'   categories, doubling this value. See \code{\link{brier1950}}.
+#' @return Mean squared error between the probability and the binary outcome.
+#' @examples
+#' data(brier1950)
+#' with(brier1950, brier(rain, probability))  # 0.095
+#' with(brier1950, 2 * brier(rain, probability))  # 0.19 in the paper
 #'
 #' @export
 

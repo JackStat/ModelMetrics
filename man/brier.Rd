@@ -27,12 +27,26 @@ brier(...)
 \arguments{
 \item{\dots}{additional parameters to be passed the the s3 methods}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Observed binary labels, 0 or 1.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Probabilities of outcome 1, in observation order.}
 
 \item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
 }
+\value{
+Mean squared error between the probability and the binary outcome.
+}
 \description{
 Calculates the Brier score
+}
+\details{
+For binary outcomes the mean squared probability error counts
+  the event category once. Brier (1950) included both complementary
+  categories, doubling this value. See \code{\link{brier1950}}.
+}
+\examples{
+data(brier1950)
+with(brier1950, brier(rain, probability))  # 0.095
+with(brier1950, 2 * brier(rain, probability))  # 0.19 in the paper
+
 }

@@ -1,0 +1,68 @@
+---
+title: "Hanley & McNeil (1982) and 109 CT images"
+output: rmarkdown::html_document
+---
+
+If you pick one abnormal image and one normal image, how often does the reader give the abnormal image a higher rating? Hanley and McNeil showed how to answer that question using the area under the ROC curve. Their reader used only five ratings, so ties matter.
+
+## Rebuild Table I
+
+The [source table](https://jhanley.biostat.mcgill.ca/software/Hanley_McNeil_Radiology_82.pdf#page=2) contains counts for 58 normal and 51 abnormal images. The [package dataset](../reference/hanleyMcNeil1982.html) expands those counts into one row per image. The rating runs from 1 for definitely normal through 3 for questionable to 5 for definitely abnormal.
+
+```{r, message=FALSE}
+library(ModelMetrics)
+data(hanleyMcNeil1982)
+d <- hanleyMcNeil1982
+counts <- with(d, table(abnormal, rating))
+counts
+```
+
+## Move the decision threshold
+
+Start by flagging ratings 4 and 5. That catches 44 of the 51 abnormal images and flags 13 of the 58 normal images. Lowering the minimum to 3 adds two detections and six false alarms. Each step moves an entire group of equal ratings.
+
+```{r ct-view, echo=FALSE, results='asis'}
+cat(sprintf('<div class="classic-lab" data-classic="ct" data-normal="%s" data-abnormal="%s"></div>',
+            paste(counts[1, ], collapse = ","), paste(counts[2, ], collapse = ",")))
+```
+
+To reproduce the starting point in R, place the cutoff between ratings 3 and 4.
+
+```{r}
+with(d, confusionMatrix(abnormal, rating, cutoff = 3.5, use_names = TRUE))
+```
+
+Each threshold gives a different point on the same curve. The area uses the full ordering, so moving the threshold leaves AUC unchanged.
+
+## Count the tied pairs
+
+The 51 abnormal images can each be compared with 58 normal images. Of those 2,958 pairs, the abnormal image wins outright 2,487 times. Another 310 pairs have identical ratings. A random tie break gives the abnormal image half of those wins on average.
+
+```{r}
+positive <- d$rating[d$abnormal == 1]
+negative <- d$rating[d$abnormal == 0]
+gap <- outer(positive, negative, "-")
+wins <- sum(gap > 0)
+ties <- sum(gap == 0)
+credit <- wins + ties / 2
+c(wins = wins, ties = ties, credit = credit, pairs = length(gap))
+```
+
+## Recover the published area
+
+```{r}
+empirical <- with(d, auc(abnormal, rating))
+c(pair_count = credit / length(gap), ModelMetrics = empirical)
+stopifnot(isTRUE(all.equal(empirical, credit / length(gap))),
+          round(empirical, 3) == 0.893)
+```
+
+The result is 2,642 divided by 2,958, or **89.3%** at the precision in Table II. Counting only strict wins would give 84.1%. The paper also reports smooth fitted curves with areas of 0.905 and 0.911. Those estimates make additional assumptions about the scores between rating categories.
+
+For this small example the pair matrix makes the definition visible. On large data, [ranking the scores](performance.html#auc-benchmarks) avoids allocating one entry per pair.
+
+## Source and next steps
+
+J. A. Hanley and B. J. McNeil (1982). [The Meaning and Use of the Area under a Receiver Operating Characteristic (ROC) Curve](https://doi.org/10.1148/radiology.143.1.7063747). *Radiology* 143, 29–36. See Tables I and II.
+
+Explore the [AUC formula](../reference/auc.html), score [Brier’s rain forecasts](brier-1950.html) or return to [Reproducing the Classics](classics.html).

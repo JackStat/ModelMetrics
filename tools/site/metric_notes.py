@@ -122,7 +122,7 @@ def compile_notes(groups):
 
     for group, topics in groups.items():
         for metric in topics:
-            if metric == "testDF":
+            if group == "Example data":
                 continue
             sections = notes[metric]
             sections["history"] += papers[metric]

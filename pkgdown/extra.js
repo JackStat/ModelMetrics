@@ -547,6 +547,248 @@
     }
     refresh();
   }
+  // The article embeds observations and counts from the installed R datasets.
+  // Each study uses the observations embedded by classic_view.R at knit time.
+  function study(el, data){
+    const kind=el.dataset.classic;
+    const sum=xs=>xs.reduce((a,b)=>a+b,0);
+    const pct=x=>(100*x).toFixed(1)+"%";
+    const select=(title,labels,initial=0)=>`<label>${title}
+      <select>${labels.map((s,i)=>`<option value="${i}" ${i===initial?"selected":""}>${s}</option>`).join("")}</select></label>`;
+    const slider=(title,min,max,value)=>`<label>${title}
+      <input type="range" min="${min}" max="${max}" value="${value}"></label>`;
+    const button=label=>`<button type="button">${label}</button>`;
+    function panel(controls,render){
+      el.innerHTML=`<div class="classic-actions">${controls}</div>
+        <div class="study-view"></div><div class="classic-summary" aria-live="polite"></div>`;
+      const input=el.querySelector("select,input"), buttons=el.querySelectorAll("button");
+      function update(){
+        if(!input.validity.valid || input.value==="")return;
+        const [view,stats]=render(Number(input.value));
+        el.querySelector(".study-view").innerHTML=view;
+        el.querySelector(".classic-summary").innerHTML=Object.entries(stats)
+          .map(([key,val])=>`<span>${key} <b>${val}</b></span>`).join("");
+      }
+      input.oninput=update;
+      input.onchange=()=>{
+        if(!input.validity.valid || input.value==="")input.value=input.defaultValue;
+        update();
+      };
+      update();
+      return {input,buttons,set(value){input.value=value;update();}};
+    }
+    const bars=rows=>rows.map(([label,value,fraction],i)=>`<div class="study-bar">
+      <div><span>${label}</span><strong>${value}</strong></div>
+      <div class="study-track"><div style="width:${100*fraction}%" class="study-fill series-${i}"></div></div></div>`).join("");
+    if(kind==="sounds"){
+      const groups=[[1,2,3,4,5,6],[1,2,1,3,4,4],[1,1,1,2,2,2]];
+      const total=sum(data.counts.map(sum));
+      panel(select("Scoring rule",["Exact consonant","Four groups","Voicing only"]),i=>{
+        let earned=0;
+        const rows=data.counts.map((row,r)=>`<tr><th scope="row">${data.labels[r]}</th>${row.map((n,c)=>{
+          if(groups[i][r]!==groups[i][c])return `<td>${n}</td>`;
+          earned+=n;
+          return `<td class="earns" aria-label="${n} counted as correct">${n}</td>`;
+        }).join("")}</tr>`);
+        return [`<table><caption>Spoken sounds in rows, heard sounds in columns. Bold cells earn credit.</caption>
+          <thead><tr><th scope="col">↓ / →</th>${data.labels.map(l=>`<th scope="col">${l}</th>`).join("")}</tr></thead>
+          <tbody>${rows.join("")}</tbody></table>`,
+          {"Correct":earned+" / "+total,"Articulation score":(earned/total).toFixed(4)}];
+      });
+    }
+    if(kind==="balance"){
+      const keys=Object.keys(data.cases);
+      panel(select("Scenario",keys),i=>{
+        const [tn,fp,fn,tp]=data.cases[keys[i]];
+        const accuracy=(tn+tp)/(tn+fp+fn+tp), f1=2*tp/(2*tp+fp+fn);
+        const mcc=(tp*tn-fp*fn)/Math.sqrt((tp+fp)*(tp+fn)*(tn+fp)*(tn+fn));
+        return [`<table><caption>Predictions in rows, actual outcomes in columns</caption>
+          <thead><tr><th>Predicted</th><th scope="col">Actual −</th><th scope="col">Actual +</th></tr></thead>
+          <tbody><tr><th scope="row">Negative</th><td class="earns">TN ${tn}</td><td>FN ${fn}</td></tr>
+          <tr><th scope="row">Positive</th><td>FP ${fp}</td><td class="earns">TP ${tp}</td></tr></tbody></table>`,
+          {Accuracy:accuracy.toFixed(2),F1:f1.toFixed(2),MCC:mcc.toFixed(2)}];
+      });
+    }
+    if(kind==="prevalence"){
+      const base=Math.round(100*data.prevalence);
+      const ui=panel(slider("Prevalence (%)",1,99,base)+button("Try 25%")+button("Reset"),value=>{
+        const p=value/100, se=data.sensitivity, sp=data.specificity;
+        const ppv=se*p/(se*p+(1-sp)*(1-p)), npv=sp*(1-p)/(sp*(1-p)+(1-se)*p);
+        return [bars([["Positive predictive value",pct(ppv),ppv],["Negative predictive value",pct(npv),npv]]),
+          {Prevalence:value+"%",PPV:pct(ppv),NPV:pct(npv)}];
+      });
+      ui.buttons[0].onclick=()=>ui.set(25);
+      ui.buttons[1].onclick=()=>ui.set(base);
+    }
+    if(kind==="forecast"){
+      const n=data.series.length;
+      const ui=panel(`<label>Series <input type="number" min="1" max="${n}" value="1" required> of ${n}</label>`+
+        button("Previous")+button("Next"),value=>{
+          const i=value-1, y=data.actual[i], methods=["Naive2","Theta"];
+          const forecasts=[data.naive2[i],data.theta[i]];
+          const errors=forecasts.map(f=>200*Math.abs(y-f)/(y+f));
+          const scale=Math.max(...errors,Number.EPSILON);
+          const rows=methods.map((name,j)=>[name+" · "+forecasts[j].toFixed(2),errors[j].toFixed(2)+"%",errors[j]/scale]);
+          const buttons=el.querySelectorAll("button");
+          buttons[0].disabled=value===1;
+          buttons[1].disabled=value===n;
+          return [bars(rows),{Series:data.series[i],Actual:y.toFixed(2),"Lower error":
+            errors[0]===errors[1]?"Tie":methods[errors[0]<errors[1]?0:1]}];
+        });
+      ui.buttons[0].onclick=()=>ui.set(Math.max(1,Number(ui.input.value)-1));
+      ui.buttons[1].onclick=()=>ui.set(Math.min(n,Number(ui.input.value)+1));
+    }
+    if(kind==="residuals"){
+      const limit=Math.ceil(Math.max(...data.residuals.flat().map(Math.abs)));
+      panel(select("Model",["Common mean","Additive effects","Separate cell means"],1),i=>{
+        const r=data.residuals[i], ss=sum(r.map(x=>x*x));
+        const dots=r.map((v,j)=>`<circle cx="${42+392*j/(r.length-1)}" cy="${106-v*85/limit}" r="3.6" fill="currentColor">
+          <title>Observation ${j+1} · ${v.toFixed(2)} hours</title></circle>`).join("");
+        const plot=`<svg viewBox="0 0 450 232" role="img" aria-label="Residuals in hours by observation, from minus ${limit} to plus ${limit} hours">
+          <path d="M36 21H440 M36 191H440" class="study-grid"/><path d="M36 106H440" stroke="currentColor"/>
+          <text x="30" y="26" text-anchor="end">+${limit}</text><text x="30" y="111" text-anchor="end">0</text>
+          <text x="30" y="196" text-anchor="end">−${limit}</text><text x="42" y="218">1</text>
+          <text x="440" y="218" text-anchor="end">${r.length}</text>
+          <text x="240" y="218" text-anchor="middle">Observation</text><g class="series-0">${dots}</g></svg>`;
+        return ["Residuals in hours"+plot,{"RSS (paper units)":(ss/100).toFixed(4),
+          "RMSE":Math.sqrt(ss/r.length).toFixed(2)+" h","Residual df":data.df[i]}];
+      });
+    }
+    // Use the same scales for both ROC studies. The diagonal is y = x even when zoomed.
+    function roc(curves,xMax,description,point){
+      const x=u=>57+286*u/xMax, y=v=>300-286*v;
+      const ticks=[0,.25,.5,.75,1].map(t=>`<path class="study-grid" d="M57 ${y(t)}H343 M${x(t*xMax)} 14V300"/>
+        <text x="49" y="${y(t)+5}" text-anchor="end">${Number(t.toFixed(2))}</text>
+        <text x="${x(t*xMax)}" y="319" text-anchor="middle">${Number((t*xMax).toFixed(3))}</text>`).join("");
+      return `<svg viewBox="0 0 364 350" class="study-roc" role="img" aria-label="${description}">
+        ${ticks}<text x="200" y="344" text-anchor="middle">False positive rate</text>
+        <text transform="translate(13 157) rotate(-90)" text-anchor="middle">True positive rate</text>
+        <path d="M57 300L343 ${y(xMax)}" stroke="currentColor" opacity=".55" stroke-dasharray="3 4"/>
+        ${curves.map((curve,i)=>`<polyline points="${curve.map(([u,v])=>x(u)+","+y(v)).join(" ")}"
+          class="series-${i}" stroke="currentColor" stroke-width="3" stroke-linejoin="round"
+          stroke-dasharray="${i?"6 4":"none"}" fill="none"/>`).join("")}
+        ${point?`<circle cx="${x(point[0])}" cy="${y(point[1])}" r="7" fill="currentColor" stroke="var(--bg,#fff)" stroke-width="2"/>`:""}
+        </svg>`;
+    }
+    if(kind==="steps"){
+      const positives=sum(data.truth), n=data.truth.length, negatives=n-positives;
+      const curve=[[0,0]];
+      let hits=0;
+      data.truth.forEach((truth,i)=>{
+        hits+=truth;
+        curve.push([(i+1-hits)/negatives,hits/positives]);
+      });
+      panel(slider("Cases flagged",0,n,6),k=>{
+        const [fp,tp]=curve[k], correct=tp*positives+(1-fp)*negatives;
+        const rule=k?"Score ≥ "+data.scores[k-1]:"None flagged";
+        const row=data.truth.map((value,i)=>`<span class="${i<k?"earns":""}" title="Score ${data.scores[i]}">${value?"+":"−"}</span>`).join("");
+        return [`<strong>${k} of ${n} · ${rule}</strong><div class="study-strip" aria-hidden="true">${row}</div>
+          <small>Actual class in descending score order. Bold symbols are flagged.</small>`+
+          roc([curve],1,`ROC point at false positive rate ${fp} and true positive rate ${tp}`,curve[k]),
+          {"True positives":Math.round(tp*positives),"False positives":Math.round(fp*negatives),
+            Accuracy:pct(correct/n)}];
+      });
+    }
+    if(kind==="region"){
+      // Keep vertical steps at the boundary. Interpolate only the crossing segment.
+      function clip(curve,limit){
+        const stop=curve.findIndex(([x])=>x>limit);
+        if(stop<0)return curve;
+        const [x,y]=curve[stop-1], [x1,y1]=curve[stop];
+        const points=curve.slice(0,stop);
+        if(x<limit)points.push([limit,y+(limit-x)*(y1-y)/(x1-x)]);
+        return points;
+      }
+      function area(points){
+        let result=0;
+        for(let i=1;i<points.length;i++){
+          const [x,y]=points[i-1], [x1,y1]=points[i];
+          result+=(x1-x)*(y+y1)/2;
+        }
+        return result.toFixed(4);
+      }
+      panel(select("ROC region",["Full curve","90–100% specificity"]),i=>{
+        const limit=i ? 0.1 : 1, label=i?"Raw partial area":"Full AUC";
+        const curves=[data.wfns,data.s100b].map(c=>clip(c,limit));
+        return [`<div class="study-key"><span class="series-0">WFNS</span><span class="series-1">S100B</span></div>`+
+          roc(curves,limit,`${label} for two markers on 113 public cases`),
+          {Measure:label,WFNS:area(curves[0]),S100B:area(curves[1])}];
+      });
+    }
+  }
+  function classic(el){
+    if(el.dataset.ready)return;
+    if(el.dataset.values){
+      study(el,JSON.parse(el.dataset.values));
+      el.dataset.ready="true";
+      return;
+    }
+    const numbers=key=>el.dataset[key].split(",").map(Number);
+    const sum=a=>a.reduce((x,y)=>x+y,0);
+    if(el.dataset.classic==="rain"){
+      const rain=numbers("outcomes"), original=numbers("prob");
+      el.innerHTML=`<div class="classic-actions"><strong>Ten forecasts</strong>
+        <button type="button">Use 30% throughout</button><button type="button">Reset</button></div>
+        <div class="rain-row rain-key"><span>Result</span><span>Chance of rain</span><span>Error²</span></div>
+        ${rain.map((y,i)=>`<label class="rain-row">
+          <span>${i+1} · ${y?"Rain":"Dry"}</span>
+          <input aria-label="Rain probability for forecast ${i+1}" type="range" min="0" max="100" step="5" value="${original[i]}">
+          <b></b><span class="rain-error"></span></label>`).join("")}
+        <div class="classic-summary" aria-live="polite"></div>`;
+      const inputs=Array.from(el.querySelectorAll("input"));
+      function score(){
+        const loss=sum(inputs.map((input,i)=>{
+          const error=(+input.value/100-rain[i])**2;
+          input.setAttribute("aria-valuetext",input.value+"%");
+          input.nextElementSibling.textContent=input.value+"%";
+          input.parentNode.querySelector(".rain-error").textContent=error.toFixed(4);
+          return error;
+        }))/inputs.length;
+        el.querySelector(".classic-summary").innerHTML=
+          `<span>Binary score <b>${+loss.toFixed(6)}</b></span><span>Original score <b>${+(2*loss).toFixed(6)}</b></span>`;
+      }
+      el.addEventListener("input",score);
+      const [constant,reset]=el.querySelectorAll("button");
+      constant.onclick=()=>{inputs.forEach(x=>{x.value=30});score()};
+      reset.onclick=()=>{inputs.forEach((x,i)=>{x.value=original[i]});score()};
+      score();
+    }else{
+      const normal=numbers("normal"),abnormal=numbers("abnormal");
+      const n=sum(normal),p=sum(abnormal);
+      const points=Array.from({length:6},(_,i)=>{
+        const fp=sum(normal.slice(i)),tp=sum(abnormal.slice(i));
+        return {fp,tp,x:48+260*fp/n,y:234-212*tp/p};
+      });
+      const area=sum(abnormal.map((count,i)=>count*(sum(normal.slice(0,i))+normal[i]/2)))/(n*p);
+      const line=points.map(pt=>pt.x+","+pt.y).join(" ");
+      el.innerHTML=`<div class="ct-grid">
+        <svg viewBox="0 0 332 282" role="img" aria-label="ROC curve for the five ratings with a moving point for the selected decision rule">
+        <path d="M48 22V234H308" fill="none" stroke="currentColor"/>
+        <path d="M48 234L308 22" stroke="currentColor" opacity=".5" stroke-dasharray="4 4"/>
+        <polygon points="${line} 308,234" fill="var(--accent,#00756b)" opacity=".09"/>
+        <polyline points="${line}" fill="none" stroke="var(--accent,#00756b)" stroke-width="3"/>
+        ${points.map(pt=>`<circle cx="${pt.x}" cy="${pt.y}" r="3.5" fill="var(--accent,#00756b)"/>`).join("")}
+        <circle class="ct-point" r="7" fill="var(--dot,#df7227)" stroke="var(--bg,#fff)" stroke-width="2"/>
+        <g fill="currentColor" text-anchor="middle" font-size="12">
+        ${[0,.5,1].map(v=>`<text x="${48+260*v}" y="251">${v}</text><text x="32" y="${238-212*v}">${v}</text>`).join("")}
+        <text x="178" y="273">False positive rate</text>
+        <text transform="translate(12 128) rotate(-90)">True positive rate</text></g></svg>
+        <div><label>Flag as abnormal<select>
+        ${points.map((pt,i)=>`<option value="${i}" ${i===3?"selected":""}>${i===5?"No ratings":i===4?"Rating 5 only":"Rating "+(i+1)+" or above"}</option>`).join("")}
+        </select></label><div aria-live="polite" class="ct-results"></div></div></div>`;
+      const rule=el.querySelector("select"),dot=el.querySelector(".ct-point");
+      rule.onchange=()=>{
+        const {x,y,tp,fp}=points[+rule.value];
+        dot.setAttribute("cx",x);dot.setAttribute("cy",y);
+        el.querySelector(".ct-results").innerHTML=
+          `<span>True positives <b>${tp} of ${p}</b></span><span>False positives <b>${fp} of ${n}</b></span>
+           <span>Sensitivity <b>${(100*tp/p).toFixed(1)}%</b></span><span>Specificity <b>${(100*(1-fp/n)).toFixed(1)}%</b></span>
+           <span>ROC AUC <b>${area.toFixed(4)}</b></span>`;
+      };
+      rule.onchange();
+    }
+    el.dataset.ready="true";
+  }
   function benchmark(el){
     if(el.dataset.ready)return;
     const filters=el.querySelector(".mm-filters");
@@ -561,11 +803,13 @@
     el.dataset.ready="true";
   }
   function start(scope){
+    scope.querySelectorAll(".classic-lab").forEach(classic);
     scope.querySelectorAll(".mm-bench").forEach(benchmark);
     scope.querySelectorAll(".mm-lab[data-metric]").forEach(el=>mount(el,el.dataset.metric));
   }
   host.MMLab={start};
   function native(){
+    document.querySelectorAll("main#main .classic-lab").forEach(classic);
     document.querySelectorAll("main#main .mm-bench").forEach(benchmark);
     const description=document.querySelector("main#main .ref-description");
     const k=location.pathname.split("/").pop().replace(/\.html$/,"");
