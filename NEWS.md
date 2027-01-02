@@ -1,5 +1,10 @@
 # ModelMetrics (development version)
 
+* `modelMetrics()` and `binaryMetrics()` return several binary metrics
+  from one validated pass. Ask for scalars by name, and optionally for
+  the confusion matrix, curves, gains, deciles or a table of cutoffs.
+  Undefined values are `NA` with a reason in `diagnostics`. Multiclass,
+  grouped and fitted-model reports are not supported yet.
 * `mauc()` now names each one-vs-rest AUC by its class. The default
   remains the macro mean. Use `average = "prevalence"` to weight each
   area by its class share and `weights` to give cases different weights.

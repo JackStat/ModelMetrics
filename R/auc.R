@@ -66,10 +66,15 @@ auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
   descending <- sorted && is.unsorted(x)
   if (descending && is.unsorted(-x)) stop("sorted = TRUE requires monotone scores")
   if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
+  .pair_auc(d$actual, x, d$weights)
+}
+
+# Expects positive-weight rows with both classes and higher scores for events.
+.pair_auc <- function(actual, score, weights) {
   # Equal retained weights cancel from both sides of every pair.
-  if (!is.null(weights) && !all(d$weights == d$weights[1L]))
-    return(weighted_auc_(d$actual, x, d$weights))
-  auc_(d$actual, x)
+  if (!is.null(weights) && !all(weights == weights[1L]))
+    return(weighted_auc_(actual, score, weights))
+  auc_(actual, score)
 }
 
 #' @rdname auc

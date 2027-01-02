@@ -85,6 +85,7 @@ specificity(0:1, c(.5, .9), cutoff = .5, inclusive = TRUE)  # 0
 | Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
 | Balance and agreement | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
 | Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and named score columns for AUC or named probability columns for loss |
+| Several binary metrics at once | `modelMetrics()`, `binaryMetrics()` | Binary outcomes, one score or probability column and the metric names |
 | Regression error | `mae()`, `mse()`, `rmse()`, `msle()`, `rmsle()` | Observed and predicted values. Use nonnegative values for log-scale errors. |
 
 For example, a demand forecast misses by zero, one and two units. Its mean
@@ -97,6 +98,23 @@ forecast <- c(10, 11, 16)
 mae(sales, forecast)                # 1
 round(rmse(sales, forecast), 3)     # 1.291
 ```
+
+## Report several metrics together
+
+Use `modelMetrics()` to check the rows once and return the metrics you name.
+This example uses made-up outcomes and probabilities.
+
+```r
+late <- c(0, 1, 0, 1)
+risk <- c(.1, .5, .5, .9)
+report <- modelMetrics(late, risk, c("auc", "recall", "brier"),
+                       type = "probability", thresholds = c(.5, .2))
+report$summary             # AUC 0.875, recall 0.5, Brier score 0.13
+report$details$thresholds  # recall rises to 1 at the 0.2 cutoff
+```
+
+An undefined metric is `NA`, and `report$diagnostics$undefined` gives the
+reason. The function currently accepts binary outcomes with one score column.
 
 ## Working with development inputs
 
