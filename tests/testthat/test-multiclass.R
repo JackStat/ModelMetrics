@@ -104,6 +104,6 @@ test_that("numeric matching preserves literal column labels and missing rows", {
 test_that("native loss rejects malformed indices before matrix access", {
   p <- cbind(a = c(.8, .2), b = c(.2, .8))
   for (bad in c(0, -1, 1.5, 3, 2^40, NA, NaN, Inf, -Inf))
-    expect_error(mlogLoss_(c(1, bad), p), "index")
-  expect_error(mlogLoss_(c(1, 2), p[, 1, drop = FALSE]), "dimensions")
+    expect_error(observed_probabilities_(c(1, bad), p), "index")
+  expect_error(observed_probabilities_(c(1, 2), p[, 1, drop = FALSE]), "dimensions")
 })

@@ -175,15 +175,14 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// mlogLoss_
-double mlogLoss_(NumericVector actual, NumericMatrix predicted);
-RcppExport SEXP _ModelMetrics_mlogLoss_(SEXP actualSEXP, SEXP predictedSEXP) {
+// observed_probabilities_
+Rcpp::NumericVector observed_probabilities_(Rcpp::NumericVector column, SEXP predicted);
+RcppExport SEXP _ModelMetrics_observed_probabilities_(SEXP columnSEXP, SEXP predictedSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericMatrix >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(mlogLoss_(actual, predicted));
+    Rcpp::traits::input_parameter< Rcpp::NumericVector >::type column(columnSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    rcpp_result_gen = Rcpp::wrap(observed_probabilities_(column, predicted));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -218,7 +217,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_rmsle_", (DL_FUNC) &_ModelMetrics_rmsle_, 2},
     {"_ModelMetrics_rmse_", (DL_FUNC) &_ModelMetrics_rmse_, 2},
     {"_ModelMetrics_gini_", (DL_FUNC) &_ModelMetrics_gini_, 1},
-    {"_ModelMetrics_mlogLoss_", (DL_FUNC) &_ModelMetrics_mlogLoss_, 2},
+    {"_ModelMetrics_observed_probabilities_", (DL_FUNC) &_ModelMetrics_observed_probabilities_, 2},
     {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 7},
     {NULL, NULL, 0}
 };

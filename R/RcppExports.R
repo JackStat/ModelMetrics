@@ -53,8 +53,8 @@ gini_ <- function(actual) {
     .Call('_ModelMetrics_gini_', PACKAGE = 'ModelMetrics', actual)
 }
 
-mlogLoss_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_mlogLoss_', PACKAGE = 'ModelMetrics', actual, predicted)
+observed_probabilities_ <- function(column, predicted) {
+    .Call('_ModelMetrics_observed_probabilities_', PACKAGE = 'ModelMetrics', column, predicted)
 }
 
 threshold_counts_ <- function(truth, score, weight, groups, cutoff, inclusive, keep_blocks) {

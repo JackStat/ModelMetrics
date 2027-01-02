@@ -4,7 +4,7 @@
 \alias{mlogLoss}
 \title{Multiclass Log Loss}
 \usage{
-mlogLoss(actual, predicted, ..., classes = NULL, na_rm = FALSE)
+mlogLoss(actual, predicted, ..., classes = NULL, na_rm = FALSE, weights = NULL)
 }
 \arguments{
 \item{actual}{Numeric, logical, character or factor labels, one per row.
@@ -24,15 +24,21 @@ when constructing data frames. Use character labels for literal codes
 such as "01" or numbers that lose precision when printed.}
 
 \item{na_rm}{If TRUE, omit rows missing the outcome or any prediction
-after resolving the class order. The default raises an error.}
+or weight after resolving the class order. The default raises an error.}
+
+\item{weights}{Optional finite nonnegative case weights, one per row.}
 }
 \value{
 Mean negative log probability of the observed class, clipped to
   [1e-15, 1 - 1e-15] before taking its logarithm. An absent class does
-  not prevent scoring. Empty inputs return NA with a warning.
+  not prevent scoring. Empty or zero-weight inputs return NA with a warning.
 }
 \description{
 Mean negative log probability of the observed class.
+}
+\details{
+All columns are validated before clipping the observed probabilities.
+  Case weights affect the mean. Zero-weight rows still undergo validation.
 }
 \examples{
 y <- c("a", "b", "c")
