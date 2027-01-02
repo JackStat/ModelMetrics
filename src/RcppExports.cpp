@@ -140,8 +140,8 @@ BEGIN_RCPP
 END_RCPP
 }
 // threshold_counts_
-Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector score, Rcpp::NumericVector weight, Rcpp::List groups, Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks);
-RcppExport SEXP _ModelMetrics_threshold_counts_(SEXP truthSEXP, SEXP scoreSEXP, SEXP weightSEXP, SEXP groupsSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP keep_blocksSEXP) {
+Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector score, Rcpp::NumericVector weight, Rcpp::List groups, Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks, bool keep_counts);
+RcppExport SEXP _ModelMetrics_threshold_counts_(SEXP truthSEXP, SEXP scoreSEXP, SEXP weightSEXP, SEXP groupsSEXP, SEXP cutoffSEXP, SEXP inclusiveSEXP, SEXP keep_blocksSEXP, SEXP keep_countsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type truth(truthSEXP);
@@ -151,7 +151,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< Rcpp::NumericVector >::type cutoff(cutoffSEXP);
     Rcpp::traits::input_parameter< bool >::type inclusive(inclusiveSEXP);
     Rcpp::traits::input_parameter< bool >::type keep_blocks(keep_blocksSEXP);
-    rcpp_result_gen = Rcpp::wrap(threshold_counts_(truth, score, weight, groups, cutoff, inclusive, keep_blocks));
+    Rcpp::traits::input_parameter< bool >::type keep_counts(keep_countsSEXP);
+    rcpp_result_gen = Rcpp::wrap(threshold_counts_(truth, score, weight, groups, cutoff, inclusive, keep_blocks, keep_counts));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -164,6 +165,16 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< double >::type left(leftSEXP);
     Rcpp::traits::input_parameter< double >::type right(rightSEXP);
     rcpp_result_gen = Rcpp::wrap(curve_points_(blocks, left, right));
+    return rcpp_result_gen;
+END_RCPP
+}
+// gains_points_
+Rcpp::List gains_points_(Rcpp::NumericMatrix blocks);
+RcppExport SEXP _ModelMetrics_gains_points_(SEXP blocksSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< Rcpp::NumericMatrix >::type blocks(blocksSEXP);
+    rcpp_result_gen = Rcpp::wrap(gains_points_(blocks));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -191,8 +202,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_rmsle_", (DL_FUNC) &_ModelMetrics_rmsle_, 2},
     {"_ModelMetrics_rmse_", (DL_FUNC) &_ModelMetrics_rmse_, 2},
     {"_ModelMetrics_mlogLoss_", (DL_FUNC) &_ModelMetrics_mlogLoss_, 2},
-    {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 7},
+    {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 8},
     {"_ModelMetrics_curve_points_", (DL_FUNC) &_ModelMetrics_curve_points_, 3},
+    {"_ModelMetrics_gains_points_", (DL_FUNC) &_ModelMetrics_gains_points_, 1},
     {"_ModelMetrics_weighted_auc_", (DL_FUNC) &_ModelMetrics_weighted_auc_, 3},
     {NULL, NULL, 0}
 };

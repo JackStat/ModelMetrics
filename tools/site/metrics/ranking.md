@@ -12,7 +12,7 @@ An AUC of 0.75 gives the event a 75% chance of winning that comparison if a coin
 
 > **Count the pairs.** In the starting data, the four events outrank 2, 4, 6 and 6 non-events. That gives 18 wins out of 24 pairs. Move the score of row 6 from 0.43 to 0.90. It passes two more non-events and AUC rises to 20/24, or 0.833.
 
-Use [ranking_curves()](ranking_curves.html) to inspect thresholds, KS, partial ROC area and both precision-recall summaries. Moving the cutoff alone changes the operating point. A strictly increasing transformation keeps every comparison intact, even if it makes the probabilities unreliable. Use [Brier score](brier.html) to assess those probabilities.
+Use [ranking_curves()](ranking_curves.html) to inspect thresholds, KS, partial ROC area and both precision-recall summaries. Use [gains_table()](gains_table.html) to see how many cases must be reviewed to capture those events. Moving the cutoff alone changes the operating point. A strictly increasing transformation keeps every comparison intact, even if it makes the probabilities unreliable. Use [Brier score](brier.html) to assess those probabilities.
 
 ## Computation
 

@@ -11,6 +11,12 @@
       "title": "ROC and precision-recall curves",
       "desc": "Compare complete score groups at each threshold. Measure KS separation, raw partial ROC area, average precision and trapezoidal precision-recall area."
     },
+    "gains_table": {
+      "alias": [],
+      "reference_only": true,
+      "title": "Gains, capture and lift",
+      "desc": "See how many events a review queue captures at each score and target decile. Compare the realized workload and event rate when ties cross a boundary."
+    },
     "gini": {
       "alias": ["somers_d"],
       "title": "Normalized Gini coefficient",

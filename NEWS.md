@@ -1,5 +1,8 @@
 # ModelMetrics (development version)
 
+* `gains_table()` reports weighted depth, capture, event rates and lift
+  at every score and by decile. Every tied group stays together, so the
+  table shows both target and realized workload.
 * `ranking_curves()` returns ROC and precision-recall points at complete
   score ties, the first maximum KS gap and its sign, and raw partial
   ROC area over a chosen false positive rate interval. Average precision

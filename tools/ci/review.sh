@@ -25,3 +25,5 @@ Rscript --vanilla tools/mm-49/blockers.R artifacts/library > artifacts/review/nu
 cat artifacts/review/numerical-checks.txt
 Rscript --vanilla tools/mm-14/verify.R > artifacts/review/ranking-curves.txt
 cat artifacts/review/ranking-curves.txt
+Rscript --vanilla tools/mm-15/verify.R > artifacts/review/gains.txt
+cat artifacts/review/gains.txt
