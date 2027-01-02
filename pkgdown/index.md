@@ -23,7 +23,15 @@ auc(y, p)
 #> [1] 0.859375
 ```
 
-<div class="demo" data-demo="roc"></div>
+<div class="demo" data-demo="roc"><table>
+<thead><tr><th scope="col">Cutoff</th><th scope="col">Events found</th><th scope="col">False alarms</th><th scope="col">Recall</th><th scope="col">False positive rate</th></tr></thead>
+<tbody>
+<tr><th scope="row">0.10</th><td>8 of 8</td><td>6 of 8</td><td>1</td><td>0.75</td></tr>
+<tr><th scope="row">0.25</th><td>7 of 8</td><td>5 of 8</td><td>0.875</td><td>0.625</td></tr>
+<tr><th scope="row">0.50</th><td>6 of 8</td><td>2 of 8</td><td>0.75</td><td>0.25</td></tr>
+<tr><th scope="row">0.75</th><td>3 of 8</td><td>0 of 8</td><td>0.375</td><td>0</td></tr>
+<tr><th scope="row">0.90</th><td>1 of 8</td><td>0 of 8</td><td>0.125</td><td>0</td></tr>
+</tbody></table></div>
 
 At a cutoff of 0.50, the model finds six of the eight events and flags two non-events. Moving the cutoff changes those counts but not the AUC, which depends only on the order of the scores.
 
@@ -53,7 +61,7 @@ data or a different cutoff, make the decisions yourself as shown above.
 
 ## Choose a metric
 
-The [getting started guide](articles/start.html) compares a few metrics on the same model. The [function reference](reference/index.html) lists all of them.
+[Which metric should I use?](articles/choosing.html) has every function in one table, with what it tells you, what to give it and what to watch for. These are the usual choices.
 
 | Question | Function | Input |
 | --- | --- | --- |
@@ -61,6 +69,14 @@ The [getting started guide](articles/start.html) compares a few metrics on the s
 | How close are the probabilities to the outcomes? | [Brier score](reference/brier.html) | Event probabilities |
 | How many of the events were caught? | [Recall](reference/recall.html) | Scores and a cutoff |
 | How large are the errors, in the original units? | [Mean absolute error](reference/mae.html) | Numeric predictions |
+
+Three short articles explain the choices that go wrong most often.
+
+- [What AUC counts](articles/auc-pairs.html), and why ties count half.
+- [A good ranking isn’t a good probability](articles/calibration.html), with probabilities you can change.
+- [Why accuracy misleads on rare events](articles/rare-events.html).
+
+The [getting started guide](articles/start.html) fits a small model and measures it from start to finish.
 
 ## Worked examples
 

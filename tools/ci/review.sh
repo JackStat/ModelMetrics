@@ -46,3 +46,5 @@ Rscript --vanilla tools/mm-25/tables.R check > artifacts/review/benchmark-tables
 tail -n 1 artifacts/review/benchmark-tables.txt
 Rscript --vanilla tools/mm-26/verify.R > artifacts/review/help-pages.txt
 cat artifacts/review/help-pages.txt
+Rscript --vanilla tools/mm-27/verify.R > artifacts/review/guides.txt
+cat artifacts/review/guides.txt

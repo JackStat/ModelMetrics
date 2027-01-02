@@ -21,9 +21,15 @@ navbar:
       href: https://github.com/JackStat/ModelMetrics
       aria-label: GitHub
 articles:
-  - title: Foundations
+  - title: Guides
     contents:
       - articles/start
+      - articles/choosing
+      - articles/auc-pairs
+      - articles/calibration
+      - articles/rare-events
+  - title: Versions and speed
+    contents:
       - articles/migration
       - articles/performance
   - title: Reproducing the Classics

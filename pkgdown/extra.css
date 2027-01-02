@@ -178,6 +178,67 @@
 }
 @media print {.mm-filters {display:none} .mm-pair {break-inside:avoid}}
 
+/* The table of metrics. Without JavaScript it shows every row and no filters. */
+.mm-picker {margin:1.4rem 0;font-size:15px;line-height:1.45}
+.mm-picker [hidden] {display:none!important}
+.mm-picker .mm-filters {margin-bottom:12px}
+.mm-picker .mm-filters label {flex:1 1 150px}
+.mm-line {display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.mm-line .mm-count {margin:0;color:var(--dim,#526977)}
+.mm-line button {border:1px solid var(--line,#b7c9cc);color:var(--accent,#00756b);background:var(--bg,#fff);
+  padding:5px 11px;font:inherit;font-weight:700;border-radius:7px;cursor:pointer}
+.mm-picker table {width:100%;display:table;border-collapse:collapse}
+.mm-picker :is(th,td) {vertical-align:top;text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--rule,#dce6e8)}
+.mm-picker td:first-child {white-space:nowrap}
+.mm-picker small {display:block;color:var(--dim,#526977);font-size:13.5px}
+@media(max-width:650px) {
+  .mm-picker {font-size:14px}
+  .mm-picker .mm-filters label {flex-basis:40%}
+  .mm-picker :is(th,td) {padding-right:7px}
+  .mm-picker td:first-child,.mm-picker td:first-child code {white-space:normal}
+  .mm-picker td:first-child code {font-size:12px;padding:0;background:none}
+  .mm-picker small {font-size:13px}
+}
+@media print {.mm-picker .mm-filters,.mm-line {display:none}}
+
+/* Four probabilities and a cutoff. The table inside is the version without JavaScript. */
+.what-if {border:1px solid var(--rule,#dce6e8);border-radius:14px;margin:1.4rem 0;padding:clamp(14px,3vw,24px);
+  font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums;overflow-x:auto}
+.what-if:not([data-ready]) table {margin:0}
+.if-head {display:flex;gap:9px}
+.if-head button {border:1px solid var(--line,#b7c9cc);color:var(--ink,#132f3b);background:var(--bg,#fff);
+  padding:6px 13px;font:inherit;border-radius:7px;cursor:pointer}
+.if-head button[aria-pressed=true] {background:var(--accent,#00756b);border-color:var(--accent,#00756b);color:var(--bg,#fff);font-weight:700}
+.what-if svg {display:block;width:100%;max-width:640px;margin:14px auto 8px;font:15px system-ui,sans-serif}
+.what-if svg text {fill:var(--dim,#526977)}
+.if-line {stroke:var(--dim,#526977);stroke-width:1.5}
+.if-cutline {stroke:var(--dot,#b84d14);stroke-width:2;stroke-dasharray:5 4}
+.if-flagged {fill:var(--dot,#b84d14);opacity:.1}
+.if-dot {fill:var(--accent,#00756b);stroke:var(--accent,#00756b);stroke-width:2.5}
+.if-ring {fill:var(--bg,#fff);stroke:var(--accent,#00756b);stroke-width:2.5}
+.if-controls label {display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.8em;align-items:center;gap:12px;margin:0;padding:5px 0;font-weight:400}
+.if-controls span::before {content:"";display:inline-block;box-sizing:border-box;width:12px;height:12px;margin-right:8px;
+  border:2.5px solid var(--accent,#00756b);border-radius:50%}
+.if-controls .if-event span::before {background:var(--accent,#00756b)}
+.if-controls .if-cut span::before {border:0;border-left:2.5px dashed var(--dot,#b84d14);border-radius:0;width:2px;margin:0 13px 0 5px}
+.if-controls input {width:100%;min-width:0;margin:0;cursor:pointer;accent-color:var(--accent,#00756b)}
+.if-controls .if-cut input {accent-color:var(--dot,#b84d14)}
+.if-controls b {text-align:right;font-weight:700;white-space:nowrap}
+.what-if dl {display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0 0}
+.what-if dl>div {background:var(--soft,#ebf7f4);color:var(--ink,#132f3b);border-radius:8px;padding:9px 11px}
+.what-if dt {font-size:13px;font-weight:400;line-height:1.4;font-family:inherit;color:inherit}
+.what-if dl dd {margin:0;font-weight:700;font-size:19px;color:var(--accent,#00756b)}
+.what-if p {margin:14px 0 0}
+@media(max-width:650px) {
+  .what-if dl {grid-template-columns:repeat(6,1fr);gap:6px}
+  .what-if dl>div {grid-column:span 2;padding:8px 9px}
+  .what-if dl>div:nth-child(n+4) {grid-column:span 3}
+  .what-if dl dd {font-size:17px}
+  .if-controls label {grid-template-columns:10em minmax(0,1fr) 2.6em;gap:7px;font-size:14px}
+  .if-controls span {white-space:nowrap}
+  .what-if svg {font-size:25px}
+}
+
 /* The paper examples use the observations embedded by knitr. */
 .classic-lab {border:1px solid var(--rule,#dce6e8);border-radius:14px;margin:1.5rem 0;
   padding:clamp(14px,3vw,24px);font-size:15px;line-height:1.45;font-variant-numeric:tabular-nums}

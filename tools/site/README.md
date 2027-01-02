@@ -46,6 +46,17 @@ An entry in `sections.json` with `topic_only` is listed under its aliases and no
 under its topic name. Use it for help pages such as `threshold_diagnostics`, which
 document several functions and aren't functions themselves.
 
+## The guides
+
+`tools/site/picker.R` holds the table of metrics in `choosing.Rmd`. Add a row for each
+new function, or `tools/mm-27/verify.R` fails. Without JavaScript the table shows every
+row, and `pkgdown/extra.js` adds the filters. The demo in `calibration.Rmd` is a
+`what-if` element with a table inside, which the script replaces with the sliders.
+The table under the curve on the home page is typed into `pkgdown/index.md`.
+
+An interactive panel needs a version that can be read without JavaScript.
+`tools/mm-26/pages.py` reports a panel with nothing inside.
+
 ## Updating the benchmarks
 
 The performance article reads `tools/mm-25/evidence/`, so it renders offline.

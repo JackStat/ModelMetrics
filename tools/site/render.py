@@ -21,7 +21,11 @@ GH='https://github.com/JackStat/ModelMetrics'
 CRAN='https://cran.r-project.org/package=ModelMetrics'
 ver=re.search(r'^Version: (.*)$',Path('DESCRIPTION').read_text(),re.M)[1]
 meta={
-'start':('Get started','Choosing a metric','Fit a small model, score rows it hasn’t seen and compare a ranking, a probability and a decision metric.','auc brier ce confusionMatrix'),
+'start':('Get started','Getting started','Fit a small model, score rows it hasn’t seen, and get a report for all rows and for each group.','modelMetrics auc brier confusionMatrix recall ppv'),
+'choosing':('Guide','Which metric should I use?','Every function in one table, with what it tells you, what to give it and what to watch for.','modelMetrics auc brier recall'),
+'auc-pairs':('Guide','What AUC counts','Every pair in a small example, why a tie counts half, and what AUC leaves out.','auc gini ranking_curves mauc'),
+'calibration':('Guide','Ranking and probability','Two models with the same AUC and different probabilities. Change them and watch each metric.','calibration_table brier logLoss auc'),
+'rare-events':('Guide','Accuracy and rare events','Why a rule that never finds anything can have the best accuracy, and what to report instead.','ppv recall confusionMatrix mcc gains_table'),
 'performance':('Benchmarks','Where ModelMetrics saves time','Timings and memory use of version 2.0 against 1.x and other packages, and the cases where 1.x is faster.','auc confusionMatrix fScore ce mauc mlogLoss'),
 'migration':('Upgrading','Moving from 1.x to 2.0','Every default and result that changes, with the old and new answer side by side.','ce gini tnr mauc mlogLoss logLoss'),
 'classics':('Historical datasets','Reproducing the Classics','Nine published studies, with the data to recalculate their results in R.','brier auc ce mcc confusionMatrix mae mse'),
@@ -40,7 +44,8 @@ meta={
 'retail':('Retail','Demand forecasting','Two demand forecasts, and why the better one depends on how you measure error.','mae mse rmse msle rmsle'),
 'routing':('Customer support','Ticket routing','What happens to log loss when probability columns arrive in a different order.','mauc mlogLoss')}
 classics = ['classics'] + [key for key, entry in meta.items() if entry[0]=='Reproducing the Classics']
-industry = [key for key in meta if key not in classics + ['start','performance','migration']]
+basics = ['start','choosing','auc-pairs','calibration','rare-events']
+industry = [key for key in meta if key not in classics + basics + ['performance','migration']]
 datasets = groups['Example data']
 def icon(name):
  paths={
@@ -54,6 +59,10 @@ def icon(name):
  'fawcett-2006':'M3 3v18h18M3 17h5v-6h4V7h5V4h4',
  'robin-2011':'M3 3v18h18M3 21l3-12 6-4 9-2M8 3v18',
  'chicco-jurman-2020':'M3 3h18v18H3zM12 3v18M3 12h18M6 7h3m6 10h3',
+ 'choosing':'M4 5h16M4 12h16M4 19h16M8 3v4m8 3v4m-5 3v4',
+ 'auc-pairs':'M6 6 18 6M6 6l12 12M6 18h12M6 18 18 6M4 6h.1M4 18h.1M20 6h.1M20 18h.1',
+ 'calibration':'M3 3v18h18M4 20 20 4M7 13v4m5-10v4m5-3v5',
+ 'rare-events':'M5 5h.1M12 5h.1M19 5h.1M5 12h.1M19 12h.1M5 19h.1M12 19h.1M19 19h.1M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
  'performance':'M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6M6 13h1m10 0h1M12 5v2',
  'migration':'M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4',
  'pharma':'M9 3h6m-5 0v7L4.2 19a1.3 1.3 0 0 0 1.2 2h13.2a1.3 1.3 0 0 0 1.2-2L14 10V3M8 14h8M11 18h.2',
@@ -133,7 +142,7 @@ body=f'''<h1>ModelMetrics</h1><p class="lead">{intro}</p>
 <div class="jump">{nav(art('start'),'Get started '+icon('arrow'))}{nav(ref('index'),'Browse the reference '+icon('arrow'))}</div>
 <h2 id="roc">Try it on a ROC curve</h2>
 <p>Move the cutoff to see how many events you catch and how many false alarms you get. The curve shows every possible cutoff for the same 16 predictions.</p>
-<div class="demo" data-demo="roc"></div>
+{ser(home.xpath('.//div[@data-demo="roc"]')[0])}
 <h2 id="first">Run it in R</h2>
 <p>These are the same 16 predictions. Code the event as 1, with higher scores for cases more likely to be events. The model puts the event first in 55 of the 64 possible pairs. You can change the scores on the {rl("auc")} page.</p>
 {ser(example)}
@@ -144,11 +153,17 @@ ce(y, z)
 {ser(home_section('from-probabilities-to-decisions'))}
 <h2 id="classics">{nav(art('classics'),'Reproducing the Classics '+icon('arrow'))}</h2>
 <p>The package includes data from nine published studies, with articles that recalculate their results. Start with {nav(art('brier-1950'),'ten rain forecasts')} or {nav(art('hanley-mcneil-1982'),'109 CT ratings')}.</p>
-<h2 id="pick">Which metric should I use?</h2>'''
+<h2 id="pick">{nav(art('choosing'),'Which metric should I use? '+icon('arrow'))}</h2>
+<p>These are the usual choices. {nav(art('choosing'),'The guide')} has every function in one table, which you can filter by what you predict and what you want to know.</p>'''
 for title,ids in [('Compare rankings',['auc','gini']),('Score probabilities',['brier','logLoss']),('Check a decision rule',['confusionMatrix','ce']),('Measure alert quality',['ppv','recall','f1Score']),('Compare multiple classes',['mauc','mlogLoss']),('Evaluate numeric forecasts',['mae','rmse','rmsle']),('Get several metrics at once',['modelMetrics'])]:
  body+='<div class="pick"><span>'+title+'</span><span>'+' · '.join(map(rl,ids))+'</span></div>'
+body+=f'''<p>Three short articles explain the choices that go wrong most often.</p><ul>
+<li>{nav(art('auc-pairs'),'What AUC counts')}, and why ties count half.</li>
+<li>{nav(art('calibration'),'A good ranking isn’t a good probability')}, with probabilities you can change.</li>
+<li>{nav(art('rare-events'),'Why accuracy misleads on rare events')}.</li></ul>'''
 body+=ser(home_section('reporting-a-problem'))
 side=f'''<section><h3>Installation</h3><div class="install">{ser(install)}</div><p class="small">Installs the CRAN release. The historical datasets are only in the development version.</p></section>
+<section><h3>Guides</h3>{artlinks(basics)}</section>
 <section><h3>{nav(art('classics'),'Reproducing the Classics')}</h3>{artlinks(['brier-1950','hanley-mcneil-1982'])}{nav(art('classics'),'Browse all nine studies '+icon('arrow'))}</section>
 <section><h3>Industry guides</h3>{artlinks(industry)}</section>
 <section><h3>Performance</h3>{artlinks(['performance'])}</section>
@@ -159,14 +174,14 @@ for k,(sector,short,desc,related) in meta.items():
  parent = minihead('Reproducing the Classics',art('classics'),k[-4:]) if k in classics[1:] else minihead('Articles',art('index'),sector)
  body=parent+''.join(ser(e) for e in tree)
  side=toc(body)+'<section><h3>Related reference</h3><div class="related">'+''.join(map(rl,related.split()))+'</div></section>'
- guides = [j for j in meta if j!=k][:2]
+ guides = [basics[(basics.index(k)+i)%len(basics)] for i in (1,2)] if k in basics else basics[:2]
  if k=='classics':
   guides = ['brier-1950','hanley-mcneil-1982']
  elif k in classics:
   guides = [classics[1 + classics.index(k) % (len(classics)-1)],'classics']
  side+='<section><h3>Read next</h3>'+artlinks(guides)+'</section>'
  add(path,title,body,side,'article',sector+' '+short+' '+related)
-body=newtitle('Guides and examples','Articles','A getting started guide, the changes from 1.x, benchmarks, nine published studies to reproduce and five industry examples.')
+body=newtitle('Guides and examples','Articles','Guides to getting started and choosing a metric, benchmarks, the changes from 1.x, nine published studies to reproduce and five industry examples.')
 for k,(sector,short,desc,related) in meta.items():
  if k=='classics':body+='<h2 id="classics">Reproducing the Classics</h2>'
  if k==industry[0]:body+='<h2 id="industry">Industry examples</h2>'
@@ -215,7 +230,7 @@ for group,listing in groups.items():
      nav('#'+key,label) for key,label in [('formula','Formula'),('interpretation','Interpretation'),('computation','Performance'),('history','Sources')])+'</nav>'
    desc+=f'<div class="mm-lab" data-metric="{k}"><h2 id="try-it">Try it</h2><noscript>Enable JavaScript to edit the data, or run the R example below.</noscript></div>'
   body+=desc+''.join(parts.pop(n,'') for n in ['formula','interpretation','ref-usage','value','arguments','ref-examples','computation','history','see-also'])+''.join(parts.values())
-  ids=[j for j,d in meta.items() if j not in ('performance','classics','migration') and k in d[3].split()]
+  ids=[j for j,d in meta.items() if j not in ('choosing','performance','classics','migration') and k in d[3].split()]
   if not ids:ids=['retail'] if group=='Regression' else ['fraud','pharma']
   if k in ('auc','brier'):
    guide = 'brier-1950' if k=='brier' else 'hanley-mcneil-1982'

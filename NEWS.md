@@ -1,7 +1,8 @@
 # ModelMetrics (development version)
 
 The article "Moving from 1.x to 2.0" shows the old and the new result for each
-change below.
+change below. New articles cover getting started, choosing a metric, ties in the
+AUC, calibration and rare events.
 
 ## Results to recalculate
 

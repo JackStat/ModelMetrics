@@ -234,7 +234,11 @@ the [numerical review](tools/mm-49/README.md) records how 1.x behaved.
 
 ## Articles
 
-- [Getting started](vignettes/articles/start.Rmd) fits a small model and scores it on held-out rows.
+- [Getting started](vignettes/articles/start.Rmd) fits a small model, scores held-out rows, and gets a report for all rows and for each group.
+- [Which metric should I use?](vignettes/articles/choosing.Rmd) has every function in one table.
+- [What AUC counts](vignettes/articles/auc-pairs.Rmd) lists every pair in a small example and shows why a tie counts half.
+- [A good ranking isn’t a good probability](vignettes/articles/calibration.Rmd) has two models with the same AUC and different probabilities.
+- [Why accuracy misleads on rare events](vignettes/articles/rare-events.Rmd) compares a fraud model with a rule that never flags anything.
 - [Reproducing the Classics](vignettes/articles/classics.Rmd) recalculates results from nine published studies. The data come with the development version.
 - [Fraud review](vignettes/articles/fraud.Rmd) works out how many alerts to review when each review costs money.
 - [Demand forecasting](vignettes/articles/retail.Rmd) has two forecasts that swap places depending on how you measure error.

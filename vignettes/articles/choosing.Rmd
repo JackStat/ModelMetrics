@@ -1,0 +1,50 @@
+---
+title: "Which metric should I use?"
+output: rmarkdown::html_document
+---
+
+Start with what you will do with the predictions. To review the riskiest 50 accounts, you need them in the right order. To set a price from a probability, you need the probability to be right. No single metric covers both.
+
+## Three questions
+
+**What does the model give you?** Scores in any units can be ranked, or compared with a cutoff. Probabilities can also be checked against what happened. Forecasts of an amount need the error metrics for numbers.
+
+**What will you do with it?** If you work down a list, measure the ranking. If you use the number itself, in a price or an expected loss, measure the probabilities. If you act above a cutoff, measure the decisions at that cutoff.
+
+**How rare is the event?** If it’s rare, accuracy is high for a model that never finds it. Use precision and recall, and read [why accuracy misleads on rare events](rare-events.html).
+
+## Every metric {#all}
+
+```{r picker, echo=FALSE, results='asis'}
+source(rprojroot::find_package_root_file("tools", "site", "picker.R"), local = TRUE)
+```
+
+Functions on the same row answer the same question, often under different names. “Best” is the value of a perfect model.
+
+## Use more than one
+
+A useful report has one metric for the ranking, one for the probabilities and two for the decisions you will make. `modelMetrics()` returns them together.
+
+```{r}
+library(ModelMetrics, warn.conflicts = FALSE)
+y <- c(0, 0, 1, 0, 0, 1, 0, 0, 1, 1)
+p <- c(.05, .10, .22, .28, .34, .43, .57, .67, .82, .94)
+report <- modelMetrics(y, p, c("auc", "brier", "precision", "recall"),
+                       cutoff = .6, type = "probability")
+report$summary
+```
+
+```{r, include=FALSE}
+z <- report$summary
+stopifnot(all.equal(z$auc, 18/24), all.equal(z$precision, 2/3), z$recall == .5)
+```
+
+The model puts the event first in 18 of 24 pairs. At a cutoff of 0.6 it flags three cases, and two of them are events. It finds two of the four events.
+
+Choose the metrics and the cutoff before you look at the test data. With enough metrics, almost any model wins on one of them.
+
+## Read next
+
+- [What AUC counts](auc-pairs.html), with every pair and every tie in a small example.
+- [A good ranking isn’t a good probability](calibration.html), with probabilities you can change.
+- [Why accuracy misleads on rare events](rare-events.html).

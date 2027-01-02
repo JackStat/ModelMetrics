@@ -55,6 +55,10 @@ def problems(page, tree, ids, outside):
         labelled = field.get('aria-label') or field.get('aria-labelledby') or field.xpath('ancestor::label')
         if not labelled and not (field.get('id') and tree.xpath('//label[@for=$name]', name=field.get('id'))):
             yield f'{field.tag} without a label'
+    for panel in tree.xpath('//*[@data-demo="roc" or contains(@class, "what-if") or contains(@class, "mm-picker") '
+                            'or contains(@class, "mm-bench") or contains(@class, "mm-lab")]'):
+        if not panel.text_content().strip():
+            yield f'interactive panel with nothing to read before the script runs, {panel.get("class")}'
     for control in tree.xpath('//button | //a[@href]'):
         name = control.get('aria-label') or control.get('title') or control.text_content().strip() \
             or control.xpath('.//img[@alt!=""]')
