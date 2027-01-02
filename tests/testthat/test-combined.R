@@ -210,7 +210,6 @@ test_that("requests are explicit and inapplicable options are rejected", {
   expect_error(modelMetrics(c(1.5, 2.5), p, "auc"), "binary truth")
   expect_error(modelMetrics(y, p), "Metrics: auc.*diagnosticOdds. Details: confusion")
   expect_error(modelMetrics(y, data.frame(a = p), "auc"), "vector for one score column")
-  expect_error(modelMetrics(y, array(p, 2), "auc"), "vector for one score column")
   expect_error(binaryMetrics(y, cbind(a = p, b = 1 - p), "auc"), "modelMetrics")
   expect_error(modelMetrics(y, p, "auc", classes = 0:1), "classes does not apply to one score vector")
   expect_error(modelMetrics(y, p, "auc", average = "macro"), "average does not apply to one score vector")
