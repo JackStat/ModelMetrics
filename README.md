@@ -1,14 +1,13 @@
-## ModelMetrics: Rapid Calculation of Model Metrics
-[Package checks and coverage](https://github.com/JackStat/ModelMetrics/actions)
-[![Downloads](https://cranlogs.r-pkg.org/badges/ModelMetrics)](https://CRAN.R-project.org/package=ModelMetrics)
+# ModelMetrics
 
-Maintained by Tyler Hunt
+[Package checks and coverage](https://github.com/JackStat/ModelMetrics/actions) · [CRAN](https://cran.r-project.org/package=ModelMetrics) · [Release notes](NEWS.md)
 
-### Introduction
-ModelMetrics is a much faster and reliable package for evaluating models. ModelMetrics is written in using Rcpp making it faster than the other packages used for model metrics.
+ModelMetrics is an R package for evaluating classification and regression
+models. Give it observed outcomes and predictions to measure how well a model
+ranks cases, estimates probabilities, makes decisions or predicts a numeric
+value. Many of the calculations run in C++ through Rcpp.
 
-
-### Installation
+## Install
 
 Install the [CRAN release](https://cran.r-project.org/package=ModelMetrics) in R.
 
@@ -16,13 +15,108 @@ Install the [CRAN release](https://cran.r-project.org/package=ModelMetrics) in R
 install.packages("ModelMetrics")
 ```
 
-For the development version, use [devtools](https://github.com/r-lib/devtools).
+To try the development version documented here, install from the integration
+branch with [remotes](https://remotes.r-lib.org/). Building from source requires
+a C++ toolchain.
 
 ```r
-devtools::install_github("JackStat/ModelMetrics")
+# install.packages("remotes")  # Run once if needed
+remotes::install_github("JackStat/ModelMetrics", ref = "codex/integration")
 ```
 
-### Reporting a problem
+## One set of predictions, three questions
+
+Suppose a model assigns each of eight customers a probability of renewing.
+A renewal is coded as 1. Keep the predictions in the same row order as the
+observed outcomes.
+
+```r
+library(ModelMetrics)
+
+renewed <- c(0, 0, 0, 1, 0, 1, 1, 1)
+p <- rep(c(0.25, 0.75), each = 4)
+
+auc(renewed, p)                     # 0.75
+brier(renewed, p)                   # 0.1875
+ce(renewed, as.integer(p > 0.5))    # 0.25
+```
+
+- **Ranking.** AUC gives the model credit for ranking a customer who renewed
+  above one who did not. With half credit for ties, the model scores 12 out of
+  16 possible pairs.
+- **Probability accuracy.** The Brier score is the mean squared difference
+  between each probability and its outcome. Lower scores are better.
+- **Decisions.** With a cutoff of 0.5, the model misses the renewal in row 4
+  and predicts a renewal incorrectly in row 5. Two mistakes in eight give a
+  classification error of 25%.
+
+Raising the cutoff to 0.8 predicts no renewals and doubles the error to 50%.
+The ranking and probabilities stay the same.
+
+```r
+ce(renewed, as.integer(p > 0.8))    # 0.5
+confusionMatrix(renewed, p, cutoff = 0.5)
+#      [,1] [,2]
+# [1,]    3    1
+# [2,]    1    3
+```
+
+The matrix has predicted classes in rows and observed classes in columns,
+with class 0 first on both axes. The two-vector form of `ce()` compares labels
+directly. Turn probabilities into decisions before passing them to `ce()`.
+
+## Choose a metric
+
+| What do you want to measure? | Functions | What to supply |
+| --- | --- | --- |
+| Binary ranking | `auc()`, `gini()` | Binary outcomes and scores that increase with event likelihood |
+| Probability accuracy | `brier()`, `logLoss()` | Binary outcomes and event probabilities |
+| Classification error | `ce()` | Observed and predicted labels with matching numeric codes |
+| Performance at a cutoff | `confusionMatrix()`, `precision()`, `recall()`, `specificity()`, `npv()` | Binary outcomes, scores and a cutoff |
+| Balance and agreement | `f1Score()`, `fScore()`, `mcc()`, `kappa()` | Binary outcomes, scores and a cutoff |
+| Multiclass predictions | `mauc()`, `mlogLoss()` | Class labels and a probability matrix with one column per class in factor-level order |
+| Regression error | `mae()`, `mse()`, `rmse()`, `msle()`, `rmsle()` | Observed and predicted values. Use nonnegative values for log-scale errors. |
+
+For example, a demand forecast misses by zero, one and two units. Its mean
+absolute error is one unit. RMSE gives the two-unit miss more weight.
+
+```r
+sales <- c(10, 12, 14)
+forecast <- c(10, 11, 16)
+
+mae(sales, forecast)                # 1
+round(rmse(sales, forecast), 3)     # 1.291
+```
+
+## Fitted models and version differences
+
+Several metrics have methods for fitted R models. Check the help for each
+function, such as `?ModelMetrics::ce`, for supported classes and assumptions.
+For held-out evaluation, predict on the test rows and pass aligned outcomes
+and predictions explicitly.
+
+**Recalculate fitted classification errors from CRAN 1.2.2.2 and earlier
+development builds.** Those versions could return an incorrect `ce(fit)`.
+The development version uses an event probability strictly above 0.5 for
+supported binary `glm`, `glmerMod`, `randomForest`, `gbm` and `rpart` fits.
+These are training or out-of-bag estimates. See the [release notes](NEWS.md)
+for details and the [worked example](vignettes/articles/pharma.Rmd) for an
+independent check.
+
+The [numerical review](tools/mm-49/README.md) documents remaining differences
+at exact cutoffs, tied Gini scores, Poisson means above one and reordered
+multiclass columns. Align probability columns explicitly before scoring.
+The package currently uses column position even when names are present.
+
+## Examples and performance
+
+- [Getting started](vignettes/articles/start.Rmd) walks through a fitted model and held-out predictions.
+- [Fraud review](vignettes/articles/fraud.Rmd) compares precision and recall when review capacity is limited.
+- [Demand forecasting](vignettes/articles/retail.Rmd) shows how the choice of error measure changes which forecast wins.
+- [AUC benchmarks](vignettes/articles/performance.Rmd) compare installed versions with an experimental prototype on one machine. The prototype timings do not describe the public `auc()` function.
+- [Site build instructions](tools/site/README.md) explain how to generate the interactive guides and standalone preview locally.
+
+## Report a problem
 
 Search [open and closed issues](https://github.com/JackStat/ModelMetrics/issues)
 before filing a report. For a wrong result or crash, include a small example
@@ -36,38 +130,6 @@ the maintainer privately with a short description. Ask how to share details
 safely. Keep confidential data, customer records and private correspondence
 out of public issues.
 
-### Benchmark and comparison
+Maintained by Tyler Hunt. Licensed under GPL version 2 or later.
 
-```r
-N = 100000
-Actual = as.numeric(runif(N) > .5)
-Predicted = as.numeric(runif(N))
-
-actual = Actual
-predicted = Predicted
-
-s1 <- system.time(a1 <- ModelMetrics::auc(Actual, Predicted))
-s2 <- system.time(a2 <- Metrics::auc(Actual, Predicted))
-# Warning message:
-# In n_pos * n_neg : NAs produced by integer overflow
-s3 <- system.time(a3 <- pROC::auc(Actual, Predicted))
-s4 <- system.time(a4 <- MLmetrics::AUC(Predicted, Actual))
-# Warning message:
-# In n_pos * n_neg : NAs produced by integer overflow
-s5 <- system.time({pp <- ROCR::prediction(Predicted, Actual); a5 <- ROCR::performance(pp, 'auc')})
-
-
-data.frame(
-  package = c("ModelMetrics", "pROC", "ROCR")
-  ,Time = c(s1[[3]],s3[[3]],s5[[3]])
-)
-
-# MLmetrics and Metrics could not calculate so they are dropped from time comparison
-#        package   Time
-# 1 ModelMetrics  0.030
-# 2         pROC 50.359
-# 3         ROCR  0.358
-```
-
-
-
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/ModelMetrics)](https://cran.r-project.org/package=ModelMetrics)
