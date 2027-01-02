@@ -24,6 +24,7 @@ articles:
   - title: Foundations
     contents:
       - articles/start
+      - articles/migration
       - articles/performance
   - title: Reproducing the Classics
     contents:

@@ -1,5 +1,8 @@
 # ModelMetrics (development version)
 
+The article "Moving from 1.x to 2.0" shows the old and the new result for each
+change below.
+
 ## Results to recalculate
 
 * **Classification error from a fitted model.** `ce(fit)` in CRAN 1.2.2.2 and
@@ -117,8 +120,19 @@
 * `auc()`, and each class in `mauc()`, can skip the full sort when the scores are
   already in order, have many repeated values or can be split into ranges. The
   result is the same as with a full sort.
+* The median of 42 benchmarked calls is 11 times as fast as in 1.2.2.2 at one
+  million rows, and most need less memory. The simplest ones take up to 0.01 ms longer on small data,
+  because the inputs are checked first. See the article "Where ModelMetrics saves
+  time".
 * `logLoss()` uses a more accurate logarithm for small probabilities. Only
   binomial probabilities are clipped, to [1e-15, 1 - 1e-15].
+* Every metric now checks and adds up the data in small blocks, which modern
+  processors handle quickly. Curves, gains and cutoff tables no longer copy the
+  data first, and reports with many cutoffs don't sort it. The last digit of a
+  result can change.
+* `modelMetrics()` and `binaryMetrics()` have a `threads` argument for reports
+  with `group_by` or class columns. It defaults to 1, and the result is the same
+  for any number of threads.
 * The package no longer imports data.table.
 
 # ModelMetrics 1.2.0

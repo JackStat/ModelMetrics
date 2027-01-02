@@ -39,7 +39,7 @@ macro <- function(m) {
 if (route == "verify") {
   for (inc in c(FALSE, TRUE)) {
     got <- sweep_counts(y, x, cuts, group = key, inclusive = inc)
-    stopifnot(all(got$groups$score_sorts == as.integer(length(cuts) > 1)))
+    stopifnot(all(got$groups$score_sorts == 0))
     ref <- do.call(rbind, lapply(folds, function(i) direct_table(y[i], x[i], cuts, inclusive = inc)))
     values <- as.matrix(got$thresholds[, -(1:2)])
     stopifnot(identical(colnames(values), colnames(ref)),

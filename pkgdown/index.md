@@ -49,6 +49,7 @@ and earlier development builds could get it wrong. The development version predi
 the event when its probability is above 0.5. The
 [fitted model guide](reference/fitted_metrics.html) lists the supported models. For new
 data or a different cutoff, make the decisions yourself as shown above.
+[Moving from 1.x to 2.0](articles/migration.html) lists the other results that change.
 
 ## Choose a metric
 

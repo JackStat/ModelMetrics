@@ -55,12 +55,29 @@ One number. If the denominator is zero, the result is NA with a warning.
 Of the cases predicted to be events, the share that were. Also called
   precision. TP / (TP + FP).
 }
+\section{Formula}{
+
+\deqn{\mathrm{PPV} = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FP}}}{PPV = TP / (TP + FP)}
+  TP, FP, FN and TN are the four cells of the \code{\link{confusionMatrix}}, or
+  their total weights. The result depends on how common the event is, so it does
+  not carry over to a population with another event rate.
+}
+
 \examples{
-data(testDF)
-glmModel <- glm(y ~ ., data = testDF, family="binomial")
-Preds <- predict(glmModel, type = 'response')
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+ppv(y, p)  # 2/3
+precision(y, p, cutoff = .95)  # NA with a warning, nothing is predicted
 
-ppv(testDF$y, Preds, cutoff = 0.5)
-precision(testDF$y, Preds, cutoff = 0.5)
+}
+\references{
+D. G. Altman and J. M. Bland (1994). Diagnostic tests 2. Predictive values. BMJ 309, 102.
+  \href{https://doi.org/10.1136/bmj.309.6947.102}{10.1136/bmj.309.6947.102}.
 
+  C. D. Manning, P. Raghavan and H. Schuetze (2008). Evaluation in information retrieval.
+  Introduction to Information Retrieval, chapter 8.
+  \href{https://nlp.stanford.edu/IR-book/pdf/08eval.pdf}{nlp.stanford.edu}.
+}
+\seealso{
+\code{\link{recall}}, \code{\link{npv}}, \code{\link{fScore}} and \code{\link{confusionMatrix}}.
 }

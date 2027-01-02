@@ -67,9 +67,9 @@ test_that("multiclass reports equal separate calls under every row and column la
   }
 })
 
-test_that("one scan serves the multiclass request and each class is ranked once", {
+test_that("one scan serves the multiclass request and all classes are ranked together", {
   ns <- asNamespace("ModelMetrics")
-  calls <- c(input_rows_ = 0, observed_probabilities_ = 0, auc_ = 0, weighted_auc_ = 0, log_loss_ = 0)
+  calls <- c(input_rows_ = 0, observed_probabilities_ = 0, class_areas_ = 0, group_metrics_ = 0)
   watch <- function(name) {
     force(name)
     real <- get(name, ns)
@@ -80,7 +80,7 @@ test_that("one scan serves the multiclass request and each class is ranked once"
   }
   local_mocked_bindings(
     input_rows_ = watch("input_rows_"), observed_probabilities_ = watch("observed_probabilities_"),
-    auc_ = watch("auc_"), weighted_auc_ = watch("weighted_auc_"), log_loss_ = watch("log_loss_"),
+    class_areas_ = watch("class_areas_"), group_metrics_ = watch("group_metrics_"),
     .package = "ModelMetrics")
   count <- function(...) {
     calls[] <<- 0
@@ -88,10 +88,10 @@ test_that("one scan serves the multiclass request and each class is ranked once"
     unname(calls)
   }
   both <- c("mauc", "mlogLoss")
-  expect_identical(count(both, type = "probability", details = "by_class"), c(1, 1, 3, 0, 1))
-  expect_identical(count(both, type = "probability", weights = 1:4, details = "by_class"), c(1, 1, 0, 3, 1))
-  expect_identical(count("mlogLoss", type = "probability"), c(1, 1, 0, 0, 1))
-  expect_identical(count("mauc"), c(1, 0, 3, 0, 0))
+  expect_identical(count(both, type = "probability", details = "by_class"), c(1, 1, 1, 1))
+  expect_identical(count(both, type = "probability", weights = 1:4, details = "by_class"), c(1, 1, 1, 1))
+  expect_identical(count("mlogLoss", type = "probability"), c(1, 1, 0, 1))
+  expect_identical(count("mauc"), c(1, 0, 1, 0))
 })
 
 test_that("undefined class areas carry reasons and keep the loss", {

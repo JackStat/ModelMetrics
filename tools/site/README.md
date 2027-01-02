@@ -36,6 +36,8 @@ other metrics by filename. Pandoc renders the equations as offline MathML.
 The Python step inserts the same chapters into native reference HTML, themed
 pages and the one-file preview. Run it again after any pkgdown rebuild.
 The package help files and metric code are separate from these site chapters.
+A help file has its own short formula and references for readers in R. The site
+leaves those out where a chapter has them, and turns the other equations into MathML.
 The "Source code" links point to the commit in `SOURCE` at the top of
 `metric_notes.py`. When the implementation changes, update that commit, then check
 the chapters, the lab and the performance article against the new code.
@@ -44,20 +46,14 @@ An entry in `sections.json` with `topic_only` is listed under its aliases and no
 under its topic name. Use it for help pages such as `threshold_diagnostics`, which
 document several functions and aren't functions themselves.
 
-## Updating the AUC benchmark
+## Updating the benchmarks
 
-The performance article renders all 48 comparisons offline from
-`tools/site/mm-03-summary.tsv`, a verbatim copy of
-[the MM-03 summary](https://github.com/JackStat/ModelMetrics/blob/bac3af098a0210874b01d9a8f2c25f320cb83dc4/tools/mm-03/evidence/summary.tsv).
-The article uses `rprojroot` to locate `auc_benchmarks.R` during knitting.
-The default view works without JavaScript. The controls in `pkgdown/extra.js`
-switch between the other recorded runs.
-
-Keep this snapshot as the 1.x baseline. For a new comparison, pin the build
-and evidence revision, verify agreement with the reference, and identify
-whether the timing includes public input checks. Report the hardware, actual
-thread count and memory measurement method with each run. Keep results for
-a released function separate from measurements of the prototype.
+The performance article reads `tools/mm-25/evidence/`, so it renders offline.
+`tools/site/benchmarks.R` draws the chart from `m1-max/summary.tsv`. The default
+view works without JavaScript, and `pkgdown/extra.js` switches between the others.
+The tables in the article are typed in. After a new run, print them with
+`Rscript --vanilla tools/mm-25/tables.R`, and add `check` to confirm that both
+pages match the evidence. [MM-25](../mm-25/README.md) has the steps for a run.
 
 ## Reproducing the Classics
 

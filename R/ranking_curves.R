@@ -60,6 +60,10 @@
 #' z$pr_auc_trapezoid   # 1/2 + (1/2 + 2/3) / 4 = 19/24
 #' ranking_curves(c(0, 0, 1, 1), c(.1, .7, .6, .9),
 #'                fpr_range = c(.25, .75))$pauc  # 3/8
+#' # With only ties, every summary takes its value for random scores.
+#' ties <- ranking_curves(c(0, 0, 1, 1), rep(.35, 4))
+#' unlist(ties[c("auc", "ks", "average_precision")])  # 0.5, 0, 0.5
+#' @seealso \code{\link{auc}}, \code{\link{gains_table}} and \code{\link{modelMetrics}}.
 #' @export
 ranking_curves <- function(actual, predicted, ..., event = NULL, weights = NULL,
                            na_rm = FALSE, direction = "higher", fpr_range = c(0, 1)) {
@@ -100,35 +104,28 @@ ranking_curves <- function(actual, predicted, ..., event = NULL, weights = NULL,
     if (!d$positive || !d$negative) "one_class" else NA_character_
   blocks <- NULL
   if (is.na(reason))
-    blocks <- .order_scores(d, direction == "lower", keep_counts = keep_counts)$blocks[[1L]]
+    blocks <- .order_scores(.arrange(d), direction == "lower", keep_counts = keep_counts)$blocks[[1L]]
   info <- list(direction = direction, n_input = length(actual), n_retained = d$n_retained,
                weight_sum = d$weight_sum, reason = reason)
   list(blocks = blocks, info = info)
 }
 
-# One ordering per group serves the score blocks and any fixed cutoffs.
-.order_scores <- function(d, lower, cutoff = numeric(), inclusive = TRUE,
-                          keep_blocks = TRUE, keep_counts = FALSE, rows = .group_rows(d)) {
-  weights <- if (is.null(d$weights)) rep.int(1, length(d$actual)) else d$weights
-  orient <- function(x) if (lower) -x else x
-  raw <- threshold_counts_(as.integer(d$actual), orient(d$predicted), weights,
-                           rows, orient(cutoff), inclusive, keep_blocks, keep_counts)
-  blocks <- raw$blocks
-  if (lower) blocks <- lapply(blocks, function(x) {
-    x[, 1L] <- -x[, 1L]
-    x
-  })
-  list(counts = raw$counts, blocks = blocks)
+# One ordering per group of arranged rows serves the score blocks, any fixed
+# cutoffs and, given a range, one row of curve results per group.
+.order_scores <- function(d, lower, cutoff = numeric(), inclusive = TRUE, keep_blocks = TRUE,
+                          keep_counts = FALSE, range = NULL, threads = 1L) {
+  threshold_counts_(d$actual, d$predicted, d$weights, d$ends, cutoff, inclusive,
+                    keep_blocks, keep_counts, lower, range, threads)
 }
 
 # Also accepts a single group's score, negative and positive columns from
 # .threshold_sweep(..., keep_blocks = TRUE) without sorting again.
 .curve_summary <- function(blocks, direction, fpr_range) {
   z <- curve_points_(blocks, fpr_range[1L], fpr_range[2L])
-  thresholds <- c(if (direction == "lower") -Inf else Inf, blocks[, 1L])
-  points <- data.frame(threshold = thresholds, tp = z$tp, fp = z$fp,
-                       fpr = z$fpr, tpr = z$tpr, recall = z$tpr, precision = z$precision)
-  list(points = points, auc = z$auc, pauc = z$pauc, ks = abs(z$ks_signed),
-       ks_signed = z$ks_signed, ks_threshold = thresholds[z$ks_row],
+  start <- if (direction == "lower") -Inf else Inf
+  list(points = .frame(list(threshold = c(start, blocks[, 1L]), tp = z$tp, fp = z$fp,
+                            fpr = z$fpr, tpr = z$tpr, recall = z$tpr, precision = z$precision)),
+       auc = z$auc, pauc = z$pauc, ks = abs(z$ks_signed), ks_signed = z$ks_signed,
+       ks_threshold = if (z$ks_row == 1L) start else blocks[[z$ks_row - 1L, 1L]],
        average_precision = z$average_precision, pr_auc_trapezoid = z$pr_auc_trapezoid)
 }

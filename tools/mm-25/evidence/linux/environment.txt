@@ -1,0 +1,16 @@
+date: 2027-01-02
+commit: e30d244f37f2b50f2424a30d697d2f0b43d11edb
+system: Linux 7.0.0-1024-azure x86_64
+processor: AMD EPYC 9V74 80-Core Processor
+processors: 4
+R: R version 4.6.2 (2026-10-29)
+compiler: g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+flags: -g -O2
+data.table threads by default: 2
+Rcpp: 1.1.2
+data.table: 1.18.6.1
+pROC: 1.19.1
+ROCR: 1.0.12
+Metrics: 0.1.4
+caret: 7.1.0
+yardstick: 1.5.0

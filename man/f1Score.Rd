@@ -53,3 +53,32 @@ One number. If the denominator is zero, the result is NA with a warning.
 \description{
 The harmonic mean of precision and recall, 2TP / (2TP + FP + FN).
 }
+\section{Formula}{
+
+\deqn{F_1 = \frac{2 P R}{P + R} = \frac{2\,\mathrm{TP}}{2\,\mathrm{TP} + \mathrm{FP} + \mathrm{FN}}}{F1 = 2 P R / (P + R) = 2 TP / (2 TP + FP + FN)}
+  TP, FP, FN and TN are the four cells of the \code{\link{confusionMatrix}}, or
+  their total weights. \eqn{P} is the precision and \eqn{R} the recall. True
+  negatives play no part.
+}
+
+\examples{
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+f1Score(y, p)  # 4/7
+f1Score(y, p, cutoff = .95)  # 0, all four events are missed
+
+}
+\references{
+L. R. Dice (1945). Measures of the Amount of Ecologic Association Between Species. Ecology
+  26, 297-302. \href{https://doi.org/10.2307/1932409}{10.2307/1932409}.
+
+  C. J. van Rijsbergen (1974). Foundation of evaluation. Journal of Documentation 30,
+  365-373. \href{https://doi.org/10.1108/eb026584}{10.1108/eb026584}.
+
+  C. D. Manning, P. Raghavan and H. Schuetze (2008). Evaluation in information retrieval.
+  Introduction to Information Retrieval, chapter 8.
+  \href{https://nlp.stanford.edu/IR-book/pdf/08eval.pdf}{nlp.stanford.edu}.
+}
+\seealso{
+\code{\link{fScore}}, \code{\link{ppv}}, \code{\link{recall}} and \code{\link{mcc}}.
+}

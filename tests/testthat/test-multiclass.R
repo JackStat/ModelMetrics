@@ -107,3 +107,21 @@ test_that("native loss rejects malformed indices before matrix access", {
     expect_error(observed_probabilities_(c(1, bad), p), "index")
   expect_error(observed_probabilities_(c(1, 2), p[, 1, drop = FALSE]), "dimensions")
 })
+
+test_that("class columns match labels in any order with missing outcomes", {
+  p <- cbind(a = c(.7, .1, .2, .5), b = c(.2, .6, .2, .3), c = c(.1, .3, .6, .2))
+  y <- factor(c("a", "b", "c", NA), levels = c("a", "b", "c"))
+  want <- -mean(log(c(.7, .6, .6)))
+  for (columns in list(1:3, c(2, 3, 1), c(1, 3, 2))) for (order in list(letters[1:3], c("c", "a", "b"))) {
+    q <- p[, columns]
+    expect_equal(mlogLoss(factor(y, levels = order), q, na_rm = TRUE), want)
+    expect_equal(mlogLoss(as.character(y), q, classes = order, na_rm = TRUE), want)
+    expect_equal(mauc(factor(y, levels = order), q, na_rm = TRUE)$auc[c("a", "b", "c")], c(a = 1, b = 1, c = 1))
+    expect_error(mlogLoss(factor(y, levels = order), q), "missing", ignore.case = TRUE)
+  }
+  expect_error(mlogLoss(c("a", "b", "x", NA), p, classes = c("a", "b", "c"), na_rm = TRUE), "Unknown class")
+  # A missing number must not match a class whose label is not a number.
+  q <- cbind(`1` = c(.8, .4), other = c(.2, .6))
+  expect_error(mlogLoss(c(1, NA), q, classes = c("1", "other")), "missing", ignore.case = TRUE)
+  expect_equal(mlogLoss(c(1, NA), q, classes = c("1", "other"), na_rm = TRUE), -log(.8))
+})

@@ -80,13 +80,29 @@ Each bin includes its lower edge and excludes its upper edge. The
   \code{"zero_weight"}. If every forecast is zero, only \code{oe} is undefined
   and \code{reason} is \code{"zero_denominator"}.
 }
+\section{Formula}{
+
+\deqn{\mathrm{ECE} = \sum_{b} \frac{W_b}{W} \left| \bar y_b - \bar p_b \right| \qquad \mathrm{O/E} = \frac{\sum_i w_i y_i}{\sum_i w_i p_i}}{ECE = sum(share * |event_rate - mean_predicted|), O/E = sum(w y) / sum(w p)}
+  Bin \eqn{b} holds the share \eqn{W_b / W}{share} of the weight, with event rate
+  \eqn{\bar y_b}{event_rate} and mean forecast \eqn{\bar p_b}{mean_predicted}.
+}
+
 \examples{
 y <- c(0, 1, 0, 1)
 p <- c(.1, .3, .8, 1)
 z <- calibration_table(y, p, bins = c(0, .5, 1))
 z$bins  # both event rates are 0.5, against mean forecasts of 0.2 and 0.9
 z$ece   # (0.3 + 0.4) / 2 = 0.35
-z$oe    # 2 events / 2.2 expected
+z$oe    # 2 events / 2.2 expected = 0.909
+}
+\references{
+C. Guo, G. Pleiss, Y. Sun and K. Q. Weinberger (2017). On Calibration of Modern Neural
+  Networks. Proceedings of Machine Learning Research 70, 1321-1330.
+  \href{https://proceedings.mlr.press/v70/guo17a.html}{proceedings.mlr.press}.
+
+  A. H. Murphy (1973). A New Vector Partition of the Probability Score. Journal of Applied
+  Meteorology 12, 595-600.
+  \href{https://doi.org/10.1175/1520-0450(1973)012\%3C0595:ANVPOT\%3E2.0.CO\%3B2}{10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2}.
 }
 \seealso{
 \code{\link{modelMetrics}} to report calibration by group and beside

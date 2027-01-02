@@ -4,7 +4,34 @@
 \name{testDF}
 \alias{testDF}
 \title{Test data}
+\format{
+A data frame with 100 rows and 3 columns.
+\describe{
+  \item{y}{Binary outcome, an integer. 62 rows are 1 and 38 are 0.}
+  \item{x1, x2}{Numeric predictors between about -2.6 and 3.3, centered near zero.}
+}
+}
+\source{
+Made up in 2016. The script wasn't kept.
+}
+\usage{
+data(testDF)
+}
 \description{
-A small data set with a binary outcome, \code{y}, and some numeric predictors. The
-examples and tests use it.
+One hundred made-up rows with a binary outcome and two numeric predictors. The
+examples and tests use them to fit small models.
+}
+\details{
+Scores on the rows used to fit a model are better than the same model
+  would get on new data, so keep some rows aside before you judge a model, as in the
+  second example.
+}
+\examples{
+data(testDF)
+str(testDF)
+table(testDF$y)
+
+train <- seq_len(nrow(testDF)) \%\% 5 != 0
+fit <- glm(y ~ x1 + x2, data = testDF[train, ], family = binomial())
+auc(testDF$y[!train], predict(fit, testDF[!train, ], type = "response"))  # 0.969
 }

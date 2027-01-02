@@ -60,6 +60,17 @@ A 2 by 2 matrix with predictions in rows and observed outcomes in columns.
 Count the correct and incorrect predictions of each kind at a cutoff.
   With case weights, the cells hold the total weight instead.
 }
+\section{Formula}{
+
+\tabular{lcc}{
+    \tab Observed non-event \tab Observed event \cr
+    Predicted non-event \tab TN \tab FN \cr
+    Predicted event \tab FP \tab TP
+  }
+  By default a case is a predicted event if its score is above the cutoff. Each case
+  adds one to a single cell, or its weight if there are case weights.
+}
+
 \examples{
 data(altmanBland1994)
 with(altmanBland1994, confusionMatrix(actual, predicted, use_names = TRUE))
@@ -73,4 +84,17 @@ confusionMatrix(actual, predicted, use_names = TRUE)
 confusionMatrix(0:1, c(.5, .9))
 confusionMatrix(0:1, c(.5, .9), inclusive = TRUE)
 
+}
+\references{
+T. Fawcett (2006). An introduction to ROC analysis. Pattern Recognition Letters 27, 861-874.
+  \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
+
+  G. A. Miller and P. E. Nicely (1955). An Analysis of Perceptual Confusions Among Some
+  English Consonants. Journal of the Acoustical Society of America 27, 338-352.
+  \href{https://doi.org/10.1121/1.1907526}{10.1121/1.1907526}.
+}
+\seealso{
+\code{\link{recall}}, \code{\link{tnr}}, \code{\link{ppv}} and \code{\link{npv}}
+  for rates from this table, \code{\link{threshold_diagnostics}} for others, and
+  \code{\link{modelMetrics}} for many cutoffs at once.
 }

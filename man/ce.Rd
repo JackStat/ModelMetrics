@@ -106,7 +106,16 @@ Linear models, regression trees and models with more than two classes give an
 error. To use a different cutoff or new data, pass two vectors and set
 \code{type}.
 }
+\section{Formula}{
+
+\deqn{\mathrm{CE} = \frac{1}{n} \sum_{i=1}^{n} \mathbf{1}\{\hat y_i \ne y_i\}}{CE = mean(predicted != actual)}
+  For binary decisions this is (FP + FN) / n, or one minus the
+  \code{\link{accuracy}}. With case weights, it is the weight of the wrong rows
+  divided by the total weight.
+}
+
 \examples{
+ce(c("a", "b", "c", "a"), c("a", "b", "b", "a"))  # 1 of 4 is wrong, 0.25
 data(millerNicely1955)
 with(millerNicely1955, ce(rep(as.integer(spoken), count),
                           rep(as.integer(heard), count)))
@@ -119,6 +128,16 @@ ce(d$y, as.integer(p > 0.5))     # 0.25
 ce(d$y, as.integer(p > 0.8))     # 0.5
 ce(d$y, p, type = "probability", cutoff = 0.8)
 }
+\references{
+T. M. Cover and P. E. Hart (1967). Nearest neighbor pattern classification. IEEE
+  Transactions on Information Theory 13, 21-27.
+  \href{https://doi.org/10.1109/TIT.1967.1053964}{10.1109/TIT.1967.1053964}.
+
+  T. Hastie, R. Tibshirani and J. Friedman (2009). The Elements of Statistical Learning. 2nd
+  edition, section 2.4, statistical decision theory.
+  \href{https://doi.org/10.1007/978-0-387-84858-7}{10.1007/978-0-387-84858-7}.
+}
 \seealso{
-\code{\link{fitted_metrics}} for every supported model and metric.
+\code{\link{fitted_metrics}} for every supported model and metric, and
+  \code{\link{accuracy}} and \code{\link{confusionMatrix}}.
 }
