@@ -11,3 +11,4 @@
 ^artifacts$
 ^(benchmarks?|prototype|scripts)$
 ^ModelMetrics-2\.0-Team.*$
+^\.git$
