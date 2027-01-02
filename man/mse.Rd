@@ -9,7 +9,7 @@
 \usage{
 mse(...)
 
-\method{mse}{default}(actual, predicted, ..., na_rm = FALSE)
+\method{mse}{default}(actual, predicted, ..., na_rm = FALSE, weights = NULL)
 
 \method{mse}{lm}(modelObject, ...)
 
@@ -18,18 +18,24 @@ mse(...)
 \arguments{
 \item{\dots}{Arguments for method dispatch. Supply vector options by name.}
 
-\item{actual}{A vector of the labels}
+\item{actual}{Numeric observations.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Numeric predictions.}
 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
+
+\item{weights}{Optional finite nonnegative case weights, one per row in vector calls.}
 
 \item{modelObject}{A supported fitted linear model or GLM.
 See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
 \description{
 Calculates the mean square error
+}
+\details{
+Signed responses and predictions are allowed.
+  The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
 }
 \examples{
 data(testDF)

@@ -2,6 +2,7 @@
 #include <climits>
 #include "core/counts.hpp"
 #include "core/loss.hpp"
+#include "core/residuals.hpp"
 #include "label_error.h"
 
 namespace {
@@ -129,4 +130,40 @@ double log_loss_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector 
         mean.add(loss, mass);
     }
     return mean.value();
+}
+
+// [[Rcpp::export(rng = false)]]
+Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights,
+                                   Rcpp::LogicalVector keep, double total,
+                                   bool absolute, bool squared, bool logarithmic) {
+    const R_xlen_t n = Rf_xlength(actual);
+    if (keep.size() != n || !R_FINITE(total) || total <= 0)
+        Rcpp::stop("Invalid residual mask or total weight");
+    const bool unit = Rf_isNull(weights);
+    const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
+    modelmetrics::ResidualSum abs_sum, square_sum, log_sum;
+    for (R_xlen_t i = 0; i < n; ++i) {
+        if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
+        if (keep[i] != TRUE) continue;
+        const double mass = unit ? 1 : w[i];
+        if (mass == 0) continue;
+        const double a = y[i], b = x[i];
+        if (absolute || squared) {
+            double delta = std::abs(a - b);
+            const int shift = R_FINITE(delta) ? 0 : 1;
+            if (shift) delta = std::abs(a / 2 - b / 2);
+            if (absolute) abs_sum.add(delta, mass, false, shift);
+            if (squared) square_sum.add(delta, mass, true, shift);
+        }
+        if (logarithmic) {
+            // log((1 + max) / (1 + min)), stable for adjacent large values.
+            const double gap = std::abs(a - b) / (1 + std::min(a, b));
+            log_sum.add(std::log1p(gap), mass, true);
+        }
+    }
+    const double mse = square_sum.mean(total);
+    return Rcpp::NumericVector::create(
+        Rcpp::_["mae"] = abs_sum.mean(total), Rcpp::_["mse"] = mse,
+        Rcpp::_["rmse"] = square_sum.mean(total, true), Rcpp::_["brier"] = mse,
+        Rcpp::_["msle"] = log_sum.mean(total), Rcpp::_["rmsle"] = log_sum.mean(total, true));
 }

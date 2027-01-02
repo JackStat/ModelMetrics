@@ -25,28 +25,8 @@ log_loss_ <- function(actual, predicted, weights, keep, total, poisson) {
     .Call('_ModelMetrics_log_loss_', PACKAGE = 'ModelMetrics', actual, predicted, weights, keep, total, poisson)
 }
 
-mae_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_mae_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
-brier_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_brier_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
-mse_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_mse_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
-msle_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_msle_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
-rmsle_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_rmsle_', PACKAGE = 'ModelMetrics', actual, predicted)
-}
-
-rmse_ <- function(actual, predicted) {
-    .Call('_ModelMetrics_rmse_', PACKAGE = 'ModelMetrics', actual, predicted)
+residual_means_ <- function(actual, predicted, weights, keep, total, absolute, squared, logarithmic) {
+    .Call('_ModelMetrics_residual_means_', PACKAGE = 'ModelMetrics', actual, predicted, weights, keep, total, absolute, squared, logarithmic)
 }
 
 gini_ <- function(actual) {

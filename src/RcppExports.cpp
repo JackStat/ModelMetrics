@@ -92,75 +92,20 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
-// mae_
-double mae_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_mae_(SEXP actualSEXP, SEXP predictedSEXP) {
+// residual_means_
+Rcpp::NumericVector residual_means_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector keep, double total, bool absolute, bool squared, bool logarithmic);
+RcppExport SEXP _ModelMetrics_residual_means_(SEXP actualSEXP, SEXP predictedSEXP, SEXP weightsSEXP, SEXP keepSEXP, SEXP totalSEXP, SEXP absoluteSEXP, SEXP squaredSEXP, SEXP logarithmicSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(mae_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// brier_
-double brier_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_brier_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(brier_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// mse_
-double mse_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_mse_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(mse_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// msle_
-double msle_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_msle_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(msle_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// rmsle_
-double rmsle_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_rmsle_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(rmsle_(actual, predicted));
-    return rcpp_result_gen;
-END_RCPP
-}
-// rmse_
-double rmse_(NumericVector actual, NumericVector predicted);
-RcppExport SEXP _ModelMetrics_rmse_(SEXP actualSEXP, SEXP predictedSEXP) {
-BEGIN_RCPP
-    Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< NumericVector >::type actual(actualSEXP);
-    Rcpp::traits::input_parameter< NumericVector >::type predicted(predictedSEXP);
-    rcpp_result_gen = Rcpp::wrap(rmse_(actual, predicted));
+    Rcpp::traits::input_parameter< SEXP >::type actual(actualSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type predicted(predictedSEXP);
+    Rcpp::traits::input_parameter< SEXP >::type weights(weightsSEXP);
+    Rcpp::traits::input_parameter< Rcpp::LogicalVector >::type keep(keepSEXP);
+    Rcpp::traits::input_parameter< double >::type total(totalSEXP);
+    Rcpp::traits::input_parameter< bool >::type absolute(absoluteSEXP);
+    Rcpp::traits::input_parameter< bool >::type squared(squaredSEXP);
+    Rcpp::traits::input_parameter< bool >::type logarithmic(logarithmicSEXP);
+    rcpp_result_gen = Rcpp::wrap(residual_means_(actual, predicted, weights, keep, total, absolute, squared, logarithmic));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -211,12 +156,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_ModelMetrics_auc3_", (DL_FUNC) &_ModelMetrics_auc3_, 3},
     {"_ModelMetrics_input_rows_", (DL_FUNC) &_ModelMetrics_input_rows_, 10},
     {"_ModelMetrics_log_loss_", (DL_FUNC) &_ModelMetrics_log_loss_, 6},
-    {"_ModelMetrics_mae_", (DL_FUNC) &_ModelMetrics_mae_, 2},
-    {"_ModelMetrics_brier_", (DL_FUNC) &_ModelMetrics_brier_, 2},
-    {"_ModelMetrics_mse_", (DL_FUNC) &_ModelMetrics_mse_, 2},
-    {"_ModelMetrics_msle_", (DL_FUNC) &_ModelMetrics_msle_, 2},
-    {"_ModelMetrics_rmsle_", (DL_FUNC) &_ModelMetrics_rmsle_, 2},
-    {"_ModelMetrics_rmse_", (DL_FUNC) &_ModelMetrics_rmse_, 2},
+    {"_ModelMetrics_residual_means_", (DL_FUNC) &_ModelMetrics_residual_means_, 8},
     {"_ModelMetrics_gini_", (DL_FUNC) &_ModelMetrics_gini_, 1},
     {"_ModelMetrics_mlogLoss_", (DL_FUNC) &_ModelMetrics_mlogLoss_, 2},
     {"_ModelMetrics_threshold_counts_", (DL_FUNC) &_ModelMetrics_threshold_counts_, 7},

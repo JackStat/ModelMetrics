@@ -1,10 +1,13 @@
 #' @title Mean absolute error
 #' @description Calculates the mean absolute error
 #'
-#' @param actual A vector of the labels
+#' @param actual Numeric observations.
+#' @param weights Optional finite nonnegative case weights, one per row in vector calls.
+#' @details Signed responses and predictions are allowed.
+#'   The mean uses the sum of retained weights. Zero total weight gives NA with a warning.
 #' @param na_rm If TRUE, omit rows missing any required input in vector or matrix calls.
 #'   The default raises an error on missing values.
-#' @param predicted A vector of predicted values
+#' @param predicted Numeric predictions.
 #' @param \dots Arguments for method dispatch. Supply vector options by name.
 #' @param modelObject A supported fit. Forests use out-of-bag predictions.
 #'   See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.
@@ -24,12 +27,10 @@ mae <- function(...){
 
 #' @rdname mae
 #' @export
-mae.default <- function(actual, predicted, ..., na_rm = FALSE) {
+mae.default <- function(actual, predicted, ..., na_rm = FALSE, weights = NULL) {
   if (missing(predicted)) .need_predictions("mae", actual)
   .check_dots(...)
-  d <- .scalar_inputs(actual, predicted, "regression", na_rm = na_rm)
-  if (.undefined_input(d)) return(NA_real_)
-  mae_(d$actual, d$predicted)
+  .residual_metrics(actual, predicted, "mae", weights, na_rm)[[1L]]
 }
 
 #' @rdname mae
