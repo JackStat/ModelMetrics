@@ -1,0 +1,37 @@
+MM-22 local review on 1 January 2027 (America/Boise)
+Tested commit c3c7f08. It holds MM-22, MM-21 (PR #76) and integration
+2a84259 (PR #75).
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 7358 ]
+Changed lines covered against 2a84259: R 214/214, native 66/66.
+
+Independent review (verify.R, seed 2202)
+bins: ECE 0.35 and O/E 10/11 from both calls
+200 grouped requests matched direct sums in 2083 bins across 550 groups
+769 bins were empty and 2090 forecasts sat exactly on an edge
+181 undefined values each had one correct reason
+one report with groups, calibration, curves and cutoffs matched every
+separate function
+The MM-20 and MM-21 reviews also passed.
+
+2800 random calls that do not ask for calibration returned identical values,
+warnings and errors with and without MM-22. They cover binary and multiclass
+reports with and without groups, ranking_curves(), gains_table() and mauc().
+
+MM-51 covered 40 exports, 57 methods and 45 extra cases, with 125 matches,
+17 expected rejections and no differences. calibration_table() is the new
+export. The 40 interface changes still need independent review.
+
+14 deliberate faults in the calibration code each failed the package tests.
+Native: an edge given to the bin on its left, zero-weight rows counted,
+weights ignored, an unweighted ECE, signed gaps in ECE and an inverted ratio.
+R: a ratio blamed on a missing class, ignored bins, an unrequested table,
+bins accepted without effect, bins in the wrong group, a reversed gap,
+duplicate edges and overall reasons from the first metric. The 21 faults from
+MM-20 and MM-21 were planted again and still failed.
+
+Native and UBSan each passed 120 assertions in 18 cases. AddressSanitizer
+hangs at startup with Apple clang 17.0.0 on this Mac and was not run here.
+No timings were taken.
