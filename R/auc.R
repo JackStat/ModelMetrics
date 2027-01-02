@@ -23,6 +23,10 @@
 #'   Ordered scores can be scanned directly. Other inputs use verified counts,
 #'   ordered partitions or a full sort. Only exactly
 #'   equal scores tie. Round scores explicitly if coarser ties are intended.
+#'   With case weights, each pair has the product of its two weights.
+#'   Zero mass is ignored. Both classes need positive mass or the result is
+#'   \code{NA_real_} with a warning. See \code{\link{gini}} for binary Gini
+#'   and Somers' D of score given outcome.
 #' @return The fraction of event and non-event pairs ranked correctly, including half credit for ties.
 #' @examples
 #' data(hanleyMcNeil1982)
@@ -63,17 +67,8 @@ auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
   if (descending && is.unsorted(-x)) stop("sorted = TRUE requires monotone scores")
   if (.undefined_input(d, ranking = TRUE)) return(NA_real_)
   # Equal retained weights cancel from both sides of every pair.
-  if (!is.null(weights) && !all(d$weights == d$weights[1L])) {
-    # Normalize each class separately to avoid overflowing pair products.
-    o <- if (!sorted) order(x) else if (descending) rev(seq_along(x)) else seq_along(x)
-    ordered <- x[o]
-    block <- cumsum(c(TRUE, ordered[-1L] != ordered[-length(ordered)]))
-    positive <- d$actual[o] == 1
-    w <- d$weights[o]
-    mass <- rowsum(cbind(w * positive / d$positive, w * (!positive) / d$negative),
-                   block, reorder = FALSE)
-    return(sum(mass[, 1L] * (cumsum(mass[, 2L]) - mass[, 2L] / 2)))
-  }
+  if (!is.null(weights) && !all(d$weights == d$weights[1L]))
+    return(weighted_auc_(d$actual, x, d$weights))
   auc_(d$actual, x)
 }
 

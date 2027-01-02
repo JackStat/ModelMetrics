@@ -72,9 +72,9 @@ for (kind in names(fits)) {
     }
     result <- fun(fit)
     same(result, fun(y, if (metric == "ce") as.integer(p > .5) else p))
-    # Gini's handling of score ties is tracked separately under MM-13.
     delta <- outer(p[y == 1], p[y == 0], "-")
     ref <- switch(metric, auc = mean((delta > 0) + (delta == 0) / 2),
+                  gini = mean(sign(delta)),
                   ce = mean(y != (p > .5)), brier = , mse = mean((p - y)^2),
                   logLoss = -mean(dbinom(y, 1, pmin(1 - 1e-15, pmax(1e-15, p)), log = TRUE)),
                   mae = mean(abs(p - y)), rmse = sqrt(mean((p - y)^2)),

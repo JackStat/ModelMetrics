@@ -3,16 +3,37 @@
 \name{gini}
 \alias{gini}
 \alias{gini.default}
+\alias{somers_d}
 \alias{gini.glm}
 \alias{gini.randomForest}
 \alias{gini.glmerMod}
 \alias{gini.gbm}
 \alias{gini.rpart}
-\title{GINI Coefficient}
+\title{Binary Gini and Somers' D of Score Given Outcome}
 \usage{
 gini(...)
 
-\method{gini}{default}(actual, predicted, ..., event = NULL, na_rm = FALSE)
+\method{gini}{default}(
+  actual,
+  predicted,
+  ...,
+  event = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  direction = "higher",
+  sorted = FALSE
+)
+
+somers_d(
+  actual,
+  predicted,
+  ...,
+  event = NULL,
+  na_rm = FALSE,
+  weights = NULL,
+  direction = "higher",
+  sorted = FALSE
+)
 
 \method{gini}{glm}(modelObject, ...)
 
@@ -25,11 +46,12 @@ gini(...)
 \method{gini}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
+\item{...}{Arguments for method dispatch. Supply vector options by name.}
 
-\item{actual}{A vector of the labels. Can be \code{numeric, character, or factor}}
+\item{actual}{Binary outcomes in prediction order. Continuous responses
+are unsupported.}
 
-\item{predicted}{A vector of predicted values}
+\item{predicted}{Finite scores for the selected event.}
 
 \item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
 factor level. Character labels use factor order. Other numeric codes require an event.}
@@ -37,18 +59,43 @@ factor level. Character labels use factor order. Other numeric codes require an 
 \item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
 The default raises an error on missing values.}
 
+\item{weights}{Optional finite nonnegative case weights, one per row.}
+
+\item{direction}{Use "higher" for larger event scores or "lower" for smaller ones.}
+
+\item{sorted}{For vectors, set TRUE to require nondecreasing or nonincreasing
+scores after missing and zero-weight rows are removed. Ties are allowed.
+The order does not change which scores favor the event.}
+
 \item{modelObject}{A supported fit. Forests use out-of-bag predictions.
 See \code{\link{fitted_metrics}} for families, fitted scales and row requirements.}
 }
+\value{
+A number between -1 and 1. Perfect ordering gives 1, constant
+  scores give 0 and reversed perfect ordering gives -1. Without positive
+  mass in both classes the result is \code{NA_real_} with a warning.
+}
 \description{
-Calculates the GINI coefficient for a binary classification model
+Compare event scores with non-event scores. Both statistics
+  equal twice the binary ROC area minus one.
 }
 \details{
-Scores are sorted in descending order. Equal scores retain
-  their input order, so reordering tied observations can change the
-  result. For tie-neutral binary Gini use \code{2 * auc(actual, predicted) - 1}.
+For a randomly selected event and non-event, the result is the
+  probability that the event wins minus the probability that it loses.
+  This is Somers' D of the score given the binary outcome. Pairs with
+  equal outcomes are excluded. Equal scores receive half credit in
+  \code{\link{auc}} and contribute zero net advantage here.
+
+  Each pair has the product of its case weights. Zero-weight rows are
+  ignored. Scaling all weights by a positive constant leaves the result
+  unchanged when the weights and total remain representable.
+  \code{somers_d()} accepts vectors. Supply explicit vectors to use
+  weights, event selection or score direction with a fitted model.
 }
 \examples{
+gini(c(0, 0, 1, 1), rep(.5, 4))  # 0 in any row order
+somers_d(c(0, 1, 0), c(.1, .5, .9), weights = c(2, 3, 1))  # 1/3
+
 data(testDF)
 glmModel <- glm(y ~ ., data = testDF, family="binomial")
 Preds <- predict(glmModel, type = 'response')

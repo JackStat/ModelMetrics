@@ -19,7 +19,7 @@ R CMD INSTALL --preclean --library="$dir/library" "$archive" > "$dir/install.log
   tail -30 "$dir/install.log"; exit 1
 }
 # Verify the production translation units were compiled with the flag too.
-for file in auc_.cpp gini_.cpp bridge.cpp; do
+for file in auc_.cpp weighted_auc.cpp bridge.cpp; do
   grep -F -- "-fopenmp" "$dir/install.log" | grep -F -- "-c $file" >/dev/null
 done
 for n in 1 2 4; do

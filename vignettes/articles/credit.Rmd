@@ -48,7 +48,7 @@ c(capture = sum(y[top]) / sum(y),
 stopifnot(sum(a > .20) == 3, sum(b > .20) == 7)
 ```
 
-At a fixed 20% probability limit the queue grows from three to seven. An unchanged rank metric therefore says little about workload under a fixed probability policy. On rounded scorecards specify how equal scores at the boundary are handled. For a tie-adjusted binary Gini use `2 * ModelMetrics::auc(y, a) - 1`.
+At a fixed 20% probability limit the queue grows from three to seven. An unchanged rank metric therefore says little about workload under a fixed probability policy. On rounded scorecards specify how equal scores at the boundary are handled. Binary `gini(y, a)` gives tied pairs zero net advantage, independent of their row order.
 
 ## Check the next vintage
 

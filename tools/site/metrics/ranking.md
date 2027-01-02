@@ -36,21 +36,21 @@ Mann and Whitney developed the two-sample rank statistic behind this calculation
 
 ## Formula
 
-$$G=\frac{\sum_{i=1}^n(C_i-i/n)}{\sum_{i=1}^n(C_i^*-i/n)}$$
+$$G=2\,\mathrm{AUC}-1=\frac{W-L}{W+L+T}$$
 
-Sort $n$ rows from highest score to lowest. $C_i$ is the fraction of all events in the first $i$ rows. $C_i^*$ is the same fraction under perfect ordering, with all events first. Subtract the fraction of rows reviewed, $i/n$, to measure how far each curve sits above random selection.
+Compare each event with each non-event. $W$ counts wins for the event, $L$ counts losses and $T$ counts tied pairs. With case weights, each pair counts as the product of the two weights. Ties stay in the denominator and add no net advantage.
 
 ## Interpretation
 
-For two classes and distinct scores, $G=2\,\mathrm{AUC}-1$. The scale runs from −1 for reversed ordering through 0 for no net advantage to 1 for perfect ordering. A Gini of 0.5 means the model captures half the area available between random and perfect ranking. It does not say what fraction of events appear in the top half.
+Binary Gini equals Somers’ D of the score given the outcome. Only pairs with different outcomes enter the calculation. The scale runs from −1 for reversed ordering through 0 for no net advantage to 1 for perfect ordering. A Gini of 0.5 means the model captures half the area available between random and perfect ranking.
 
-> **Compare two rankings.** The starting data have 18 wins and 6 losses across 24 pairs. The normalized advantage is $(18-6)/24=0.5$. Select *Tied scores* to see why the tie convention matters.
+> **Compare two rankings.** The starting data have 18 wins and 6 losses across 24 pairs. The normalized advantage is $(18-6)/24=0.5$. Select *Tied scores* to see how each group enters the gain curve together.
 
-In this version, equal scores retain their input order. Swapping two tied rows of different classes can change `gini()`. For a tie-neutral binary measure use `2 * ModelMetrics::auc(y, p) - 1`. Use both classes. The pair interpretation assumes binary outcomes.
+Both classes need positive weight. Use `direction = "lower"` for scores that decrease with event likelihood. Continuous targets require a different definition.
 
 ## Computation
 
-The calculation orders rows by descending score once, preserving the input order of ties. In one-based position $i$, each event contributes $n+1-2i$ to the numerator. Dividing the sum by the number of event–non-event pairs gives the normalized gain. This is the same area calculation without a running vector of cumulative gains.
+`gini()` and `somers_d()` use the same pair credit as [ROC AUC](auc.html). For example, labels 0, 1, 0 with scores 0.1, 0.5, 0.9 and weights 2, 3, 1 give six weighted wins and three losses. The result is $(6-3)/9=1/3$. Changing row order cannot break a tie.
 
 ## History and sources
 

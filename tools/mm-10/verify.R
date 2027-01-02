@@ -12,15 +12,14 @@ if (length(args)) {
   cat(sprintf("OpenMP probe workers %d\n", workers))
 } else cat("Default build\n")
 
-# Independent average ranks, cumulative gain and literal decision mismatch.
+# Independent average ranks and literal decision mismatch.
 reference <- function(y, x) {
   n <- length(y)
   p <- sum(y)
-  area <- function(z) sum(cumsum(z) / p - seq_len(n) / n)
   rank_auc <- (sum(rank(x)[y == 1]) - p * (p + 1) / 2) / (p * (n - p))
   mismatch <- mean(y != (x > .5))
   c(auc = rank_auc, mauc = rank_auc,
-    gini = area(y[order(-x)]) / area(sort(y, decreasing = TRUE)),
+    gini = 2 * rank_auc - 1,
     labels = mismatch, scores = mismatch)
 }
 check <- function(name, y, x) {

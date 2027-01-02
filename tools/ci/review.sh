@@ -19,3 +19,9 @@ Rscript --vanilla tools/mm-11/verify.R > artifacts/review/ranking.txt
 cat artifacts/review/ranking.txt
 Rscript --vanilla tools/mm-12/verify.R > artifacts/review/auc-routes.txt
 cat artifacts/review/auc-routes.txt
+Rscript --vanilla tools/mm-13/verify.R > artifacts/review/weighted-ranking.txt
+cat artifacts/review/weighted-ranking.txt
+Rscript --vanilla tools/mm-49/blockers.R artifacts/library > artifacts/review/numerical-checks.txt
+cat artifacts/review/numerical-checks.txt
+mkdir -p artifacts/review/mm-51
+Rscript --vanilla tools/mm-51/audit.R artifacts/library artifacts/review/mm-51 --check-cases
