@@ -23,7 +23,7 @@ Check these before you compare a new report with an old one.
 - **Multiclass metrics with [named columns](#several-classes).** The names were ignored.
 - **Specificity, MCC and kappa** if any score is [exactly at the cutoff](#scores-at-the-cutoff).
 
-AUC without ties at the edge of rounding, Brier score, binary log loss on valid probabilities, and the regression errors haven’t changed.
+AUC, the Brier score, binary log loss on valid probabilities and the regression errors haven’t changed. The exception is AUC for scores that differ only by rounding. `data.table` could be set to treat those as ties, and 2.0 never does.
 
 ## Scores at the cutoff
 

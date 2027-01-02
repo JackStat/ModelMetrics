@@ -53,7 +53,7 @@ def problems(page, tree, ids, outside):
         yield f'image without a text alternative, {image.get("src", "")[:60]}'
     for field in tree.xpath('//input[not(@type="hidden")] | //select | //textarea'):
         labelled = field.get('aria-label') or field.get('aria-labelledby') or field.xpath('ancestor::label')
-        if not labelled and not tree.xpath('//label[@for=$name]', name=field.get('id') or '\0'):
+        if not labelled and not (field.get('id') and tree.xpath('//label[@for=$name]', name=field.get('id'))):
             yield f'{field.tag} without a label'
     for control in tree.xpath('//button | //a[@href]'):
         name = control.get('aria-label') or control.get('title') or control.text_content().strip() \
