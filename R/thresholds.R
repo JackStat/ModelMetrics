@@ -17,9 +17,7 @@
   if (stream) {
     raw <- list(counts = d$cells, sorts = integer(ng), blocks = list())
   } else {
-    if (is.null(weights)) weights <- rep.int(1, length(truth))
-    raw <- threshold_counts_(as.integer(d$actual), if (lower) -score else score, weights, .group_rows(d),
-                             if (lower) -cutoff else cutoff, inclusive, keep_blocks, keep_counts)
+    raw <- .order_scores(d, lower, cutoff, inclusive, keep_blocks, keep_counts)
   }
   counts <- raw$counts
   colnames(counts) <- c("tp", "fp", "fn", "tn")
@@ -42,7 +40,6 @@
   diagnostics <- data.frame(row = i, metric = names(stats)[undefined[, 2L]],
                             reason = reason, stringsAsFactors = FALSE, row.names = NULL)
   blocks <- lapply(raw$blocks, function(x) {
-    if (lower) x[, 1L] <- -x[, 1L]
     colnames(x) <- c("score", "negative", "positive", if (keep_counts) c("n", "events"))
     x
   })

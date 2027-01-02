@@ -17,42 +17,51 @@
   if (!is.data.frame(group) || ncol(group) == 0L || nrow(group) != n ||
       anyDuplicated(names(group)) || anyNA(names(group)) || any(!nzchar(names(group))))
     stop("group_by must be an aligned data frame with unique named columns")
-  absent <- logical(n)
-  key <- numeric(n)
-  capacity <- 1
+  id <- NULL
   for (j in seq_along(group)) {
     x <- group[[j]]
     if (!is.atomic(x) || !is.null(dim(x)) || length(x) != n || is.complex(x))
       stop("group_by must contain aligned atomic vectors")
-    if (any(is.infinite(x))) stop("Nonfinite group key ", names(group)[j])
-    bad <- is.na(x)
-    if (!na_rm && any(bad)) stop("Missing ", names(group)[j], " at row ", which(bad)[1L])
-    absent <- absent | bad
+    # Match stored codes and numbers, never the printed labels.
+    if (is.factor(x)) x <- as.integer(x)
+    else if (inherits(x, c("Date", "POSIXct", "difftime"))) x <- unclass(x)
     values <- unique(x)
-    radix <- length(values)
-    if (radix < 2L) next
-    code <- match(x, values) - 1
-    # Use integer codes, never the printed labels or rounded score values.
-    if (capacity * radix > 2^53) {
-      pairs <- paste(match(key, unique(key)), code)
-      key <- match(pairs, unique(pairs)) - 1
-      capacity <- n
-    } else {
-      key <- key * radix + code
-      capacity <- capacity * radix
-    }
+    if (any(is.infinite(values))) stop("Nonfinite group key ", names(group)[j])
+    code <- match(x, values[!is.na(values)])
+    if (!na_rm && anyNA(code))
+      stop("Missing ", names(group)[j], " at row ", which(is.na(code))[1L])
+    id <- if (is.null(id)) code else .pair_codes(id, code)
   }
-  key[absent] <- NA_real_
-  first <- !absent & !duplicated(key)
-  list(id = match(key, key[first]), keys = group[first, , drop = FALSE])
+  list(id = id, keys = group[match(seq_len(max(id, 0L, na.rm = TRUE)), id), , drop = FALSE])
 }
 
-# One index of retained rows per group, in original row order.
+# Number the pairs of two codes in order of first use. A missing part leaves
+# the pair missing. Doubles hold every product up to 2^53 exactly.
+.pair_codes <- function(a, b) {
+  size <- max(b, 1L, na.rm = TRUE)
+  top <- max(a, 1L, na.rm = TRUE) * as.numeric(size)
+  pair <- if (top < .Machine$integer.max) (a - 1L) * size + b else
+    if (top <= 2^53) (a - 1) * size + b else ifelse(is.na(a) | is.na(b), NA, paste(a, b))
+  values <- unique(pair)
+  match(pair, values[!is.na(values)])
+}
+
+# One index of retained rows per group, in original row order. The mask is NULL
+# if the scan kept every row. Without groups, NULL then also stands for the index.
 .group_rows <- function(d) {
-  keep <- which(d$keep)
+  keep <- if (!is.null(d$keep)) which(d$keep)
   if (is.null(d$id)) return(list(keep))
-  groups <- as.character(seq_len(nrow(d$keys)))
-  unname(split(keep, structure(d$id[keep], levels = groups, class = "factor")))
+  id <- .take(d$id, keep)
+  groups <- structure(id, levels = as.character(seq_len(nrow(d$keys))), class = "factor")
+  unname(split(if (is.null(keep)) seq_along(id) else keep, groups))
+}
+
+.take <- function(x, rows) if (is.null(rows)) x else x[rows]
+
+# data.frame() checks and converts each column, which costs more than the
+# calculation on small inputs. Use this for aligned plain columns.
+.frame <- function(columns) {
+  structure(columns, row.names = .set_row_names(length(columns[[1L]])), class = "data.frame")
 }
 
 # Copy each group's rows once for the scalar kernels. An ungrouped request
@@ -62,7 +71,7 @@
   lapply(seq_along(rows), function(g) {
     i <- rows[[g]]
     list(actual = d$actual[i], predicted = d$predicted[i], weights = d$weights[i],
-         keep = rep.int(TRUE, length(i)), n_retained = length(i), weight_sum = d$weight_sum[g])
+         keep = NULL, n_retained = length(i), weight_sum = d$weight_sum[g])
   })
 }
 
@@ -110,7 +119,7 @@
 .compact_rows <- function(d) {
   w <- d$weights
   if (d$n_retained != length(d$actual) || (!is.null(w) && any(w == 0, na.rm = TRUE))) {
-    take <- if (is.null(w)) d$keep else d$keep & w > 0
+    take <- if (is.null(w)) d$keep else if (is.null(d$keep)) w > 0 else d$keep & w > 0
     d$actual <- d$actual[take]
     d$predicted <- d$predicted[take]
     if (!is.null(w)) d$weights <- w[take]

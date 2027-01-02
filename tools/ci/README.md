@@ -69,6 +69,10 @@ value and both group means against direct calculations. Its results are in
 The [MM-22 calibration review](../mm-22/README.md) checks every bin, ECE and
 the observed-to-expected ratio against direct sums, alone and by group. Its
 results are in `calibration.txt`.
+The [MM-23 performance review](../mm-23/README.md) compares both paths of
+every block kernel with direct sums and average ranks. Its results are in
+`block-kernels.txt`. The native job also times three kernels on the hosted
+processor and lists the loops the compiler vectorized, in `kernels-x86`.
 
 The [MM-02 examples](../mm-02/migration.md) and [MM-46 models](../mm-46/README.md)
 run against the private installation. See `artifacts/review/` for the full

@@ -119,22 +119,25 @@ mauc <- function(actual, predicted, ..., classes = NULL, na_rm = FALSE,
 # One-vs-rest areas and class masses in class order. AUC consumes one score
 # column at a time. Keep the physical order and a shared row index instead of
 # copying a second score matrix.
-.class_areas <- function(d, rows = which(d$keep)) {
-  w <- d$weights[rows]
+.class_areas <- function(d, rows = .group_rows(d)[[1L]]) {
+  w <- .take(d$weights, rows)
   if (!is.null(w)) {
-    rows <- rows[w > 0]
-    w <- w[w > 0]
+    if (any(w == 0)) {
+      rows <- if (is.null(rows)) which(w > 0) else rows[w > 0]
+      w <- w[w > 0]
+    }
     # Equal positive weights cancel from all pairs and class shares.
     if (all(w == w[1L])) w <- NULL
   }
-  actual <- d$index[rows]
+  actual <- .take(d$index, rows)
   mass <- tabulate(actual, nbins = length(d$classes))
   values <- rep.int(NA_real_, length(mass))
   names(values) <- d$classes
   for (j in which(mass > 0 & mass < length(actual))) {
     member <- actual == j
     column <- d$columns[j]
-    score <- if (is.data.frame(d$scores)) d$scores[[column]][rows] else d$scores[rows, column]
+    score <- if (is.data.frame(d$scores)) .take(d$scores[[column]], rows) else
+      if (is.null(rows)) d$scores[, column] else d$scores[rows, column]
     if (is.null(w)) {
       values[j] <- auc_(member, score)
     } else {

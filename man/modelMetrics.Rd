@@ -133,8 +133,8 @@ Validate the rows once, then return the requested scalars,
   An option that cannot affect the request is an error. For example,
   \code{cutoff} requires a decision metric or the confusion matrix.
 
-  Scores are not sorted for decisions at one cutoff, probability losses or
-  calibration. Curves, gains and \code{thresholds} share one ordering.
+  Scores are not sorted for decisions, \code{thresholds}, probability losses
+  or calibration. Curves and gains share one ordering.
 }
 \section{Groups}{
 

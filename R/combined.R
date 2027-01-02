@@ -59,8 +59,8 @@
 #'   An option that cannot affect the request is an error. For example,
 #'   \code{cutoff} requires a decision metric or the confusion matrix.
 #'
-#'   Scores are not sorted for decisions at one cutoff, probability losses or
-#'   calibration. Curves, gains and \code{thresholds} share one ordering.
+#'   Scores are not sorted for decisions, \code{thresholds}, probability losses
+#'   or calibration. Curves and gains share one ordering.
 #' @section Groups:
 #'   \code{group_by} scores each observed combination of keys separately, in
 #'   the order the combinations first appear. The key columns come first in
@@ -214,7 +214,8 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     ordered <- if (blocks || !is.null(thresholds))
       .order_scores(d, lower, as.numeric(thresholds), inclusive, blocks, blocks && gains, rows)
     curves <- if (blocks) lapply(groups, function(g)
-      if (ranked[g]) .curve_summary(ordered$blocks[[g]], direction, fpr_range) else .empty_curve())
+      if (ranked[g]) .curve_summary(ordered$blocks[[g]], direction, fpr_range, "curves" %in% details)
+      else .empty_curve())
     pairs <- any(metrics %in% .pair_names)
     parts <- if (any(metrics %in% .loss_names) || (pairs && !blocks)) .group_parts(d, rows)
     area <- if (pairs) each(ranked, function(g) {
@@ -311,10 +312,10 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
     if (by_class) {
       k <- length(d$classes)
       pieces <- lapply(groups, function(g) {
-        class <- structure(d$index[rows[[g]]], levels = d$classes, class = "factor")
+        class <- structure(.take(d$index, rows[[g]]), levels = d$classes, class = "factor")
         n <- tabulate(class, k)
         mass <- if (is.null(d$weights)) n else
-          vapply(split(d$weights[rows[[g]]], class), sum, numeric(1))
+          vapply(split(.take(d$weights, rows[[g]]), class), sum, numeric(1))
         data.frame(class = d$classes, n_retained = n, weight_sum = as.numeric(mass),
                    auc = unname(areas[[g]]$auc), stringsAsFactors = FALSE)
       })

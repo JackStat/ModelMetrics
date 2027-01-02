@@ -3,8 +3,8 @@
 
 #include <algorithm>
 #include <cmath>
-#include <numeric>
 #include <vector>
+#include "ordering.hpp"
 
 namespace modelmetrics {
 namespace weighted {
@@ -31,18 +31,20 @@ inline int shift(double largest) {
     return 400 - exponent;
 }
 
-template<class Row>
-double scan(const double* y, const double* x, const double* w, int n,
-            int event_shift, int other_shift, Row row) {
+// `read(i)` returns the i-th case in increasing score order.
+template<class Read>
+double scan(int n, Read read) {
     Sum lower_events, lower_others, wins, losses;
     for (int i = 0; i < n; ) {
-        const double score = x[row(i)];
+        Case row = read(i);
+        const double score = row.score;
         Sum events, others;
         do {
-            const int j = row(i++);
-            if (y[j] == 1) events.add(std::ldexp(w[j], event_shift));
-            else others.add(std::ldexp(w[j], other_shift));
-        } while (i < n && x[row(i)] == score);
+            if (row.event()) events.add(row.mass);
+            else others.add(-row.mass);
+            if (++i == n) break;
+            row = read(i);
+        } while (row.score == score);
         const double p = events.value(), q = others.value();
         // Split ties equally. Accumulating both directions keeps perfect
         // rankings at the endpoints and a single tied block exactly at 1/2.
@@ -57,25 +59,32 @@ double scan(const double* y, const double* x, const double* w, int n,
     return wins.value() / (wins.value() + losses.value());
 }
 
+// Multiply by a power of two in two steps, since the whole factor can exceed
+// the largest double.
+class Scale {
+    double first, second;
+public:
+    explicit Scale(int exponent)
+        : first(std::ldexp(1, exponent / 2)), second(std::ldexp(1, exponent - exponent / 2)) {}
+    double operator()(double x) const { return x * first * second; }
+};
+
 } // namespace weighted
 
 // Finite binary inputs with positive mass in each class. The bridge checks
 // lengths and determines the class maxima before any score comparisons.
 inline double weighted_auc(const double* y, const double* x, const double* w, int n,
                            double max_event, double max_other) {
-    const int a = weighted::shift(max_event), b = weighted::shift(max_other);
+    const weighted::Scale event(weighted::shift(max_event)), other(weighted::shift(max_other));
+    auto read = [&](int i) { return Case{x[i], y[i] == 1 ? event(w[i]) : -other(w[i])}; };
     bool up = true, down = true;
     for (int i = 1; i < n && (up || down); ++i) {
         up &= x[i - 1] <= x[i];
         down &= x[i - 1] >= x[i];
     }
-    if (up || down)
-        return weighted::scan(y, x, w, n, a, b, [=](int i) { return up ? i : n - 1 - i; });
-
-    std::vector<int> index(n);
-    std::iota(index.begin(), index.end(), 0);
-    std::sort(index.begin(), index.end(), [x](int i, int j) { return x[i] < x[j]; });
-    return weighted::scan(y, x, w, n, a, b, [&](int i) { return index[i]; });
+    if (up || down) return weighted::scan(n, [&](int i) { return read(up ? i : n - 1 - i); });
+    const std::vector<Case> cases = order_cases(n, read);
+    return weighted::scan(static_cast<int>(cases.size()), [&](int i) { return cases[i]; });
 }
 } // namespace modelmetrics
 #endif

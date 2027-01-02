@@ -1,111 +1,116 @@
 #include <Rcpp.h>
 #include <algorithm>
+#include <climits>
 #include <vector>
 #include "core/counts.hpp"
 #include "core/curves.hpp"
 #include "core/gains.hpp"
-#include <climits>
+#include "core/ordering.hpp"
+#include "views.h"
 
 namespace {
+using modelmetrics::Case;
+using modelmetrics::Input;
+
 struct Mass {
-    double negative = 0, positive = 0;
-    void add(const Mass& other) {
-        negative += other.negative;
-        positive += other.positive;
+    modelmetrics::weighted::Sum negative, positive;
+    void add(double mass) { mass > 0 ? positive.add(mass) : negative.add(-mass); }
+};
+
+// One row per distinct score, the most event-like first.
+Rcpp::NumericMatrix score_blocks(const std::vector<Case>& cases, bool lower, bool counts) {
+    const int n = static_cast<int>(cases.size());
+    auto at = [&](int i) -> const Case& { return cases[lower ? i : n - 1 - i]; };
+    int used = n > 0;
+    for (int i = 1; i < n; ++i) used += cases[i - 1].score != cases[i].score;
+    Rcpp::NumericMatrix table(used, counts ? 5 : 3);
+    for (int i = 0, row = 0; i < n; ++row) {
+        const int first = i;
+        const double score = at(i).score;
+        int events = 0;
+        Mass mass;
+        do {
+            events += at(i).event();
+            mass.add(at(i).mass);
+        } while (++i < n && at(i).score == score);
+        table(row, 0) = score;
+        table(row, 1) = mass.negative.value();
+        table(row, 2) = mass.positive.value();
+        if (counts) {
+            table(row, 3) = i - first;
+            table(row, 4) = events;
+        }
     }
-};
-struct Block {
-    double score;
-    Mass mass;
-};
+    return table;
+}
 }
 
-// Each index list selects one group. Scores and cutoffs have already been
-// oriented so that larger means more likely to be the event.
+// Each index list selects one group, and NULL selects every row. Fixed
+// cutoffs alone need no ordering: each row falls between two of them.
 // [[Rcpp::export(rng = false)]]
-Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector score,
-                             Rcpp::NumericVector weight, Rcpp::List groups,
+Rcpp::List threshold_counts_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::List groups,
                              Rcpp::NumericVector cutoff, bool inclusive, bool keep_blocks,
-                             bool keep_counts = false) {
-    const R_xlen_t n = truth.size();
-    const R_xlen_t k = cutoff.size();
+                             bool keep_counts = false, bool lower = false) {
+    const R_xlen_t n = Rf_xlength(actual), k = cutoff.size();
     // A curves-only request retains the blocks without any fixed cutoffs.
-    if ((keep_counts && !keep_blocks) || n > INT_MAX || score.size() != n || weight.size() != n || (!k && !keep_blocks) ||
+    if ((keep_counts && !keep_blocks) || n > INT_MAX || (!k && !keep_blocks) ||
         k > INT_MAX || groups.size() > INT_MAX / std::max<R_xlen_t>(1, k))
         Rcpp::stop("Invalid threshold dimensions");
+    const bool unit = Rf_isNull(weights);
+    const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
 
     std::vector<int> order(k);
     for (int j = 0; j < k; ++j) {
         if (!R_finite(cutoff[j])) Rcpp::stop("Invalid cutoff");
         order[j] = j;
     }
-    if (k > 1)
-        std::sort(order.begin(), order.end(), [&](int i, int j) { return cutoff[i] > cutoff[j]; });
+    std::sort(order.begin(), order.end(), [&](int i, int j) {
+        return lower ? cutoff[i] < cutoff[j] : cutoff[i] > cutoff[j];
+    });
+    std::vector<double> sorted(k);
+    for (int j = 0; j < k; ++j) sorted[j] = cutoff[order[j]];
 
     Rcpp::NumericMatrix counts(groups.size() * k, 4);
     Rcpp::IntegerVector sorts(groups.size());
     Rcpp::List blocks(keep_blocks ? groups.size() : 0);
     for (int g = 0; g < groups.size(); ++g) {
         Rcpp::checkUserInterrupt();
-        Rcpp::IntegerVector rows = groups[g];
-        std::vector<Block> points;
+        const bool every = Rf_isNull(groups[g]);
+        Rcpp::IntegerVector rows;
+        if (!every) rows = groups[g];
         if (rows.size() > INT_MAX) Rcpp::stop("Too many retained rows");
-        points.reserve(rows.size());
-        std::vector<Mass> bins(k + 1);
-        for (int row : rows) {
-            if (row < 1 || row > n) Rcpp::stop("Invalid group index");
-            int i = row - 1;
-            if ((truth[i] != 0 && truth[i] != 1) || !R_finite(score[i]) ||
-                !R_finite(weight[i]) || weight[i] < 0) Rcpp::stop("Invalid retained row");
-            if (weight[i] == 0) continue;
-            Mass mass;
-            (truth[i] ? mass.positive : mass.negative) = weight[i];
-            points.push_back({score[i], mass});
+        const int size = static_cast<int>(every ? n : rows.size());
+        const int* index = rows.begin();
+        for (int i = 0; i < size; ++i) {
+            if (!every && (index[i] < 1 || index[i] > n)) Rcpp::stop("Invalid group index");
+            const int row = every ? i : index[i] - 1;
+            const double truth = y[row], mass = unit ? 1 : w[row];
+            if ((truth != 0 && truth != 1) || !std::isfinite(x[row]) || !std::isfinite(mass) || mass < 0)
+                Rcpp::stop("Invalid retained row");
         }
-        if (points.size() > 1) {
-            ++sorts[g];
-            std::sort(points.begin(), points.end(), [](const Block& a, const Block& b) {
-                return a.score > b.score;
-            });
-        }
+        auto read = [&](int i) {
+            const int row = every ? i : index[i] - 1;
+            const double mass = unit ? 1 : w[row];
+            return Case{x[row], y[row] == 1 ? mass : -mass};
+        };
 
-        // A block enters the first passing threshold, or the final overflow bin.
-        // Compact in place so ROC and PR share this ordering.
-        // Only gains tables need raw counts alongside weighted class mass.
-        std::vector<int> cases, events;
-        size_t used = 0;
-        int j = 0;
-        for (size_t i = 0; i < points.size();) {
-            const size_t first = i;
-            int event_count = 0;
-            Block block = points[i];
-            modelmetrics::weighted::Sum positive, negative;
-            do {
-                if (keep_counts && points[i].mass.positive > 0) ++event_count;
-                positive.add(points[i].mass.positive);
-                negative.add(points[i].mass.negative);
-                ++i;
-            } while (i < points.size() && points[i].score == block.score);
-            if (keep_counts) {
-                cases.push_back(static_cast<int>(i - first));
-                events.push_back(event_count);
+        // A row enters the first cutoff it passes, or the final overflow bin.
+        std::vector<Mass> bins(k + 1);
+        if (!keep_blocks) {
+            const modelmetrics::Ladder first(sorted, inclusive, lower);
+            for (int i = 0; i < size; ++i) {
+                const Case row = read(i);
+                if (row.mass != 0) bins[first(row.score)].add(row.mass);
             }
-            block.mass.negative = negative.value();
-            block.mass.positive = positive.value();
-            while (j < k && !modelmetrics::passes(block.score, cutoff[order[j]], inclusive)) ++j;
-            if (k) bins[j].add(block.mass);
-            if (keep_blocks) points[used++] = block;
-        }
-        if (keep_blocks) {
-            Rcpp::NumericMatrix table(used, keep_counts ? 5 : 3);
-            for (size_t i = 0; i < used; ++i) {
-                table(i, 0) = points[i].score;
-                table(i, 1) = points[i].mass.negative;
-                table(i, 2) = points[i].mass.positive;
-                if (keep_counts) {
-                    table(i, 3) = cases[i];
-                    table(i, 4) = events[i];
-                }
+        } else {
+            // ROC, precision-recall and gains tables share this ordering.
+            const std::vector<Case> cases = modelmetrics::order_cases(size, read);
+            sorts[g] = cases.size() > 1;
+            const Rcpp::NumericMatrix table = score_blocks(cases, lower, keep_counts);
+            for (int i = 0, j = 0; k && i < table.nrow(); ++i) {
+                while (j < k && !modelmetrics::passes(table(i, 0), sorted[j], inclusive, lower)) ++j;
+                bins[j].negative.add(table(i, 1));
+                bins[j].positive.add(table(i, 2));
             }
             blocks[g] = table;
         }
@@ -114,29 +119,34 @@ Rcpp::List threshold_counts_(Rcpp::IntegerVector truth, Rcpp::NumericVector scor
         // erase small residuals or create spurious nonzero denominators.
         Mass yes, no;
         for (int t = 0; t < k; ++t) {
-            yes.add(bins[t]);
-            no.add(bins[k - t]);
-            int forward = g * k + order[t], backward = g * k + order[k - 1 - t];
-            counts(forward, modelmetrics::TP) = yes.positive;
-            counts(forward, modelmetrics::FP) = yes.negative;
-            counts(backward, modelmetrics::FN) = no.positive;
-            counts(backward, modelmetrics::TN) = no.negative;
+            yes.negative.add(bins[t].negative.value());
+            yes.positive.add(bins[t].positive.value());
+            no.negative.add(bins[k - t].negative.value());
+            no.positive.add(bins[k - t].positive.value());
+            const R_xlen_t forward = g * k + order[t], backward = g * k + order[k - 1 - t];
+            counts(forward, modelmetrics::TP) = yes.positive.value();
+            counts(forward, modelmetrics::FP) = yes.negative.value();
+            counts(backward, modelmetrics::FN) = no.positive.value();
+            counts(backward, modelmetrics::TN) = no.negative.value();
         }
     }
     return Rcpp::List::create(Rcpp::Named("counts") = counts, Rcpp::Named("sorts") = sorts,
                               Rcpp::Named("blocks") = blocks);
 }
 
+// The points take five vectors as long as the blocks, so build them on request.
 // [[Rcpp::export(rng = false)]]
-Rcpp::List curve_points_(Rcpp::NumericMatrix blocks, double left, double right) {
+Rcpp::List curve_points_(Rcpp::NumericMatrix blocks, double left, double right, bool points = true) {
     const int n = blocks.nrow();
     if ((blocks.ncol() != 3 && blocks.ncol() != 5) || n == 0 || n == INT_MAX)
         Rcpp::stop("Invalid curve block dimensions");
-    Rcpp::NumericVector tp(n + 1), fp(n + 1), fpr(n + 1), tpr(n + 1), precision(n + 1);
+    const int size = points ? n + 1 : 0;
+    Rcpp::NumericVector tp(size), fp(size), fpr(size), tpr(size), precision(size);
     const auto result = modelmetrics::ranking_curves(
         &blocks(0, 1), &blocks(0, 2), n, left, right,
         [&](int i, double events, double others, double x, double y, double pr) {
             if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
+            if (!points) return;
             tp[i] = events;
             fp[i] = others;
             fpr[i] = x;
@@ -153,31 +163,45 @@ Rcpp::List curve_points_(Rcpp::NumericMatrix blocks, double left, double right) 
 }
 
 namespace {
-void put_gains(Rcpp::NumericMatrix& out, int i, const modelmetrics::gains::Measures& row) {
-    out(i, 0) = row.weight;
-    out(i, 1) = row.event_weight;
-    out(i, 2) = row.depth;
-    out(i, 3) = row.capture;
-    out(i, 4) = row.weight ? row.event_rate : NA_REAL;
-    out(i, 5) = row.weight ? row.lift : NA_REAL;
-}
+// Columns of a gains table, filled in place so that R never splits a matrix.
+struct Gains {
+    Rcpp::NumericVector weight, events, depth, capture, rate, lift;
+    explicit Gains(int n) : weight(n), events(n), depth(n), capture(n), rate(n), lift(n) {}
+    void put(int i, const modelmetrics::gains::Measures& row) {
+        weight[i] = row.weight;
+        events[i] = row.event_weight;
+        depth[i] = row.depth;
+        capture[i] = row.capture;
+        rate[i] = row.weight ? row.event_rate : NA_REAL;
+        lift[i] = row.weight ? row.lift : NA_REAL;
+    }
+    Rcpp::List columns() const {
+        return Rcpp::List::create(Rcpp::_["weight"] = weight, Rcpp::_["event_weight"] = events,
+                                  Rcpp::_["depth"] = depth, Rcpp::_["capture"] = capture,
+                                  Rcpp::_["event_rate"] = rate, Rcpp::_["lift"] = lift);
+    }
+};
 }
 
 // [[Rcpp::export(rng = false)]]
 Rcpp::List gains_points_(Rcpp::NumericMatrix blocks) {
     const int n = blocks.nrow();
     if (blocks.ncol() != 5 || !n) Rcpp::stop("Invalid gains block dimensions");
-    Rcpp::NumericMatrix points(n, 6), bands(10, 6);
-    Rcpp::IntegerVector index(10);
+    Gains points(n), bands(10);
+    Rcpp::IntegerVector index(10), cases(n), events(n);
+    int case_count = 0, event_count = 0;
     modelmetrics::gains::sweep(&blocks(0, 1), &blocks(0, 2), n,
         [&](int i, const modelmetrics::gains::Measures& row) {
             if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
-            put_gains(points, i, row);
+            points.put(i, row);
+            cases[i] = case_count += static_cast<int>(blocks(i, 3));
+            events[i] = event_count += static_cast<int>(blocks(i, 4));
         },
         [&](int j, int i, const modelmetrics::gains::Measures& row) {
             index[j] = i + 1;
-            put_gains(bands, j, row);
+            bands.put(j, row);
         });
-    return Rcpp::List::create(Rcpp::_["points"] = points, Rcpp::_["index"] = index,
-                              Rcpp::_["bands"] = bands);
+    return Rcpp::List::create(Rcpp::_["points"] = points.columns(), Rcpp::_["index"] = index,
+                              Rcpp::_["bands"] = bands.columns(), Rcpp::_["n"] = cases,
+                              Rcpp::_["events"] = events);
 }

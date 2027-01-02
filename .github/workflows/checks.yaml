@@ -54,6 +54,14 @@ jobs:
       - run: make -f tools/ci/Makefile native
       - name: Run native tests with address and undefined behavior sanitizers
         run: make -f tools/ci/Makefile sanitize CXX=clang++
+      - name: Report vectorized loops and kernel times on this processor
+        run: |
+          sh tools/mm-23/kernels.sh artifacts/kernels
+          CXX=clang++ sh tools/mm-23/kernels.sh artifacts/kernels
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kernels-x86
+          path: artifacts/kernels/*.txt
 
   review:
     name: Coverage and pkgdown preview
