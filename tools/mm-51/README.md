@@ -36,7 +36,8 @@ for the other known input and result changes.
 
 After MM-09, the [tree cases](inputs.md#tree-fixtures-after-mm-09) use
 classification probabilities for binary metrics and add four checks that
-regression trees are rejected. The current audit has 116 cases. Follow the
+regression trees are rejected. MM-19 adds [nine threshold diagnostics](inputs.md#threshold-diagnostics-after-mm-19)
+to the 116-case rehearsal. The current audit covers 125 cases. Follow the
 [reproduction instructions](reproduce.md) to repeat either earlier
 112-case rehearsal with its original fixtures.
 
