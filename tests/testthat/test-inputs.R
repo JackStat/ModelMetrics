@@ -75,7 +75,7 @@ test_that("bad data cannot hide behind missing or zero-weight rows", {
                  specificity, tnr, fScore, f1Score, kappa)) {
     expect_error(f(0:1, .1), "length")
     expect_error(f(0, c(.1, .9)), "length")
-    expect_error(f(0:1, matrix(0:1)), "vector")
+    expect_error(f(0:1, as.Date(0:1)), "vector")
   }
   expect_error(mcc(0:1, 1, .5), "length")
   expect_error(auc(0:1, 0:1, weights = 1), "length")
@@ -254,4 +254,78 @@ test_that("the default text event is the same in every locale", {
     if (suppressWarnings(Sys.setlocale("LC_COLLATE", locale)) == "") next
     expect_identical(lapply(labels, outcome), list(1, "event needed", "event needed", 1))
   }
+})
+
+# One number per row, in the forms that predict() and other packages return.
+test_that("matrices, time series and labelled numbers count as vectors", {
+  y <- c(0, 0, 1, 1, 0, 1)
+  p <- c(.1, .6, .35, .8, .2, .9)
+  w <- c(1, 2, 1, 3, 1, 1)
+  forms <- list(ts = function(x) ts(x, start = 2000, frequency = 12),
+                column = function(x) matrix(x, dimnames = list(NULL, "s0")),
+                row = function(x) matrix(x, 1), block = function(x) matrix(x, 3), array = function(x) array(x, 6),
+                AsIs = I, labelled = function(x) structure(x, label = "risk", class = c("labelled", "numeric")))
+  metrics <- list(auc, gini, somers_d, brier, logLoss, mse, mae, rmse, msle, rmsle, confusionMatrix, ppv,
+                  precision, npv, sensitivity, recall, tpr, specificity, tnr, fnr, fpr, fScore, f1Score, kappa,
+                  accuracy, balancedAccuracy, diagnosticOdds, jaccard, lrMinus, lrPlus, youdenJ,
+                  function(...) mcc(..., cutoff = .5), function(...) ce(..., type = "probability"),
+                  ranking_curves, gains_table, calibration_table)
+  for (f in metrics) for (form in forms) {
+    want <- f(y, p, weights = w)
+    expect_identical(f(form(y), p, weights = w), want)
+    expect_identical(f(y, form(p), weights = w), want)
+    expect_identical(f(y, p, weights = form(w)), want)
+  }
+  for (form in forms) expect_identical(ce(form(y), form(c(0, 1, 1, 1, 0, 1))), 1 / 6)
+  expect_identical(auc(matrix(c("no", "yes")), c(.1, .9)), 1)
+
+  # A report reads one column as scores, and several as classes.
+  for (form in forms[c("ts", "column", "array", "AsIs", "labelled")])
+    for (f in list(modelMetrics, binaryMetrics)) {
+      report <- function(y, p, w)
+        f(y, p, c("auc", "brier"), type = "probability", thresholds = c(.3, .5), weights = w)
+      expect_identical(report(form(y), form(p), form(w)), report(y, p, w))
+    }
+  expect_error(binaryMetrics(y, matrix(p, 3)), "one score vector")
+  expect_error(auc(y, cbind(1 - p, p)), "mauc")
+  for (f in list(rmse, f1Score, logLoss)) expect_error(f(y, cbind(1 - p, p)), "same length")
+  q <- unname(cbind(1 - p, p))
+  for (form in forms) {
+    expect_identical(mlogLoss(form(y + 1), q, classes = 1:2), mlogLoss(y + 1, q, classes = 1:2))
+    expect_identical(mauc(form(y + 1), q, classes = 1:2), mauc(y + 1, q, classes = 1:2))
+  }
+
+  # TRUE and FALSE are 1 and 0. Dates, times and integer64 store something else.
+  for (f in list(mse, mae, rmse, msle, rmsle)) {
+    expect_identical(f(y == 1, p), f(y, p))
+    expect_identical(f(y, p > .5), f(y, as.numeric(p > .5)))
+  }
+  for (x in list(as.Date(p), as.POSIXct(p, tz = "UTC"), as.difftime(p, units = "secs"),
+                 structure(p, class = "integer64"), factor(p), as.character(p), as.list(p), p + 0i)) {
+    expect_error(rmse(y, x), "numeric vector")
+    expect_error(rmse(x, y), "numeric vector")
+    expect_error(auc(y, x), "numeric vector")
+  }
+})
+
+test_that("fitted models can have a time series or a labelled outcome", {
+  set.seed(28)
+  d <- data.frame(x = rnorm(60))
+  d$u <- cumsum(rnorm(60)) + 20
+  d$b <- as.integer(d$x + rnorm(60) > 0)
+  forms <- list(ts, matrix, I, function(x) structure(x, label = "u", class = c("labelled", "numeric")))
+  for (form in forms) {
+    e <- d
+    e$u <- form(d$u)
+    e$b <- form(d$b)
+    expect_equal(rmse(lm(u ~ x, e)), rmse(lm(u ~ x, d)), tolerance = 1e-12)
+    expect_equal(auc(glm(b ~ x, binomial, e)), auc(glm(b ~ x, binomial, d)), tolerance = 1e-12)
+  }
+  skip_if_not_installed("rpart")
+  e <- d
+  e$u <- ts(d$u)
+  expect_equal(mae(rpart::rpart(u ~ x, e)), mae(rpart::rpart(u ~ x, d)), tolerance = 1e-12)
+  skip_if_not_installed("randomForest")
+  fit <- function(data) { set.seed(1); randomForest::randomForest(u ~ x, data, ntree = 50) }
+  expect_equal(mae(fit(e)), mae(fit(d)), tolerance = 1e-12)
 })

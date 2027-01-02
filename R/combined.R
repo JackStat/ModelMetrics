@@ -5,7 +5,8 @@
 #'   matches the separate function of the same name on the same inputs.
 #' @param actual Outcomes, one per row. Binary for \code{binaryMetrics}.
 #'   \code{modelMetrics} also accepts class labels with class columns.
-#' @param predicted A numeric vector with one score or event probability per row.
+#' @param predicted A numeric vector with one score or event probability per row. A matrix
+#'   with one column or a time series counts as a vector.
 #'   For \code{modelMetrics}, a matrix or data frame with one column per class
 #'   requests a multiclass report.
 #' @param metrics Distinct names of the scalars to return, in column order.
@@ -176,7 +177,7 @@
 #' @export
 modelMetrics <- function(actual, predicted, ...) {
   if (missing(predicted)) .need_predictions("modelMetrics", actual)
-  if (is.null(dim(predicted))) binaryMetrics(actual, predicted, ...) else
+  if (.one_score(predicted)) binaryMetrics(actual, predicted, ...) else
     .class_report(actual, predicted, ...)
 }
 
@@ -188,7 +189,7 @@ binaryMetrics <- function(actual, predicted, metrics = character(), ..., cutoff 
                           direction = "higher", type = "score", beta = 1,
                           fpr_range = c(0, 1), bins = 0:10 / 10, threads = 1L) {
   if (missing(predicted)) .need_predictions("binaryMetrics", actual)
-  if (!is.null(dim(predicted)))
+  if (!.one_score(predicted))
     stop("binaryMetrics() needs one score vector. Use modelMetrics() for class columns.")
   supplied <- names(match.call())
   .check_family(.class_report, binaryMetrics, supplied, "one score vector")

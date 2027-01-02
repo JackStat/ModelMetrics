@@ -34,6 +34,8 @@ reasons <- c(
   options = "Weights, direction and na_rm are used, and an unknown argument is an error. 1.x ignored them.",
   fitted = "Fitted models are scored on event probabilities or predicted values for the same rows, and ce() applies a cutoff of 0.5. Models without a yes or no outcome are an error.",
   names = "use_names labels the matrix. CRAN 1.2.2.2 doesn’t have the argument.",
+  matrix = "A matrix with several columns counts column by column. 1.x returned a wrong AUC.",
+  stored = "Dates, times and integer64 are an error. 1.x used the number that R stores for them.",
   unstable = "1.x gave a different AUC in each call. The ranks are now calculated on one thread.")
 
 divide <- function(x, y) if (y == 0) NA_real_ else x / y
@@ -63,8 +65,11 @@ expected <- function(s) {
   fn <- s$fn
   x <- s$args
   if (!is.null(s$model)) return(expected_model(fn, models[[s$model]], s$model))
-  y <- x[[1L]]
-  p <- x[[2L]]
+  if (inherits(x[[2L]], c("Date", "difftime", "integer64"))) return(list(failure, "stored"))
+  several <- is.matrix(x[[1L]]) && nrow(x[[1L]]) > 1L && ncol(x[[1L]]) > 1L || (is.matrix(x[[2L]]) && !fn %in% multi && ncol(x[[2L]]) > 1L)
+  flat <- function(z) if (is.factor(z) || is.data.frame(z) || (is.matrix(z) && fn %in% multi)) z else as.vector(unclass(z))
+  y <- flat(x[[1L]])
+  p <- flat(x[[2L]])
   extra <- setdiff(names(x), c("", "cutoff", "beta", "use_names"))
   if ("wieghts" %in% extra) return(list(failure, "options"))
   if (fn %in% multi) return(expected_classes(fn, y, p))
@@ -100,6 +105,7 @@ expected <- function(s) {
   if (fn %in% ranks) {
     value <- if (fn == "auc") area(y, p) else 2 * area(y, p) - 1
     if (fn == "gini" && any(p[y == 1] %in% p[y == 0])) why <- c(why, "ties")
+    if (several) why <- c(why, "matrix")
   } else if (fn %in% losses) value <- loss(fn, y, p) else {
     value <- rate(fn, y, p, x$cutoff %||% .5, x$beta %||% 1)
     if (fn %in% c("tnr", "specificity", "mcc", "kappa") && any(p == x$cutoff)) why <- c(why, "cutoff")

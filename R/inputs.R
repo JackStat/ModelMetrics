@@ -2,6 +2,23 @@
   !is.object(x) && is.null(dim(x)) && typeof(x) %in% c("integer", "double")
 }
 
+# The plain values of an outcome, prediction or weight. predict() returns a matrix with
+# one column for some models and a time series for others, and both still hold one number
+# per row. Rows match by position, so a matrix counts column by column. Dates, times and
+# integer64 keep their class and fail the checks, because their stored number isn't the value.
+.values <- function(x) {
+  if (!is.object(x) && is.null(dim(x))) return(x)
+  if (!is.atomic(x) || is.factor(x) || inherits(x, c("Date", "POSIXct", "difftime", "integer64")))
+    return(x)
+  as.vector(unclass(x))
+}
+
+# Whether modelMetrics() has one score for each row instead of a column for each class.
+.one_score <- function(x) {
+  size <- dim(x)
+  is.null(size) || (!is.data.frame(x) && (length(size) == 1L || (length(size) == 2L && size[2L] == 1L)))
+}
+
 .flag <- function(x) {
   is.logical(x) && !is.object(x) && is.null(dim(x)) && length(x) == 1L && !is.na(x)
 }
@@ -96,6 +113,9 @@
                            event = NULL, na_rm = FALSE, cutoff = NA_real_,
                            inclusive = FALSE, lower = FALSE, mask = FALSE) {
   if (!.flag(na_rm)) stop("na_rm must be a single logical value")
+  actual <- .values(actual)
+  predicted <- .values(predicted)
+  weights <- .values(weights)
   n <- length(actual)
   if (n > .Machine$integer.max) stop("Unsupported input length")
   if (length(predicted) != n || (!is.null(weights) && length(weights) != n))
@@ -113,11 +133,11 @@
       predicted <- match(b, levels)
     }
   } else {
-    if (!.plain_numeric(predicted) && !(is.logical(predicted) && !is.object(predicted) &&
-                                        is.null(dim(predicted))))
-      stop("predicted must be a numeric vector")
+    # TRUE and FALSE count as 1 and 0, as in arithmetic.
+    number <- function(z) .plain_numeric(z) || (.label_vector(z) && is.logical(z))
+    if (!number(predicted)) stop("predicted must be a numeric vector")
     if (kind %in% c("score", "probability")) actual <- .binary_truth(actual, event)
-    else if (!.plain_numeric(actual)) stop("actual must be a numeric vector")
+    else if (!number(actual)) stop("actual must be a numeric vector")
   }
   groups <- .group_keys(group, n, na_rm)
   scan <- input_rows_(actual, predicted, weights, groups$id, nrow(groups$keys), kind, na_rm,
@@ -202,6 +222,7 @@
 # the observed-class probability in `predicted` for the log loss.
 .class_inputs <- function(actual, predicted, classes, na_rm, probability, weights = NULL,
                           group = NULL) {
+  actual <- .values(actual)
   if (!.label_vector(actual) || (is.double(actual) && any(is.infinite(actual))))
     stop("actual must contain finite class labels")
   if (length(actual) > .Machine$integer.max) stop("Unsupported input length")

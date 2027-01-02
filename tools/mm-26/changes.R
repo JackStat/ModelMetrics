@@ -28,7 +28,8 @@ changes <- list(
   invalid = list(
     list("brier(c(0, 1), c(-.1, 1.1))"), list("logLoss(c(0, 1), c(-.1, 1.1))"), list("msle(-.5, 0)"),
     list("fScore(c(0, 1), c(.1, .8), beta = 0)", "precision(c(0, 1), c(.1, .8))"),
-    list("gini(c(1.5, 2, 3), c(1, 2, 3))")),
+    list("gini(c(1.5, 2, 3), c(1, 2, 3))"),
+    list('mae(as.Date("2026-01-01"), as.Date("2026-01-03"))', 'mae(0, as.numeric(as.Date("2026-01-03") - as.Date("2026-01-01")))')),
   poisson = list(
     list('logLoss(5, 5, "poisson")'), list('logLoss(0, 0, "poisson")'), list('logLoss(1, 0, "poisson")')),
   multiclass = list(

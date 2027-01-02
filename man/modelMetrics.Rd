@@ -32,7 +32,8 @@ binaryMetrics(
 \item{actual}{Outcomes, one per row. Binary for \code{binaryMetrics}.
 \code{modelMetrics} also accepts class labels with class columns.}
 
-\item{predicted}{A numeric vector with one score or event probability per row.
+\item{predicted}{A numeric vector with one score or event probability per row. A matrix
+with one column or a time series counts as a vector.
 For \code{modelMetrics}, a matrix or data frame with one column per class
 requests a multiclass report.}
 

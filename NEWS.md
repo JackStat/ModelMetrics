@@ -78,6 +78,9 @@ AUC, calibration and rare events.
 
 * Outcomes and predictions must have the same length. Missing values cause an
   error unless you set `na_rm = TRUE`.
+* Matrices with one column, time series and labelled numbers count as vectors, as
+  before. Dates, times and `integer64` values are an error. Convert them with
+  `as.numeric()` first.
 * For a factor with two levels, the second level is the event. Use `event` to
   choose another, or for codes such as 1 and 2. `ce()` compares factors by label.
 * Binary metrics ask for `event` if the order of two text labels depends on

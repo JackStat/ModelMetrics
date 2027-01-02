@@ -95,6 +95,8 @@ show_changes("invalid", old)
 
 An error here usually means the predictions are on another scale, such as log odds. Use `predict(fit, type = "response")` for probabilities. For an F score with `beta = 0`, use `precision()`. `gini()` is only for two classes, so a numeric outcome needs another measure.
 
+A matrix with one column or a time series still counts as a vector. Convert dates and times with `as.numeric()` first, so that you choose the unit.
+
 ## Poisson log loss
 
 The old version clipped predicted means to between 0 and 1, as if they were probabilities.

@@ -28,7 +28,7 @@ The ticket's fixtures are in the help for `auc`, `gini`, `ranking_curves`
 
 ## Migration guide
 
-[changes.R](changes.R) has 39 calls in 11 sections. The article runs them in the
+[changes.R](changes.R) has 40 calls in 11 sections. The article runs them in the
 installed package and takes the old results from [old.tsv](evidence/old.tsv), so
 the new numbers can't go stale. The build stops if a call gives the same result in
 both versions. Old fitted results for other models come from [MM-46](../mm-46/README.md).

@@ -82,7 +82,7 @@ auc.default <- function(actual, predicted, ..., event = NULL, weights = NULL,
   if (!.flag(sorted)) stop("sorted must be a single logical value")
   if (!identical(direction, "higher") && !identical(direction, "lower"))
     stop("direction must be higher or lower")
-  if (is.matrix(predicted))
+  if (is.matrix(predicted) && length(predicted) != length(actual))
     stop("auc only works for binary outcomes at this time. Supply a score vector or use mauc().")
   d <- .scalar_inputs(actual, predicted, "score", event = event,
                       weights = weights, na_rm = na_rm)

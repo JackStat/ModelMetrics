@@ -116,6 +116,25 @@ for (i in 1:20) {
     if (k > 2L) add("class without rows", fn, y[!absent], q[!absent, , drop = FALSE])
   }
 }
+# One number per row in other forms. predict() and forecasting packages return some of them.
+forms <- list("time series" = ts, "one-column matrix" = matrix, "matrix with two rows" = function(x) matrix(x, 2L),
+              "one-dimensional array" = array, "as is" = I, "labelled numbers" = function(x) structure(x, label = "x", class = c("labelled", "numeric")))
+for (form in names(forms)) for (i in 1:3) {
+  f <- forms[[form]]
+  n <- 2L * sample(3:20, 1L)
+  cut <- sample(1:9, 1L) / 10
+  y <- both(n)
+  p <- apart(n)
+  binary(form, f(y), p, cut)
+  binary(form, y, f(p), cut, c(rates, ranks, losses))
+  for (fn in errors) add(form, fn, f(round(rexp(n), 3)), f(round(rexp(n), 3)))
+  for (fn in errors) add("TRUE and FALSE", fn, y == 1, p > cut)
+}
+for (fn in c(errors, "f1Score", "auc")) {
+  add("dates", fn, c(0, 1, 1), as.Date(c(0, 1, 2)))
+  add("times", fn, c(0, 1, 1), as.difftime(c(0, 1, 2), units = "secs"))
+  add("integer64", fn, c(0, 1, 1), structure(c(0, 5e-324, 1e-323), class = "integer64"))  # 0, 1 and 2
+}
 # Fitted models, made once by compare.R and passed to each build.
 for (m in names(models)) for (fn in c(ranks, losses, "ce", errors)) {
   calls[[length(calls) + 1L]] <- list(kind = m, fn = fn, args = list(models[[m]]$fit), model = m)
