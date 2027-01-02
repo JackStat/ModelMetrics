@@ -104,7 +104,7 @@
     }
     let losses;
     if(k==="mlogLoss")losses=y.map((v,i)=>-Math.log(clip(p[i][v])));
-    else if(k==="logLoss")losses=y.map((v,i)=>-Math.log(v?clip(p[i]):1-clip(p[i])));
+    else if(k==="logLoss")losses=y.map((v,i)=>v?-Math.log(clip(p[i])):-Math.log1p(-clip(p[i])));
     else if(k==="brier")losses=y.map((v,i)=>(v-p[i]/100)**2);
     else{
       const log=logMetric(k);
@@ -249,7 +249,7 @@
     return graph(titles[k]+" by cutoff. Gaps indicate undefined rates.",g);
   }
   function probChart(k,s,r){
-    const i=s.row,v=s.y[i],brier=k==="brier",loss=(p,y)=>brier?(p-y)**2:-Math.log(y?p:1-p);
+    const i=s.row,v=s.y[i],brier=k==="brier",loss=(p,y)=>brier?(p-y)**2:(y?-Math.log(p):-Math.log1p(-p));
     const top=brier?1:Math.max(5,Math.ceil(r.losses[i]));
     let {g,X,Y,mark}=axes(top,0,"Predicted probability","Loss for one observation");
     for(const y of [1-v,v]){

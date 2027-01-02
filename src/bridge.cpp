@@ -1,6 +1,7 @@
 #include <Rcpp.h>
 #include <climits>
 #include "core/counts.hpp"
+#include "core/loss.hpp"
 #include "label_error.h"
 
 namespace {
@@ -101,4 +102,31 @@ Rcpp::List input_rows_(SEXP actual, SEXP predicted, SEXP weights, SEXP group,
                               Rcpp::_["weight_sum"] = total, Rcpp::_["positive"] = pos,
                               Rcpp::_["negative"] = neg, Rcpp::_["cells"] = cells,
                               Rcpp::_["wrong"] = wrong);
+}
+
+// The shared scan has already checked the domains and formed the joint mask.
+// Evaluate R's log Poisson mass on the main thread. No clipped prediction or
+// per-observation loss vector is needed.
+// [[Rcpp::export(rng = false)]]
+double log_loss_(SEXP actual, SEXP predicted, SEXP weights, Rcpp::LogicalVector keep,
+                 double total, bool poisson) {
+    const R_xlen_t n = Rf_xlength(actual);
+    if (keep.size() != n || !R_FINITE(total) || total <= 0)
+        Rcpp::stop("Invalid loss mask or total weight");
+    const bool unit = Rf_isNull(weights);
+    const Input y(actual, n), x(predicted, n), w(unit ? actual : weights, n);
+    modelmetrics::MeanLoss mean(total);
+    for (R_xlen_t i = 0; i < n; ++i) {
+        if ((i & 65535) == 0) Rcpp::checkUserInterrupt();
+        if (keep[i] != TRUE) continue;
+        const double mass = unit ? 1.0 : w[i];
+        if (mass == 0) continue;
+        const double loss = poisson ? -R::dpois(y[i], x[i], true)
+                                    : modelmetrics::binomial_loss(y[i] == 1, x[i]);
+        // A positive count at zero rate has infinite loss at any positive
+        // weight. Keep infinity out of the compensated sum.
+        if (!R_FINITE(loss)) return loss;
+        mean.add(loss, mass);
+    }
+    return mean.value();
 }

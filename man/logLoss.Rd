@@ -8,7 +8,7 @@
 \alias{logLoss.glmerMod}
 \alias{logLoss.gbm}
 \alias{logLoss.rpart}
-\title{Log Loss}
+\title{Binomial and Poisson log loss}
 \usage{
 logLoss(...)
 
@@ -18,7 +18,8 @@ logLoss(...)
   distribution = "binomial",
   ...,
   event = NULL,
-  na_rm = FALSE
+  na_rm = FALSE,
+  weights = NULL
 )
 
 \method{logLoss}{glm}(modelObject, ...)
@@ -32,32 +33,57 @@ logLoss(...)
 \method{logLoss}{rpart}(modelObject, ...)
 }
 \arguments{
-\item{\dots}{Arguments for method dispatch. Supply vector options by name.}
+\item{...}{Arguments for method dispatch. Supply vector options by name.}
 
 \item{actual}{Binary labels or nonnegative integer counts for Poisson loss.}
 
-\item{predicted}{Event probabilities or nonnegative Poisson means.}
+\item{predicted}{Event probabilities in [0, 1] or finite nonnegative Poisson
+means. Supply one prediction per outcome in the same order.}
 
-\item{distribution}{the distribution of the loss function needed \code{binomial, poisson}}
+\item{distribution}{Either "binomial" (default) or "poisson". The third
+positional argument selects the distribution for vector calls.}
 
-\item{event}{Binary event label for vector inputs. Defaults to 1, TRUE or the second
-factor level. Character labels use factor order. Other numeric codes require an event.}
+\item{event}{Binary event label. Defaults to 1, TRUE or the second factor
+level. Character labels use factor order. Other numeric codes require
+an explicit event. Supply probabilities for the selected event.}
 
-\item{na_rm}{If TRUE, omit rows missing any required input in vector or matrix calls.
-The default raises an error on missing values.}
+\item{na_rm}{If TRUE, omit a row when its truth, prediction or weight
+is missing. Missing values raise an error by default.}
 
-\item{modelObject}{the model object. Currently supported \code{glm, randomForest, glmerMod, gbm}}
+\item{weights}{Optional finite nonnegative weights, one per observation.
+The mean divides by retained weight. Zero-weight rows contribute no loss.}
+
+\item{modelObject}{A fitted model. A binomial or Poisson GLM uses its
+family, retained response and fitted means. Mixed models use conditional
+fitted means for those families. Bernoulli and Poisson gbm fits use
+response predictions at all fitted trees and require all training
+rows, retained data and no offsets. Use aligned vectors to specify
+evaluation weights or other options.}
+}
+\value{
+A numeric mean loss in natural log units. An empty sample or
+  zero retained weight returns \code{NA_real_} with a warning.
 }
 \description{
-Calculates the log loss or entropy loss for a binary outcome
+Mean negative log probability of the observed outcomes,
+  optionally weighted by nonnegative case masses. Smaller is better.
+}
+\details{
+Binomial loss validates probabilities before clipping to the interval
+from 1e-15 to 1 - 1e-15. For the clipped value p, the event contributes
+\code{-log(p)} and the non-event contributes \code{-log1p(-p)}.
+The clipping applies only to this loss.
+
+Poisson loss uses \code{-dpois(actual, predicted, log = TRUE)} on the
+original means, including means greater than one. At mean zero, count
+zero contributes zero and a positive count contributes positive infinity.
 }
 \examples{
+logLoss(0:1, c(0.1, 0.9))
+logLoss(5, 5, "poisson")  # about 1.740302
+logLoss(2, 0, "poisson")  # Inf
+logLoss(c(2, 5), c(0, 5), "poisson", weights = c(0, 1))
 data(testDF)
-glmModel <- glm(y ~ ., data = testDF, family="binomial")
-Preds <- predict(glmModel, type = 'response')
-
-logLoss(testDF$y, Preds)
-# using s3 method for glm
+glmModel <- glm(y ~ ., data = testDF, family = "binomial")
 logLoss(glmModel)
-
 }
