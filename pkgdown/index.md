@@ -21,9 +21,11 @@ Row 4 is a missed event and row 5 is a false alarm. Two mistakes in eight
 decisions give an error rate of 25%. See the [worked R example](reference/ce.html)
 and the [confusion matrix](reference/confusionMatrix.html) for the four counts.
 
-**Using a fitted model?** In this version, passing a model directly to
-`ce()` can produce incorrect results. Extract predictions on the response
-scale and pass explicit class labels as above.
+**Using a fitted model?** This development version corrects `ce(fit)` for
+supported binary models. It uses a strict 0.5 cutoff on the event probability.
+Recalculate results from CRAN 1.2.2.2 and earlier development builds.
+See the [model-specific rules](reference/ce.html) for training and out-of-bag
+predictions. For held-out data or custom cutoffs, pass explicit labels as above.
 
 ## Choose a metric
 
