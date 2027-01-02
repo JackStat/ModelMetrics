@@ -17,11 +17,8 @@
   if (stream) {
     raw <- list(counts = d$cells, sorts = integer(ng), blocks = list())
   } else {
-    keep <- which(d$keep)
-    rows <- if (is.null(group)) list(keep) else
-      split(keep, structure(d$id[keep], levels = as.character(seq_len(ng)), class = "factor"))
     if (is.null(weights)) weights <- rep.int(1, length(truth))
-    raw <- threshold_counts_(as.integer(d$actual), if (lower) -score else score, weights, rows,
+    raw <- threshold_counts_(as.integer(d$actual), if (lower) -score else score, weights, .group_rows(d),
                              if (lower) -cutoff else cutoff, inclusive, keep_blocks, keep_counts)
   }
   counts <- raw$counts

@@ -16,14 +16,14 @@
   if (is.null(group)) return(list(id = NULL, keys = data.frame(row.names = 1L)))
   if (!is.data.frame(group) || ncol(group) == 0L || nrow(group) != n ||
       anyDuplicated(names(group)) || anyNA(names(group)) || any(!nzchar(names(group))))
-    stop("group must be an aligned data frame with unique named columns")
+    stop("group_by must be an aligned data frame with unique named columns")
   absent <- logical(n)
   key <- numeric(n)
   capacity <- 1
   for (j in seq_along(group)) {
     x <- group[[j]]
     if (!is.atomic(x) || !is.null(dim(x)) || length(x) != n || is.complex(x))
-      stop("group must contain aligned atomic vectors")
+      stop("group_by must contain aligned atomic vectors")
     if (any(is.infinite(x))) stop("Nonfinite group key ", names(group)[j])
     bad <- is.na(x)
     if (!na_rm && any(bad)) stop("Missing ", names(group)[j], " at row ", which(bad)[1L])
@@ -45,6 +45,25 @@
   key[absent] <- NA_real_
   first <- !absent & !duplicated(key)
   list(id = match(key, key[first]), keys = group[first, , drop = FALSE])
+}
+
+# One index of retained rows per group, in original row order.
+.group_rows <- function(d) {
+  keep <- which(d$keep)
+  if (is.null(d$id)) return(list(keep))
+  groups <- as.character(seq_len(nrow(d$keys)))
+  unname(split(keep, structure(d$id[keep], levels = groups, class = "factor")))
+}
+
+# Copy each group's rows once for the scalar kernels. An ungrouped request
+# uses the inputs and mask in place.
+.group_parts <- function(d, rows) {
+  if (is.null(d$id)) return(list(d))
+  lapply(seq_along(rows), function(g) {
+    i <- rows[[g]]
+    list(actual = d$actual[i], predicted = d$predicted[i], weights = d$weights[i],
+         keep = rep.int(TRUE, length(i)), n_retained = length(i), weight_sum = d$weight_sum[g])
+  })
 }
 
 .metric_inputs <- function(actual, predicted, kind, weights = NULL, group = NULL,
@@ -150,7 +169,8 @@
 
 # Return the joint row scan with the class map. Probability rows also carry
 # the observed-class probability in `predicted` for the log loss.
-.class_inputs <- function(actual, predicted, classes, na_rm, probability, weights = NULL) {
+.class_inputs <- function(actual, predicted, classes, na_rm, probability, weights = NULL,
+                          group = NULL) {
   if (!.label_vector(actual) || any(is.infinite(actual)))
     stop("actual must contain finite class labels")
   if (length(actual) > .Machine$integer.max) stop("Unsupported input length")
@@ -178,7 +198,7 @@
     selected[rowSums(is.na(predicted)) > 0] <- NA_integer_
     observed <- map$index
   }
-  d <- .metric_inputs(observed, selected, "regression", weights, na_rm = na_rm)
+  d <- .metric_inputs(observed, selected, "regression", weights, group, na_rm = na_rm)
   c(d, list(index = map$index, classes = map$labels, columns = map$columns,
             scores = predicted))
 }

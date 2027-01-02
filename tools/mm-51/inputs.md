@@ -94,8 +94,15 @@ Brier score on ranking scores.
 `edge-modelMetrics.classes` sends the weighted queue scores above through
 a multiclass report. Expect the prevalence average, the class table with
 masses 3, 1 and 4, and no undefined values. `edge-modelMetrics.family`
-rejects a binary cutoff for class columns. The audit now has 39 exports
-and 137 cases.
+rejects a binary cutoff for class columns.
+
+## Grouped reports after MM-21
+
+`edge-modelMetrics.groups` uses the `two_vintages` contract fixture. Each
+vintage has AUC 1, the pooled AUC is 3/4 and both group means are 1. Compare
+the key columns, counts and empty `undefined` table. `edge-modelMetrics.key`
+requires an error for a missing key. The audit now has 39 exports and 139
+cases.
 
 ## Historical inputs and decision rules
 
