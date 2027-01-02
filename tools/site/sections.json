@@ -98,7 +98,7 @@
     "mauc": {
       "alias": [],
       "title": "Multiclass ROC AUC",
-      "desc": "How well does each class outrank the remaining classes? Calculate one ROC AUC per class and average them with equal class weights."
+      "desc": "How well does each class outrank the remaining classes? Calculate one ROC AUC per class and average them equally or by class prevalence."
     },
     "mlogLoss": {
       "alias": [],
