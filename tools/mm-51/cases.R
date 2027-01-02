@@ -84,9 +84,11 @@ model_case <- function(metric, cls) {
                                              "mae", "mse", "msle", "rmse", "rmsle")) return(NULL)
   if (metric == "ce" && cls == "lm")
     return(case("linear fit", list(fits$lm), NULL, "linear model|\\blm\\b|explicit class"))
-  # Use a numeric tree for non-CE diagnostics to avoid sending a two-column
-  # prediction matrix to legacy methods expecting a single response vector.
-  source <- if (cls == "rpart" && metric != "ce") "regression_tree" else cls
+  # Binary metrics need the classification tree's named event probability.
+  # Only regression errors use predictions from the anova tree.
+  source <- cls
+  if (cls == "rpart" && metric %in% c("mae", "mse", "msle", "rmse", "rmsle"))
+    source <- "regression_tree"
   truth <- if (cls %in% c("glm", "lm")) d$y else train$y
   case(paste("response", source), list(fits[[source]]), reference(metric, truth, scores[[source]]))
 }
@@ -112,7 +114,12 @@ edges <- list(
   specificity.factor = case("two-level truth", list(f, c(.2, .9)), 1),
   ce.reordered = case("same labels, reversed levels", list(f, factor(f, levels = rev(levels(f)))), 0),
   ce.short = case("unequal label lengths", list(0:1, 0), NULL, "length"),
+  # Even with 0/1 training outcomes, an anova tree is not a classifier.
   ce.tree = case("regression tree", list(fits$regression_tree), NULL, "binary|classification tree"),
+  auc.tree = case("regression tree", list(fits$regression_tree), NULL, "binary classification fit"),
+  brier.tree = case("regression tree", list(fits$regression_tree), NULL, "binary classification fit"),
+  gini.tree = case("regression tree", list(fits$regression_tree), NULL, "binary classification fit"),
+  logLoss.tree = case("regression tree", list(fits$regression_tree), NULL, "Bernoulli or Poisson"),
   ce.poisson = case("Poisson GLM", list(glm(y ~ x, data = d, family = poisson())), NULL, "binomial|poisson"),
   ce.gaussian = case("Gaussian GLM", list(glm(y ~ x, data = d)), NULL, "binomial|gaussian"),
   auc.lower = case("lower scores", list(0:1, c(800, 500), direction = "lower"), 1),

@@ -7,6 +7,17 @@ The scripts reuse installed dependencies and create a fresh ModelMetrics
 installation. The runner verifies the loaded namespace and native library
 paths. Use only a trusted, reviewed source archive.
 
+## Choose the fixture revision
+
+For current development and future candidates, run `tools/mm-51/run.sh`
+from the reviewed checkout. The [current tree cases](inputs.md#tree-fixtures-after-mm-09)
+test classification and regression separately.
+
+For the two historical rehearsals below, use the last revision of the
+112-case runner before the tree fixtures changed. Each example extracts
+only the audit scripts into its temporary directory. Run the commands
+from the repository root so the verifier can still read Git history.
+
 ## Repeat the integration rehearsal
 
 For development build `6a1e99d`, download the Ubuntu release artifact and
@@ -19,7 +30,8 @@ gh run download 53221784196 -R JackStat/ModelMetrics -n check-ubuntu-latest-rele
 archive="$out/ModelMetrics_1.2.3.tar.gz"
 sha=4487599ae4123fefb64334b2a088a13b99ea3299430fd122bb5c3b06885d9009
 commit=6a1e99d6d21186b212ebf6961ea1730ea34ffb07
-sh tools/mm-51/run.sh "$archive" "$sha" "$commit" 53221784196 "$out/review" --trial
+git archive 9f21afb899c49002eabcba40feffd03d0705909f tools/mm-51/run.sh tools/mm-51/verify.py tools/mm-51/audit.R tools/mm-51/cases.R | tar -x -C "$out"
+sh "$out/tools/mm-51/run.sh" "$archive" "$sha" "$commit" 53221784196 "$out/review" --trial
 ```
 
 Expect exit 1 with a completed suite and 30 entries in `review/HOLD`.
@@ -38,7 +50,8 @@ gh run download 53218653233 -R JackStat/ModelMetrics -n check-ubuntu-latest-rele
 archive="$out/ModelMetrics_1.2.3.tar.gz"
 sha=d3d9bfb44e5ae24aa3e9056be7c6188b9021bb4dfd494c782ba4eba460710e0c
 commit=c975d025cda65541aa8d63d0f5b9b44505d8c07a
-sh tools/mm-51/run.sh "$archive" "$sha" "$commit" 53218653233 "$out/review" --trial
+git archive 9f21afb899c49002eabcba40feffd03d0705909f tools/mm-51/run.sh tools/mm-51/verify.py tools/mm-51/audit.R tools/mm-51/cases.R | tar -x -C "$out"
+sh "$out/tools/mm-51/run.sh" "$archive" "$sha" "$commit" 53218653233 "$out/review" --trial
 ```
 
 Expect **exit 1** and a populated `review/HOLD` on this rehearsal. An
@@ -52,7 +65,7 @@ installation, raw logs and archive should stay out of Git.
 1. Obtain the frozen source, expected digest, full commit and Actions run
    from the release owner. Independently confirm the run's head SHA, artifact
    and job logs. The numeric run ID passed to the script is a reference.
-2. Run the same command with the new values, a fresh output directory and
+2. Run the current `sh tools/mm-51/run.sh` with the new values, a fresh output directory and
    **without** `--trial`. The [verifier](verify.py) rejects a different
    version family, digest, unreviewed file membership or changed content.
    It permits R-generated DESCRIPTION fields and folding, records CRLF-only
