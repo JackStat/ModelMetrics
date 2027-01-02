@@ -31,6 +31,21 @@
 #' and any other count makes the loss infinite.
 #' @return The mean loss, in natural log units. If there are no rows or the weights
 #'   add up to zero, the result is \code{NA_real_} with a warning.
+#' @section Formula:
+#' For binary outcomes,
+#'   \deqn{L = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \ln p_i + (1 - y_i) \ln(1 - p_i) \right]}{L = -mean(y log(p) + (1 - y) log(1 - p))}
+#'   where \eqn{p_i} is the predicted probability and \eqn{y_i} is 1 for an event. For
+#'   counts,
+#'   \deqn{L = \frac{1}{n} \sum_{i=1}^{n} \left[ \lambda_i - y_i \ln \lambda_i + \ln(y_i!) \right]}{L = mean(lambda - y log(lambda) + log(y!))}
+#'   where \eqn{\lambda_i}{lambda} is the predicted mean.
+#' @references I. J. Good (1952). Rational Decisions. Journal of the Royal Statistical Society, Series B
+#'   14, 107-114.
+#'   \href{https://doi.org/10.1111/j.2517-6161.1952.tb00104.x}{10.1111/j.2517-6161.1952.tb00104.x}.
+#'
+#'   T. Gneiting and A. E. Raftery (2007). Strictly Proper Scoring Rules, Prediction, and
+#'   Estimation. Journal of the American Statistical Association 102, 359-378.
+#'   \href{https://doi.org/10.1198/016214506000001437}{10.1198/016214506000001437}.
+#' @seealso \code{\link{brier}}, \code{\link{mlogLoss}} and \code{\link{calibration_table}}.
 #' @examples
 #' logLoss(0:1, c(0.1, 0.9))
 #' logLoss(5, 5, "poisson")  # about 1.740302

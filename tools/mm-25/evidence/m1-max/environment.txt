@@ -1,0 +1,16 @@
+date: 2027-01-02
+commit: e30d244f37f2b50f2424a30d697d2f0b43d11edb
+system: Darwin 25.5.0 arm64
+processor: Apple M1 Max
+processors: 10
+R: R version 4.6.2 (2026-10-29)
+compiler: Apple clang version 17.0.0 (clang-1700.0.13.5)
+flags: -falign-functions=64 -Wall -g -O2
+data.table threads by default: 1
+Rcpp: 1.1.1.1.1
+data.table: 1.18.2.1
+pROC: 1.19.0.1
+ROCR: 1.0.12
+Metrics: 0.1.4
+caret: 7.0.1
+yardstick: not installed

@@ -135,7 +135,7 @@ test_that("grouped class columns equal separate multiclass reports", {
 
 test_that("groups share one scan and each is ordered at most once", {
   ns <- asNamespace("ModelMetrics")
-  calls <- c(input_rows_ = 0, threshold_counts_ = 0, auc_ = 0, sorts = 0)
+  calls <- c(input_rows_ = 0, threshold_counts_ = 0, group_metrics_ = 0, sorts = 0)
   watch <- function(name) {
     real <- get(name, ns)
     function(...) {
@@ -146,7 +146,7 @@ test_that("groups share one scan and each is ordered at most once", {
     }
   }
   local_mocked_bindings(input_rows_ = watch("input_rows_"), threshold_counts_ = watch("threshold_counts_"),
-                        auc_ = watch("auc_"), .package = "ModelMetrics")
+                        group_metrics_ = watch("group_metrics_"), .package = "ModelMetrics")
   y <- rep(0:1, 30)
   p <- rep(c(.2, .6, .4, .9, .7), 12)
   count <- function(...) {
@@ -155,7 +155,7 @@ test_that("groups share one scan and each is ordered at most once", {
     unname(calls)
   }
   expect_identical(count(c("recall", "mcc"), details = "confusion"), c(1, 0, 0, 0))
-  expect_identical(count(c("auc", "gini", "recall")), c(1, 0, 3, 0))
+  expect_identical(count(c("auc", "gini", "recall")), c(1, 0, 1, 0))
   expect_identical(count(c("auc", "ks", "recall"), thresholds = c(.1, .5),
                          details = c("curves", "gains", "deciles")), c(1, 1, 0, 3))
   # The pooled ranking needs one further ordering and no further scan.

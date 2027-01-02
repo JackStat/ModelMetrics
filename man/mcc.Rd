@@ -54,8 +54,30 @@ One number. If the denominator is zero, the result is NA with a warning.
 The correlation between the observed and predicted classes, from -1
   to 1. Perfect predictions give 1.
 }
+\section{Formula}{
+
+\deqn{\mathrm{MCC} = \frac{\mathrm{TP}\,\mathrm{TN} - \mathrm{FP}\,\mathrm{FN}}{\sqrt{(\mathrm{TP}+\mathrm{FP})(\mathrm{TP}+\mathrm{FN})(\mathrm{TN}+\mathrm{FP})(\mathrm{TN}+\mathrm{FN})}}}{MCC = (TP TN - FP FN) / sqrt((TP + FP) (TP + FN) (TN + FP) (TN + FN))}
+  TP, FP, FN and TN are the four cells of the \code{\link{confusionMatrix}}, or
+  their total weights. The cutoff has no default.
+}
+
 \examples{
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+mcc(y, p, .5)  # 4 / sqrt(240) = 0.258
 data(chiccoJurman2020)
 with(subset(chiccoJurman2020, scenario == "A1"), mcc(actual, predicted, 0.5))
 
+}
+\references{
+B. W. Matthews (1975). Comparison of the predicted and observed secondary structure of T4
+  phage lysozyme. Biochimica et Biophysica Acta 405, 442-451.
+  \href{https://doi.org/10.1016/0005-2795(75)90109-9}{10.1016/0005-2795(75)90109-9}.
+
+  D. Chicco and G. Jurman (2020). The advantages of the Matthews correlation coefficient
+  (MCC) over F1 score and accuracy in binary classification evaluation. BMC Genomics 21,
+  article 6. \href{https://doi.org/10.1186/s12864-019-6413-7}{10.1186/s12864-019-6413-7}.
+}
+\seealso{
+\code{\link{kappa}}, \code{\link{f1Score}} and \code{\link{confusionMatrix}}.
 }

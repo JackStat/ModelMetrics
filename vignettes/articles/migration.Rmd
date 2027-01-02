@@ -1,0 +1,152 @@
+---
+title: "Moving from 1.x to 2.0"
+output: rmarkdown::html_document
+---
+
+```{r setup, include=FALSE}
+library(ModelMetrics, warn.conflicts = FALSE)
+here <- rprojroot::find_package_root_file
+source(here("tools", "mm-26", "changes.R"))
+old <- read.delim(here("tools", "mm-26", "evidence", "old.tsv"), quote = "", na.strings = character(),
+                  colClasses = "character")
+```
+
+Version 2.0 keeps the functions, the order of their arguments and the cutoff of 0.5. Some results change, because 1.x got them wrong or accepted input that it couldn’t score. This page has an example of each change. The old results come from version 1.2.2.2, and the new ones were calculated when this page was built. Where the old column is empty, the call replaces the one above it or brings back the old rule.
+
+## What to recalculate first
+
+Check these before you compare a new report with an old one.
+
+- **Classification error from a fitted model.** [`ce(fit)`](#fitted-models) compared the outcomes with probabilities or log odds.
+- **Gini with [tied scores](#tied-scores-in-gini).** It depended on the order of the rows.
+- **[Poisson log loss](#poisson-log-loss).** Predicted means above one were cut to one.
+- **Multiclass metrics with [named columns](#several-classes).** The names were ignored.
+- **Specificity, MCC and kappa** if any score is [exactly at the cutoff](#scores-at-the-cutoff).
+
+AUC, the Brier score, binary log loss on valid probabilities and the regression errors haven’t changed. The exception is AUC for scores that differ only by rounding. `data.table` could be set to treat those as ties, and 2.0 never does.
+
+## Scores at the cutoff
+
+In 1.x, `confusionMatrix()` and recall counted a score equal to the cutoff as a non-event. Specificity, MCC and kappa counted it as an event. All of them now use the first rule.
+
+```{r cutoff, echo=FALSE, results='asis'}
+show_changes("cutoff", old)
+```
+
+Use `inclusive = TRUE` for the rule that specificity, MCC and kappa had before. Use it for the other metrics in the same report too, so that they all describe the same decisions.
+
+## Undefined results
+
+A rate without a denominator was sometimes 0 and sometimes `NaN`. It is now `NA`, with one warning.
+
+```{r undefined, echo=FALSE, results='asis'}
+show_changes("undefined", old)
+```
+
+Check for these with `is.na()`. A precision of 0 still means that every flagged case was wrong.
+
+## Which class is the event
+
+In 1.x, factors and codes other than 0 and 1 gave meaningless results without an error. The second factor level is now the event. For numeric codes, name the event. Text labels also need it if the order of the two labels depends on capitals or the computer’s language settings.
+
+```{r labels, echo=FALSE, results='asis'}
+show_changes("labels", old)
+```
+
+`ce()` now compares factors by label and not by position.
+
+## Tied scores in Gini
+
+Four equal scores say nothing about the outcome, so the Gini is 0. In 1.x the answer depended on which rows came first.
+
+```{r gini, echo=FALSE, results='asis'}
+show_changes("gini", old)
+```
+
+`gini()` now equals `2 * auc() - 1` for any data.
+
+## Missing values
+
+Missing values are an error unless you ask for them to be dropped. In 1.x, `auc()` ranked a missing score as if it were the highest.
+
+```{r missing, echo=FALSE, results='asis'}
+show_changes("missing", old)
+```
+
+`na_rm = TRUE` drops a row if its outcome, prediction or weight is missing. To compare models, drop the same rows for all of them first.
+
+## Arguments that were ignored
+
+Functions such as `auc()` accepted any argument and ignored the ones they didn’t know. `weights` and `direction` now work, and a misspelled argument is an error.
+
+```{r ignored, echo=FALSE, results='asis'}
+show_changes("ignored", old)
+```
+
+If you passed `weights` in 1.x, your old results are unweighted.
+
+## Invalid input
+
+Values outside the range of a metric are now an error. So are outcomes and predictions of different lengths.
+
+```{r invalid, echo=FALSE, results='asis'}
+show_changes("invalid", old)
+```
+
+An error here usually means the predictions are on another scale, such as log odds. Use `predict(fit, type = "response")` for probabilities. For an F score with `beta = 0`, use `precision()`. `gini()` is only for two classes, so a numeric outcome needs another measure.
+
+## Poisson log loss
+
+The old version clipped predicted means to between 0 and 1, as if they were probabilities.
+
+```{r poisson, echo=FALSE, results='asis'}
+show_changes("poisson", old)
+```
+
+The result now equals `-mean(dpois(y, mean, log = TRUE))`.
+
+## Several classes
+
+`mauc()` and `mlogLoss()` match columns to classes by name. In the first two examples the columns are in the order b, a.
+
+```{r multiclass, echo=FALSE, results='asis'}
+show_changes("multiclass", old)
+```
+
+If the columns have no names, give the classes in column order. Each row of probabilities has to add up to one. The separate AUC values now have names. Use `unname()` if you compare them with an older result.
+
+## Fitted models
+
+The examples use this small data set.
+
+```{r}
+d <- data.frame(x = rep(0:1, each = 4), y = c(0, 0, 0, 1, 0, 1, 1, 1),
+                n = c(0, 1, 2, 1, 3, 4, 2, 7))
+```
+
+```{r models, echo=FALSE, results='asis'}
+show_changes("models", old)
+```
+
+`ce(fit)` now predicts the event when its probability is above 0.5. The other models were wrong too. These are the errors on [a small test data set](https://github.com/JackStat/ModelMetrics/blob/codex/integration/tools/mm-46/README.md), and the 2.0 values match a direct count.
+
+| Model | 1.2.2.2 | 2.0 |
+|:---|:---|:---|
+| Mixed model, `glmerMod` | 1 | 0.1875 |
+| Random forest | 0.9896 | 0.4375 |
+| Boosted trees, `gbm` | 1 | 0.4375 |
+| Classification tree, `rpart` | 0.2863 | 0.4375 |
+
+Several other metrics used log odds or the wrong class for boosted models and trees. [Metrics for fitted models](../reference/fitted_metrics.html) lists what is supported and which predictions are scored. For anything else, pass the outcomes and predictions as vectors.
+
+## Labels on the confusion matrix
+
+`use_names` is new since 1.2.2.2. Without it, the matrix has no labels, as before.
+
+```{r names, echo=FALSE, results='asis'}
+show_changes("names", old)
+```
+
+## Compare both versions on your own data
+
+Install 2.0 in a library of its own, with the `lib` argument of `install.packages()`. Then run the same script in two R sessions, one with `library(ModelMetrics, lib.loc = ...)` for each version, and save the results. If a number differs and none of the sections above explains it, please [open an issue](https://github.com/JackStat/ModelMetrics/issues).

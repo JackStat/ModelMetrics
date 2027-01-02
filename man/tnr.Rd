@@ -55,12 +55,27 @@ One number. If the denominator is zero, the result is NA with a warning.
 Of the non-events, the share that were predicted to be non-events. The
   two names are the same function. TN / (TN + FP).
 }
+\section{Formula}{
+
+\deqn{\mathrm{Specificity} = \frac{\mathrm{TN}}{\mathrm{TN} + \mathrm{FP}}}{Specificity = TN / (TN + FP)}
+  TP, FP, FN and TN are the four cells of the \code{\link{confusionMatrix}}, or
+  their total weights.
+}
+
 \examples{
-data(testDF)
-glmModel <- glm(y ~ ., data = testDF, family="binomial")
-Preds <- predict(glmModel, type = 'response')
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+tnr(y, p)  # 3/4
 
-tnr(testDF$y, Preds, cutoff = 0.5)
-specificity(testDF$y, Preds, cutoff = 0.5)
+}
+\references{
+D. G. Altman and J. M. Bland (1994). Diagnostic tests 1. Sensitivity and specificity. BMJ
+  308, 1552. \href{https://doi.org/10.1136/bmj.308.6943.1552}{10.1136/bmj.308.6943.1552}.
 
+  T. Fawcett (2006). An introduction to ROC analysis. Pattern Recognition Letters 27,
+  861-874.
+  \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
+}
+\seealso{
+\code{\link{recall}}, \code{\link{npv}}, \code{\link{threshold_diagnostics}} and \code{\link{confusionMatrix}}.
 }

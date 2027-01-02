@@ -24,7 +24,8 @@ binaryMetrics(
   type = "score",
   beta = 1,
   fpr_range = c(0, 1),
-  bins = 0:10/10
+  bins = 0:10/10,
+  threads = 1L
 )
 }
 \arguments{
@@ -77,6 +78,11 @@ for losses and calibration. The default "score" accepts any finite values.}
 
 \item{bins}{Increasing edges from 0 to 1 for \code{ece} and
 \code{"calibration"}, as in \code{\link{calibration_table}}.}
+
+\item{threads}{The most processor threads to use. They share out the groups
+and classes, so they help with \code{group_by} or class columns on tens of
+thousands of rows or more. The results are the same for any number. The
+default, 1, is also used for small inputs.}
 }
 \value{
 A list with three elements.
@@ -133,8 +139,8 @@ Validate the rows once, then return the requested scalars,
   An option that cannot affect the request is an error. For example,
   \code{cutoff} requires a decision metric or the confusion matrix.
 
-  Scores are not sorted for decisions at one cutoff, probability losses or
-  calibration. Curves, gains and \code{thresholds} share one ordering.
+  Scores are not sorted for decisions, \code{thresholds}, probability losses
+  or calibration. Curves and gains share one ordering.
 }
 \section{Groups}{
 
@@ -165,8 +171,8 @@ Validate the rows once, then return the requested scalars,
 \section{Multiclass reports}{
 
   With class columns, \code{modelMetrics} accepts \code{metrics},
-  \code{details}, \code{weights}, \code{group_by}, \code{na_rm} and
-  \code{type} as above, and two more options.
+  \code{details}, \code{weights}, \code{group_by}, \code{na_rm},
+  \code{type} and \code{threads} as above, and two more options.
   \describe{
     \item{\code{classes}}{The complete class order, as in \code{\link{mauc}}.
       Named columns always match by label. Unnamed columns require it.}
@@ -183,6 +189,15 @@ Validate the rows once, then return the requested scalars,
   If a class is absent or is the only one present, its AUC and \code{mauc}
   are \code{NA} with the reason \code{one_class}. Request \code{"by_class"}
   to see which class. The log loss is still returned.
+}
+
+\section{Formula}{
+
+Every metric has its formula on the help page of the function with the same name.
+  The group means in \code{"overall"} are
+  \deqn{\bar m = \frac{\sum_g v_g m_g}{\sum_g v_g}}{mean = sum(v * m) / sum(v)}
+  where \eqn{m_g}{m} is the value in group \eqn{g}. \eqn{v_g}{v} is 1 for
+  \code{macro}, and the retained weight of the group for \code{weighted}.
 }
 
 \examples{

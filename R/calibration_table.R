@@ -54,13 +54,24 @@
 #'   and \code{reason} is \code{"zero_denominator"}.
 #' @seealso \code{\link{modelMetrics}} to report calibration by group and beside
 #'   other metrics, and \code{\link{brier}} and \code{\link{logLoss}} for losses.
+#' @section Formula:
+#' \deqn{\mathrm{ECE} = \sum_{b} \frac{W_b}{W} \left| \bar y_b - \bar p_b \right| \qquad \mathrm{O/E} = \frac{\sum_i w_i y_i}{\sum_i w_i p_i}}{ECE = sum(share * |event_rate - mean_predicted|), O/E = sum(w y) / sum(w p)}
+#'   Bin \eqn{b} holds the share \eqn{W_b / W}{share} of the weight, with event rate
+#'   \eqn{\bar y_b}{event_rate} and mean forecast \eqn{\bar p_b}{mean_predicted}.
+#' @references C. Guo, G. Pleiss, Y. Sun and K. Q. Weinberger (2017). On Calibration of Modern Neural
+#'   Networks. Proceedings of Machine Learning Research 70, 1321-1330.
+#'   \href{https://proceedings.mlr.press/v70/guo17a.html}{proceedings.mlr.press}.
+#'
+#'   A. H. Murphy (1973). A New Vector Partition of the Probability Score. Journal of Applied
+#'   Meteorology 12, 595-600.
+#'   \href{https://doi.org/10.1175/1520-0450(1973)012\%3C0595:ANVPOT\%3E2.0.CO\%3B2}{10.1175/1520-0450(1973)012<0595:ANVPOT>2.0.CO;2}.
 #' @examples
 #' y <- c(0, 1, 0, 1)
 #' p <- c(.1, .3, .8, 1)
 #' z <- calibration_table(y, p, bins = c(0, .5, 1))
 #' z$bins  # both event rates are 0.5, against mean forecasts of 0.2 and 0.9
 #' z$ece   # (0.3 + 0.4) / 2 = 0.35
-#' z$oe    # 2 events / 2.2 expected
+#' z$oe    # 2 events / 2.2 expected = 0.909
 #' @export
 calibration_table <- function(actual, predicted, ..., bins = 0:10 / 10, event = NULL,
                               weights = NULL, na_rm = FALSE) {
@@ -69,7 +80,7 @@ calibration_table <- function(actual, predicted, ..., bins = 0:10 / 10, event = 
   .check_bins(bins)
   d <- .metric_inputs(actual, predicted, "probability", weights, event = event, na_rm = na_rm)
   reason <- .row_reason(d)
-  z <- .calibration(d, bins)
+  z <- .calibration(.arrange(d), bins)
   if (!is.na(reason)) {
     warning("Calibration undefined for ", reason, call. = FALSE)
   } else if (is.na(z$oe)) {
@@ -86,12 +97,13 @@ calibration_table <- function(actual, predicted, ..., bins = 0:10 / 10, event = 
     stop("bins must contain increasing edges from 0 to 1, such as c(0, .5, 1)")
 }
 
-# One pass per group. The table stacks the bins of each group in order.
-.calibration <- function(d, bins, rows = .group_rows(d), table = TRUE) {
-  z <- calibration_bins_(d$actual, d$predicted, d$weights, rows, as.numeric(bins), table)
+# One pass per group of arranged rows. The table stacks the bins of each group
+# in order.
+.calibration <- function(d, bins, table = TRUE, threads = 1L) {
+  z <- calibration_bins_(d$actual, d$predicted, d$weights, d$ends, as.numeric(bins), table, threads)
   if (!table) return(z[c("ece", "oe")])
   size <- length(bins) - 1L
-  groups <- length(rows)
+  groups <- length(d$ends)
   x <- z$bins
   z$bins <- data.frame(bin = rep.int(seq_len(size), groups),
                        lower = rep.int(as.numeric(bins[-(size + 1L)]), groups),

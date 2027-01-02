@@ -1,0 +1,23 @@
+MM-26 local review on 2 January 2027 (America/Boise)
+Checked 43711aa. Later commits change no package code. Before is MM-25 at 97ea806
+(PR #80). R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 7875 ]
+No R or C++ code changed. 2800 random calls returned the same errors, warnings
+and bits as the MM-25 build.
+
+Help (verify.R)
+37 topics have every part, and 40 exported names lead to one.
+187 example calls ran, and 69 results match the number in their comment.
+6 wrong numbers put into the comments were all reported.
+The all_tied, named_classes and bins fixtures match.
+38 calls in the migration article differ between CRAN 1.2.2.2 and this build.
+
+Pages (pages.py) on macOS, pkgdown 2.2.0, pandoc 3.10.1
+61 pkgdown and 59 themed pages, with no broken link or anchor inside the site,
+no repeated id, no skipped heading level, and no field, button, link or image
+without a name. 12 planted faults were all reported.
+Outside links, requested once: 145 opened, 14 refused or held back a script, 26
+are files that are not on the public branches yet, and nlp.stanford.edu reset
+the connection. 10 of the 14 are DOIs, and doi.org has all of them on record.

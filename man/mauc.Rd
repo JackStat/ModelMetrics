@@ -61,13 +61,35 @@ For each class, its members are the events and everyone else is a
   \eqn{\sum_k W_k A_k / \sum_k W_k}. Changing \code{average} doesn't change the
   AUC of any class.
 }
+\section{Formula}{
+
+\deqn{\mathrm{mAUC} = \sum_{k=1}^{K} w_k\,\mathrm{AUC}_k}{mAUC = sum(w * AUC)}
+  \eqn{\mathrm{AUC}_k}{AUC[k]} is the \code{\link{auc}} with class \eqn{k} as the event and every
+  other class as the non-event, using the scores in column \eqn{k}. The weights
+  \eqn{w_k}{w} are \eqn{1/K} by default, or the share of each class in the data
+  with \code{average = "prevalence"}.
+}
+
 \examples{
 y <- c("a", "a", "b", "c")
 p <- data.frame(c = 3:0, b = rep(1, 4), a = 3:0)
 mauc(y, p)$auc  # a = 1, b = 0.5, c = 0
 mauc(y, p[, c("a", "b", "c")])$mauc  # 0.5
 mauc(y, p, average = "prevalence")$mauc  # (2 + 0.5 + 0) / 4 = 0.625
+
+# Columns are matched by name, whatever their order.
+p <- cbind(b = c(.1, .7, .1), a = c(.8, .2, .2), c = c(.1, .1, .7))
+mauc(c("a", "b", "c"), p)$mauc  # 1
+}
+\references{
+D. J. Hand and R. J. Till (2001). A Simple Generalisation of the Area Under the ROC Curve
+  for Multiple Class Classification Problems. Machine Learning 45, 171-186.
+  \href{https://doi.org/10.1023/A:1010920819831}{10.1023/A:1010920819831}.
+
+  T. Fawcett (2006). An introduction to ROC analysis. Pattern Recognition Letters 27,
+  861-874.
+  \href{https://doi.org/10.1016/j.patrec.2005.10.010}{10.1016/j.patrec.2005.10.010}.
 }
 \seealso{
-\code{\link{mlogLoss}}
+\code{\link{mlogLoss}}, \code{\link{auc}} and \code{\link{modelMetrics}}.
 }

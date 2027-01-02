@@ -1,0 +1,39 @@
+MM-23 local review on 2 January 2027 (America/Boise)
+Tested commit 3602460. Before is integration at 64ad2a5 (MM-22, PR #77).
+The library timed as "before" was built from 5a0c7b5, which has the same
+package code.
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 7638 ]
+Changed lines covered against 64ad2a5: R 53/53, native 549/554.
+The uncovered native lines raise errors that tests do reach. The counter is
+not written when C++ throws there.
+
+Independent review (verify.R, seed 2302)
+1128 losses matched direct sums, half of them through the row loop with the
+same bits
+600 sets of decision counts matched direct counts
+60 score vectors matched the average-rank AUC, weighted and not, and their
+curves
+extreme errors and weights kept their means
+largest difference 1.8e-14
+The MM-20, MM-21 and MM-22 reviews also passed.
+
+2800 random calls returned the same errors and warnings as the earlier build.
+2688 had identical bits. The largest relative difference was 4.4e-16.
+
+Trace (trace.sh): 23 calls at 1,000, 100,000 and 1,000,000 scores, three
+sessions of three batches, alternating order. Peak memory for 11 of them at
+1,000,000. No change needed a review. Every median fell.
+
+78 deliberate faults each failed the package or native tests. 47 are in the
+code this ticket changed and 31 repeat MM-20 to MM-22. An earlier round let
+six through, and each got a test: the final compensation, edges in lists of
+more than 32 bins, unrequested curve points, times matched as printed, zeros
+sent to the scaled sum and lane errors dropped between blocks.
+
+Native and UBSan each passed 26128 assertions in 29 cases on this Mac.
+AddressSanitizer hangs at startup with Apple clang 17.0.0 here. It passed on
+the hosted Linux job, run 53267176084, with the same assertions. That job also
+wrote evidence/kernels-x86.txt.

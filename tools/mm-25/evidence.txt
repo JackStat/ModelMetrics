@@ -1,0 +1,36 @@
+MM-25 local review on 2 January 2027 (America/Boise)
+Timed commit e30d244 and checked 3e1a26d. Later commits change no package code. Before is MM-24 at
+9a31b50 (PR #79), whose package code is that of b31476c.
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 7875 ]
+Changed lines covered against 9a31b50: R 40/40, native 12/12.
+
+Agreement with direct formulas in base R, tolerance 1e-12
+M1 Max    177 comparisons, largest relative difference 7.5e-16
+Linux     129 comparisons, largest relative difference 2.2e-16
+Windows   129 comparisons, largest relative difference 2.2e-16
+Intel Mac 129 comparisons, largest relative difference 2.2e-16
+No call failed. Every other package agreed with the base R answer too.
+1.2.2.2 and 1.2.3 differ for Poisson log loss at every size, by 27% to 28%, and
+for Gini from 100,000 rows, by 1e-12 to 5e-11.
+
+Budget: a median more than 10% and 0.1 ms slower in all three rounds, or a peak
+more than 15% higher. No case on any of the four machines.
+
+2800 random calls returned the same errors, warnings and bits as the MM-24
+build. Poisson loss is not among them. It is within 4.1e-15 of dpois() for each
+row, over counts from 0 to 1000.
+
+18 deliberate faults in temporary copies, in the report tables, the matching of
+class columns and the count loss. All failed the package tests. One got through
+at first, a missing number that matched a text class, and now has a test.
+
+Hosted timings are from run 53275549466 (Linux on an AMD EPYC 9V74, Windows on
+an Intel Xeon, and an Intel Core i7-8700B Mac). Runs 53272977355 and 53273603672 on earlier commits flagged
+Poisson log loss, mlogLoss() with two classes and small reports. All three were
+fixed in e30d244.
+
+Site: 58 pages without sideways scrolling at 375 pixels. The benchmark filters
+work on a phone and on a desktop, and the default view needs no JavaScript.

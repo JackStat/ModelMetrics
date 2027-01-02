@@ -1,0 +1,116 @@
+---
+title: "What AUC counts"
+output: rmarkdown::html_document
+---
+
+Take one case where the event happened and one where it didn’t. AUC is the chance that the model gives the first one the higher score. With a small data set you can list every pair and count.
+
+## Compare every pair
+
+Five cases have two events and three non-events, which makes six pairs.
+
+```{r}
+library(ModelMetrics, warn.conflicts = FALSE)
+y <- c(0, 1, 0, 0, 1)
+score <- c(.05, .15, .15, .30, .50)
+
+event <- score[y == 1]
+other <- score[y == 0]
+compare <- function(a, b) ifelse(a > b, "win", ifelse(a < b, "loss", "tie"))
+result <- outer(event, other, compare)
+dimnames(result) <- list(paste("event", event), paste("non-event", other))
+knitr::kable(result)
+```
+
+Four wins and half of the one tie make 4.5 out of 6.
+
+```{r}
+c(by_hand = (sum(result == "win") + sum(result == "tie") / 2) / length(result),
+  auc = auc(y, score))
+```
+
+```{r, include=FALSE}
+stopifnot(identical(c(table(result)), c(loss = 1L, tie = 1L, win = 4L)), auc(y, score) == .75)
+```
+
+An AUC of 1 means that every event has a higher score than every non-event. Random scores get about 0.5. Below 0.5 the scores point the wrong way, so check which class is the event and whether low scores mean more risk. `auc()` has `event` and `direction` for that.
+
+## Why a tie counts half
+
+The second and third cases have the same score. The model doesn’t say which is more likely to be the event. If you break the tie by row order, the answer depends on how the file was sorted.
+
+```{r}
+nudge <- function(x) auc(y, score + c(0, x, 0, 0, 0))
+c(event_first = nudge(.01), tied = auc(y, score), event_last = nudge(-.01))
+```
+
+Half is the average of the two. It also gives a model with one score for everybody an AUC of 0.5, which is what it deserves.
+
+```{r}
+auc(y, rep(.35, 5))
+```
+
+Only equal scores tie in `auc()`. If 0.301 and 0.302 mean the same to you, round them first.
+
+## Only the order matters
+
+AUC stays the same if you multiply the scores or take their square root, because the order stays the same.
+
+```{r}
+c(original = auc(y, score), times_1000 = auc(y, 1000 * score),
+  square_root = auc(y, sqrt(score)))
+```
+
+You can therefore compare a credit score with a probability. It also means that AUC can’t tell you whether a probability of 30% is right. [That needs another metric](calibration.html).
+
+## The area under the ROC curve
+
+The name comes from a curve. For each cutoff, plot the share of events with at least that score against the share of non-events with at least that score. The area under that curve is the same number.
+
+```{r}
+roc <- ranking_curves(y, score)$points
+knitr::kable(roc[c("threshold", "fpr", "tpr")])
+width <- diff(roc$fpr)
+height <- (head(roc$tpr, -1) + tail(roc$tpr, -1)) / 2
+sum(width * height)
+```
+
+The tie is the sloped part of the curve. Both rates rise at once, and the slope gives half of the credit.
+
+## With a yes or no answer
+
+If the predictions are only 0 or 1, many pairs are ties. AUC is then the average of recall and specificity, which is the balanced accuracy.
+
+```{r}
+flag <- as.integer(score > .2)
+c(auc = auc(y, flag), balanced = balancedAccuracy(y, flag))
+```
+
+Use the scores if you have them. Cutting them to 0 and 1 first loses part of the ranking. Here the AUC falls from 0.75 to 0.583.
+
+```{r, include=FALSE}
+stopifnot(all.equal(sum(width * height), .75), all.equal(auc(y, flag), 7/12), all.equal(nudge(.01), 5/6), all.equal(nudge(-.01), 4/6))
+```
+
+## Groups can hide or create a ranking
+
+AUC on all rows also compares events in one group with non-events in another. In this example the scores rank perfectly within each year, but one year has much higher scores.
+
+```{r}
+loans <- data.frame(y = c(0, 1, 0, 1), p = c(.1, .2, .8, .9),
+                    year = c(2023, 2023, 2024, 2024))
+by_year <- modelMetrics(loans$y, loans$p, "auc", group_by = loans["year"],
+                        details = "overall")
+by_year$summary
+by_year$details$overall
+```
+
+```{r, include=FALSE}
+stopifnot(by_year$summary$auc == 1, by_year$details$overall$auc == c(.75, 1, 1), auc(loans$y, loans$p) == .75)
+```
+
+The pooled AUC is 0.75, and each year has 1. Neither is wrong. Use the pooled one if you rank all loans together, and the others if you only choose within a year.
+
+## Where to go next
+
+`gini()` is the same information from -1 to 1, or twice the AUC minus one. For several classes, [`mauc()`](../reference/mauc.html) averages one AUC per class. [Hanley and McNeil’s CT ratings](hanley-mcneil-1982.html) are a real example with many ties.

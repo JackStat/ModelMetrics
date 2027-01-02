@@ -1,0 +1,111 @@
+---
+title: "A good ranking isn’t a good probability"
+output: rmarkdown::html_document
+---
+
+Two models can put the same cases in the same order and give very different probabilities. AUC can’t tell them apart. Whether that matters depends on what you do with the number.
+
+## Two models, one ranking
+
+Four cases have two events. Both models put the events on top.
+
+```{r}
+library(ModelMetrics, warn.conflicts = FALSE)
+y <- c(0, 0, 1, 1)
+a <- c(.10, .20, .30, .40)
+b <- c(.10, .20, .80, .90)
+evaluate <- function(p) {
+  c(AUC = auc(y, p), Brier = brier(y, p),
+    LogLoss = logLoss(y, p), Recall = recall(y, p, .5))
+}
+round(rbind(A = evaluate(a), B = evaluate(b)), 3)
+```
+
+```{r, include=FALSE}
+stopifnot(all.equal(unname(evaluate(a)[c(1, 2, 4)]), c(1, .225, 0)), all.equal(unname(evaluate(b)[c(1, 2, 4)]), c(1, .025, 1)))
+```
+
+Both have an AUC of 1. Model A never goes above 0.4, so with a cutoff of 0.5 it finds nobody. Model B finds both events, and its Brier score and log loss are much lower.
+
+## Change the probabilities {#try-it}
+
+```{r whatif, echo=FALSE, results='asis'}
+show <- function(p) sprintf("<td>%s</td>", c(sprintf("%.2f", p), round(evaluate(p), 3)))
+cat('<div class="what-if" data-y="0,0,1,1" data-a="10,20,30,40" data-b="10,20,80,90" data-cut="50">',
+    '<table><thead><tr>', sprintf('<th scope="col">%s</th>', c("Model", paste("Case", 1:4), "AUC", "Brier score", "Log loss", "Recall")), '</tr></thead><tbody>',
+    '<tr><th scope="row">A</th>', show(a), '</tr><tr><th scope="row">B</th>', show(b), '</tr></tbody></table></div>\n', sep = "")
+```
+
+Start with model A and try these.
+
+- **Move the cutoff to 0.25.** Recall and precision go to 1. AUC, the Brier score and log loss stay the same. A lower cutoff fixes the decisions. It doesn’t fix the probabilities.
+- **Move case 3 from 0.30 to 0.15.** One pair is now in the wrong order, so the AUC falls to 0.75.
+- **Move case 4 to 0.** Log loss jumps, because the model ruled out something that happened. The Brier score changes much less.
+
+```{r, include=FALSE}
+stopifnot(recall(y, a, .25) == 1, auc(y, c(.1, .2, .15, .4)) == .75,
+          logLoss(y, c(.1, .2, .3, 0)) > 10 * logLoss(y, a), brier(y, c(.1, .2, .3, 0)) < 2 * brier(y, a))
+```
+
+## Check calibration on more data
+
+Four cases show the arithmetic but not whether the probabilities are right. For that you need enough cases to compare each probability with how often the event happened. In this made-up sample of 20,000 loans, `good` is the true chance of default and `high` is its square root.
+
+```{r}
+set.seed(27)
+good <- rbeta(20000, 1.2, 6)
+default <- rbinom(20000, 1, good)
+high <- sqrt(good)
+measure <- function(y, p) {
+  metrics <- c("auc", "brier", "ece", "oe")
+  modelMetrics(y, p, metrics, type = "probability")$summary[metrics]
+}
+rbind(good = measure(default, good), high = measure(default, high))
+```
+
+The AUC is the same. `oe` is the number of defaults divided by the number expected. It is close to 1 for the good probabilities and far below 1 for the high ones, which expect more defaults than there were. `ece` is the average gap between the predicted and the observed rate.
+
+The bins show where the gap is.
+
+```{r}
+bins <- calibration_table(default, high, bins = c(0, .2, .4, .6, .8, 1))$bins
+knitr::kable(bins[c("lower", "upper", "n", "mean_predicted", "event_rate")],
+             digits = 3)
+```
+
+In every bin the prediction is higher than what happened.
+
+```{r, include=FALSE}
+z <- measure(default, high)
+g <- measure(default, good)
+stopifnot(z$auc == g$auc, abs(g$oe - 1) < .1, z$oe < .6, g$brier < z$brier,
+          all(bins$mean_predicted > bins$event_rate))
+```
+
+## Fix it on separate data
+
+If the ranking is good, you can often keep the model and correct its probabilities. Fit the correction on one half and test it on the other.
+
+```{r}
+half <- seq_along(default) <= 10000
+fix <- glm(default ~ qlogis(high), family = binomial(), subset = half)
+fixed <- predict(fix, data.frame(high = high[!half]), type = "response")
+rbind(before = measure(default[!half], high[!half]),
+      after = measure(default[!half], fixed))
+```
+
+```{r, include=FALSE}
+b0 <- measure(default[!half], high[!half])
+b1 <- measure(default[!half], fixed)
+stopifnot(all.equal(b0$auc, b1$auc), b1$brier < b0$brier, abs(b1$oe - 1) < .1)
+```
+
+The AUC hasn’t moved, because the correction keeps the order. The other three are better.
+
+## Which one do you need?
+
+- **You only work down a list.** The ranking is enough. Use `auc()`, and [`gains_table()`](../reference/gains_table.html) for the top of the list.
+- **You compare the probability with a cost, a price or a limit.** It has to be right. Use `brier()` or `logLoss()`, and check `calibration_table()`.
+- **You compare over time.** A change in the event rate can break the calibration while the AUC stays the same. Track both.
+
+The [credit risk article](credit.html) has two scorecards with the same AUC and different review queues. [Brier’s rain forecasts](brier-1950.html) are where the Brier score comes from.

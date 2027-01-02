@@ -54,11 +54,27 @@ One number. If the denominator is zero, the result is NA with a warning.
 Of the cases predicted to be non-events, the share that were.
   TN / (TN + FN).
 }
+\section{Formula}{
+
+\deqn{\mathrm{NPV} = \frac{\mathrm{TN}}{\mathrm{TN} + \mathrm{FN}}}{NPV = TN / (TN + FN)}
+  TP, FP, FN and TN are the four cells of the \code{\link{confusionMatrix}}, or
+  their total weights. The result depends on how common the event is. For a rare
+  event it is high even if the scores are random.
+}
+
 \examples{
-data(testDF)
-glmModel <- glm(y ~ ., data = testDF, family="binomial")
-Preds <- predict(glmModel, type = 'response')
+y <- rep(1:0, each = 4)
+p <- c(.9, .7, .4, .2, .8, .3, .2, .1)  # TP 2, FN 2, FP 1, TN 3
+npv(y, p)  # 3/5
 
-npv(testDF$y, Preds, cutoff = 0.5)
+}
+\references{
+D. G. Altman and J. M. Bland (1994). Diagnostic tests 2. Predictive values. BMJ 309, 102.
+  \href{https://doi.org/10.1136/bmj.309.6947.102}{10.1136/bmj.309.6947.102}.
 
+  D. G. Altman and J. M. Bland (1994). Diagnostic tests 1. Sensitivity and specificity. BMJ
+  308, 1552. \href{https://doi.org/10.1136/bmj.308.6943.1552}{10.1136/bmj.308.6943.1552}.
+}
+\seealso{
+\code{\link{ppv}}, \code{\link{tnr}} and \code{\link{confusionMatrix}}.
 }
