@@ -1,0 +1,33 @@
+MM-21 local review on 1 January 2027 (America/Boise)
+Tested commit 8cedd53, based on integration 0748b47 (PR #74)
+R 4.6.2 on arm64 macOS. The package archive matched the commit.
+R CMD check --as-cran --no-manual with remote incoming checks off
+0 errors, 0 warnings, 1 NOTE.
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 6512 ]
+Changed R lines covered: 168/168. No native source changed.
+
+Independent review (verify.R, seed 2102)
+two_vintages, weighted and zero_weight matched in every group
+the contract omission example matched, including its missing key
+200 grouped requests matched 10326 direct values across 1121 groups
+3218 undefined values each had one correct reason
+The MM-20 review results were unchanged.
+
+2000 random calls without groups returned identical values, warnings and
+errors on 0748b47 and 8cedd53. They cover binary and multiclass reports,
+ranking_curves(), gains_table() and mauc().
+
+MM-51 covered 39 exports, 57 methods and 43 extra cases, with 123 matches,
+16 expected rejections and no differences. No export was added. The 39
+interface changes still need independent review.
+
+Nine deliberate faults in the grouping code each failed the package tests:
+sorted group labels, pooled cells from one group, a weighted mean by row
+count, means that skip undefined groups, a loss divided by the wrong group
+weight, a reason from the wrong group, uncounted missing keys, cutoff rows
+in the wrong group and an allowed key name clash. The 12 faults from MM-20
+were planted again and still failed.
+
+Native and UBSan each passed 104 assertions in 16 cases. AddressSanitizer
+hangs at startup with Apple clang 17.0.0 on this Mac and was not run here.
+No timings were taken.
