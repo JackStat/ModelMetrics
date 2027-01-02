@@ -41,7 +41,7 @@ jobs:
           needs: check
       - name: Install the candidate and both 1.x builds
         run: |
-          Rscript --vanilla tools/ci/build.R > build.log 2>&1 || { tail -50 build.log; exit 1; }
+          Rscript --vanilla tools/ci/build.R > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
           sh tools/mm-25/setup.sh artifacts/baselines
       - name: Compare functions, arguments and methods
         run: Rscript --vanilla tools/mm-28/interface.R artifacts/baselines/cran artifacts/baselines/github artifacts/library artifacts/interface.tsv
@@ -85,7 +85,7 @@ jobs:
           dependencies: 'TRUE'
       - name: Install the candidate and both 1.x builds
         run: |
-          Rscript --vanilla tools/ci/build.R > build.log 2>&1 || { tail -50 build.log; exit 1; }
+          Rscript --vanilla tools/ci/build.R > "$RUNNER_TEMP/build.log" 2>&1 || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
           sh tools/mm-25/setup.sh artifacts/baselines
       - name: Where it uses ModelMetrics
         run: R_LIBS=artifacts/library Rscript --vanilla tools/mm-28/downstream.R uses ${{ matrix.package }}
